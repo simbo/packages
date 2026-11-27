@@ -1,4 +1,4 @@
-// Packs the brand kit into dist/, the content of the npm package: the avatar, artwork, bot, and graphics files, the design tokens, the brand guide with its decisions, figures, and the exploration of the artwork, the license, the usage policy, the changelog, the README, and the manifest; the package is published from dist/. Links fit the package; links that leave it point to the release tag on GitHub.
+// Packs the brand kit into dist/, the content of the npm package: the avatar, artwork, bot, and graphics files, the design tokens, the brand guide with its decisions, figures, and the exploration of the artwork, the license, the usage policy, the changelog, the README, and the manifest; the package is published from dist/. Links fit the package; links that leave it, also those of the design tokens, point to the release tag on GitHub.
 // Usage: node kit/pack.ts; prints the path of the packed folder.
 
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -114,7 +114,23 @@ function fitDestination(
   const path = posix.normalize(posix.join(posix.dirname(source), target)).replace(/\/$/, '');
   const packed = inPackage(path);
   if (packed !== undefined) return `${posix.relative(posix.dirname(at), packed)}${folder ? '/' : ''}${hash}`;
-  return `${REPOSITORY}/${folder ? 'tree' : 'blob'}/${tag}/${WORKSPACE}/${path}${hash}`;
+  const inWorkspace = path === '.' ? WORKSPACE : `${WORKSPACE}/${path}`;
+  return `${REPOSITORY}/${folder ? 'tree' : 'blob'}/${tag}/${inWorkspace}${hash}`;
+}
+
+/**
+ * Points the links of a text to the workspace on the default branch to the release tag.
+ *
+ * @param text - The text, such as the JSON of the design tokens.
+ * @param tag - The release tag.
+ * @returns The text with the links pinned to the tag.
+ */
+export function pinLinks(text: string, tag: string): string {
+  return ['tree', 'blob'].reduce(
+    (pinned, kind) =>
+      pinned.replaceAll(`${REPOSITORY}/${kind}/main/${WORKSPACE}`, () => `${REPOSITORY}/${kind}/${tag}/${WORKSPACE}`),
+    text,
+  );
 }
 
 /**
@@ -205,6 +221,14 @@ export async function pack(root: string, out = join(root, 'dist')): Promise<stri
         const source = files.find(([, target]) => target === at)?.[0] ?? at;
         const text = await readFile(join(out, at), 'utf8');
         await writeFile(join(out, at), rewriteLinks(text, source, at, tag, inPackage));
+      }),
+  );
+  await Promise.all(
+    packed
+      .filter(path => path.endsWith('.tokens.json'))
+      .map(async at => {
+        const text = await readFile(join(out, at), 'utf8');
+        await writeFile(join(out, at), pinLinks(text, tag));
       }),
   );
   await writeFile(join(out, 'package.json'), `${JSON.stringify(packageManifest(workspace), undefined, 2)}\n`);

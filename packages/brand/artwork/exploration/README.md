@@ -21,7 +21,7 @@ from.
 These points were agreed during the exploration and were recorded as decisions
 when the artwork was worked out:
 
-- The wordmark stands in white on C44 grounds, never in dark gray.
+- The symbol and the lockup stand in white on C44 grounds, never in dark gray.
 
 - The final artwork is drawn as clean outlines. Strokes and masks are merged,
   and the offsets of the ellipses in the `s` need Bézier curves.

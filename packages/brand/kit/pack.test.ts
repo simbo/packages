@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { runAsScript } from '../lib/script.ts';
 
-import { pack, packageManifest, REPOSITORY, rewriteLinks, WORKSPACE } from './pack.ts';
+import { pack, packageManifest, pinLinks, REPOSITORY, rewriteLinks, WORKSPACE } from './pack.ts';
 
 const AT = `${REPOSITORY}/blob/@simbo/brand/v1.2.3/${WORKSPACE}`;
 
@@ -44,6 +44,12 @@ describe('rewriteLinks', () => {
     expect(rewriteLinks(text, 'README.md', 'README.md', '@simbo/brand/v1.0.0', inPackage)).toBe(
       `[a](${REPOSITORY}/blob/@simbo/brand/v1.0.0/${WORKSPACE}/docs/artwork.md#symbol) ` +
         `[b](${REPOSITORY}/tree/@simbo/brand/v1.0.0/${WORKSPACE}/avatar/source)`,
+    );
+  });
+
+  it('points a link to the root of the workspace to the folder of the workspace at the release tag', () => {
+    expect(rewriteLinks('[a](../)', 'kit/README.md', 'README.md', 'v1.0.0', inPackage)).toBe(
+      `[a](${REPOSITORY}/tree/v1.0.0/${WORKSPACE})`,
     );
   });
 
@@ -101,6 +107,20 @@ describe('rewriteLinks', () => {
     expect(rewriteLinks('See [`LICENSE.md`](../LICENSE.md).', 'docs/guide.md', 'docs/guide.md', 'v1', inPackage)).toBe(
       'See [`LICENSE.md`](../LICENSE.md).',
     );
+  });
+});
+
+describe('pinLinks', () => {
+  it('points links to the workspace on the default branch to the release tag', () => {
+    const text = `Rules: ${REPOSITORY}/tree/main/${WORKSPACE}, ${REPOSITORY}/blob/main/${WORKSPACE}/docs/color.md`;
+    expect(pinLinks(text, 'v1.0.0')).toBe(
+      `Rules: ${REPOSITORY}/tree/v1.0.0/${WORKSPACE}, ${REPOSITORY}/blob/v1.0.0/${WORKSPACE}/docs/color.md`,
+    );
+  });
+
+  it('keeps other links', () => {
+    const text = `${REPOSITORY}/tree/main/packages/other ${REPOSITORY}/blob/v0.1.0/${WORKSPACE}/README.md`;
+    expect(pinLinks(text, 'v1.0.0')).toBe(text);
   });
 });
 
@@ -171,13 +191,16 @@ describe('pack', () => {
       'artwork/.DS_Store',
       'bots/simbo-bot.png',
       'bots/source/exports/simbo-bot-512.png',
-      'tokens/simbo-brand.tokens.json',
       'graphics/social-preview.png',
       'graphics/source/build.ts',
       'graphics/readme/showcase.svg',
       'docs/decisions/0001-record.md',
     ];
     await Promise.all(empty.map(async path => write(path)));
+    await write(
+      'tokens/simbo-brand.tokens.json',
+      `{ "$description": "Rules: ${REPOSITORY}/tree/main/${WORKSPACE}" }\n`,
+    );
   });
 
   afterEach(async () => {
@@ -251,6 +274,13 @@ describe('pack', () => {
     );
     expect(await readFile(join(out, 'docs/README.md'), 'utf8')).toBe(
       `[Kit](../README.md) [Repository](${AT}/README.md)`,
+    );
+  });
+
+  it('pins the links of the design tokens to the release tag', async () => {
+    await pack(root);
+    expect(await readFile(join(root, 'dist/tokens/simbo-brand.tokens.json'), 'utf8')).toBe(
+      `{ "$description": "Rules: ${REPOSITORY}/tree/@simbo/brand/v1.2.3/${WORKSPACE}" }\n`,
     );
   });
 });

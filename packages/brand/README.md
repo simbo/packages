@@ -70,10 +70,10 @@ of the monorepo add formatting (Prettier) and spelling (CSpell).
   graphics from their sources.
 
 - `pnpm run build` packs the brand kit into `dist/`, the content of the npm
-  package `@simbo/brand`: the ready-made files, the brand guide with its
-  decisions and figures, and the README showcase. `dist/` gets a manifest of its
-  own and is published as the root of the package, so the README of the brand
-  kit is the one npm shows.
+  package `@simbo/brand`. It holds the ready-made files, the brand guide with
+  its decisions and figures, the exploration of the artwork, and the README
+  showcase. `dist/` gets a manifest of its own and is published as the root of
+  the package, so the README of the brand kit is the one npm shows.
 
 - **Changesets:** A change that users of the brand notice needs a changeset for
   `@simbo/brand`; scripts and tests alone get one for `packages-changelog`.

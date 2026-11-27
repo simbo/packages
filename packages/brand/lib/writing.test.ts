@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 
 /**
- * The root of the repository.
+ * The root of the workspace.
  */
 const ROOT = new URL('../', import.meta.url);
 
@@ -47,7 +47,7 @@ const SMALL_WORDS = new Set(
 const PARTICLES = new Set(['down', 'in', 'off', 'on', 'out', 'over', 'up']);
 
 /**
- * Reads the Markdown files of the repository that follow the writing guide.
+ * Reads the Markdown files of the workspace that follow the writing guide.
  *
  * @returns The texts by path relative to the root, sorted by path.
  */
@@ -73,7 +73,7 @@ async function readTexts(): Promise<ReadonlyMap<string, string>> {
 const TEXTS = await readTexts();
 
 /**
- * Lists the Markdown files of the repository that follow the writing guide.
+ * Lists the Markdown files of the workspace that follow the writing guide.
  *
  * @returns The paths relative to the root.
  */

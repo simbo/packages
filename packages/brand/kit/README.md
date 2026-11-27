@@ -15,8 +15,7 @@ license.
 The brand guide and the reasoning behind every decision come with it, in
 [`docs/`](../docs/README.md), with the figures the guide shows and the
 exploration of the artwork. The sources are in the workspace
-[`packages/brand`](https://github.com/simbo/packages/tree/main/packages/brand)
-of `simbo/packages`.
+[`packages/brand`](../) of `simbo/packages`.
 
 ## Contents
 

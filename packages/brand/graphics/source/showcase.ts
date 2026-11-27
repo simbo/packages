@@ -60,7 +60,12 @@ export const ROUND_FORMS = [
 /**
  * The cap height of the labels.
  */
-const LABEL = 7.5;
+const LABEL = 9.75;
+
+/**
+ * The baseline of the label of the right angle between the cuts, just above the baseline of the wordmark.
+ */
+const RIGHT_ANGLE_LABEL = BASELINE - 5;
 
 const word = wordmarkCommands(await readFile(WORDMARK_SOURCE, 'utf8'));
 
@@ -140,7 +145,7 @@ function arc(center: Point, radius: number, from: number, to: number): string {
  *
  * @param from - The start.
  * @param to - The end.
- * @param text - The label, 12 below the middle.
+ * @param text - The label, below the middle.
  * @returns The elements.
  */
 function dimension(from: Point, to: Point, text: string): string {
@@ -149,7 +154,7 @@ function dimension(from: Point, to: Point, text: string): string {
   const length = Math.hypot(dx, dy);
   const tick: Point = [(-dy / length) * 3, (dx / length) * 3];
   const ticks = [from, to].map(p => line([p[0] - tick[0], p[1] - tick[1]], [p[0] + tick[0], p[1] + tick[1]])).join('');
-  const middle: Point = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + 12];
+  const middle: Point = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + LABEL + 5];
   return line(from, to) + ticks + label(text, middle, 'middle');
 }
 
@@ -176,7 +181,7 @@ export function renderShowcase(): string {
     [X_HEIGHT, `x-height ${X_HEIGHT}`],
     [BASELINE, 'baseline'],
   ] as const) {
-    parts.push(line([left - 24, y], [end + 24, y], y !== BASELINE), label(name, [end + 30, y + LABEL / 2]));
+    parts.push(line([left - 24, y], [end + 24, y], y !== BASELINE), label(name, [end + 36, y + LABEL / 2]));
   }
 
   // The symbol: two discs, the cut and the vertical, the angle, the radius, the gap, and the shift.
@@ -190,7 +195,8 @@ export function renderShowcase(): string {
       [center[0] - CUT[0] * reach, center[1] - CUT[1] * reach],
       [center[0] + CUT[0] * reach, center[1] + CUT[1] * reach],
     ),
-    line([center[0], center[1] - reach], [center[0], center[1] + reach], true),
+    // The vertical ends above the label of the right angle, which would otherwise cross it.
+    line([center[0], center[1] - reach], [center[0], RIGHT_ANGLE_LABEL - LABEL - 4], true),
     arc(center, reach + 2, 90, 113),
     label('23°', [center[0] - 16, center[1] - reach - 4], 'end'),
   );
@@ -249,7 +255,7 @@ export function renderShowcase(): string {
   const c: Point = [a[0] - CUT[0] * corner, a[1] - CUT[1] * corner];
   parts.push(
     `<path d="M${round(a[0])},${round(a[1])} L${round(c[0])},${round(c[1])} L${round(b[0])},${round(b[1])}" ${GUIDE}/>`,
-    label('90°', [meet[0] - 5, BASELINE - 5], 'end'),
+    label('90°', [meet[0] - 5, RIGHT_ANGLE_LABEL], 'end'),
   );
   // The 8 of the s: two ellipses, the lower one 1.1 times the upper. The bottom terminal ends 5°
   // before the horizontal, measured on the lower ellipse from its center.
@@ -307,7 +313,7 @@ export function renderShowcase(): string {
   const below = BASELINE + 26;
   parts.push(
     label('x-height = 100 units', [left - 64, BASELINE + 56]),
-    label(`φ = ${PHI.toFixed(3)}`, [left - 64, BASELINE + 70]),
+    label(`φ = ${PHI.toFixed(3)}`, [left - 64, BASELINE + 73]),
     dimension([center[0] + right * scale, below], [20, below], 'r_o'),
   );
   for (let index = 0; index < LETTERS.length - 1; index++) {
@@ -317,7 +323,7 @@ export function renderShowcase(): string {
     parts.push(dimension([from, below], [to, below], space));
   }
 
-  const viewBox = [left - 70, ASCENDER - 64, end - left + 200, BASELINE - ASCENDER + 144];
+  const viewBox = [left - 70, ASCENDER - 64, end - left + 230, BASELINE - ASCENDER + 150];
   const art = `<path fill="currentColor" fill-rule="evenodd" d="${lockup.path}"/>`;
   // One pixel per unit, so pages show it at a known size.
   const size = `width="${Math.round(viewBox[2] ?? 0)}" height="${Math.round(viewBox[3] ?? 0)}"`;

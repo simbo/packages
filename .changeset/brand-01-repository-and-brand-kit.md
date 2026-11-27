@@ -16,6 +16,9 @@ Publish the brand as a versioned, checked brand kit.
 - The brand kit is the npm package `@simbo/brand`. Its files are at the root of
   the package, and its README is the page of the package on npm.
 
+- Links that leave the brand kit, in its texts and in the design tokens, point
+  to the tag of its release.
+
 - The names and paths of the ready-made files that the README of the brand kit
   lists are a stable interface: renaming or removing one is a breaking change.
   The paths of the guide, the decisions, the figures, and the exploration may
