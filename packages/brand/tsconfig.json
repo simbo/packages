@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@simbo/tsconfig/node",
+  "include": [
+    "*.ts",
+    "lib/**/*.ts",
+    "graphics/source/**/*.ts",
+    "avatar/source/**/*.ts",
+    "bots/source/**/*.ts",
+    "artwork/source/**/*.ts",
+    "kit/**/*.ts"
+  ],
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "types": ["node", "vitest/globals"],
+    // Node.js runs the scripts directly by stripping the types.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  }
+}

@@ -1,0 +1,70 @@
+// Packs the favicon bitmaps into favicon.ico, writes the Apple touch icon as RGB, and copies the PNG versions of the app icon and the symbol without metadata. The bitmaps come from rasterize.html, rendered by a browser into artwork/source/bitmaps/.
+// Usage: node artwork/source/icons.ts
+
+import { readdir, readFile } from 'node:fs/promises';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
+
+import { readerOf, writeFiles } from '../../lib/exports.ts';
+import { packIco, readPng, stripMetadata, toRgb } from '../../lib/png.ts';
+
+/**
+ * The sizes of the favicon bitmaps.
+ */
+export const FAVICON_SIZES = [32, 48] as const;
+
+/**
+ * The sizes of the PNG versions of the app icon and the symbol.
+ */
+export const PNG_SIZES = [512, 1024] as const;
+
+/**
+ * Reads a favicon bitmap and checks that it has its size, as the ICO file states it.
+ *
+ * @param read - Reads a bitmap from `artwork/source/bitmaps/`.
+ * @param size - The size in pixels.
+ * @returns The bitmap without metadata.
+ */
+function faviconFrame(read: (name: string) => Buffer, size: number): Buffer {
+  const name = `favicon-${size}.png`;
+  const png = read(name);
+  const { width, height } = readPng(png);
+  if (width !== size || height !== size) throw new Error(`${name}: ${width}×${height} instead of ${size}`);
+  return stripMetadata(png);
+}
+
+/**
+ * Builds the bitmap files of the artwork.
+ *
+ * @param read - Reads a bitmap from `artwork/source/bitmaps/`.
+ * @returns The files by path in `artwork/`.
+ */
+export function buildIcons(read: (name: string) => Buffer): Record<string, Buffer> {
+  const frames: [number, Buffer][] = Array.from(FAVICON_SIZES, size => [size, faviconFrame(read, size)]);
+  return {
+    'icons/favicon.ico': packIco(frames),
+    'icons/apple-touch-icon.png': toRgb(read('apple-touch-icon.png')),
+    ...Object.fromEntries(
+      PNG_SIZES.flatMap(size => [
+        [`icons/app-icon-${size}.png`, stripMetadata(read(`app-icon-${size}.png`))],
+        [`colorways/symbol-c44-${size}.png`, stripMetadata(read(`symbol-c44-${size}.png`))],
+      ]),
+    ),
+  };
+}
+
+/**
+ * Reads every bitmap in `artwork/source/bitmaps/`.
+ *
+ * @returns Reads a bitmap by its file name.
+ */
+export async function readBitmaps(): Promise<(name: string) => Buffer> {
+  const bitmaps = new URL('bitmaps/', import.meta.url);
+  const names = (await readdir(bitmaps)).filter(name => name.endsWith('.png'));
+  const files = await Promise.all(names.map(async name => [name, await readFile(new URL(name, bitmaps))] as const));
+  return readerOf(new Map(files));
+}
+
+if (process.argv[1] === import.meta.filename) {
+  await writeFiles(fileURLToPath(new URL('..', import.meta.url)), buildIcons(await readBitmaps()));
+}
