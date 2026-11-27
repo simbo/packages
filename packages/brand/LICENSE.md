@@ -76,8 +76,9 @@ Beyond what the law allows, they may be used only as the policy allows.
 The other image files in the workspace are © Simon Lepel as far as the law
 protects them, all rights reserved. They include drafts, sketches, figures, the
 README showcase, the pictures of independent projects, the sources of the
-artwork, and the exports of the avatar and the bots. The usage policy does not
-cover them. The masters of the avatar and the bots, the previous avatar, and the
+artwork, and the exports of the avatar and the bots. A file among them that is
+identical to a brand asset is that brand asset. The usage policy does not cover
+the others. The masters of the avatar and the bots, the previous avatar, and the
 drafts of the bots are in
 [`simbo/brand-sources`](https://github.com/simbo/brand-sources) under its own
 license.

@@ -20,17 +20,20 @@ but they exclude trademark rights, and the open ones allow derivatives.
 
 The content of the brand falls into these kinds:
 
-| Content                                                                                                                                             | License                                    |
-| --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Code: scripts, HTML files, shared code, design tokens, configuration, code examples and templates in texts                                          | MIT                                        |
-| Texts: every Markdown file outside `fonts/`                                                                                                         | CC BY-NC-ND 4.0                            |
-| Brand assets, as the usage policy defines them                                                                                                      | All rights reserved                        |
-| Other image files: drafts, sketches, figures, the README showcase, the pictures of independent projects, the previous avatar, sources and raw files | All rights reserved, without permission    |
-| Fonts in `fonts/`                                                                                                                                   | SIL Open Font License 1.1 of their authors |
+| Content                                                                                                                                                                         | License                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Code: scripts, HTML files, shared code, design tokens, configuration, code examples and templates in texts                                                                      | MIT                                        |
+| Texts: every Markdown file outside `fonts/`                                                                                                                                     | CC BY-NC-ND 4.0                            |
+| Brand assets, as the usage policy defines them                                                                                                                                  | All rights reserved                        |
+| Other image files: drafts, sketches, figures, the README showcase, the pictures of independent projects, the sources of the artwork, and the exports of the avatar and the bots | All rights reserved, without permission    |
+| Fonts in `fonts/`                                                                                                                                                               | SIL Open Font License 1.1 of their authors |
 
 [`LICENSE.md`](../../LICENSE.md) states each of them, with the year of the first
 commit. The texts may be shared unchanged, with attribution, and not
-commercially. The brand assets are shown, not licensed.
+commercially. The brand assets are shown, not licensed. A file among the other
+image files that is identical to a brand asset is that brand asset. The masters
+of the avatar and the bots, the previous avatar, and the drafts of the bots are
+kept in `simbo/brand-sources` under its own license.
 
 A [brand usage policy](../../BRAND-USAGE.md) grants one general permission. The
 brand assets may be used unchanged to refer to Simon Lepel or his projects,
