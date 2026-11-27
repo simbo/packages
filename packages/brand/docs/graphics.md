@@ -18,10 +18,10 @@ Ready-made files for organizations, repositories, and READMEs, in
 | `readme/lockup.svg`       | Lockup in ink and light, at the end of root and profile READMEs |
 
 `readme/showcase.svg` is the lockup with its construction. It is generated for
-the README of this repository only and is not part of the brand kit. It shows
-the discs, the cut, and the shift of the symbol. For the wordmark, it shows the
-cuts of the `s`, the circles of the round forms, the stroke, the lines, and the
-spacing.
+the README of the brand and comes with the brand kit as an image file that is
+not a brand asset. It shows the discs, the cut, and the shift of the symbol. For
+the wordmark, it shows the cuts of the `s`, the circles of the round forms, the
+stroke, the lines, and the spacing.
 
 The title symbol is the symbol in C44, which works on light and dark pages
 alike. It has a gap of 0.14 of its height on the right, as wide as the cut in
@@ -180,7 +180,6 @@ The branded previews are named by the owner, not after their repositories:
 | ----------------------- | ----------------------- | ---------------------------------- |
 | `simbo-actions-actions` | Simbo’s Actions         | `github.com/simbo-actions/actions` |
 | `simbo-actions-profile` | Simbo’s Actions Profile | `github.com/simbo-actions/.github` |
-| `simbo-brand`           | Simbo’s Brand           | `github.com/simbo/brand`           |
 | `simbo-github-profile`  | Simbo’s GitHub Profile  | `github.com/simbo/simbo`           |
 | `simbo-packages`        | Simbo’s Packages        | `github.com/simbo/packages`        |
 | `simbo-website`         | Simbo’s Website         | `simbo.de`                         |

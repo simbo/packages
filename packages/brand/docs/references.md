@@ -9,7 +9,7 @@ Brands, products, and designs whose attitude fits the brand, fits in part, or
 does not. They were compared in rounds, side by side, before any work on the
 artwork began.
 
-Images stay at their sources; nothing is copied into this repository.
+Images stay at their sources; nothing is copied into the brand.
 
 ## Principles for the Artwork
 

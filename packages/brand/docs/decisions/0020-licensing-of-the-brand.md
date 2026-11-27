@@ -6,19 +6,19 @@
 ## Context
 
 Open-source projects use the MIT license
-([0011](0011-mit-license-with-first-year.md)). This repository is not an
-ordinary software project. It shows the brand in public: the artwork, the
-exploration, the reasons behind it, and the system. Nobody should take the brand
-as the basis for something of their own. At the same time, the code that builds
-the artwork may be open source, and others should be able to show the artwork
-where they refer to its owner.
+([0011](0011-mit-license-with-first-year.md)). The brand is not an ordinary
+software project. It shows the brand in public: the artwork, the exploration,
+the reasons behind it, and the system. Nobody should take the brand as the basis
+for something of their own. At the same time, the code that builds the artwork
+may be open source, and others should be able to show the artwork where they
+refer to its owner.
 
 Software licenses are not made for graphic works. Creative Commons licenses are,
 but they exclude trademark rights, and the open ones allow derivatives.
 
 ## Decision
 
-The repository's content falls into these kinds:
+The content of the brand falls into these kinds:
 
 | Content                                                                                                                                             | License                                    |
 | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
@@ -45,7 +45,7 @@ permission can be withdrawn for a single use or for all uses.
   artwork unchanged, and says nothing about its use as a sign.
 
 - All rights reserved for the texts as well: protects more, but forbids quoting
-  and passing on the reasoning, which the repository is meant to show.
+  and passing on the reasoning, which the brand is meant to show.
 
 - Registering the symbol and the lockup as trademarks: protects the sign itself,
   but costs fees for registration and renewal that a private brand does not
@@ -81,7 +81,8 @@ The design tokens are code under the MIT license
 ([0026](0026-design-tokens-as-values.md)). Packages built elsewhere from the
 release carry the licenses of the files they contain.
 
-The repository is public, so GitHub's terms of service allow others to view and
-fork it on GitHub. A fork that serves as a template for a brand of one's own is
-welcome. It may use the code under the MIT license, while the brand assets in
-it, and the artwork its code draws, stay all rights reserved.
+The repository `simbo/packages` is public, so GitHub's terms of service allow
+others to view and fork it on GitHub. A fork that serves as a template for a
+brand of one's own is welcome. It may use the code under the MIT license, while
+the brand assets in it, and the artwork its code draws, stay all rights
+reserved.

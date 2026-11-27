@@ -1,9 +1,10 @@
 # License
 
-This repository contains five kinds of content: code and texts, each under its
-own license; brand assets and other image files, with all rights reserved
-([0020](docs/decisions/0020-licensing-of-the-brand.md)); and fonts under the
-license of their authors.
+The brand, the workspace `packages/brand` of `simbo/packages` and its npm
+package `@simbo/brand`, contains five kinds of content: code and texts, each
+under its own license; brand assets and other image files, with all rights
+reserved ([0020](docs/decisions/0020-licensing-of-the-brand.md)); and fonts
+under the license of their authors.
 
 The brand kit contains the design tokens, texts, and brand assets, and two kinds
 of other image files: the figures of the brand guide and the README showcase.
@@ -22,14 +23,14 @@ The code is licensed under the MIT license:
 
 - the code examples and templates in the Markdown files
 
-- the configuration of the repository and the build manifests
+- the configuration of the workspace and the build manifests
   `avatar/web/manifest.json` and `artwork/source/bitmaps/sources.json`
 
 The MIT license applies only to these files. The words "associated documentation
 files" in its text do not extend it to the texts or the brand assets.
 
 The MIT license covers the code as code. It grants no rights in the artwork that
-the code draws. Of the image files it builds, from the repository or a copy of
+the code draws. Of the image files it builds, from the workspace or a copy of
 it, those that the brand kit publishes are brand assets under the usage policy;
 the others are other image files. Signs drawn with changed code that are built
 on the construction of the artwork are not licensed either; section 4 of the
@@ -71,7 +72,7 @@ reserved.
 
 Beyond what the law allows, they may be used only as the policy allows.
 
-The other image files in the repository are © Simon Lepel as far as the law
+The other image files in the workspace are © Simon Lepel as far as the law
 protects them, all rights reserved. They include drafts, sketches, figures, the
 README showcase, the pictures of independent projects, the sources of the
 artwork, and the exports of the avatar and the bots. The usage policy does not

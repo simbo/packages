@@ -12,8 +12,8 @@ Add the brand graphics for repositories and organizations.
   Long names step down and break onto two lines.
 
 - Social previews of Simbo’s Actions, Simbo’s Actions Profile, Simbo’s Packages,
-  Simbo’s Brand, Simbo’s Website, and Simbo’s GitHub Profile, as PNG with their
-  SVG versions, in `graphics/github-social-previews/`.
+  Simbo’s Website, and Simbo’s GitHub Profile, as PNG with their SVG versions,
+  in `graphics/github-social-previews/`.
 
 - The generic social preview of `css-reset-and-normalize`, in the light theme of
   Primer, as PNG with its SVG version, in

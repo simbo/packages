@@ -47,8 +47,7 @@ interface. Primer reflects the design of its time; new major versions are
 adopted deliberately, not automatically.
 
 A small design framework on top of Primer may later give all projects a common
-base; the [roadmap](../roadmap.md#beyond-this-repository) lists it beyond this
-repository.
+base; the [roadmap](../roadmap.md#beyond-the-brand) lists it beyond the brand.
 
 The terminal palette of `simbo.de` stays separate
 ([0006](0006-website-palette-is-separate.md)).

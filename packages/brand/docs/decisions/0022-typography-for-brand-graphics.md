@@ -47,8 +47,8 @@ Websites keep the font stacks of Primer. Nothing is loaded for the brand there.
 
 ## Consequences
 
-The weights above are kept in the repository under the OFL, with their license;
-other formats of them come from the official sources.
+The weights above are kept in the brand under the OFL, with their license; other
+formats of them come from the official sources.
 
 Source Sans 3 sits between the classic grotesques and Frutiger and leaves the
 wordmark the only geometric element.

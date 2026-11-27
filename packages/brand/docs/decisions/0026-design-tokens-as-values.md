@@ -27,8 +27,8 @@ are sRGB with their components and the hex value in uppercase; sizes are in px.
 Every token carries its rule of use as a description. The file is the single
 source: the build reads it, and tests check that the guides match it.
 
-The release ships the file as it is. This repository generates no CSS, SCSS, or
-other code from it; consumers such as packages derive what they need.
+The release ships the file as it is. The brand generates no CSS, SCSS, or other
+code from it; consumers such as packages derive what they need.
 
 The token file is under the MIT license: it holds values, not the artwork. The
 files of the artwork stay brand assets under the
@@ -36,8 +36,8 @@ files of the artwork stay brand assets under the
 
 ## Alternatives
 
-- Generated CSS and SCSS, as the roadmap planned: makes this repository a code
-  package and invites C44 as an interface color, against
+- Generated CSS and SCSS, as the roadmap planned: makes the brand a code package
+  and invites C44 as an interface color, against
   [0005](0005-brand-color-c44.md).
 
 - Typography as tokens: the typefaces are not used on the web, and graphics and

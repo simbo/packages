@@ -10,8 +10,8 @@ and others in English. A brand needs one voice.
 
 ## Decision
 
-Everything public, including this repository, is written in American English.
-German remains for private repositories and personal communication.
+Everything public, including the brand, is written in American English. German
+remains for private repositories and personal communication.
 
 ## Alternatives
 

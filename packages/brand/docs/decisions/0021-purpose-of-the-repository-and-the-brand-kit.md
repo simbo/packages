@@ -12,10 +12,10 @@ what goes into the brand kit and what the policy has to achieve.
 
 ## Decision
 
-**Repository:** The repository is the owner's tool for the brand of Simbo. It is
-public, so others can read, link, and quote it. It is not made as a template for
-the brands of others, though a fork that uses its code is welcome
-([0020](0020-licensing-of-the-brand.md)).
+**Workspace:** The workspace `packages/brand` of `simbo/packages` is the owner's
+tool for the brand of Simbo. It is public, so others can read, link, and quote
+it. It is not made as a template for the brands of others, though a fork that
+uses its code is welcome ([0020](0020-licensing-of-the-brand.md)).
 
 **Brand kit:** The brand kit is the owner's distribution of the brand. It holds
 every ready-made file that the projects of Simbo use or that is uploaded
@@ -23,8 +23,8 @@ elsewhere, such as avatars, icons, social previews, and the design tokens. It
 also carries the brand guide with its decisions and the figures it shows, so the
 website of the brand can be built from it. It is published as the npm package
 `@simbo/brand`. It is made for further processing, such as hosting the files on
-the owner's server. How they are processed and hosted is decided outside this
-repository.
+the owner's server. How they are processed and hosted is decided outside the
+brand.
 
 **Paths:** The paths of the files in the brand kit are a stable interface. A
 renamed or removed file is a breaking change
@@ -48,7 +48,7 @@ to the brand.
 - A brand kit for others, holding only what they may use: leaves out files the
   owner needs and turns the release into a press kit nobody asked for.
 
-- No brand kit, files taken from the repository: no versions, no checksums, and
+- No brand kit, files taken from the workspace: no versions, no checksums, and
   no single place for further processing.
 
 - Building the generated files only for the brand kit, not keeping them in the

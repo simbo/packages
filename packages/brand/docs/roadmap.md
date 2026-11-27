@@ -24,7 +24,7 @@ version.
 
 ## Releases
 
-The product of this repository is the brand kit, the npm package `@simbo/brand`
+The product of the brand is the brand kit, the npm package `@simbo/brand`
 ([0021](decisions/0021-purpose-of-the-repository-and-the-brand-kit.md)). It
 holds every ready-made file that the projects of Simbo use or that is uploaded
 elsewhere: the avatar, the artwork, the bot avatars, the graphics, and the
@@ -66,18 +66,18 @@ To be done for the release:
   result with the proposed changes and decides on each one; nothing is changed
   without that decision.
 
-- Set the effective date of the [usage policy](../BRAND-USAGE.md) to the day of
-  the release.
+- Set the effective date of the [usage policy](../BRAND-USAGE.md) and the date
+  of every decision record to the day of the release.
 
-- Create the repository `simbo/brand` with issues turned on, and install the app
-  `simbo` on it. Add the environment `release`, limited to the branch `main` and
-  the tags `v*.*.*`, with the variable `SIMBO_GITHUB_APP_CLIENT_ID` and the
-  secret `SIMBO_GITHUB_APP_PRIVATE_KEY`. Apply the repository settings.
+- Create the repository `simbo/brand-sources` on GitHub, push its one commit
+  with the masters, and archive it.
 
-- Push, then apply the repository settings once more: code scanning can only be
-  set up once the repository has code. The first runs of the release and publish
-  workflows make `1.0.0`; check the release, its brand kit, its checksum, and
-  its build provenance.
+- Merge the workspace into `simbo/packages`. The release of the monorepo tags
+  `@simbo/brand/v1.0.0` and attaches the tarball of the package with its
+  checksums to the GitHub release. The owner publishes this first version to npm
+  by hand and then sets up trusted publishing for `@simbo/brand`, as
+  `NPM_PUBLISHING.md` of the monorepo describes. Check the release, the tarball,
+  its checksum, and the package on npm.
 
 ## Criteria for `1.0.0`
 
@@ -90,31 +90,17 @@ To be done for the release:
 
 To be done once the release is checked:
 
-- Require pull requests for `main`, with the app `simbo` allowed to bypass, and
-  restrict creating tags `v*.*.*` to the app, with the owner allowed to bypass.
-
-- Let Dependabot update the npm dependencies as well, not only the GitHub
-  Actions.
-
-- Update TypeScript to version 7, a major update of the tooling only.
+- Check that the next release reaches npm through trusted publishing.
 
 - Upload the organization avatar, the social previews, and the bot avatars.
 
-- Add the badges for the CI status and the published version to the README.
-
-- Turn on immutable releases.
-
-- Check the titles of pull requests with commitlint in the workflow **Checks**,
-  since they become the commit messages on `main`.
-
-- Keep the repository settings with the action for repository settings in
-  `simbo-actions` once it exists, instead of applying them by hand.
+- Add the badge of the published version to the README.
 
 - Move what stays true into the guides or the README, such as that releases are
   immutable. Then remove this section, the section before `1.0.0`, and the
   criteria for `1.0.0`; phase 10 stays in the table as done.
 
-## Beyond This Repository
+## Beyond the Brand
 
 Work that builds on the brand or serves its projects, but lives elsewhere. Where
 each one lives is not decided yet.

@@ -143,8 +143,7 @@ to every social preview until another platform needs other formats.
   does not adapt.
 
 Until a generator makes them, previews of every position are made on request
-from these rules and kept in this repository, independent ones with their
-pictures.
+from these rules and kept in the brand, independent ones with their pictures.
 
 **Generic graphics are not brand graphics:** They follow Primer, whose colors
 are not colors of the brand ([0005](0005-brand-color-c44.md)), and carry the

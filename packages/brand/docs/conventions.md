@@ -231,7 +231,7 @@ the linked license, and the holder. The full texts follow in `LICENSE.md`:
 
 - **Brand assets:** © Simon Lepel, all rights reserved; references to Simbo
   follow the
-  [usage policy](https://github.com/simbo/brand/blob/main/BRAND-USAGE.md).
+  [usage policy](https://github.com/simbo/packages/blob/main/packages/brand/BRAND-USAGE.md).
 
 The full texts are in [`LICENSE.md`](LICENSE.md).
 ```

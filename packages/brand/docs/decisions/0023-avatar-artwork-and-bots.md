@@ -35,8 +35,7 @@ for hand-built artwork does not apply.
 Bot avatars are account pictures, not signs or mascots of the brand, so the rule
 against mascots ([0003](0003-timeless-and-neutral.md)) does not apply to them.
 They appear as the pictures of their accounts and where others refer to the
-bots. Their files live in `bots/` of this repository and are checked like the
-avatar.
+bots. Their files live in `bots/` of the brand and are checked like the avatar.
 
 **Names:** Handles, repositories, and packages stay lowercase, as in
 [conventions](../conventions.md#naming). Display names may read as names, such

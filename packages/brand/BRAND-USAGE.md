@@ -16,8 +16,8 @@ assets where they refer to their owner.
 "Brand assets" are the ready-made image files of the brand kit, the npm package
 [`@simbo/brand`](https://www.npmjs.com/package/@simbo/brand), without the
 figures of the brand guide and the README showcase. A copy counts wherever it
-comes from, such as the repository, `simbo.de`, or a build from the code of the
-repository. The brand assets are:
+comes from, such as the npm package, the repository `simbo/packages`,
+`simbo.de`, or a build from the code of the brand. The brand assets are:
 
 - the avatar: the drawing of Simon Lepel's head on a C44 ground, in every size
   and crop;
@@ -30,10 +30,10 @@ repository. The brand assets are:
 - the social previews of the projects, the organization avatar, and the files
   for READMEs.
 
-The other image files in the repository are not brand assets, and this policy
-grants no permission for them. They include drafts, sketches, figures, the
-README showcase, the pictures of independent projects, the previous avatar, and
-the sources and raw files of the artwork, the avatar, and the bots. This holds
+The other image files of the brand are not brand assets, and this policy grants
+no permission for them. They include drafts, sketches, figures, the README
+showcase, the pictures of independent projects, the previous avatar, and the
+sources and raw files of the artwork, the avatar, and the bots. This holds
 wherever they are kept. Code and texts are licensed as
 [`LICENSE.md`](LICENSE.md) states.
 
@@ -102,8 +102,8 @@ permission (section 10), the brand assets may not be:
 The permission can be withdrawn for a single use or for all uses at any time,
 without giving reasons. A use must then be removed promptly, where removal is
 possible, at the latest within 30 days after the withdrawal is received. The
-withdrawal is made in text form or as a notice in the repository. Copies already
-printed or distributed may remain.
+withdrawal is made in text form or as a notice in the repository
+`simbo/packages`. Copies already printed or distributed may remain.
 
 ## 6. Other Rights
 
@@ -119,10 +119,11 @@ permission.
 
 ## 7. Changes
 
-This policy may change. Each version is published in the repository
-[`simbo/brand`](https://github.com/simbo/brand) and applies from its effective
-date. A use that met an earlier version may continue unless permission is
-withdrawn under section 5.
+This policy may change. Each version is published with the npm package
+`@simbo/brand` and in its workspace
+[`packages/brand`](https://github.com/simbo/packages/tree/main/packages/brand),
+and applies from its effective date. A use that met an earlier version may
+continue unless permission is withdrawn under section 5.
 
 ## 8. No Warranty
 
@@ -139,4 +140,4 @@ This policy is governed by the law of the Federal Republic of Germany.
 Uses not covered by this policy need written permission from Simon Lepel, in
 text form, such as his reply as `simbo` in an issue of the repository. Questions
 and requests can be raised as an issue in the repository
-[`simbo/brand`](https://github.com/simbo/brand).
+[`simbo/packages`](https://github.com/simbo/packages/issues).

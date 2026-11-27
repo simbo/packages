@@ -27,32 +27,40 @@ table of tasks, and the rules for assistants.
 | [`BRAND-USAGE.md`](BRAND-USAGE.md)   | Usage policy for showing the brand assets                                       |
 | [`LICENSE.md`](LICENSE.md)           | The licenses                                                                    |
 
-## Development
-
-### Requirements
-
-Node.js (see [`.nvmrc`](.nvmrc)) and pnpm (see `packageManager` in
-[`package.json`](package.json)).
-
-### Setup
+## Installation
 
 ```sh
-git clone https://github.com/simbo/brand.git
-cd brand
-pnpm install
+pnpm add @simbo/brand
 ```
+
+## Usage
+
+The package holds files only, no code. Its exports resolve their paths:
+
+```js
+const tokens = import.meta.resolve('@simbo/brand/tokens');
+const symbol = import.meta.resolve('@simbo/brand/artwork/symbol.svg');
+```
+
+The [README of the brand kit](kit/README.md) lists every file. Within a major
+version, the names and paths of the files stay stable.
+
+## Development
+
+The brand is the workspace `packages/brand` of the monorepo
+[`simbo/packages`](https://github.com/simbo/packages), whose README describes
+the setup and the checks of all workspaces.
 
 ### Checks
 
 ```sh
-pnpm run preflight
+pnpm --filter @simbo/brand run check
+pnpm --filter @simbo/brand run test
 ```
 
-`pnpm run preflight` lints (ESLint), checks formatting (Prettier), types
-(TypeScript), and spelling (CSpell), runs the tests (Vitest), and checks that
-the generated files match their sources. Commit messages follow Conventional
-Commits and are checked by commitlint. CodeQL runs on GitHub;
-[`MAINTAINING.md`](MAINTAINING.md#code-scanning) shows how to run it locally.
+`check` lints (ESLint), checks the types (TypeScript), and checks that the
+generated files match their sources; `test` runs the tests (Vitest). The checks
+of the monorepo add formatting (Prettier) and spelling (CSpell).
 
 ### Build and Release
 
@@ -63,29 +71,17 @@ Commits and are checked by commitlint. CodeQL runs on GitHub;
   package `@simbo/brand`: the ready-made files, the brand guide with its
   decisions and figures, and the README showcase.
 
-- **Changesets:** A pull request that changes the brand needs a changeset.
-  Tooling, workflows, and tests alone need none; the check lists their paths in
-  [`checks.yml`](.github/workflows/checks.yml), and every other path counts as
-  the brand.
+- **Changesets:** A change that users of the brand notice needs a changeset for
+  `@simbo/brand`; scripts and tests alone get one for `packages-changelog`.
 
-- **Release:** A green run of the checks on `main` with pending changesets
-  starts the release of the checked commit. It integrates the changesets, and
-  `simbo[bot]` commits the version and the changelog with the tag `v<VERSION>`.
-  The tag publishes the GitHub release with the brand kit, its checksum, and its
-  build provenance; packing points the links of the brand kit's README to that
-  tag. Building and releasing run in separate jobs, so the app's key never meets
-  installed code ([0025](docs/decisions/0025-automation-acts-as-the-bots.md)).
-  Before the commit, the release checks that nothing but these changes is in it.
+- **Release:** The release of the monorepo tags `@simbo/brand/v<VERSION>`,
+  attaches the tarball of the package with its checksums to the GitHub release,
+  and publishes the tarball to npm with its provenance. Packing points the links
+  that leave the package to that tag.
 
-- **Verification:** Check a downloaded brand kit with
-  `sha256sum --check SHA256SUMS` and
-  `gh attestation verify simbo-brand-kit-v<VERSION>.zip --repo simbo/brand`.
-
-- **Failed releases:** [`MAINTAINING.md`](MAINTAINING.md) explains how to
-  recover.
-
-- **Secrets:** Gitleaks scans the commits of every pull request and push, and
-  the whole history every week.
+- **Verification:** Check a downloaded tarball with
+  `sha256sum --check SHA256SUMS`, and the provenance of an installed version
+  with `npm audit signatures`.
 
 ## License
 

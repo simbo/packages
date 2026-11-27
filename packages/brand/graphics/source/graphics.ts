@@ -457,7 +457,7 @@ export function renderLockupOverlay(tone: CornerTone): string {
 }
 
 /**
- * The branded projects whose social previews this repository keeps until a generator makes them.
+ * The branded projects whose social previews the brand keeps until a generator makes them.
  */
 export const BRANDED_PROJECTS: Readonly<Record<string, Project>> = {
   'simbo-github-profile': {
@@ -469,11 +469,6 @@ export const BRANDED_PROJECTS: Readonly<Record<string, Project>> = {
     name: 'Simbo’s Website',
     description: 'My personal website.',
     address: 'simbo.de',
-  },
-  'simbo-brand': {
-    name: 'Simbo’s Brand',
-    description: 'The personal brand of Simon Lepel (Simbo).',
-    address: 'github.com/simbo/brand',
   },
   'simbo-packages': {
     name: 'Simbo’s Packages',
@@ -493,7 +488,7 @@ export const BRANDED_PROJECTS: Readonly<Record<string, Project>> = {
 };
 
 /**
- * The generic projects whose social previews this repository keeps until a generator makes them, in
+ * The generic projects whose social previews the brand keeps until a generator makes them, in
  * the light theme of Primer.
  */
 export const GENERIC_PROJECTS: Readonly<Record<string, Project>> = {
@@ -505,7 +500,7 @@ export const GENERIC_PROJECTS: Readonly<Record<string, Project>> = {
 };
 
 /**
- * The independent projects whose social previews this repository keeps until a generator makes them:
+ * The independent projects whose social previews the brand keeps until a generator makes them:
  * their own pictures in `graphics/source/pictures/`, and the tone of the lockup laid over them.
  */
 export const INDEPENDENT_PROJECTS: Readonly<Record<string, { picture: string; tone: CornerTone }>> = {

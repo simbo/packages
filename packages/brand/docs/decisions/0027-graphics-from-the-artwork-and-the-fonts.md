@@ -51,8 +51,8 @@ development dependency of major version 11, read from its resolved JSON files.
 
 PNG files are rendered from the SVG files with `sharp`. Independent previews are
 the projects' own pictures with the lockup laid over them, saved as JPEG, since
-pictures are too large as PNG. This repository keeps their pictures as the
-sources of their previews.
+pictures are too large as PNG. The brand keeps their pictures as the sources of
+their previews.
 
 **README files:** `graphics/readme/` holds the symbol in C44 and the lockup in
 ink and light under stable names, for the symbol before the title and the lockup
@@ -78,8 +78,8 @@ appears.
 - `opentype.js`: fails on the contextual features of Fira Code, so no ligatures,
   and writes wrong path data with letter spacing.
 
-- A font parser of its own: kerning from the GPOS table is too much work for
-  this repository.
+- A font parser of its own: kerning from the GPOS table is too much work for the
+  brand.
 
 - Setting text in a headless browser: a much heavier dependency, with results
   that depend on its version.

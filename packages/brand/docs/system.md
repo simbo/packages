@@ -46,11 +46,11 @@ Every project takes one of three positions on the brand
 branded. A project is generic unless it is made branded or brings a complete
 brand of its own.
 
-| Position    | Shows                              | Examples                                           |
-| ----------- | ---------------------------------- | -------------------------------------------------- |
-| Branded     | The brand: symbol, icons, C44      | Simbo’s Actions, Simbo’s Packages, this repository |
-| Generic     | No identity of its own; the lockup | Tools and libraries without a face of their own    |
-| Independent | A brand of its own; the lockup     | Magawa, Anno2070Rechner.de                         |
+| Position    | Shows                              | Examples                                        |
+| ----------- | ---------------------------------- | ----------------------------------------------- |
+| Branded     | The brand: symbol, icons, C44      | Simbo’s Actions, Simbo’s Packages               |
+| Generic     | No identity of its own; the lockup | Tools and libraries without a face of their own |
+| Independent | A brand of its own; the lockup     | Magawa, Anno2070Rechner.de                      |
 
 | Element                  | Branded                           | Generic                        | Independent                 |
 | ------------------------ | --------------------------------- | ------------------------------ | --------------------------- |
