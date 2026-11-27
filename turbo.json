@@ -14,27 +14,32 @@
           "allow": ["config"]
         }
       },
+      "assets": {
+        "dependencies": {
+          "allow": ["config", "core"]
+        }
+      },
       "lib": {
         "dependencies": {
-          "allow": ["config", "core", "lib"]
+          "allow": ["config", "core", "assets", "lib"]
         }
       },
       "cli": {
         "dependencies": {
-          "allow": ["config", "core", "lib"]
+          "allow": ["config", "core", "assets", "lib"]
         },
         "dependents": {
-          "deny": ["config", "core", "lib", "cli", "meta"]
+          "deny": ["config", "core", "assets", "lib", "cli", "meta"]
         }
       },
       "meta": {
         "dependents": {
-          "deny": ["config", "core", "lib", "cli", "meta"]
+          "deny": ["config", "core", "assets", "lib", "cli", "meta"]
         }
       },
       "site": {
         "dependents": {
-          "deny": ["config", "core", "lib", "cli", "meta", "site"]
+          "deny": ["config", "core", "assets", "lib", "cli", "meta", "site"]
         }
       }
     }

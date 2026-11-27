@@ -180,8 +180,9 @@ each other, including transitive and development dependencies:
 | -------- | --------------------------------------------------- | --------------------------------- |
 | `config` | shared configurations, like `eslint-config`         | `config`                          |
 | `core`   | utilities without internal dependencies             | `config`                          |
-| `lib`    | libraries and plugins                               | `config`, `core`, `lib`           |
-| `cli`    | command line tools                                  | `config`, `core`, `lib`           |
+| `assets` | brand files and design tokens, like `brand`         | `config`, `core`                  |
+| `lib`    | libraries and plugins                               | `config`, `core`, `assets`, `lib` |
+| `cli`    | command line tools                                  | `config`, `core`, `assets`, `lib` |
 | `meta`   | the private `packages-changelog` package            | nothing depends on it             |
 | `site`   | private sites in `sites/`, like `packages-typedocs` | everything; nothing depends on it |
 
@@ -434,4 +435,6 @@ flowchart LR
 
 ## License
 
-[MIT © Simon Lepel](https://simbo.mit-license.org/2025/)
+Every package states its license in its `package.json`, its README, and its own
+`LICENSE.md`. Everything else in this repository is
+[MIT © Simon Lepel](https://simbo.mit-license.org/2025/).
