@@ -143,6 +143,18 @@ describe('packageManifest', () => {
       license: 'SEE LICENSE IN LICENSE.md',
       repository: workspace.repository,
       exports: { './package.json': './package.json', './tokens': './tokens/a.json', './*': './*' },
+      files: [
+        'avatar',
+        'artwork',
+        'bots',
+        'tokens',
+        'graphics',
+        'docs',
+        'README.md',
+        'LICENSE.md',
+        'BRAND-USAGE.md',
+        'CHANGELOG.md',
+      ],
     });
   });
 });
@@ -245,12 +257,21 @@ describe('pack', () => {
 
   it('writes the manifest of the package, so it is published from dist/', async () => {
     await pack(root);
-    const manifest = await readFile(join(root, 'dist/package.json'), 'utf8');
-    expect(JSON.parse(manifest)).toStrictEqual({
-      name: '@simbo/brand',
-      version: '1.2.3',
-      exports: { './*': './*' },
-    });
+    const { files, ...manifest } = JSON.parse(await readFile(join(root, 'dist/package.json'), 'utf8')) as Record<
+      string,
+      unknown
+    >;
+    expect(manifest).toStrictEqual({ name: '@simbo/brand', version: '1.2.3', exports: { './*': './*' } });
+    expect(files).toBeInstanceOf(Array);
+  });
+
+  it('names every folder and file of the package in the files of its manifest', async () => {
+    await write('CHANGELOG.md', '# simbo-brand');
+    await pack(root);
+    const out = join(root, 'dist');
+    const { files } = JSON.parse(await readFile(join(out, 'package.json'), 'utf8')) as { files: string[] };
+    const entries = (await readdir(out)).filter(entry => entry !== 'package.json');
+    for (const entry of entries) expect(files, entry).toContain(entry);
   });
 
   it('includes the changelog once there is one', async () => {

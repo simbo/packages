@@ -11,9 +11,10 @@ const ROOT = new URL('../', import.meta.url);
 const SKIPPED = /^(?:node_modules|dist|coverage|\.turbo|fonts)\//;
 
 /**
- * Files that are not written by the rules of the writing guide: the fixed text of the MIT license.
+ * Files that are not written by the rules of the writing guide: the fixed text of the MIT license, and the changelog
+ * that Changesets writes from the changesets, which are read by hand before a release.
  */
-const EXEMPT = new Set(['LICENSE.md']);
+const EXEMPT = new Set(['LICENSE.md', 'CHANGELOG.md']);
 
 /**
  * Words to avoid ([writing](../docs/writing.md#words-to-avoid)), except "just", which is fine as "exactly".
@@ -93,7 +94,7 @@ function textOf(path: string): string {
 
 /**
  * Removes what the rules do not apply to: code, link targets, HTML, fixed expressions, the rows of tables of
- * counterexamples, the commit hashes of changelog entries, and quoted text, which keeps its form. Inline code becomes a word, so headings keep their words.
+ * counterexamples, and quoted text, which keeps its form. Inline code becomes a word, so headings keep their words.
  * Code blocks and tables keep their line breaks, so the reported line numbers stay right.
  *
  * @param text - The Markdown.
@@ -103,7 +104,6 @@ function prose(text: string): string {
   let rest = text
     .replaceAll(/^[ \t]*```[\s\S]*?^[ \t]*```/gm, block => block.replaceAll(/[^\n]/g, ''))
     .replaceAll(/^\| (?:Instead of|Avoid) [\s\S]*?(?=^[^|])/gm, table => table.replaceAll(/[^\n]/g, ''))
-    .replaceAll(/^(\s*- )[0-9a-f]{7,40}: /gm, '$1')
     .replaceAll(/`[^`\n]*`/g, 'Code')
     .replaceAll(/\]\([^)]*\)/g, ']');
   // Repeated until no tag is left, so none can form from the rest of another.
@@ -330,9 +330,8 @@ describe('texts', () => {
 
   it('set headings in Title Case', () => {
     expect(
-      collect((line, path) => {
-        // Changesets writes the headings of the changelog: the package name, the versions, and the kinds of changes.
-        const heading = path === 'CHANGELOG.md' ? undefined : /^#{1,6} (.+)$/.exec(line)?.[1];
+      collect(line => {
+        const heading = /^#{1,6} (.+)$/.exec(line)?.[1];
         const errors = heading ? titleCaseErrors(heading) : [];
         return errors.length > 0 ? errors.join(', ') : undefined;
       }),
@@ -389,12 +388,6 @@ describe('longSentences', () => {
     expect(longSentences(`# ${long}\n\n| ${long} |`)).toEqual([]);
     expect(longSentences(`- ${long.slice(0, 50)}\n- ${long.slice(0, 50)}`)).toEqual([]);
     expect(longSentences(`Intro.\n\n${long.slice(0, 100)}\n${long.slice(0, 100)}.`)).toEqual([{ line: 3, words: 40 }]);
-  });
-
-  it('does not count the commit hash of a changelog entry', () => {
-    const thirty = Array.from({ length: 30 }, () => 'word').join(' ');
-    expect(longSentences(prose(`- 5defbf8: ${thirty}.`))).toEqual([]);
-    expect(longSentences(`- 5defbf8: ${thirty}.`)).toEqual([{ line: 1, words: 31 }]);
   });
 });
 

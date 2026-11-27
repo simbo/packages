@@ -61,7 +61,9 @@ export const MANIFEST_FIELDS: readonly string[] = [
 
 /**
  * Derives the manifest of the package from the manifest of the workspace.
- * The package is published from `dist/`, so the exports lose their `./dist/` prefix.
+ * The package is published from `dist/`, so the exports lose their `./dist/` prefix. The files name every folder
+ * and file of the package, so no ignore file of the repository, such as the root `.gitignore` with `/docs`, drops
+ * one of them from the tarball.
  *
  * @param workspace - The manifest of the workspace.
  * @returns The manifest of the package.
@@ -76,6 +78,7 @@ export function packageManifest(workspace: Readonly<Record<string, unknown>>): R
       Object.entries(exports).map(([key, value]) => [key, value.replace(/^\.\/dist\//, './')]),
     );
   }
+  manifest.files = [...PACKAGE_FOLDERS.map(([folder]) => folder), ...PACKAGE_FILES.map(([, target]) => target)];
   return manifest;
 }
 
