@@ -32,6 +32,7 @@ function png(width: number, colorType: number, rows: number[], extra: Buffer[] =
   header.writeUInt32BE(1, 4);
   header.writeUInt8(8, 8);
   header.writeUInt8(colorType, 9);
+  // eslint-disable-next-line n/no-sync -- Builds a fixture for the synchronous codec under test.
   const image = deflateSync(Buffer.from(rows));
   return Buffer.concat([
     PNG_SIGNATURE,

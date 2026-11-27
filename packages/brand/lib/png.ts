@@ -1,5 +1,3 @@
-// Synchronous on purpose: the codec is pure computation on small files, and async zlib would only move it to the
-// thread pool while making every caller async.
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
 /**
@@ -128,6 +126,7 @@ export function readPng(png: Buffer): PngImage {
     depth: header.readUInt8(8),
     colorType: header.readUInt8(9),
     interlace: header.readUInt8(12),
+    // eslint-disable-next-line n/no-sync -- The codec is pure computation on small files; async zlib would make every caller async.
     data: inflateSync(Buffer.concat(chunks.filter(({ type }) => type === 'IDAT').map(({ data }) => data))),
   };
 }
@@ -237,6 +236,7 @@ export function encodePng(
   header.writeUInt8(colorType, 9);
   return writeChunks([
     { type: 'IHDR', data: header },
+    // eslint-disable-next-line n/no-sync -- The codec is pure computation on small files; async zlib would make every caller async.
     { type: 'IDAT', data: deflateSync(rows, { level: 9 }) },
     { type: 'IEND', data: Buffer.alloc(0) },
   ]);
