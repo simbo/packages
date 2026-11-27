@@ -81,7 +81,7 @@ Optional sections are left out when they would be empty; no section says "None".
 
 ### Library
 
-For npm packages.
+For npm packages of code.
 
 1. **Features** (optional)
 2. **Requirements**
@@ -133,8 +133,8 @@ For dotfiles, servers, and other setups made for one person.
 3. **Files** (optional)
 4. **License** (optional)
 
-A repository that fits no type, such as this one, keeps the start, Development,
-and License, and chooses the sections between them.
+A README that fits no type, such as that of the brand, keeps the start,
+Development, and License, and chooses the sections between them.
 
 ### Development
 
@@ -146,6 +146,9 @@ subsections of its own where needed:
 2. **Setup:** clone and install.
 
 3. **Checks:** how to run tests and checks, usually `pnpm run preflight`.
+
+In a monorepo, the Development section of a package leaves Requirements and
+Setup to the README of the monorepo and links to it.
 
 ## Badges
 
