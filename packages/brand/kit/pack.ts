@@ -1,4 +1,4 @@
-// Packs the brand kit into dist/, the content of the npm package: the avatar, artwork, bot, and graphics files, the design tokens, the brand guide with its decisions, figures, and the exploration of the artwork, the license, the usage policy, the changelog, the README, and the manifest; the package is published from dist/. Links fit the package; links that leave it, also those of the design tokens, point to the release tag on GitHub.
+// Packs the brand kit into dist/, the content of the npm package: the avatar, artwork, bot, and graphics files, the design tokens, the brand guide with its decisions, figures, and the exploration of the artwork, the license, the usage policy, the changelog, the README, and the manifest; the package is published from dist/. Links fit the package; relative links that leave it, and the links of the design tokens, point to the release tag on GitHub.
 // Usage: node kit/pack.ts; prints the path of the packed folder.
 
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -19,7 +19,7 @@ export const REPOSITORY = 'https://github.com/simbo/packages';
 export const WORKSPACE = 'packages/brand';
 
 /**
- * Single files of the package, as source in the repository and path in the package.
+ * Single files of the package, as source in the workspace and path in the package.
  */
 export const PACKAGE_FILES: readonly (readonly [string, string])[] = [
   ['kit/README.md', 'README.md'],
@@ -96,10 +96,10 @@ const LINK = /\]\((<[^>\n]+>|[^)\s#<][^)\s]*)\)/g;
  * Fits a link destination to the place of its text in the package.
  *
  * @param destination - The destination of the link, with its hash.
- * @param source - The path of the file in the repository.
+ * @param source - The path of the file in the workspace.
  * @param at - The path of the file in the package.
  * @param tag - The release tag.
- * @param inPackage - Returns the path in the package of a path in the repository, if the package holds it.
+ * @param inPackage - Returns the path in the package of a path in the workspace, if the package holds it.
  * @returns The fitted destination; an external link or a hash alone stays as it is.
  */
 function fitDestination(
@@ -143,10 +143,10 @@ export function pinLinks(text: string, tag: string): string {
  * blocks and code spans stay as they are.
  *
  * @param markdown - The Markdown text.
- * @param source - The path of the file in the repository.
+ * @param source - The path of the file in the workspace.
  * @param at - The path of the file in the package.
  * @param tag - The release tag.
- * @param inPackage - Returns the path in the package of a path in the repository, if the package holds it.
+ * @param inPackage - Returns the path in the package of a path in the workspace, if the package holds it.
  * @returns The rewritten text.
  */
 export function rewriteLinks(
@@ -181,7 +181,7 @@ export function rewriteLinks(
 /**
  * Packs the brand kit, the content of the npm package.
  *
- * @param root - The root of the repository.
+ * @param root - The root of the workspace.
  * @param out - The folder to pack into, emptied first.
  * @returns The path of the packed folder, relative to the root.
  */

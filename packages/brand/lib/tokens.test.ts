@@ -17,7 +17,7 @@ const TEXTS = new Map(
 );
 
 /**
- * Returns a file of the repository, read before.
+ * Returns a file of the workspace, read before.
  *
  * @param path - The path relative to the root.
  * @returns The text.

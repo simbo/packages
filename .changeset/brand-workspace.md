@@ -7,8 +7,9 @@ Add the brand as the workspace `packages/brand`.
 - New layer `assets` for packages of files, which may depend on `config` and
   `core`; `lib` and `cli` may depend on it.
 
-- Formatting, API docs, and coverage take the brand's generated files, missing
-  API, and source folders into account.
+- Prettier skips the brand's SVG files and fonts, the API docs leave out the
+  brand, which has no code API, and coverage includes its `lib/`, `kit/`, and
+  `source/` folders.
 
 - The license section of the README names the licenses of single packages.
 

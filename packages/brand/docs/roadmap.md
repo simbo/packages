@@ -29,7 +29,7 @@ The product of the brand is the brand kit, the npm package `@simbo/brand`
 ([0021](decisions/0021-purpose-of-the-repository-and-the-brand-kit.md)). It
 holds every ready-made file that the projects of Simbo use or that is uploaded
 elsewhere: the avatar, the artwork, the bot avatars, the graphics, and the
-design tokens. It adds the brand guide with its decisions, figures, and the
+design tokens. It adds the brand guide with its decisions and figures, the
 exploration of the artwork, the license, the usage policy, the changelog, and a
 README.
 

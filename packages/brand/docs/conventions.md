@@ -219,9 +219,10 @@ License section, the lockup follows the last section:
 without it, the site shows a range up to the current year. `LICENSE.md` names
 the same year.
 
-A repository with content under more than one license lists one item per kind of
-content, code first and content of others last. Each item has a bold lead-in,
-the linked license, and the holder. The full texts follow in `LICENSE.md`:
+A repository or package with content under more than one license lists one item
+per kind of content, code first and content of others last. Each item has a bold
+lead-in, the linked license, and the holder. The full texts follow in
+`LICENSE.md`:
 
 ```md
 ## License
@@ -273,10 +274,10 @@ is present.
 
 - **Type:** a type of Conventional Commits, such as `feat`, `fix`, or `docs`.
 
-- **Scope:** in a monorepo, the package or workspace folder. In a repository
-  with one package, the area of the change, such as a top-level folder or a page
-  of the documentation. `repo`, `release`, or `deps` for changes that belong to
-  no single area.
+- **Scope:** in a monorepo, the folder of the package or workspace, such as
+  `git-changes`. In a repository with one package, the area of the change, such
+  as a top-level folder or a page of the documentation. `repo`, `release`, or
+  `deps` for changes that belong to no single area.
 
 - **Summary:** imperative, starting in lowercase, names in their own form, no
   period at the end.

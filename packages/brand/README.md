@@ -50,8 +50,8 @@ paths may change in a minor version.
 ## Development
 
 The brand is the workspace `packages/brand` of the monorepo
-[`simbo/packages`](https://github.com/simbo/packages), whose README describes
-the setup and the checks of all workspaces.
+[`simbo/packages`](../../README.md), whose README describes the setup and the
+checks of all workspaces.
 
 ### Checks
 
@@ -81,8 +81,8 @@ of the monorepo add formatting (Prettier) and spelling (CSpell).
 - **Release:** The release of the monorepo tags `@simbo/brand/v<VERSION>`,
   attaches the tarball of the package with its checksums to the GitHub release,
   and publishes the tarball to npm. From the second release on, it reaches npm
-  through trusted publishing, with its provenance. Packing points the links that
-  leave the package to that tag.
+  through trusted publishing, with its provenance. Packing points the relative
+  links that leave the package, and the links of the design tokens, to that tag.
 
 - **Verification:** Check a downloaded tarball with
   `sha256sum --check SHA256SUMS`, and, from the second release on, the

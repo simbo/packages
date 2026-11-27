@@ -53,7 +53,7 @@ describe('rewriteLinks', () => {
     );
   });
 
-  it('resolves links relative to the file in the repository', () => {
+  it('resolves links relative to the file in the workspace', () => {
     expect(
       rewriteLinks('[a](../artwork.md) [b](policy.md)', 'docs/guide.md', 'docs/guide.md', 'v2.3.4', inPackage),
     ).toBe(`[a](${REPOSITORY}/blob/v2.3.4/${WORKSPACE}/artwork.md) [b](policy.md)`);

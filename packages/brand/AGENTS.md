@@ -25,7 +25,8 @@ Change this file only when the owner asks for it; keep it short.
 
 ## Changes and Checks
 
-- Users of the brand notice changes to the files of the brand kit, the guide,
-  the decisions, the usage policy, and the license.
+- Changes to the files of the brand kit, the guide, the decisions, the usage
+  policy, and the license reach users of the brand, so their changeset is for
+  `@simbo/brand`.
 - Run `pnpm run generate` after changing a source, and commit what it builds;
   `pnpm run check` fails while a generated file is out of date.

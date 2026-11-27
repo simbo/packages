@@ -6,8 +6,8 @@ License the brand by kind of content, with a usage policy for references to
 Simbo.
 
 - Code, design tokens, and code examples under the MIT license, texts under CC
-  BY-NC-ND 4.0, the brand assets with all rights reserved, and the fonts under
-  the SIL Open Font License 1.1 of their authors.
+  BY-NC-ND 4.0, and the brand assets with all rights reserved. The fonts stay
+  under the SIL Open Font License 1.1 of their authors.
 
 - A usage policy that allows anyone to show the brand assets unchanged to refer
   to Simon Lepel or his projects, without asking. The permission can be

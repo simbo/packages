@@ -28,9 +28,9 @@ the owner's server. How they are processed and hosted is decided outside the
 brand.
 
 **Paths:** The paths of the ready-made files, as the README of the brand kit
-lists them, are a stable interface. A renamed or removed file is a breaking
-change ([roadmap](../roadmap.md#versioning)). The guide, the decisions, the
-figures, and the exploration come with the kit to be read; their paths may
+lists them, are a stable interface. A renamed or removed ready-made file is a
+breaking change ([roadmap](../roadmap.md#versioning)). The guide, the decisions,
+the figures, and the exploration come with the kit to be read; their paths may
 change in a minor version.
 
 **Usage policy:** The [usage policy](../../BRAND-USAGE.md) applies to the brand
@@ -38,9 +38,9 @@ assets wherever a copy of them comes from. The brand kit carries a copy of it,
 in the version of its release.
 
 **Other files:** What is not in the brand kit, such as the sources of the
-artwork and the graphics, shows how the brand was made. It is there to be read,
-not to be used. The masters of the avatar and the bots, which no build needs,
-are kept in the archived repository `simbo/brand-sources`.
+artwork and of the graphics, shows how the brand was made. It is there to be
+read, not to be used. The masters of the avatar and the bots, which no build
+needs, are kept in the archived repository `simbo/brand-sources`.
 
 **Private:** The brand belongs to the name Simbo and is private. It is not used
 commercially; professional work appears under the name Simon Lepel and may refer

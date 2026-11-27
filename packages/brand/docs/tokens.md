@@ -25,8 +25,8 @@ only; tools that read DTCG turn it into the code a project needs.
 The rules behind the values are in the guides for [color](color.md), the
 [artwork](artwork.md), the [graphics](graphics.md), and the [avatar](avatar.md).
 Each token carries its rule as a `$description`. The link to the rules in the
-`$description` of the file points to the workspace; in the brand kit, to the tag
-of its release.
+`$description` of the file points to the workspace on `main`; in the brand kit,
+to the tag of its release.
 
 C44 stays a brand color in every derived form: never an interface color, never a
 text color.
