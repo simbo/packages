@@ -11,3 +11,6 @@ Add the brand as the workspace `packages/brand`.
   API, and source folders into account.
 
 - The license section of the README names the licenses of single packages.
+
+- The rules for assistants keep the private background of the owner out of the
+  whole repository.
