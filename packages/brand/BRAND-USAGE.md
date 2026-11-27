@@ -15,9 +15,10 @@ assets where they refer to their owner.
 
 "Brand assets" are the ready-made image files of the brand kit, the npm package
 [`@simbo/brand`](https://www.npmjs.com/package/@simbo/brand), without the
-figures of the brand guide and the README showcase. A copy counts wherever it
-comes from, such as the npm package, the repository `simbo/packages`,
-`simbo.de`, or a build from the code of the brand. The brand assets are:
+figures of the brand guide, the exploration of the artwork, and the README
+showcase. A copy counts wherever it comes from, such as the npm package, the
+repository `simbo/packages`, `simbo.de`, or a build from the code of the brand.
+The brand assets are:
 
 - the avatar: the drawing of Simon Lepel's head on a C44 ground, in every size
   and crop;

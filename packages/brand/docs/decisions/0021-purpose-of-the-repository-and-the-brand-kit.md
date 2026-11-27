@@ -20,24 +20,27 @@ uses its code is welcome ([0020](0020-licensing-of-the-brand.md)).
 **Brand kit:** The brand kit is the owner's distribution of the brand. It holds
 every ready-made file that the projects of Simbo use or that is uploaded
 elsewhere, such as avatars, icons, social previews, and the design tokens. It
-also carries the brand guide with its decisions and the figures it shows, so the
-website of the brand can be built from it. It is published as the npm package
+also carries the brand guide with its decisions, the figures it shows, and the
+exploration of the artwork. The website of the brand is built from them and
+tells how the artwork was made. It is published as the npm package
 `@simbo/brand`. It is made for further processing, such as hosting the files on
 the owner's server. How they are processed and hosted is decided outside the
 brand.
 
-**Paths:** The paths of the files in the brand kit are a stable interface. A
-renamed or removed file is a breaking change
-([roadmap](../roadmap.md#versioning)).
+**Paths:** The paths of the ready-made files, as the README of the brand kit
+lists them, are a stable interface. A renamed or removed file is a breaking
+change ([roadmap](../roadmap.md#versioning)). The guide, the decisions, the
+figures, and the exploration come with the kit to be read; their paths may
+change in a minor version.
 
 **Usage policy:** The [usage policy](../../BRAND-USAGE.md) applies to the brand
 assets wherever a copy of them comes from. The brand kit carries a copy of it,
 in the version of its release.
 
-**Other files:** What is not in the brand kit, such as sources, drafts, and the
-exploration, shows how the brand was made. It is there to be read, not to be
-used. The masters of the avatar and the bots, which no build needs, are kept in
-the archived repository `simbo/brand-sources`.
+**Other files:** What is not in the brand kit, such as sources and the drafts of
+the bots, shows how the brand was made. It is there to be read, not to be used.
+The masters of the avatar and the bots, which no build needs, are kept in the
+archived repository `simbo/brand-sources`.
 
 **Private:** The brand belongs to the name Simbo and is private. It is not used
 commercially; professional work appears under the name Simon Lepel and may refer

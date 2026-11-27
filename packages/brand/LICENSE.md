@@ -6,8 +6,9 @@ under its own license; brand assets and other image files, with all rights
 reserved ([0020](docs/decisions/0020-licensing-of-the-brand.md)); and fonts
 under the license of their authors.
 
-The brand kit contains the design tokens, texts, and brand assets, and two kinds
-of other image files: the figures of the brand guide and the README showcase.
+The brand kit contains the design tokens, texts, and brand assets, and three
+kinds of other image files: the figures of the brand guide, the drafts of the
+exploration of the artwork, and the README showcase.
 
 ## Code
 

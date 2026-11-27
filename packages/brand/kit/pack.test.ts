@@ -96,6 +96,7 @@ describe('pack', () => {
       'artwork/colorways/symbol-ink.svg',
       'artwork/exploration/a.svg',
       'artwork/figures/a.svg',
+      'artwork/exploration/a.svg',
       'artwork/source/build.ts',
       'artwork/.DS_Store',
       'bots/simbo-bot.png',
@@ -113,7 +114,7 @@ describe('pack', () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  it('packs the files, the guide, and its figures, without sources, manifest, and exploration', async () => {
+  it('packs the files, the guide, and its figures, without sources and the manifest', async () => {
     expect(await pack(root)).toBe('dist');
     const out = join(root, 'dist');
     const packed = [
@@ -141,7 +142,6 @@ describe('pack', () => {
       'avatar/source',
       'avatar/web/manifest.json',
       'bots/source',
-      'artwork/exploration',
       'artwork/source',
       'artwork/.DS_Store',
       'CHANGELOG.md',

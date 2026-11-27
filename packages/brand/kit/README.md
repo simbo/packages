@@ -13,8 +13,8 @@ the [usage policy](../BRAND-USAGE.md); the design tokens are under the MIT
 license.
 
 The brand guide and the reasoning behind every decision come with it, in
-[`docs/`](../docs/README.md), with the figures the guide shows. The sources are
-in the workspace
+[`docs/`](../docs/README.md), with the figures the guide shows and the
+exploration of the artwork. The sources are in the workspace
 [`packages/brand`](https://github.com/simbo/packages/tree/main/packages/brand)
 of `simbo/packages`.
 
@@ -44,10 +44,15 @@ of `simbo/packages`.
 | `tokens/simbo-brand.tokens.json`                    | Brand color, colors of the artwork, and minimum sizes, in the DTCG format                            |
 | `docs/`                                             | The brand guide and the decision records, as Markdown                                                |
 | `artwork/figures/`                                  | Figures of the brand guide, such as constructions and misuses; not for use                           |
+| `artwork/exploration/`                              | The way to the symbol and the wordmark, in rounds of drafts; not for use                             |
 | `README.md`                                         | What the brand kit holds, and its rules in short                                                     |
 | `BRAND-USAGE.md`                                    | What the files may be used for                                                                       |
 | `LICENSE.md`                                        | The licenses                                                                                         |
 | `CHANGELOG.md`                                      | The changes of every release                                                                         |
+
+The names and paths of the ready-made files stay stable within a major version.
+`docs/`, `artwork/figures/`, and `artwork/exploration/` are there to be read;
+their paths may change in a minor version.
 
 The SVG files directly in `artwork/` follow the color scheme of the viewer and
 are meant for documentation. For production, use the files in
@@ -97,7 +102,7 @@ the positions, the [graphics](../docs/graphics.md), and the
 - **Brand assets:** © Simon Lepel, all rights reserved; references to Simbo
   follow the [usage policy](../BRAND-USAGE.md).
 
-- **Figures and the showcase:** © Simon Lepel, all rights reserved; they are not
-  brand assets.
+- **Figures, exploration, and showcase:** © Simon Lepel, all rights reserved;
+  they are not brand assets.
 
 The full texts are in [`LICENSE.md`](../LICENSE.md).

@@ -15,8 +15,9 @@ The brand follows Semantic Versioning: every breaking change is a new major
 version.
 
 - **Major:** a breaking change: a new symbol, brand color, or wordmark, a
-  renamed or removed file of the brand kit, or a stricter rule that makes
-  existing uses wrong.
+  renamed or removed ready-made file of the brand kit, or a stricter rule that
+  makes existing uses wrong. The paths of the guide, the decisions, the figures,
+  and the exploration in the kit may change in a minor version.
 
 - **Minor:** new elements or graphics.
 
@@ -100,6 +101,38 @@ To be done once the release is checked:
   immutable. Then remove this section, the section before `1.0.0`, and the
   criteria for `1.0.0`; phase 10 stays in the table as done.
 
+## Website
+
+Phase 11 builds the brand guide as the site `sites/brand-guide` in
+`simbo/packages`, at `simbo.de/brand`. It reads the package through
+`workspace:^`, so content and site change together without a release.
+
+- **Effect:** no new principle; the [brand core](brand-core.md) applies, with
+  its neutral voice and the finished form in front.
+
+- **Design:** an editorial theme of its own on the values of Primer (colors,
+  font stacks, spacing), not the default theme of the generator
+  ([0007](decisions/0007-web-styling-follows-primer.md)). No brand typefaces on
+  the web ([0022](decisions/0022-typography-for-brand-graphics.md)). The palette
+  of the site is decided in a decision record when the phase starts, as
+  [color](color.md) defers it.
+
+- **Content:** the guide, the decisions, and the way to the artwork as a design
+  story, with the figures and the exploration embedded, not linked. Links that
+  leave the package point to GitHub; the site turns them back into its own pages
+  and the files of the kit. A manifest of the pages, their titles, and their
+  order in `dist/` saves the site from deriving the structure.
+
+- **Position:** branded, like the brand itself
+  ([0024](decisions/0024-brand-architecture.md)), with the icons of the symbol
+  and the lockup at the end, and the terms of the [glossary](glossary.md).
+
+- **Readers:** for assistants, the plain Markdown next to the pages, such as an
+  `llms.txt`.
+
+- **Versions:** the site is deployed, not versioned; it shows the commit it was
+  built from and the version of `@simbo/brand`.
+
 ## Beyond the Brand
 
 Work that builds on the brand or serves its projects, but lives elsewhere. Where
@@ -115,6 +148,17 @@ each one lives is not decided yet.
 - **Project generators:** READMEs, `LICENSE.md` files, and project configuration
   generated from the conventions, the position, and the license formats of the
   brand, so new projects start aligned.
+
+- **Brand in terminals:** a package for command line tools. It shows the name,
+  the links, the license, and the version of a tool in `about`, `--version`, and
+  the head of `--help`, with the symbol as an extra. The symbol fits two rows
+  only as an image, through the protocols of iTerm2 and Kitty. Text needs at
+  least four rows of half blocks; half-circle glyphs cannot show the cut and the
+  shift. Detection uses environment variables only, without queries to the
+  terminal. It falls back from image to text to a plain line without C44 to
+  nothing. It needs a TTY, shows no images under tmux or screen, only the plain
+  line in CI, and takes an override in `SIMBO_BRAND`. Its decisions, such as
+  where the symbol may appear, are recorded when the work starts.
 
 - **Social preview generator:** a page in the browser, without a backend, that
   reads the repositories of the owner from GitHub with a fine-grained token. It

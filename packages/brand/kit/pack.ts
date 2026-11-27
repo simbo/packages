@@ -1,4 +1,4 @@
-// Packs the brand kit into dist/, the content of the npm package: the avatar, artwork, bot, and graphics files, the design tokens, the brand guide with its decisions and figures, the license, the usage policy, the changelog, and the README. Links fit the package; links that leave it point to the release tag on GitHub.
+// Packs the brand kit into dist/, the content of the npm package: the avatar, artwork, bot, and graphics files, the design tokens, the brand guide with its decisions, figures, and the exploration of the artwork, the license, the usage policy, the changelog, and the README. Links fit the package; links that leave it point to the release tag on GitHub.
 // Usage: node kit/pack.ts; prints the path of the packed folder.
 
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -34,7 +34,7 @@ export const PACKAGE_FILES: readonly (readonly [string, string])[] = [
  */
 export const PACKAGE_FOLDERS: readonly (readonly [string, readonly string[]])[] = [
   ['avatar', ['source', 'web/manifest.json']],
-  ['artwork', ['exploration', 'source']],
+  ['artwork', ['source']],
   ['bots', ['source']],
   ['tokens', []],
   ['graphics', ['source']],
