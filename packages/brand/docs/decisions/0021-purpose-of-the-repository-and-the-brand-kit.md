@@ -62,9 +62,9 @@ to the brand.
 
 The brand kit grows with what the owner needs, not with what others ask for.
 
-The release, its checksum, and its build provenance serve the further
-processing: it can check that a brand kit is unchanged and comes from this
-repository.
+The release and its checksum serve the further processing: it can check that a
+brand kit is unchanged. From the second release on, the provenance on npm also
+ties a version to the tagged commit.
 
 The policy states the owner's will and protects the person. It is not a license
 for commercial use, and no commercial use needs one

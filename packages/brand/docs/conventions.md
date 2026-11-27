@@ -285,13 +285,13 @@ is present.
 
 - **Release commits:** created by the release workflow as the bot of the
   repository, such as `simbo[bot]`. The message is
-  `ci(release): <WORKSPACE>/v<VERSION>`, one entry per released package, such as
-  `ci(release): git-changes/v1.1.0 path-slashes/v1.0.1`, or
-  `ci(release): v<VERSION>` in a repository with one package. `<WORKSPACE>` is
-  the folder of the package.
+  `ci(release): <PACKAGE>/v<VERSION>`, one entry per released package, such as
+  `ci(release): @simbo/git-changes/v1.1.0 @simbo/path-slashes/v1.0.1`, or
+  `ci(release): v<VERSION>` in a repository with one package. `<PACKAGE>` is the
+  full name of the package.
 
 - **Release tags:** the same entries, one tag per released package:
-  `<WORKSPACE>/v<VERSION>`, or `v<VERSION>` in a repository with one package.
+  `<PACKAGE>/v<VERSION>`, or `v<VERSION>` in a repository with one package.
 
 ## Branches
 

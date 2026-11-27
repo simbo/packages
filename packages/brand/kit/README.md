@@ -49,6 +49,7 @@ of `simbo/packages`.
 | `BRAND-USAGE.md`                                    | What the files may be used for                                                                       |
 | `LICENSE.md`                                        | The licenses                                                                                         |
 | `CHANGELOG.md`                                      | The changes of every release                                                                         |
+| `package.json`                                      | The manifest of the npm package                                                                      |
 
 The names and paths of the ready-made files stay stable within a major version.
 `docs/`, `artwork/figures/`, and `artwork/exploration/` are there to be read;

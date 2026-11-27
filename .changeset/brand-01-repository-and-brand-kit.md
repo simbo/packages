@@ -4,8 +4,8 @@
 
 Publish the brand as a versioned, checked brand kit.
 
-- Each release tag adds the brand kit, a ZIP archive of the brand's files, to
-  its GitHub release.
+- Each release adds the npm package of the brand kit, as a tarball with its
+  SHA-256 checksum, to the GitHub release of its tag.
 
 - The brand kit holds every ready-made file of the brand that its projects use
   or that is uploaded elsewhere, and the brand guide with its decisions,
@@ -13,13 +13,16 @@ Publish the brand as a versioned, checked brand kit.
   policy, the changelog, and a README; its release notes come from this
   changelog.
 
-- The brand kit is the npm package `@simbo/brand`.
+- The brand kit is the npm package `@simbo/brand`. Its files are at the root of
+  the package, and its README is the page of the package on npm.
 
-- The paths of the files in the brand kit are a stable interface: a renamed or
-  removed file is a breaking change.
+- The names and paths of the ready-made files that the README of the brand kit
+  lists are a stable interface: renaming or removing one is a breaking change.
+  The paths of the guide, the decisions, the figures, and the exploration may
+  change in a minor version.
 
-- A checksum and a build provenance attestation prove that the brand kit is
-  unchanged and was built from the tagged commit.
+- From the second release on, the package reaches npm through trusted
+  publishing, with a provenance that ties it to the tagged commit.
 
 - Automation commits, tags, and releases as `simbo[bot]`.
 

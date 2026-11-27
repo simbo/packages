@@ -14,7 +14,11 @@
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de/)",
   "license": "SEE LICENSE IN LICENSE.md",
   "homepage": "https://github.com/simbo/packages/tree/main/packages/brand",
-  "repository": "github:simbo/packages",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simbo/packages.git",
+    "directory": "packages/brand"
+  },
   "bugs": "https://github.com/simbo/packages/issues",
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
@@ -28,6 +32,10 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "directory": "dist",
+    "linkDirectory": false
+  },
   "scripts": {
     "build": "node kit/pack.ts",
     "check": "pnpm run check:eslint && pnpm run check:types && pnpm run check:generated",

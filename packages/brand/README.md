@@ -71,19 +71,22 @@ of the monorepo add formatting (Prettier) and spelling (CSpell).
 
 - `pnpm run build` packs the brand kit into `dist/`, the content of the npm
   package `@simbo/brand`: the ready-made files, the brand guide with its
-  decisions and figures, and the README showcase.
+  decisions and figures, and the README showcase. `dist/` gets a manifest of its
+  own and is published as the root of the package, so the README of the brand
+  kit is the one npm shows.
 
 - **Changesets:** A change that users of the brand notice needs a changeset for
   `@simbo/brand`; scripts and tests alone get one for `packages-changelog`.
 
 - **Release:** The release of the monorepo tags `@simbo/brand/v<VERSION>`,
   attaches the tarball of the package with its checksums to the GitHub release,
-  and publishes the tarball to npm with its provenance. Packing points the links
-  that leave the package to that tag.
+  and publishes the tarball to npm. From the second release on, it reaches npm
+  through trusted publishing, with its provenance. Packing points the links that
+  leave the package to that tag.
 
 - **Verification:** Check a downloaded tarball with
-  `sha256sum --check SHA256SUMS`, and the provenance of an installed version
-  with `npm audit signatures`.
+  `sha256sum --check SHA256SUMS`, and, from the second release on, the
+  provenance of an installed version with `npm audit signatures`.
 
 ## License
 

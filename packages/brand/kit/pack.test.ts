@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { runAsScript } from '../lib/script.ts';
 
-import { pack, REPOSITORY, rewriteLinks, WORKSPACE } from './pack.ts';
+import { pack, packageManifest, REPOSITORY, rewriteLinks, WORKSPACE } from './pack.ts';
 
 const AT = `${REPOSITORY}/blob/@simbo/brand/v1.2.3/${WORKSPACE}`;
 
@@ -63,6 +63,68 @@ describe('rewriteLinks', () => {
   it('removes comments', () => {
     expect(rewriteLinks('<!-- a note -->\n\n# Title', 'README.md', 'README.md', 'v1.0.0', inPackage)).toBe('# Title');
   });
+
+  it('keeps external links in angle brackets, also with parentheses', () => {
+    const text = '[Braun](<https://en.wikipedia.org/wiki/Braun_(company)>): clear';
+    expect(rewriteLinks(text, 'docs/references.md', 'docs/references.md', 'v1.0.0', inPackage)).toBe(text);
+  });
+
+  it('rewrites relative links in angle brackets', () => {
+    expect(
+      rewriteLinks('[a](<../LICENSE.md#mit>) [b](<artwork.md>)', 'docs/guide.md', 'docs/guide.md', 'v1.0.0', inPackage),
+    ).toBe(`[a](<../LICENSE.md#mit>) [b](<${REPOSITORY}/blob/v1.0.0/${WORKSPACE}/docs/artwork.md>)`);
+  });
+
+  it('leaves code blocks and code spans as they are', () => {
+    const text = [
+      '[a](artwork.md) `[b](artwork.md)`',
+      '',
+      '- Item:',
+      '',
+      '  ```md',
+      '  The full texts are in [`LICENSE.md`](LICENSE.md). <!-- kept -->',
+      '  ```',
+      '',
+      '~~~',
+      '[c](artwork.md)',
+      '~~~',
+      '',
+      '[d](artwork.md)',
+    ].join('\n');
+    const artwork = `${REPOSITORY}/blob/v1.0.0/${WORKSPACE}/docs/artwork.md`;
+    const lines = text.split('\n');
+    const expected = [`[a](${artwork}) \`[b](artwork.md)\``, ...lines.slice(1, -1), `[d](${artwork})`].join('\n');
+    expect(rewriteLinks(text, 'docs/guide.md', 'docs/guide.md', 'v1.0.0', inPackage)).toBe(expected);
+  });
+
+  it('rewrites a link whose text is a code span', () => {
+    expect(rewriteLinks('See [`LICENSE.md`](../LICENSE.md).', 'docs/guide.md', 'docs/guide.md', 'v1', inPackage)).toBe(
+      'See [`LICENSE.md`](../LICENSE.md).',
+    );
+  });
+});
+
+describe('packageManifest', () => {
+  it('keeps the fields of the package and drops the prefix dist/ from the exports', () => {
+    const workspace = {
+      name: '@simbo/brand',
+      version: '1.2.3',
+      license: 'SEE LICENSE IN LICENSE.md',
+      repository: { type: 'git', url: 'git+https://github.com/simbo/packages.git', directory: WORKSPACE },
+      exports: { './package.json': './package.json', './tokens': './dist/tokens/a.json', './*': './dist/*' },
+      files: ['dist'],
+      publishConfig: { directory: 'dist', linkDirectory: false },
+      scripts: { build: 'node kit/pack.ts' },
+      devDependencies: { sharp: '^0.35.5' },
+    };
+    expect(packageManifest(workspace)).toStrictEqual({
+      name: '@simbo/brand',
+      version: '1.2.3',
+      license: 'SEE LICENSE IN LICENSE.md',
+      repository: workspace.repository,
+      exports: { './package.json': './package.json', './tokens': './tokens/a.json', './*': './*' },
+    });
+  });
 });
 
 describe('pack', () => {
@@ -75,7 +137,15 @@ describe('pack', () => {
 
   beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'brand-pack-'));
-    await write('package.json', JSON.stringify({ name: '@simbo/brand', version: '1.2.3' }));
+    await write(
+      'package.json',
+      JSON.stringify({
+        name: '@simbo/brand',
+        version: '1.2.3',
+        exports: { './*': './dist/*' },
+        scripts: { build: '' },
+      }),
+    );
     await write(
       'kit/README.md',
       `<!-- template -->\n[License](../LICENSE.md) [Guide](${REPOSITORY}/blob/v1.2.3/docs/artwork.md) [Readme](../README.md)\n`,
@@ -121,6 +191,7 @@ describe('pack', () => {
       'README.md',
       'LICENSE.md',
       'BRAND-USAGE.md',
+      'package.json',
       'avatar/simbo-avatar.png',
       'avatar/icons/favicon.ico',
       'avatar/web/README.md',
@@ -147,6 +218,16 @@ describe('pack', () => {
       'CHANGELOG.md',
     ];
     for (const path of left) expect(await exists(join(out, path)), path).toBe(false);
+  });
+
+  it('writes the manifest of the package, so it is published from dist/', async () => {
+    await pack(root);
+    const manifest = await readFile(join(root, 'dist/package.json'), 'utf8');
+    expect(JSON.parse(manifest)).toStrictEqual({
+      name: '@simbo/brand',
+      version: '1.2.3',
+      exports: { './*': './*' },
+    });
   });
 
   it('includes the changelog once there is one', async () => {
@@ -228,6 +309,28 @@ describe('contents of the brand kit', () => {
       ).toBe(true);
     }
     await rm(dist, { recursive: true, force: true });
+  });
+
+  it('packs texts whose relative links resolve in the package and whose other links are whole', async () => {
+    const dist = await mkdtemp(join(tmpdir(), 'brand-kit-'));
+    const out = join(root, await pack(root, dist));
+    const texts = (await readdir(out, { recursive: true, encoding: 'utf8' })).filter(path => path.endsWith('.md'));
+    const broken: string[] = [];
+    for (const text of texts) {
+      // Code blocks and code spans hold examples, not links.
+      const markdown = (await readFile(join(out, text), 'utf8'))
+        .replaceAll(/^[ \t]*```[\s\S]*?^[ \t]*```/gm, '')
+        .replaceAll(/`[^`\n]+`/g, '');
+      for (const [, link = ''] of markdown.matchAll(/\]\((<[^>\n]+>|[^)\s]+)\)/g)) {
+        const destination = link.replace(/^<(.*)>$/, '$1');
+        if (destination.includes('<')) broken.push(`${text}: ${destination}`);
+        if (/^[a-z]+:|^#/i.test(destination)) continue;
+        const path = join(dirname(join(out, text)), destination.replace(/#.*$/, ''));
+        if (!(await exists(path))) broken.push(`${text}: ${destination}`);
+      }
+    }
+    await rm(dist, { recursive: true, force: true });
+    expect(broken).toStrictEqual([]);
   });
 });
 
