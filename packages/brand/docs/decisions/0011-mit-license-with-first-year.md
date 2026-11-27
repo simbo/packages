@@ -31,8 +31,8 @@ latest release would change with every release.
 The year in a project never needs maintenance. Existing license links without
 the `@` are corrected in the integration phase.
 
-The brand repository itself combines MIT with other licenses
-([0020](0020-licensing-of-the-brand.md)).
+The brand itself, the workspace `packages/brand`, combines MIT with other
+licenses ([0020](0020-licensing-of-the-brand.md)).
 
 The README links depend on the external service `mit-license.org`. The binding
 text is the `LICENSE.md` of each project; if the service fails or changes its

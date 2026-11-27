@@ -271,10 +271,9 @@ is present.
 - **Type:** a type of Conventional Commits, such as `feat`, `fix`, or `docs`.
 
 - **Scope:** in a monorepo, the package or workspace folder. In a repository
-  with one package, the area of the change. That is a top-level folder
-  (`artwork`, `bots`), a page of the brand guide (`system`), or `guide` for the
-  brand guide as a whole. `repo`, `release`, or `deps` for changes that belong
-  to no single area.
+  with one package, the area of the change, such as a top-level folder or a page
+  of the documentation. `repo`, `release`, or `deps` for changes that belong to
+  no single area.
 
 - **Summary:** imperative, starting in lowercase, names in their own form, no
   period at the end.

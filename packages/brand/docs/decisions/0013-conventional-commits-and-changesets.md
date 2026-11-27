@@ -31,8 +31,9 @@ There are no issue or pull request templates.
 
 ## Consequences
 
-A pull request needs a changeset when users notice its change; a check decides
-by its paths and counts every path not listed as tooling. Changes to tooling,
-CI, or tests alone make no release. In monorepos, a meta package keeps the
-changelog of the repository itself. Repositories without Changesets are aligned
-in the integration phase.
+In a repository with one package, a pull request needs a changeset when users
+notice its change. A check decides by its paths and counts every path not listed
+as tooling; changes to tooling, CI, or tests alone make no release. In
+monorepos, every change gets a changeset, and a meta package keeps the changelog
+of the repository itself. Repositories without Changesets are aligned in the
+integration phase.

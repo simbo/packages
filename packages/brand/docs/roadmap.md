@@ -70,9 +70,6 @@ To be done for the release:
 - Set the effective date of the [usage policy](../BRAND-USAGE.md) and the date
   of every decision record to the day of the release.
 
-- Create the repository `simbo/brand-sources` on GitHub, push its one commit
-  with the masters, and archive it.
-
 - Merge the workspace into `simbo/packages`. The release of the monorepo tags
   `@simbo/brand/v1.0.0` and attaches the tarball of the package with its
   checksums to the GitHub release. The owner publishes this first version to npm

@@ -7,9 +7,9 @@
 
 The brand's values were written in several places: in the guides, in the build
 of the artwork, and in the checks of the avatar exports. Packages built from the
-release, such as a future one in the packages repository, need the same values
-in a form they can process. The roadmap planned design tokens in the W3C DTCG
-format with generated CSS and SCSS.
+release, such as a future one next to the brand in `simbo/packages`, need the
+same values in a form they can process. The roadmap planned design tokens in the
+W3C DTCG format with generated CSS and SCSS.
 
 Websites follow Primer ([0007](0007-web-styling-follows-primer.md)) and keep
 their own palette ([0006](0006-website-palette-is-separate.md)). The typefaces

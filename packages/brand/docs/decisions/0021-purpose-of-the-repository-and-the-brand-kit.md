@@ -37,10 +37,10 @@ change in a minor version.
 assets wherever a copy of them comes from. The brand kit carries a copy of it,
 in the version of its release.
 
-**Other files:** What is not in the brand kit, such as sources and the drafts of
-the bots, shows how the brand was made. It is there to be read, not to be used.
-The masters of the avatar and the bots, which no build needs, are kept in the
-archived repository `simbo/brand-sources`.
+**Other files:** What is not in the brand kit, such as the sources of the
+artwork and the graphics, shows how the brand was made. It is there to be read,
+not to be used. The masters of the avatar and the bots, which no build needs,
+are kept in the archived repository `simbo/brand-sources`.
 
 **Private:** The brand belongs to the name Simbo and is private. It is not used
 commercially; professional work appears under the name Simon Lepel and may refer
