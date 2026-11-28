@@ -168,10 +168,9 @@ async function checkTsconfigs(directory, target) {
     if (text === undefined) continue;
     const presets = (await getTsconfigPresets(path, text)).filter(preset => preset !== 'base');
     const allowed = TSCONFIG_PRESETS[target];
-    if (presets.length !== 1 || !allowed.includes(presets[0])) {
-      const expected = allowed.map(preset => `@simbo/tsconfig/${preset}`).join(' or ');
-      problems.push(`${file} must extend ${expected}${describeFound(presets, '@simbo/tsconfig/')}`);
-    }
+    if (presets.length === 1 && allowed.includes(presets[0])) continue;
+    const expected = allowed.map(preset => `@simbo/tsconfig/${preset}`).join(' or ');
+    problems.push(`${file} must extend ${expected}${describeFound(presets, '@simbo/tsconfig/')}`);
   }
   return problems;
 }
