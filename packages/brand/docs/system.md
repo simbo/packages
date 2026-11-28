@@ -215,6 +215,9 @@ the [usage policy](../BRAND-USAGE.md) allows.
 
 - Told apart by their figure, not by color or badges
 
+- The head alone, so the bot stays legible as a small app icon with a margin
+  around it
+
 - No features of Simon Lepel, such as clothes or glasses
 
 - Built and checked like the avatar ([build](../bots/source/README.md),
