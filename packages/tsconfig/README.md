@@ -30,6 +30,9 @@ npm i -D typescript @types/node @simbo/tsconfig
 - `@simbo/tsconfig/universal` Configuration for code that runs in Node.js and in
   browsers (see [tsconfig.universal.json](./configs/tsconfig.universal.json))
 
+- `@simbo/tsconfig/vue` Configuration for Vue applications, based on the browser
+  configuration (see [tsconfig.vue.json](./configs/tsconfig.vue.json))
+
 The Node.js configuration explicitly includes `@types/node`. Install it
 alongside TypeScript when using `@simbo/tsconfig/node`. If your project needs
 additional global types, list them together with `node` in
@@ -50,6 +53,27 @@ and no Node.js APIs. The configuration does not target web workers.
 A few globals exist only in web workers, such as `self`, `postMessage` and
 `importScripts`. The universal configuration of `@simbo/eslint-config` reports
 them. It does not need `@types/node`; `compilerOptions.types` is empty.
+
+## Vue Configuration
+
+The Vue configuration extends the browser configuration with the options that
+Vue single-file components and a bundler need: `jsx` `preserve` with
+`jsxImportSource` `vue`, `verbatimModuleSyntax` for `<script setup>`, and
+`noEmit` with `allowImportingTsExtensions` and `resolveJsonModule`. It replaces
+`@vue/tsconfig`; do not extend both.
+
+Type-check with `vue-tsc`. Add the types of your bundler yourself, for example
+for Vite:
+
+```json
+{
+  "extends": "@simbo/tsconfig/vue",
+  "include": ["src/**/*.ts", "src/**/*.vue"],
+  "compilerOptions": {
+    "types": ["vite/client"]
+  }
+}
+```
 
 ## Example
 
