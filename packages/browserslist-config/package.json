@@ -1,0 +1,58 @@
+{
+  "name": "@simbo/browserslist-config",
+  "description": "Simbo's shared Browserslist configuration.",
+  "version": "0.0.0",
+  "keywords": [
+    "browserslist",
+    "browserslist-config",
+    "browsers",
+    "baseline",
+    "config",
+    "configuration",
+    "shared",
+    "preset"
+  ],
+  "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de)",
+  "license": "MIT",
+  "homepage": "https://github.com/simbo/packages/tree/main/packages/browserslist-config",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simbo/packages.git",
+    "directory": "packages/browserslist-config"
+  },
+  "bugs": "https://github.com/simbo/packages/issues",
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./browserslist-config.json"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "README.md",
+    "browserslist-config.json"
+  ],
+  "scripts": {
+    "check": "pnpm run check:types",
+    "check:pack": "node ../../scripts/check-pack.js",
+    "check:types": "tsc --noEmit",
+    "clean": "pnpm run clean:coverage && pnpm run clean:turbo && pnpm run clean:node_modules",
+    "clean:node_modules": "rm -rf node_modules",
+    "clean:turbo": "rm -rf .turbo",
+    "clean:coverage": "rm -rf coverage",
+    "test": "vitest run --coverage",
+    "test:ui": "pnpm run test:watch --ui",
+    "test:watch": "vitest dev --coverage"
+  },
+  "devDependencies": {
+    "@simbo/tsconfig": "workspace:*",
+    "@types/node": "^24.19.2",
+    "@vitest/coverage-v8": "^5.1.1",
+    "@vitest/ui": "^5.1.1",
+    "browserslist": "^4.29.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
+  }
+}

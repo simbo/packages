@@ -5,7 +5,7 @@ import {
   type WorkspaceMetadata,
 } from './packages/monorepo-packages-list-cli/dist/index.js';
 
-const PACKAGES_EXCLUDED_FROM_DOCS = new Set(['packages-changelog', '@simbo/tsconfig']);
+const PACKAGES_EXCLUDED_FROM_DOCS = new Set(['packages-changelog', '@simbo/browserslist-config', '@simbo/tsconfig']);
 
 export default defineConfig([
   {
