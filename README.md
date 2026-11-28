@@ -136,15 +136,18 @@ pnpm run [--filter=<PNPM_SELECTOR>] check:pack
 
 # workspace boundaries
 pnpm run check:boundaries
+
+# workspace targets (after building @simbo/monorepo-utils)
+pnpm run check:targets
 ```
 
 `preflight` runs in two Turbo runs after the install. The first
 (`preflight:checks`) builds all packages and runs the ESLint, type, and archive
 checks of the packages and the ESLint and type checks of the root. The second
-(`preflight:repository`) runs the tests, TypeDoc, and the format, spelling, and
-boundaries checks in parallel. Last, it updates the packages list. Both runs
-show only the logs of failed tasks and continue after a failure, so one run
-reports all failures.
+(`preflight:repository`) runs the tests, TypeDoc, and the format, spelling,
+boundaries, and target checks in parallel. Last, it updates the packages list.
+Both runs show only the logs of failed tasks and continue after a failure, so
+one run reports all failures.
 
 The archive check (`scripts/check-pack.js`) packs a package with `pnpm pack`, as
 the release does, and fails if the packed manifest has workspace ranges or if a
@@ -155,8 +158,8 @@ Turbo caches the ESLint, type, and archive checks. A package's checks rerun when
 its files, the builds of its workspace dependencies, its locked dependencies, or
 a global input (`.npmrc`, `.nvmrc`, `pnpm-workspace.yaml`, the root
 dependencies) change; the root checks rerun when the root files change. Tests,
-TypeDoc, and the format, spelling, and boundaries checks always run. To skip the
-cache, add `--force` to a `turbo run` command.
+TypeDoc, and the format, spelling, boundaries, and target checks always run. To
+skip the cache, add `--force` to a `turbo run` command.
 
 The Checks workflow builds all packages and runs both Turbo runs. In pull
 requests that change only files in workspaces and `.changeset/`, it runs the
@@ -181,6 +184,23 @@ each other, including transitive and development dependencies:
 No package may depend on `cli` or `meta` packages. Every workspace implicitly
 depends on the repository root, so the root must only add `config` packages as
 development dependencies.
+
+The target check (`scripts/check-targets.js`) makes sure that every public
+workspace is configured for the environment it runs in. The target follows from
+its `package.json`:
+
+| Declares                       | Target      | Presets and configurations             |
+| ------------------------------ | ----------- | -------------------------------------- |
+| `engines.node`                 | `node`      | `node`, Vitest environment `node`      |
+| `browserslist`                 | `browser`   | `browser`                              |
+| `engines.node`, `browserslist` | `universal` | `universal`, Vitest environment `node` |
+
+The `tsconfig.json` and `tsconfig.build.json` of a workspace must extend the
+`@simbo/tsconfig` preset of its target, and its `eslint.config.ts` must use only
+the configurations of `@simbo/eslint-config` for its target. A `browserslist`
+must start with `extends @simbo/browserslist-config`, optionally with a
+sub-path, and must be declared in `package.json`, not in `.browserslistrc`.
+Files that a workspace does not have are not checked.
 
 The root uses `monorepo-packages-list-cli` from its build output
 (`packages-list.config.ts`, `packages-list` script) without declaring it, so the
