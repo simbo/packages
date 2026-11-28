@@ -15,9 +15,9 @@ The brand follows Semantic Versioning: every breaking change is a new major
 version.
 
 - **Major:** a breaking change: a new symbol, brand color, or wordmark, a
-  renamed or removed ready-made file of the brand kit, or a stricter rule that
-  makes existing uses wrong. The paths of the guide, the decisions, the figures,
-  and the exploration in the kit may change in a minor version.
+  renamed or removed ready-made file or export, or a stricter rule that makes
+  existing uses wrong. The paths of the guide, the decisions, the figures, and
+  the exploration in the kit may change in a minor version.
 
 - **Minor:** new elements or graphics.
 

@@ -28,10 +28,11 @@ the owner's server. How they are processed and hosted is decided outside the
 brand.
 
 **Paths:** The paths of the ready-made files, as the README of the brand kit
-lists them, are a stable interface. A renamed or removed ready-made file is a
-breaking change ([roadmap](../roadmap.md#versioning)). The guide, the decisions,
-the figures, and the exploration come with the kit to be read; their paths may
-change in a minor version.
+lists them, and the export `@simbo/brand/tokens` are a stable interface. A
+renamed or removed ready-made file is a breaking change
+([roadmap](../roadmap.md#versioning)). The guide, the decisions, the figures,
+and the exploration come with the kit to be read; their paths may change in a
+minor version.
 
 **Usage policy:** The [usage policy](../../BRAND-USAGE.md) applies to the brand
 assets wherever a copy of them comes from. The brand kit carries a copy of it,

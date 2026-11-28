@@ -137,7 +137,12 @@ export function pinLinks(text: string, tag: string): string {
 }
 
 /**
- * Removes comments and fits the links of a text to its place in the package.
+ * A link destination or image source in an HTML attribute, such as `src="path"` or `href="path"`.
+ */
+const HTML_LINK = /\b(href|src)="([^"\s]+)"/g;
+
+/**
+ * Removes comments and fits the links of a text to its place in the package, also those in HTML attributes.
  * Relative links resolve from the file in the repository, so they also work on GitHub. A link to a file in the
  * package becomes relative to the file in the package; any other relative link points to the release tag. Code
  * blocks and code spans stay as they are.
@@ -165,9 +170,11 @@ export function rewriteLinks(
       previous = text;
       text = text.replaceAll(/<!--[\s\S]*?-->\n*/g, '');
     } while (text !== previous);
-    return text.replaceAll(LINK, (_match, link: string) =>
-      link.startsWith('<') ? `](<${fit(link.slice(1, -1))}>)` : `](${fit(link)})`,
-    );
+    return text
+      .replaceAll(LINK, (_match, link: string) =>
+        link.startsWith('<') ? `](<${fit(link.slice(1, -1))}>)` : `](${fit(link)})`,
+      )
+      .replaceAll(HTML_LINK, (_match, attribute: string, link: string) => `${attribute}="${fit(link)}"`);
   };
   let rewritten = '';
   let end = 0;

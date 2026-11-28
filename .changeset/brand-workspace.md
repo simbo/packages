@@ -11,7 +11,8 @@ Add the brand as the workspace `packages/brand`.
   brand, which has no code API, and coverage includes its `lib/`, `kit/`, and
   `source/` folders.
 
-- The license section of the README names the licenses of single packages.
+- The license section of the README names the licenses of single packages; the
+  changelog package points to the license of the repository.
 
 - The rules for assistants keep the private background of the owner out of the
   whole repository.

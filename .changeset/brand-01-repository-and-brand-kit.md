@@ -20,9 +20,9 @@ Publish the brand as a versioned, checked brand kit.
   point to the tag of its release.
 
 - The names and paths of the ready-made files that the README of the brand kit
-  lists are a stable interface: renaming or removing one is a breaking change.
-  The paths of the guide, the decisions, the figures, and the exploration may
-  change in a minor version.
+  lists, and the export `@simbo/brand/tokens`, are a stable interface: renaming
+  or removing one is a breaking change. The paths of the guide, the decisions,
+  the figures, and the exploration may change in a minor version.
 
 - From the second release on, the package reaches npm through trusted
   publishing, with a provenance that ties it to the tagged commit.

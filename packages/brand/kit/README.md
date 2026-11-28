@@ -1,10 +1,10 @@
 <!--
   Packed as README.md at the root of the brand kit.
-  Links are relative to this file in the repository. Packing keeps those to files in the brand kit relative and points
-  the others to the release tag.
+  Links and image sources are relative to this file in the repository. Packing keeps those to files in the brand kit
+  relative and points the others to the release tag.
 -->
 
-# Simbo’s Brand Kit
+# <img alt="" src="../graphics/readme/title-symbol.svg" height="24"> Simbo’s Brand Kit
 
 The artwork, the avatar, the bot avatars, the graphics, and the design tokens of
 Simbo, the brand of Simon Lepel, as ready-made files. It holds every file that
@@ -16,6 +16,20 @@ The brand guide and the reasoning behind every decision come with it, in
 [`docs/`](../docs/README.md), with the figures the guide shows and the
 exploration of the artwork. The sources are in the workspace
 [`packages/brand`](../) of `simbo/packages`.
+
+## Usage
+
+```sh
+pnpm add @simbo/brand
+```
+
+Every file resolves as `@simbo/brand/<PATH>`; the design tokens also as
+`@simbo/brand/tokens`:
+
+```js
+const tokens = import.meta.resolve('@simbo/brand/tokens');
+const symbol = import.meta.resolve('@simbo/brand/artwork/symbol.svg');
+```
 
 ## Contents
 
@@ -106,3 +120,7 @@ the positions, the [graphics](../docs/graphics.md), and the
   they are not brand assets.
 
 The full texts are in [`LICENSE.md`](../LICENSE.md).
+
+---
+
+<a href="https://simbo.de"><img alt="simbo" src="../graphics/readme/lockup.svg" height="24"></a>

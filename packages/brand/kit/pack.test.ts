@@ -29,6 +29,7 @@ describe('rewriteLinks', () => {
   const packed: Record<string, string> = {
     'LICENSE.md': 'LICENSE.md',
     artwork: 'artwork',
+    'artwork/symbol.svg': 'artwork/symbol.svg',
     'docs/policy.md': 'docs/policy.md',
     'kit/README.md': 'README.md',
   };
@@ -73,6 +74,15 @@ describe('rewriteLinks', () => {
   it('keeps external links in angle brackets, also with parentheses', () => {
     const text = '[Braun](<https://en.wikipedia.org/wiki/Braun_(company)>): clear';
     expect(rewriteLinks(text, 'docs/references.md', 'docs/references.md', 'v1.0.0', inPackage)).toBe(text);
+  });
+
+  it('fits the sources and links of HTML elements', () => {
+    const text =
+      '<a href="https://simbo.de"><img alt="" src="../artwork/symbol.svg"></a> <img src="../avatar/source/a.png">';
+    expect(rewriteLinks(text, 'kit/README.md', 'README.md', 'v1.0.0', inPackage)).toBe(
+      `<a href="https://simbo.de"><img alt="" src="artwork/symbol.svg"></a> ` +
+        `<img src="${REPOSITORY}/blob/v1.0.0/${WORKSPACE}/avatar/source/a.png">`,
+    );
   });
 
   it('rewrites relative links in angle brackets', () => {
@@ -306,8 +316,30 @@ describe('pack', () => {
   });
 });
 
+/**
+ * The manifest of the workspace, for the release tag of the real package.
+ */
+const MANIFEST = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as Record<
+  string,
+  string
+>;
+
 describe('contents of the brand kit', () => {
   const root = fileURLToPath(new URL('..', import.meta.url));
+  const atTag = ['blob', 'tree'].map(
+    kind => `${REPOSITORY}/${kind}/${MANIFEST.name}/v${MANIFEST.version}/${WORKSPACE}`,
+  );
+
+  /**
+   * Returns the path in the workspace that a link to the release tag points to.
+   *
+   * @param destination - The destination of the link.
+   * @returns The path relative to the workspace, or undefined for any other link.
+   */
+  const inWorkspace = (destination: string): string | undefined => {
+    const prefix = atTag.find(start => destination === start || destination.startsWith(`${start}/`));
+    return prefix === undefined ? undefined : destination.slice(prefix.length + 1).replace(/#.*$/, '');
+  };
 
   /**
    * Tells whether a row of the contents table covers a path: the file itself, a folder ending in `/`, or a pattern
@@ -362,7 +394,7 @@ describe('contents of the brand kit', () => {
     await rm(dist, { recursive: true, force: true });
   });
 
-  it('packs texts whose relative links resolve in the package and whose other links are whole', async () => {
+  it('packs texts whose relative links resolve in the package or the workspace and whose other links are whole', async () => {
     const dist = await mkdtemp(join(tmpdir(), 'brand-kit-'));
     const out = join(root, await pack(root, dist));
     const texts = (await readdir(out, { recursive: true, encoding: 'utf8' })).filter(path => path.endsWith('.md'));
@@ -372,9 +404,15 @@ describe('contents of the brand kit', () => {
       const markdown = (await readFile(join(out, text), 'utf8'))
         .replaceAll(/^[ \t]*```[\s\S]*?^[ \t]*```/gm, '')
         .replaceAll(/`[^`\n]+`/g, '');
-      for (const [, link = ''] of markdown.matchAll(/\]\((<[^>\n]+>|[^)\s]+)\)/g)) {
-        const destination = link.replace(/^<(.*)>$/, '$1');
+      // A Markdown link or an HTML source or link; the group that did not match joins as empty.
+      for (const match of markdown.matchAll(/\]\((<[^>\n]+>|[^)\s]+)\)|\b(?:href|src)="([^"\s]+)"/g)) {
+        const destination = match
+          .slice(1)
+          .join('')
+          .replace(/^<(.*)>$/, '$1');
         if (destination.includes('<')) broken.push(`${text}: ${destination}`);
+        const source = inWorkspace(destination);
+        if (source !== undefined && !(await exists(join(root, source)))) broken.push(`${text}: ${destination}`);
         if (/^[a-z]+:|^#/i.test(destination)) continue;
         const path = join(dirname(join(out, text)), destination.replace(/#.*$/, ''));
         if (!(await exists(path))) broken.push(`${text}: ${destination}`);

@@ -43,9 +43,10 @@ const symbol = import.meta.resolve('@simbo/brand/artwork/symbol.svg');
 ```
 
 The [README of the brand kit](kit/README.md) lists every file. Within a major
-version, the names and paths of the ready-made files stay stable. The guide, the
-decisions, the figures, and the exploration come with them to be read; their
-paths may change in a minor version.
+version, the names and paths of the ready-made files and the export
+`@simbo/brand/tokens` stay stable. The guide, the decisions, the figures, and
+the exploration come with them to be read; their paths may change in a minor
+version.
 
 ## Development
 

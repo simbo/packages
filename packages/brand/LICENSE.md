@@ -6,9 +6,9 @@ under its own license; brand assets and other image files, with all rights
 reserved ([0020](docs/decisions/0020-licensing-of-the-brand.md)); and fonts
 under the license of their authors.
 
-The brand kit contains the design tokens, texts, and brand assets, and three
-kinds of other image files: the figures of the brand guide, the drafts of the
-exploration of the artwork, and the README showcase.
+The brand kit contains the design tokens, texts, brand assets, and its manifest,
+and three kinds of other image files: the figures of the brand guide, the drafts
+of the exploration of the artwork, and the README showcase.
 
 ## Code
 
@@ -24,8 +24,9 @@ The code is licensed under the MIT license:
 
 - the code examples and templates in the Markdown files
 
-- the configuration of the workspace and the build manifests
-  `avatar/web/manifest.json` and `artwork/source/bitmaps/sources.json`
+- the configuration of the workspace, the manifest of the brand kit, and the
+  build manifests `avatar/web/manifest.json` and
+  `artwork/source/bitmaps/sources.json`
 
 The MIT license applies only to these files. The words "associated documentation
 files" in its text do not extend it to the texts or the brand assets.

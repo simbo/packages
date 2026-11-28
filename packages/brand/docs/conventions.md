@@ -167,9 +167,10 @@ downloads, stars, or any badge that only decorates.
 The README at the root of a repository carries the symbol and the lockup small,
 by the position of the project ([system](system.md#brand-architecture)), so the
 name stays the main thing. In a monorepo, so does the README at the root of each
-package. READMEs of other folders and of the brand kit carry neither the symbol
-nor the lockup, except the profile READMEs, which close with the lockup
-([profile READMEs](#readme)).
+package. READMEs of other folders carry neither the symbol nor the lockup,
+except the profile READMEs, which close with the lockup
+([profile READMEs](#readme)). The README of the brand kit, the page of its
+package on npm, carries the symbol in its title and closes with the lockup.
 
 **Symbol before the title:** the title symbol. It is the symbol in C44 with a
 gap of 0.14 of its height built in on the right, as wide as the cut in the disc.
