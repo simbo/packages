@@ -93,6 +93,10 @@
     "check:eslint": {
       "dependsOn": ["^build"]
     },
+    "check:generated": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
     "check:pack": {
       "dependsOn": ["build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/check-pack.js", "$TURBO_ROOT$/scripts/release-package.js"]

@@ -11,6 +11,9 @@ Add the brand as the workspace `packages/brand`.
   brand, which has no code API, and coverage includes its `lib/`, `kit/`, and
   `source/` folders.
 
+- The package checks, in CI too, also run the check of generated files for
+  packages that have one, such as the brand.
+
 - The license section of the README names the licenses of single packages; the
   changelog package points to the license of the repository.
 

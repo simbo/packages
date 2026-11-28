@@ -21,7 +21,7 @@
   },
   "bugs": "https://github.com/simbo/packages/issues",
   "engines": {
-    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+    "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
   "exports": {
@@ -41,6 +41,7 @@
     "check": "pnpm run check:eslint && pnpm run check:types && pnpm run check:generated",
     "check:eslint": "eslint --config ./eslint.config.ts --max-warnings 0",
     "check:generated": "state() { git status --porcelain -- artwork avatar bots graphics && git diff --binary -- artwork avatar bots graphics; }; before=$(state | shasum) && pnpm run generate && test \"$before\" = \"$(state | shasum)\"",
+    "check:pack": "node ../../scripts/check-pack.js",
     "check:types": "tsc --noEmit",
     "clean": "pnpm run clean:dist && pnpm run clean:coverage && pnpm run clean:turbo && pnpm run clean:node_modules",
     "clean:dist": "rm -rf dist",

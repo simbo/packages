@@ -131,6 +131,9 @@ pnpm run check:spelling
 # types
 pnpm run [--filter=<PNPM_SELECTOR>] check:types
 
+# generated files of packages that have them
+pnpm run [--filter=<PNPM_SELECTOR>] check:generated
+
 # package archives (after the build)
 pnpm run [--filter=<PNPM_SELECTOR>] check:pack
 
@@ -143,11 +146,12 @@ pnpm run check:targets
 
 `preflight` runs in two Turbo runs after the install. The first
 (`preflight:checks`) builds all packages and runs the ESLint, type, and archive
-checks of the packages and the ESLint and type checks of the root; the build of
-the site `packages-typedocs` runs TypeDoc. The second (`preflight:repository`)
-runs the tests and the format, spelling, boundaries, and target checks in
-parallel. Last, it updates the packages list. Both runs show only the logs of
-failed tasks and continue after a failure, so one run reports all failures.
+checks of the packages, the check of generated files in packages that have one,
+and the ESLint and type checks of the root; the build of the site
+`packages-typedocs` runs TypeDoc. The second (`preflight:repository`) runs the
+tests and the format, spelling, boundaries, and target checks in parallel. Last,
+it updates the packages list. Both runs show only the logs of failed tasks and
+continue after a failure, so one run reports all failures.
 
 The archive check (`scripts/check-pack.js`) packs a package with `pnpm pack`, as
 the release does, and fails if the packed manifest has workspace ranges or if a
@@ -157,9 +161,9 @@ an exported JavaScript file, is missing from the archive.
 Turbo caches the ESLint, type, and archive checks. A package's checks rerun when
 its files, the builds of its workspace dependencies, its locked dependencies, or
 a global input (`.npmrc`, `.nvmrc`, `pnpm-workspace.yaml`, the root
-dependencies) change; the root checks rerun when the root files change. Tests
-and the format, spelling, boundaries, and target checks always run. To skip the
-cache, add `--force` to a `turbo run` command.
+dependencies) change; the root checks rerun when the root files change. Tests,
+the check of generated files, and the format, spelling, boundaries, and target
+checks always run. To skip the cache, add `--force` to a `turbo run` command.
 
 The Checks workflow builds all packages and runs both Turbo runs. In pull
 requests that change only files in workspaces and `.changeset/`, it runs the
