@@ -27,10 +27,29 @@ npm i -D typescript @types/node @simbo/tsconfig
 - `@simbo/tsconfig/browser` Browser specific configuration (see
   [tsconfig.browser.json](./configs/tsconfig.browser.json))
 
+- `@simbo/tsconfig/universal` Configuration for code that runs in Node.js and in
+  browsers (see [tsconfig.universal.json](./configs/tsconfig.universal.json))
+
 The Node.js configuration explicitly includes `@types/node`. Install it
 alongside TypeScript when using `@simbo/tsconfig/node`. If your project needs
 additional global types, list them together with `node` in
 `compilerOptions.types`.
+
+## Universal Configuration
+
+The universal configuration is for packages that run in Node.js and in browsers
+alike. It provides only the APIs that both share, so the compiler rejects
+Node.js APIs such as `process` or `Buffer` as well as DOM APIs such as
+`document` or `window`.
+
+TypeScript has no lib for this shared set of APIs. The configuration uses the
+`WebWorker` lib, which comes closest: it contains web platform APIs such as
+`URL`, `fetch`, `TextEncoder`, `AbortController`, timers and streams, but no DOM
+and no Node.js APIs. The configuration does not target web workers.
+
+A few globals exist only in web workers, such as `self`, `postMessage` and
+`importScripts`. The universal configuration of `@simbo/eslint-config` reports
+them. It does not need `@types/node`; `compilerOptions.types` is empty.
 
 ## Example
 
