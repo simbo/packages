@@ -5,7 +5,7 @@
  * `node scripts/check-targets.js` derives the target of each public workspace
  * from its `package.json`: `engines.node` alone is `node`, `browserslist` alone
  * is `browser`, both are `universal`. It then checks that the TypeScript
- * configurations extend `@simbo/tsconfig/<target>`, that `eslint.config.ts`
+ * configurations extend `@simbo/tsconfig/<target>` (or `vue` for `browser`), that `eslint.config.ts`
  * uses only the `<target>` configurations of `@simbo/eslint-config`, that
  * `vitest.config.ts` runs `node` and `universal` workspaces in the `node`
  * environment, and that `browserslist` starts with
@@ -29,6 +29,13 @@ import { isRecord, parseManifest } from './release-package.js';
  */
 
 const TSCONFIG_FILES = ['tsconfig.json', 'tsconfig.build.json'];
+
+/**
+ * The `@simbo/tsconfig` presets that each target may extend.
+ *
+ * @type {Record<Target, string[]>}
+ */
+const TSCONFIG_PRESETS = { node: ['node'], browser: ['browser', 'vue'], universal: ['universal'] };
 const TSCONFIG_PRESET = /^@simbo\/tsconfig\/(?<preset>[\w-]+)$/;
 const ESLINT_CONFIG_USAGE = /\b\w*[Cc]onfigs\.(?<target>node|browser|universal)\b/g;
 const VITEST_ENVIRONMENT = /\benvironment:\s*['"](?<environment>[\w-]+)['"]/;
@@ -160,8 +167,10 @@ async function checkTsconfigs(directory, target) {
     const text = await readOptional(path);
     if (text === undefined) continue;
     const presets = (await getTsconfigPresets(path, text)).filter(preset => preset !== 'base');
-    if (presets.length !== 1 || presets[0] !== target) {
-      problems.push(`${file} must extend @simbo/tsconfig/${target}${describeFound(presets, '@simbo/tsconfig/')}`);
+    const allowed = TSCONFIG_PRESETS[target];
+    if (presets.length !== 1 || !allowed.includes(presets[0])) {
+      const expected = allowed.map(preset => `@simbo/tsconfig/${preset}`).join(' or ');
+      problems.push(`${file} must extend ${expected}${describeFound(presets, '@simbo/tsconfig/')}`);
     }
   }
   return problems;

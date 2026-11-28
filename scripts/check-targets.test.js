@@ -75,6 +75,25 @@ describe('checkWorkspaceTarget()', () => {
     await expect(checkWorkspaceTarget(directory)).resolves.toEqual([]);
   });
 
+  test('accepts a browser workspace with the Vue configuration', async () => {
+    const directory = await fixture({
+      'package.json': { browserslist },
+      ...configurations('browser'),
+      'tsconfig.json': { extends: '@simbo/tsconfig/vue' },
+    });
+    await expect(checkWorkspaceTarget(directory)).resolves.toEqual([]);
+  });
+
+  test('reports the Vue configuration in a universal workspace', async () => {
+    const directory = await fixture({
+      'package.json': { engines, browserslist },
+      'tsconfig.json': { extends: '@simbo/tsconfig/vue' },
+    });
+    await expect(checkWorkspaceTarget(directory)).resolves.toEqual([
+      'tsconfig.json must extend @simbo/tsconfig/universal (found @simbo/tsconfig/vue)',
+    ]);
+  });
+
   test('accepts a browser workspace with any Vitest environment', async () => {
     const directory = await fixture({ 'package.json': { browserslist }, ...configurations('browser', 'happy-dom') });
     await expect(checkWorkspaceTarget(directory)).resolves.toEqual([]);
