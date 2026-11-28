@@ -319,13 +319,13 @@ describe('pack', () => {
 /**
  * The manifest of the workspace, for the release tag of the real package.
  */
-const MANIFEST = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as Record<
+const MANIFEST = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8')) as Record<
   string,
   string
 >;
 
 describe('contents of the brand kit', () => {
-  const root = fileURLToPath(new URL('..', import.meta.url));
+  const root = fileURLToPath(new URL('../..', import.meta.url));
   const atTag = ['blob', 'tree'].map(
     kind => `${REPOSITORY}/${kind}/${MANIFEST.name}/v${MANIFEST.version}/${WORKSPACE}`,
   );

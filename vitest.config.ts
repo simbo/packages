@@ -14,13 +14,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'html', 'lcov'],
-      include: [
-        ...workspaces.map(pattern => `${pattern}/src/**/*.ts`),
-        // The brand has no src/; its code is in lib/, kit/, and the source/ folders.
-        'packages/brand/{lib,kit}/**/*.ts',
-        'packages/brand/*/source/**/*.ts',
-        'scripts/*.js',
-      ],
+      include: [...workspaces.map(pattern => `${pattern}/src/**/*.ts`), 'scripts/*.js'],
       exclude: workspaces.flatMap(pattern => [
         `${pattern}/src/**/*.{type,types,interface,interfaces,enum}.ts`,
         `${pattern}/src/**/index.ts`,

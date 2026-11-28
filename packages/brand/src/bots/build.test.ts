@@ -2,8 +2,8 @@ import { readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import process from 'node:process';
 
-import { exportFileName } from '../../lib/exports.ts';
-import { runAsScript } from '../../lib/script.ts';
+import { exportFileName } from '../lib/exports.ts';
+import { runAsScript } from '../lib/script.ts';
 
 import { BOT_EXPORTS, BOTS, BOTS_DIRECTORY, buildBots, MAX_LOGO_BYTES } from './build.ts';
 
@@ -57,8 +57,8 @@ describe('build.ts as a script', () => {
 
   beforeEach(() => {
     problems = [];
-    vi.doMock('../../lib/exports.ts', async importOriginal => ({
-      ...(await importOriginal<typeof import('../../lib/exports.ts')>()),
+    vi.doMock('../lib/exports.ts', async importOriginal => ({
+      ...(await importOriginal<typeof import('../lib/exports.ts')>()),
       cleanAndCheckExports: () => ({
         problems,
         files: new Map(
@@ -72,7 +72,7 @@ describe('build.ts as a script', () => {
   });
 
   afterEach(() => {
-    vi.doUnmock('../../lib/exports.ts');
+    vi.doUnmock('../lib/exports.ts');
     vi.resetModules();
     vi.restoreAllMocks();
     writeFiles.mockReset();

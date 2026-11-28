@@ -1,15 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "@simbo/tsconfig/node",
-  "include": [
-    "*.ts",
-    "lib/**/*.ts",
-    "graphics/source/**/*.ts",
-    "avatar/source/**/*.ts",
-    "bots/source/**/*.ts",
-    "artwork/source/**/*.ts",
-    "kit/**/*.ts"
-  ],
+  "include": ["*.ts", "src/**/*.ts"],
   "compilerOptions": {
     "rootDir": ".",
     "noEmit": true,

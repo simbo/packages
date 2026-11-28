@@ -35,7 +35,7 @@ center the block vertically, generic previews start it at the top
 
 **Organization avatar:** the square app icon at 1024px.
 
-**Build:** `graphics/source/` generates every file from the artwork, the tokens,
+**Build:** `src/graphics/` generates every file from the artwork, the tokens,
 and the fonts. Text is shaped by HarfBuzz through `harfbuzzjs`, a development
 dependency, with the default features of each font, such as kerning and the
 ligatures of Fira Code. It becomes outlines; the files contain filled paths

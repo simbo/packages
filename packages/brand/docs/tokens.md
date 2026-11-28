@@ -44,10 +44,10 @@ The file uses a small subset of DTCG:
 
 - No aliases and no extensions
 
-[`lib/tokens.ts`](../lib/tokens.ts) reads the file and rejects anything outside
-this subset. The builds of the artwork and the graphics and the checks of the
-avatar and bot exports take their colors from it. The tests check that the
-guides and the README of the brand kit state the same values.
+[`src/lib/tokens.ts`](../src/lib/tokens.ts) reads the file and rejects anything
+outside this subset. The builds of the artwork and the graphics and the checks
+of the avatar and bot exports take their colors from it. The tests check that
+the guides and the README of the brand kit state the same values.
 
 ## Not Included
 

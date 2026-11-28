@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 
-import { buildArtworks, COLORS, LOCKUP_SCALE, LOCKUP_SPACE, type Artwork } from '../../artwork/source/artwork.ts';
-import { WORDMARK_SOURCE } from '../../artwork/source/build.ts';
-import { formatPath, parsePath, transformPath } from '../../artwork/source/path.ts';
-import { SYMBOL_EXTENTS } from '../../artwork/source/symbol.ts';
-import { wordmarkCommands } from '../../artwork/source/wordmark.ts';
+import { buildArtworks, COLORS, LOCKUP_SCALE, LOCKUP_SPACE, type Artwork } from '../artwork/artwork.ts';
+import { WORDMARK_SOURCE } from '../artwork/build.ts';
+import { formatPath, parsePath, transformPath } from '../artwork/path.ts';
+import { SYMBOL_EXTENTS } from '../artwork/symbol.ts';
+import { wordmarkCommands } from '../artwork/wordmark.ts';
 
 import { primerColors, type Theme } from './primer.ts';
 import { renderShowcase } from './showcase.ts';

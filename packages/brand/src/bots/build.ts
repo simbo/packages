@@ -1,16 +1,16 @@
 // Cleans the PNG exports of the bots, checks them, and builds the bot files from them.
-// Usage: node bots/source/build.ts
+// Usage: node src/bots/build.ts
 
 import { join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-import { cleanAndCheckExports, exportFileName, readerOf, writeFiles, type ExportRules } from '../../lib/exports.ts';
+import { cleanAndCheckExports, exportFileName, readerOf, writeFiles, type ExportRules } from '../lib/exports.ts';
 
 /**
  * The folder of the bots.
  */
-export const BOTS_DIRECTORY = fileURLToPath(new URL('..', import.meta.url));
+export const BOTS_DIRECTORY = fileURLToPath(new URL('../../bots/', import.meta.url));
 
 /**
  * The folder of the PNG exports from Pixelmator.

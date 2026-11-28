@@ -22,8 +22,8 @@ table of tasks, and the rules for assistants.
 | [`graphics/`](graphics/)             | Social previews, README files, the organization avatar, and their sources       |
 | [`tokens/`](tokens/)                 | The design tokens in the DTCG format                                            |
 | [`fonts/`](fonts/)                   | Source Sans 3 and Fira Code in the weights of the brand                         |
-| [`lib/`](lib/)                       | Shared code of the build scripts                                                |
-| [`kit/`](kit/README.md)              | The scripts that pack the brand kit, and its README                             |
+| [`src/`](src/)                       | The code: the builds, their shared code, and the packing of the brand kit       |
+| [`kit/`](kit/README.md)              | The README of the brand kit                                                     |
 | [`BRAND-USAGE.md`](BRAND-USAGE.md)   | Usage policy for showing the brand assets                                       |
 | [`LICENSE.md`](LICENSE.md)           | The licenses                                                                    |
 

@@ -2,10 +2,10 @@ import { readFile } from 'node:fs/promises';
 
 import sharp from 'sharp';
 
-import { COLORS } from '../../artwork/source/artwork.ts';
-import { WORDMARK_SOURCE } from '../../artwork/source/build.ts';
-import { round } from '../../artwork/source/geometry.ts';
-import { wordmarkCommands } from '../../artwork/source/wordmark.ts';
+import { COLORS } from '../artwork/artwork.ts';
+import { WORDMARK_SOURCE } from '../artwork/build.ts';
+import { round } from '../artwork/geometry.ts';
+import { wordmarkCommands } from '../artwork/wordmark.ts';
 
 import { primerColors } from './primer.ts';
 import { LETTERS, renderShowcase, ROUND_FORMS } from './showcase.ts';

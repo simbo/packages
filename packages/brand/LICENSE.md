@@ -14,10 +14,7 @@ of the exploration of the artwork, and the README showcase.
 
 The code is licensed under the MIT license:
 
-- the TypeScript and HTML files in `artwork/source/` and the TypeScript files in
-  `graphics/source/`, `avatar/source/`, and `bots/source/`
-
-- the shared code in `lib/` and the scripts of the brand kit in `kit/`
+- the TypeScript and HTML files in `src/`
 
 - the design tokens in `tokens/`
   ([0026](docs/decisions/0026-design-tokens-as-values.md))

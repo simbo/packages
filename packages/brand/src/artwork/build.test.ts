@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { runAsScript } from '../../lib/script.ts';
+import { runAsScript } from '../lib/script.ts';
 
 describe('build.ts as a script', () => {
   const write = vi.fn();

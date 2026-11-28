@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 import * as hb from 'harfbuzzjs';
 
-import { formatPath, type Command } from '../../artwork/source/path.ts';
+import { formatPath, type Command } from '../artwork/path.ts';
 
 /**
  * The weights of Source Sans 3 in the repository.

@@ -4,8 +4,8 @@ import { join, relative } from 'node:path';
 
 import sharp from 'sharp';
 
-import { COLORS, LOCKUP_SCALE, LOCKUP_SPACE } from '../../artwork/source/artwork.ts';
-import { SYMBOL_EXTENTS } from '../../artwork/source/symbol.ts';
+import { COLORS, LOCKUP_SCALE, LOCKUP_SPACE } from '../artwork/artwork.ts';
+import { SYMBOL_EXTENTS } from '../artwork/symbol.ts';
 
 import {
   AVATAR_SIZE,

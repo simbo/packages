@@ -65,4 +65,4 @@ A change of a value is a change of the token file, and the tests fail until the
 guides follow.
 
 Only the subset of the DTCG format in use is accepted; aliases, other color
-spaces, or units first need an extension of the reader in `lib/tokens.ts`.
+spaces, or units first need an extension of the reader in `src/lib/tokens.ts`.

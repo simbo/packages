@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-import { writeFiles } from '../../lib/exports.ts';
+import { writeFiles } from '../lib/exports.ts';
 
 import { renderArtworkFiles } from './artwork.ts';
 import { wordmarkCommands } from './wordmark.ts';
@@ -13,7 +13,7 @@ import { wordmarkCommands } from './wordmark.ts';
 /**
  * The folder of the artwork.
  */
-export const ARTWORK_DIRECTORY = fileURLToPath(new URL('..', import.meta.url));
+export const ARTWORK_DIRECTORY = fileURLToPath(new URL('../../artwork/', import.meta.url));
 
 /**
  * The wordmark with stroke 20, the source of the outlined wordmark.

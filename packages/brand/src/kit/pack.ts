@@ -1,5 +1,5 @@
 // Packs the brand kit into dist/, the content of the npm package: the avatar, artwork, bot, and graphics files, the design tokens, the brand guide with its decisions, figures, and the exploration of the artwork, the license, the usage policy, the changelog, the README, and the manifest; the package is published from dist/. Links fit the package; relative links that leave it, and the links of the design tokens, point to the release tag on GitHub.
-// Usage: node kit/pack.ts; prints the path of the packed folder.
+// Usage: node src/kit/pack.ts; prints the path of the packed folder.
 
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, posix, relative, sep } from 'node:path';
@@ -246,6 +246,6 @@ export async function pack(root: string, out = join(root, 'dist')): Promise<stri
 }
 
 if (process.argv[1] === import.meta.filename) {
-  const root = fileURLToPath(new URL('..', import.meta.url));
+  const root = fileURLToPath(new URL('../..', import.meta.url));
   process.stdout.write(`${await pack(root)}\n`);
 }

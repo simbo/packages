@@ -1,6 +1,6 @@
 import process from 'node:process';
 
-import { runAsScript } from '../../lib/script.ts';
+import { runAsScript } from '../lib/script.ts';
 
 describe('build.ts as a script', () => {
   const writeFiles = vi.fn();
@@ -8,8 +8,8 @@ describe('build.ts as a script', () => {
 
   beforeEach(() => {
     files = { 'lockup.svg': '<svg/>' };
-    vi.doMock('../../lib/exports.ts', async importOriginal => ({
-      ...(await importOriginal<typeof import('../../lib/exports.ts')>()),
+    vi.doMock('../lib/exports.ts', async importOriginal => ({
+      ...(await importOriginal<typeof import('../lib/exports.ts')>()),
       writeFiles,
     }));
     // The graphics come from a stub; rasterizing the real ones takes seconds.
@@ -20,7 +20,7 @@ describe('build.ts as a script', () => {
   });
 
   afterEach(() => {
-    vi.doUnmock('../../lib/exports.ts');
+    vi.doUnmock('../lib/exports.ts');
     vi.doUnmock('./graphics.ts');
     vi.resetModules();
     vi.restoreAllMocks();

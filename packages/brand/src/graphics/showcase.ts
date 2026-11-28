@@ -1,19 +1,10 @@
 import { readFile } from 'node:fs/promises';
 
-import { buildArtworks, COLORS, LOCKUP_SCALE, LOCKUP_SPACE } from '../../artwork/source/artwork.ts';
-import { WORDMARK_SOURCE } from '../../artwork/source/build.ts';
-import { formatList, PHI, rad, round, type Point } from '../../artwork/source/geometry.ts';
-import {
-  CUT,
-  GAP,
-  HALF_OFFSET,
-  halfPoints,
-  NORMAL,
-  RADIUS,
-  STROKE,
-  SYMBOL_EXTENTS,
-} from '../../artwork/source/symbol.ts';
-import { I_DOT, LOWER, O_RADIUS, UPPER, wordmarkCommands } from '../../artwork/source/wordmark.ts';
+import { buildArtworks, COLORS, LOCKUP_SCALE, LOCKUP_SPACE } from '../artwork/artwork.ts';
+import { WORDMARK_SOURCE } from '../artwork/build.ts';
+import { formatList, PHI, rad, round, type Point } from '../artwork/geometry.ts';
+import { CUT, GAP, HALF_OFFSET, halfPoints, NORMAL, RADIUS, STROKE, SYMBOL_EXTENTS } from '../artwork/symbol.ts';
+import { I_DOT, LOWER, O_RADIUS, UPPER, wordmarkCommands } from '../artwork/wordmark.ts';
 
 import { primerColors } from './primer.ts';
 import { setCode } from './text.ts';

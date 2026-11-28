@@ -12,7 +12,7 @@ const FILES = [
 ];
 const TEXTS = new Map(
   await Promise.all(
-    FILES.map(async path => [path, await readFile(new URL(`../${path}`, import.meta.url), 'utf8')] as const),
+    FILES.map(async path => [path, await readFile(new URL(`../../${path}`, import.meta.url), 'utf8')] as const),
   ),
 );
 

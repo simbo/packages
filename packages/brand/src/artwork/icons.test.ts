@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-import { runAsScript } from '../../lib/script.ts';
+import { runAsScript } from '../lib/script.ts';
 
 import { buildIcons, readBitmaps } from './icons.ts';
 
@@ -13,7 +13,7 @@ describe('buildIcons', () => {
     const same = await Promise.all(
       Object.entries(buildIcons(read)).map(
         async ([path, content]) =>
-          [path, content.equals(await readFile(new URL(`../${path}`, import.meta.url)))] as const,
+          [path, content.equals(await readFile(new URL(`../../artwork/${path}`, import.meta.url)))] as const,
       ),
     );
     for (const [path, equal] of same) expect(equal, path).toBe(true);
@@ -28,15 +28,14 @@ describe('buildIcons', () => {
 
 describe('bitmaps', () => {
   it('were rendered from the current favicon, app icons, and symbol', async () => {
-    const sources = JSON.parse(await readFile(new URL('bitmaps/sources.json', import.meta.url), 'utf8')) as Record<
-      string,
-      string
-    >;
+    const sources = JSON.parse(
+      await readFile(new URL('../../artwork/source/bitmaps/sources.json', import.meta.url), 'utf8'),
+    ) as Record<string, string>;
     expect(new Set(Object.keys(sources))).toEqual(
       new Set(['icons/app-icon-square.svg', 'icons/app-icon.svg', 'icons/favicon.svg', 'colorways/symbol-c44.svg']),
     );
     for (const [path, hash] of Object.entries(sources)) {
-      const svg = await readFile(new URL(`../${path}`, import.meta.url));
+      const svg = await readFile(new URL(`../../artwork/${path}`, import.meta.url));
       expect(createHash('sha256').update(svg).digest('hex'), `${path}: render the bitmaps again`).toBe(hash);
     }
   });
@@ -71,7 +70,7 @@ describe('icons.ts as a script', () => {
         'colorways/symbol-c44-512.png',
         'icons/app-icon-1024.png',
         'colorways/symbol-c44-1024.png',
-      ].map(path => fileURLToPath(new URL(`../${path}`, import.meta.url))),
+      ].map(path => fileURLToPath(new URL(`../../artwork/${path}`, import.meta.url))),
     );
   });
 });

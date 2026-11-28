@@ -18,7 +18,8 @@ Copy the exports that the build needs from `05_png-exports` in
 pnpm run generate:avatar
 ```
 
-[`build.ts`](build.ts) checks the exports and builds the files from them:
+[`build.ts`](../../src/avatar/build.ts) checks the exports and builds the files
+from them:
 
 | File                                    | From the export                |
 | --------------------------------------- | ------------------------------ |

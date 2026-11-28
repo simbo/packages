@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 /**
  * The design tokens, the single source of the brand's values.
  */
-export const TOKENS_FILE = new URL('../tokens/simbo-brand.tokens.json', import.meta.url);
+export const TOKENS_FILE = new URL('../../tokens/simbo-brand.tokens.json', import.meta.url);
 
 /**
  * A color token: sRGB components from 0 to 1 and the hex value in uppercase.

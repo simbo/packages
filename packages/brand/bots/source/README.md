@@ -19,9 +19,10 @@ Copy the exports from `03_png-exports` in `simbo/brand-sources` to
 pnpm run generate:bots
 ```
 
-[`build.ts`](build.ts) removes all metadata from the exports, checks them like
-the exports of the [avatar](../../avatar/source/README.md#checks), and builds
-the files of each bot from them:
+[`build.ts`](../../src/bots/build.ts) removes all metadata from the exports,
+checks them like the exports of the
+[avatar](../../avatar/source/README.md#checks), and builds the files of each bot
+from them:
 
 | File                    | From the export        |
 | ----------------------- | ---------------------- |

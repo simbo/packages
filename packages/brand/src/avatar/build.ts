@@ -1,5 +1,5 @@
 // Cleans the PNG exports of the avatar, checks them, and builds the avatar files, icons, and web versions from them.
-// Usage: node avatar/source/build.ts
+// Usage: node src/avatar/build.ts
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -17,15 +17,15 @@ import {
   writeFiles,
   type ExportRules,
   type ExportShape,
-} from '../../lib/exports.ts';
-import { packIco, readPng, RGBA, toRgb } from '../../lib/png.ts';
+} from '../lib/exports.ts';
+import { packIco, readPng, RGBA, toRgb } from '../lib/png.ts';
 
 import { encodeWeb, sourceHash, staleTargets, WEB_SIZES, webTargets, writeManifest, type WebManifest } from './web.ts';
 
 /**
  * The folder of the avatar.
  */
-export const AVATAR_DIRECTORY = fileURLToPath(new URL('..', import.meta.url));
+export const AVATAR_DIRECTORY = fileURLToPath(new URL('../../avatar/', import.meta.url));
 
 /**
  * The folder of the PNG exports from Pixelmator.

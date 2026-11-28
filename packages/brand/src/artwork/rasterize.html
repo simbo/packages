@@ -3,20 +3,20 @@
 <title>Rasterize the Icons</title>
 <p>
   Renders the favicon bitmaps, the Apple touch icon, and the PNG versions of the app icon and the symbol. Serve the
-  <code>artwork/</code> folder over HTTP, open this page, and save every image below into
+  folder of the workspace over HTTP, open this page in <code>src/artwork/</code>, and save every image below into
   <code>artwork/source/bitmaps/</code> under its name, together with <code>sources.json</code>, the SHA-256 of the SVG
   files they were rendered from.
 </p>
 <div id="out"></div>
 <script type="module">
   const jobs = [
-    ['../icons/favicon.svg', 32, 'favicon-32.png'],
-    ['../icons/favicon.svg', 48, 'favicon-48.png'],
-    ['../icons/app-icon-square.svg', 180, 'apple-touch-icon.png'],
-    ['../icons/app-icon.svg', 512, 'app-icon-512.png'],
-    ['../icons/app-icon.svg', 1024, 'app-icon-1024.png'],
-    ['../colorways/symbol-c44.svg', 512, 'symbol-c44-512.png'],
-    ['../colorways/symbol-c44.svg', 1024, 'symbol-c44-1024.png'],
+    ['../../artwork/icons/favicon.svg', 32, 'favicon-32.png'],
+    ['../../artwork/icons/favicon.svg', 48, 'favicon-48.png'],
+    ['../../artwork/icons/app-icon-square.svg', 180, 'apple-touch-icon.png'],
+    ['../../artwork/icons/app-icon.svg', 512, 'app-icon-512.png'],
+    ['../../artwork/icons/app-icon.svg', 1024, 'app-icon-1024.png'],
+    ['../../artwork/colorways/symbol-c44.svg', 512, 'symbol-c44-512.png'],
+    ['../../artwork/colorways/symbol-c44.svg', 1024, 'symbol-c44-1024.png'],
   ];
   for (const [src, px, name] of jobs) {
     const img = new Image();
@@ -39,7 +39,7 @@
   for (const src of [...new Set(jobs.map(([src]) => src))]) {
     const bytes = await (await fetch(src)).arrayBuffer();
     const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    sources[src.slice('../'.length)] = Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('');
+    sources[src.slice('../../artwork/'.length)] = Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('');
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([`${JSON.stringify(sources, null, 2)}\n`], { type: 'application/json' }));

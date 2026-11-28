@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 
-import { encodePng, RGBA } from '../../lib/png.ts';
+import { encodePng, RGBA } from '../lib/png.ts';
 
 import { exportName } from './build.ts';
 import {

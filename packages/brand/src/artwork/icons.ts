@@ -1,12 +1,12 @@
 // Packs the favicon bitmaps into favicon.ico, writes the Apple touch icon as RGB, and copies the PNG versions of the app icon and the symbol without metadata. The bitmaps come from rasterize.html, rendered by a browser into artwork/source/bitmaps/.
-// Usage: node artwork/source/icons.ts
+// Usage: node src/artwork/icons.ts
 
 import { readdir, readFile } from 'node:fs/promises';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-import { readerOf, writeFiles } from '../../lib/exports.ts';
-import { packIco, readPng, stripMetadata, toRgb } from '../../lib/png.ts';
+import { readerOf, writeFiles } from '../lib/exports.ts';
+import { packIco, readPng, stripMetadata, toRgb } from '../lib/png.ts';
 
 /**
  * The sizes of the favicon bitmaps.
@@ -59,12 +59,12 @@ export function buildIcons(read: (name: string) => Buffer): Record<string, Buffe
  * @returns Reads a bitmap by its file name.
  */
 export async function readBitmaps(): Promise<(name: string) => Buffer> {
-  const bitmaps = new URL('bitmaps/', import.meta.url);
+  const bitmaps = new URL('../../artwork/source/bitmaps/', import.meta.url);
   const names = (await readdir(bitmaps)).filter(name => name.endsWith('.png'));
   const files = await Promise.all(names.map(async name => [name, await readFile(new URL(name, bitmaps))] as const));
   return readerOf(new Map(files));
 }
 
 if (process.argv[1] === import.meta.filename) {
-  await writeFiles(fileURLToPath(new URL('..', import.meta.url)), buildIcons(await readBitmaps()));
+  await writeFiles(fileURLToPath(new URL('../../artwork/', import.meta.url)), buildIcons(await readBitmaps()));
 }

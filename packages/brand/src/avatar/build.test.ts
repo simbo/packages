@@ -2,8 +2,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import process from 'node:process';
 
-import { encodePng, pngChunk, readChunks, readPng, RGB, RGBA, writeChunks } from '../../lib/png.ts';
-import { runAsScript } from '../../lib/script.ts';
+import { encodePng, pngChunk, readChunks, readPng, RGB, RGBA, writeChunks } from '../lib/png.ts';
+import { runAsScript } from '../lib/script.ts';
 
 import { AVATAR_DIRECTORY, buildAvatar, checkExport, exportName, OUTPUTS, parseExportName } from './build.ts';
 import { webTargets } from './web.ts';
@@ -166,8 +166,8 @@ describe('build.ts as a script', () => {
       const fs = await importOriginal<typeof import('node:fs/promises')>();
       return { ...fs, default: fs, writeFile: write, mkdir: vi.fn() };
     });
-    vi.doMock('../../lib/exports.ts', async importOriginal => ({
-      ...(await importOriginal<typeof import('../../lib/exports.ts')>()),
+    vi.doMock('../lib/exports.ts', async importOriginal => ({
+      ...(await importOriginal<typeof import('../lib/exports.ts')>()),
       // The real exports, read without checks, with the problems of the test.
       cleanAndCheckExports: async (directory: string) => {
         const names = (await readdir(directory)).filter(name => name.endsWith('.png'));
@@ -188,7 +188,7 @@ describe('build.ts as a script', () => {
 
   afterEach(() => {
     vi.doUnmock('node:fs/promises');
-    vi.doUnmock('../../lib/exports.ts');
+    vi.doUnmock('../lib/exports.ts');
     vi.doUnmock('./web.ts');
     vi.resetModules();
     vi.restoreAllMocks();

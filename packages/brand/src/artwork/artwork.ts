@@ -1,4 +1,4 @@
-import { color as colorToken } from '../../lib/tokens.ts';
+import { color as colorToken } from '../lib/tokens.ts';
 
 import { formatList, round } from './geometry.ts';
 import { formatPath, transformPath, type Command } from './path.ts';

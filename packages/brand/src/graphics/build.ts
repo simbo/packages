@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 import sharp from 'sharp';
 
-import { writeFiles } from '../../lib/exports.ts';
-import { rgb } from '../../lib/tokens.ts';
+import { writeFiles } from '../lib/exports.ts';
+import { rgb } from '../lib/tokens.ts';
 
 import {
   cornerLockupBox,
@@ -22,12 +22,12 @@ import {
 /**
  * The folder of the graphics.
  */
-export const GRAPHICS_DIRECTORY = fileURLToPath(new URL('..', import.meta.url));
+export const GRAPHICS_DIRECTORY = fileURLToPath(new URL('../../graphics/', import.meta.url));
 
 /**
  * The pictures of the independent projects, as their projects deliver them.
  */
-export const PICTURES_DIRECTORY = fileURLToPath(new URL('pictures/', import.meta.url));
+export const PICTURES_DIRECTORY = fileURLToPath(new URL('../../graphics/source/pictures/', import.meta.url));
 
 /**
  * The square app icon, the avatar of organizations.

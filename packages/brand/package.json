@@ -37,7 +37,7 @@
     "linkDirectory": false
   },
   "scripts": {
-    "build": "node kit/pack.ts",
+    "build": "node src/kit/pack.ts",
     "check": "pnpm run check:eslint && pnpm run check:types && pnpm run check:generated",
     "check:eslint": "eslint --config ./eslint.config.ts --max-warnings 0",
     "check:generated": "state() { git status --porcelain -- artwork avatar bots graphics && git diff --binary -- artwork avatar bots graphics; }; before=$(state | shasum) && pnpm run generate && test \"$before\" = \"$(state | shasum)\"",
@@ -50,10 +50,10 @@
     "clean:coverage": "rm -rf coverage",
     "fix:eslint": "pnpm run check:eslint --fix",
     "generate": "pnpm run generate:artwork && pnpm run generate:avatar && pnpm run generate:bots && pnpm run generate:graphics",
-    "generate:artwork": "node artwork/source/build.ts && node artwork/source/icons.ts",
-    "generate:avatar": "node avatar/source/build.ts",
-    "generate:bots": "node bots/source/build.ts",
-    "generate:graphics": "node graphics/source/build.ts",
+    "generate:artwork": "node src/artwork/build.ts && node src/artwork/icons.ts",
+    "generate:avatar": "node src/avatar/build.ts",
+    "generate:bots": "node src/bots/build.ts",
+    "generate:graphics": "node src/graphics/build.ts",
     "test": "vitest run --coverage",
     "test:ui": "pnpm run test:watch --ui",
     "test:watch": "vitest dev --coverage"
