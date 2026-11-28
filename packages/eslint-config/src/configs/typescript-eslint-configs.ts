@@ -37,4 +37,14 @@ export const typescriptEslintConfigs: ConfigsRecord = {
      */
     recommended,
   },
+
+  /**
+   * ESLint configurations for universal projects based on `typescript-eslint`.
+   */
+  universal: {
+    /**
+     * A recommended ESLint config for universal projects based on `typescript-eslint`.
+     */
+    recommended,
+  },
 };

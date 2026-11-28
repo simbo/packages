@@ -26,4 +26,14 @@ export interface ConfigsRecord {
      */
     recommended: Linter.Config[];
   };
+
+  /**
+   * ESLint configurations for projects that run in Node.js and browsers.
+   */
+  universal: {
+    /**
+     * A recommended ESLint config for projects that run in Node.js and browsers.
+     */
+    recommended: Linter.Config[];
+  };
 }

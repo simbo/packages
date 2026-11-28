@@ -51,4 +51,14 @@ export const testingConfigs: ConfigsRecord = {
      */
     recommended,
   },
+
+  /**
+   * ESLint configurations for universal projects for test files.
+   */
+  universal: {
+    /**
+     * A recommended ESLint configuration for universal projects for test files.
+     */
+    recommended,
+  },
 };

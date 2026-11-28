@@ -67,4 +67,14 @@ export const unicornConfigs: ConfigsRecord = {
      */
     recommended,
   },
+
+  /**
+   * ESLint configurations for universal projects based on `eslint-plugin-unicorn`.
+   */
+  universal: {
+    /**
+     * A recommended ESLint configuration for universal projects based on `eslint-plugin-unicorn`.
+     */
+    recommended,
+  },
 };

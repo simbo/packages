@@ -1,0 +1,4 @@
+{
+  "extends": "@simbo/tsconfig/universal",
+  "include": ["file.ts", "universal.ts"]
+}

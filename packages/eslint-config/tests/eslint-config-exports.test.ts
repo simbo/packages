@@ -20,7 +20,7 @@ const records = {
   unicornConfigs,
 };
 
-const expected1stLevel = ['node', 'browser'];
+const expected1stLevel = ['node', 'browser', 'universal'];
 const expected2stLevel = ['recommended'];
 
 describe('eslint-config exports test', () => {
@@ -35,8 +35,8 @@ describe('eslint-config exports test', () => {
           level =>
             (Object.hasOwn(record, level) &&
               expected2stLevel.every(subLevel => Object.hasOwn(record[level], subLevel))) ||
-            // the node config has no browser variation
-            (level === 'browser' && name === 'nConfigs'),
+            // the node config has no browser or universal variation
+            ((level === 'browser' || level === 'universal') && name === 'nConfigs'),
         )
       ) {
         continue;

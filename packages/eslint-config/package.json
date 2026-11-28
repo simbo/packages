@@ -17,6 +17,7 @@
     "jsdoc",
     "node",
     "browser",
+    "universal",
     "prettier",
     "testing"
   ],

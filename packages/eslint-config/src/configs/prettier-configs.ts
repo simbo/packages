@@ -50,4 +50,14 @@ export const prettierConfigs: ConfigsRecord = {
      */
     recommended,
   },
+
+  /**
+   * ESLint configurations for universal projects based on `eslint-config-prettier`.
+   */
+  universal: {
+    /**
+     * A recommended ESLint configuration for universal projects based on `eslint-config-prettier`.
+     */
+    recommended,
+  },
 };

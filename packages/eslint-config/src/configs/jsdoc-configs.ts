@@ -62,4 +62,14 @@ export const jsdocConfigs: ConfigsRecord = {
      */
     recommended,
   },
+
+  /**
+   * ESLint configurations for universal projects based on `eslint-plugin-jsdoc`.
+   */
+  universal: {
+    /**
+     * A recommended ESLint configuration for universal projects based on `eslint-plugin-jsdoc`.
+     */
+    recommended,
+  },
 };
