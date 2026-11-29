@@ -1,7 +1,7 @@
 {
   "name": "@simbo/browserslist-config",
   "description": "Simbo's shared Browserslist configuration.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "browserslist",
     "browserslist-config",

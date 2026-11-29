@@ -1,5 +1,12 @@
 # @simbo/browserslist-config
 
+## 1.0.1
+
+### Patch Changes
+
+- 94c9e9a: Document how to update the Browserslist data and list the resolved
+  browsers.
+
 ## 1.0.0
 
 ### Major Changes
