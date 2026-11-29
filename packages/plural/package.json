@@ -32,6 +32,7 @@
     "extends @simbo/browserslist-config"
   ],
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/plural.js"
   },
