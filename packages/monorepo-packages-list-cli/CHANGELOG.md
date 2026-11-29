@@ -1,5 +1,18 @@
 # @simbo/monorepo-packages-list-cli
 
+## 3.0.6
+
+### Patch Changes
+
+- Updated dependencies [209dc05]
+- Updated dependencies [209dc05]
+  - @simbo/inject-between-html-comments@3.1.0
+  - @simbo/user-facing-error@3.1.0
+  - @simbo/zodpak@2.1.0
+  - @simbo/clirk@3.0.2
+  - @simbo/monorepo-utils@4.0.2
+  - @simbo/monorepo-packages-list@3.0.4
+
 ## 3.0.5
 
 ### Patch Changes

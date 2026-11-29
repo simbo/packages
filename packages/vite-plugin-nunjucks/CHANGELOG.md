@@ -1,5 +1,11 @@
 # @simbo/vite-plugin-nunjucks
 
+## 2.0.1
+
+### Patch Changes
+
+- 75d7067: Link the license in the README like the other packages.
+
 ## 2.0.0
 
 ### Major Changes

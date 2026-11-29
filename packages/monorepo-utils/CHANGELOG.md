@@ -1,5 +1,14 @@
 # @simbo/monorepo-utils
 
+## 4.0.2
+
+### Patch Changes
+
+- Updated dependencies [209dc05]
+- Updated dependencies [209dc05]
+  - @simbo/stringify-error@3.1.0
+  - @simbo/package-json@2.1.1
+
 ## 4.0.1
 
 ### Patch Changes

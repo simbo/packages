@@ -1,5 +1,17 @@
 # @simbo/clirk
 
+## 3.0.2
+
+### Patch Changes
+
+- Updated dependencies [209dc05]
+- Updated dependencies [209dc05]
+  - @simbo/plural@3.1.0
+  - @simbo/stringify-error@3.1.0
+  - @simbo/zodpak@2.1.0
+  - @simbo/graceful-exit@3.0.1
+  - @simbo/find-up-package@3.0.2
+
 ## 3.0.1
 
 ### Patch Changes

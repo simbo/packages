@@ -1,7 +1,7 @@
 {
   "name": "@simbo/zodpak",
   "description": "A collection of utilities for Zod.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de/)",
   "license": "MIT",
   "homepage": "https://github.com/simbo/packages/tree/main/packages/zodpak",
@@ -14,7 +14,11 @@
   "engines": {
     "node": "^24.15.0 || >=26.0.0"
   },
+  "browserslist": [
+    "extends @simbo/browserslist-config"
+  ],
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js"
   },
@@ -45,6 +49,7 @@
     "zod-validation-error": "^5"
   },
   "devDependencies": {
+    "@simbo/browserslist-config": "workspace:*",
     "@simbo/eslint-config": "workspace:*",
     "@simbo/tsconfig": "workspace:*",
     "@types/node": "^24.19.2",
