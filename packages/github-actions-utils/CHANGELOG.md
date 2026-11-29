@@ -1,5 +1,13 @@
 # @simbo/github-actions-utils
 
+## 1.0.2
+
+### Patch Changes
+
+- Updated dependencies [209dc05]
+- Updated dependencies [209dc05]
+  - @simbo/stringify-error@3.1.0
+
 ## 1.0.1
 
 ### Patch Changes

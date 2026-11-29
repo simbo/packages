@@ -1,5 +1,14 @@
 # @simbo/graceful-exit
 
+## 3.0.1
+
+### Patch Changes
+
+- Updated dependencies [209dc05]
+- Updated dependencies [209dc05]
+  - @simbo/stringify-error@3.1.0
+  - @simbo/user-facing-error@3.1.0
+
 ## 3.0.0
 
 ### Major Changes

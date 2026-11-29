@@ -1,5 +1,22 @@
 # @simbo/git-constants
 
+## 3.1.0
+
+### Minor Changes
+
+- 209dc05: Support browsers in addition to Node.js.
+
+  - The packages declare the shared Browserslist configuration
+    `@simbo/browserslist-config` next to `engines`.
+  - They are built and linted with the `universal` configurations of
+    `@simbo/tsconfig` and `@simbo/eslint-config`, which reject Node.js and DOM
+    APIs.
+
+### Patch Changes
+
+- 209dc05: Declare the packages free of side effects with
+  `"sideEffects": false`, so bundlers can drop unused modules.
+
 ## 3.0.0
 
 ### Major Changes

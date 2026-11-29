@@ -1,7 +1,7 @@
 {
   "name": "@simbo/inject-between-html-comments",
   "description": "Inject content between HTML comment markers inside a string.",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "keywords": [
     "inject",
     "html",

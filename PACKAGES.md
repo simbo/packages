@@ -9,17 +9,6 @@ more information.
 
 There are currently _**35**_ packages managed in this repository:
 
-- ### **Simbo's Packages — Changelog**
-
-  > A meta package holding the changelog for this monorepo.
-
-  📂 [**`./changelog`**](https://github.com/simbo/packages/tree/main/changelog/)
-
-  📦 `packages-changelog` @ `1.8.13`
-
-  [README.md](https://github.com/simbo/packages/blob/main/changelog/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/changelog/CHANGELOG.md)
-
 - ### **Accessible**
 
   > A set of helper functions to check if files or directories are existing,
@@ -34,20 +23,6 @@ There are currently _**35**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/accessible/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/accessible/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_accessible/)
-
-- ### **Simbo's Browserslist Configuration**
-
-  > Simbo's shared Browserslist configuration.
-
-  📂
-  [**`./packages/browserslist-config`**](https://github.com/simbo/packages/tree/main/packages/browserslist-config/)
-
-  📦
-  [`@simbo/browserslist-config`](https://www.npmjs.com/package/@simbo/browserslist-config)
-  @ `1.0.1`
-
-  [README.md](https://github.com/simbo/packages/blob/main/packages/browserslist-config/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/browserslist-config/CHANGELOG.md)
 
 - ### **Call Prettier**
 
@@ -88,58 +63,11 @@ There are currently _**35**_ packages managed in this repository:
   📂
   [**`./packages/clirk`**](https://github.com/simbo/packages/tree/main/packages/clirk/)
 
-  📦 [`@simbo/clirk`](https://www.npmjs.com/package/@simbo/clirk) @ `3.0.1`
+  📦 [`@simbo/clirk`](https://www.npmjs.com/package/@simbo/clirk) @ `3.0.2`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/clirk/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/clirk/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_clirk/)
-
-- ### **Simbo's Commitlint Configuration**
-
-  > Simbo's shared commitlint configuration based on the conventional commits
-  > standard.
-
-  📂
-  [**`./packages/commitlint-config`**](https://github.com/simbo/packages/tree/main/packages/commitlint-config/)
-
-  📦
-  [`@simbo/commitlint-config`](https://www.npmjs.com/package/@simbo/commitlint-config)
-  @ `3.0.0`
-
-  [README.md](https://github.com/simbo/packages/blob/main/packages/commitlint-config/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/commitlint-config/CHANGELOG.md)  • 
-  [Documentation](https://simbo.de/packages/modules/_simbo_commitlint-config/)
-
-- ### **Simbo's CSpell Configuration**
-
-  > Simbo's shared CSpell configuration.
-
-  📂
-  [**`./packages/cspell-config`**](https://github.com/simbo/packages/tree/main/packages/cspell-config/)
-
-  📦
-  [`@simbo/cspell-config`](https://www.npmjs.com/package/@simbo/cspell-config) @
-  `3.0.0`
-
-  [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/CHANGELOG.md)  • 
-  [Documentation](https://simbo.de/packages/modules/_simbo_cspell-config/)
-
-- ### **Simbo's ESLint Configurations**
-
-  > Shared ESLint configurations for different environments and technology
-  > stacks with utilities for configuration customization.
-
-  📂
-  [**`./packages/eslint-config`**](https://github.com/simbo/packages/tree/main/packages/eslint-config/)
-
-  📦
-  [`@simbo/eslint-config`](https://www.npmjs.com/package/@simbo/eslint-config) @
-  `5.1.0`
-
-  [README.md](https://github.com/simbo/packages/blob/main/packages/eslint-config/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/eslint-config/CHANGELOG.md)  • 
-  [Documentation](https://simbo.de/packages/modules/_simbo_eslint-config/)
 
 - ### **Find Bin**
 
@@ -181,7 +109,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/find-up-package`](https://www.npmjs.com/package/@simbo/find-up-package)
-  @ `3.0.1`
+  @ `3.0.2`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/find-up-package/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/find-up-package/CHANGELOG.md)  • 
@@ -212,7 +140,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/git-constants`](https://www.npmjs.com/package/@simbo/git-constants) @
-  `3.0.0`
+  `3.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-constants/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-constants/CHANGELOG.md)  • 
@@ -273,7 +201,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/github-actions-utils`](https://www.npmjs.com/package/@simbo/github-actions-utils)
-  @ `1.0.1`
+  @ `1.0.2`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/CHANGELOG.md)  • 
@@ -288,7 +216,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/globby-has-matches`](https://www.npmjs.com/package/@simbo/globby-has-matches)
-  @ `3.0.0`
+  @ `3.0.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/globby-has-matches/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/globby-has-matches/CHANGELOG.md)  • 
@@ -304,7 +232,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/graceful-exit`](https://www.npmjs.com/package/@simbo/graceful-exit) @
-  `3.0.0`
+  `3.0.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/graceful-exit/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/graceful-exit/CHANGELOG.md)  • 
@@ -319,7 +247,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/inject-between-html-comments`](https://www.npmjs.com/package/@simbo/inject-between-html-comments)
-  @ `3.0.0`
+  @ `3.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/inject-between-html-comments/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/inject-between-html-comments/CHANGELOG.md)  • 
@@ -350,7 +278,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/monorepo-packages-list`](https://www.npmjs.com/package/@simbo/monorepo-packages-list)
-  @ `3.0.3`
+  @ `3.0.4`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/monorepo-packages-list/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/monorepo-packages-list/CHANGELOG.md)  • 
@@ -366,7 +294,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/monorepo-packages-list-cli`](https://www.npmjs.com/package/@simbo/monorepo-packages-list-cli)
-  @ `3.0.5`
+  @ `3.0.6`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/monorepo-packages-list-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/monorepo-packages-list-cli/CHANGELOG.md)  • 
@@ -381,7 +309,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/monorepo-utils`](https://www.npmjs.com/package/@simbo/monorepo-utils)
-  @ `4.0.1`
+  @ `4.0.2`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/monorepo-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/monorepo-utils/CHANGELOG.md)  • 
@@ -395,7 +323,7 @@ There are currently _**35**_ packages managed in this repository:
   [**`./packages/package-json`**](https://github.com/simbo/packages/tree/main/packages/package-json/)
 
   📦 [`@simbo/package-json`](https://www.npmjs.com/package/@simbo/package-json)
-  @ `2.1.0`
+  @ `2.1.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/package-json/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/package-json/CHANGELOG.md)  • 
@@ -408,26 +336,11 @@ There are currently _**35**_ packages managed in this repository:
   📂
   [**`./packages/plural`**](https://github.com/simbo/packages/tree/main/packages/plural/)
 
-  📦 [`@simbo/plural`](https://www.npmjs.com/package/@simbo/plural) @ `3.0.0`
+  📦 [`@simbo/plural`](https://www.npmjs.com/package/@simbo/plural) @ `3.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/plural/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/plural/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_plural/)
-
-- ### **Simbo's Prettier Configuration**
-
-  > Simbo's shared Prettier configuration.
-
-  📂
-  [**`./packages/prettier-config`**](https://github.com/simbo/packages/tree/main/packages/prettier-config/)
-
-  📦
-  [`@simbo/prettier-config`](https://www.npmjs.com/package/@simbo/prettier-config)
-  @ `4.0.0`
-
-  [README.md](https://github.com/simbo/packages/blob/main/packages/prettier-config/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/prettier-config/CHANGELOG.md)  • 
-  [Documentation](https://simbo.de/packages/modules/_simbo_prettier-config/)
 
 - ### **Rollup GitHub Actions Config**
 
@@ -445,21 +358,92 @@ There are currently _**35**_ packages managed in this repository:
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/rollup-github-actions-config/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_rollup-github-actions-config/)
 
-- ### **Stringify Error**
+- ### **Simbo's Browserslist Configuration**
 
-  > A lightweight utility that converts any error-like value into a safe,
-  > human-readable string.
+  > Simbo's shared Browserslist configuration.
 
   📂
-  [**`./packages/stringify-error`**](https://github.com/simbo/packages/tree/main/packages/stringify-error/)
+  [**`./packages/browserslist-config`**](https://github.com/simbo/packages/tree/main/packages/browserslist-config/)
 
   📦
-  [`@simbo/stringify-error`](https://www.npmjs.com/package/@simbo/stringify-error)
+  [`@simbo/browserslist-config`](https://www.npmjs.com/package/@simbo/browserslist-config)
+  @ `1.0.1`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/browserslist-config/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/browserslist-config/CHANGELOG.md)
+
+- ### **Simbo's Commitlint Configuration**
+
+  > Simbo's shared commitlint configuration based on the conventional commits
+  > standard.
+
+  📂
+  [**`./packages/commitlint-config`**](https://github.com/simbo/packages/tree/main/packages/commitlint-config/)
+
+  📦
+  [`@simbo/commitlint-config`](https://www.npmjs.com/package/@simbo/commitlint-config)
   @ `3.0.0`
 
-  [README.md](https://github.com/simbo/packages/blob/main/packages/stringify-error/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/stringify-error/CHANGELOG.md)  • 
-  [Documentation](https://simbo.de/packages/modules/_simbo_stringify-error/)
+  [README.md](https://github.com/simbo/packages/blob/main/packages/commitlint-config/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/commitlint-config/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_commitlint-config/)
+
+- ### **Simbo's CSpell Configuration**
+
+  > Simbo's shared CSpell configuration.
+
+  📂
+  [**`./packages/cspell-config`**](https://github.com/simbo/packages/tree/main/packages/cspell-config/)
+
+  📦
+  [`@simbo/cspell-config`](https://www.npmjs.com/package/@simbo/cspell-config) @
+  `3.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_cspell-config/)
+
+- ### **Simbo's ESLint Configurations**
+
+  > Shared ESLint configurations for different environments and technology
+  > stacks with utilities for configuration customization.
+
+  📂
+  [**`./packages/eslint-config`**](https://github.com/simbo/packages/tree/main/packages/eslint-config/)
+
+  📦
+  [`@simbo/eslint-config`](https://www.npmjs.com/package/@simbo/eslint-config) @
+  `5.1.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/eslint-config/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/eslint-config/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_eslint-config/)
+
+- ### **Simbo's Packages — Changelog**
+
+  > A meta package holding the changelog for this monorepo.
+
+  📂 [**`./changelog`**](https://github.com/simbo/packages/tree/main/changelog/)
+
+  📦 `packages-changelog` @ `1.8.13`
+
+  [README.md](https://github.com/simbo/packages/blob/main/changelog/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/changelog/CHANGELOG.md)
+
+- ### **Simbo's Prettier Configuration**
+
+  > Simbo's shared Prettier configuration.
+
+  📂
+  [**`./packages/prettier-config`**](https://github.com/simbo/packages/tree/main/packages/prettier-config/)
+
+  📦
+  [`@simbo/prettier-config`](https://www.npmjs.com/package/@simbo/prettier-config)
+  @ `4.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/prettier-config/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/prettier-config/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_prettier-config/)
 
 - ### **Simbo's TypeScript Configurations**
 
@@ -474,6 +458,22 @@ There are currently _**35**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/tsconfig/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/tsconfig/CHANGELOG.md)
 
+- ### **Stringify Error**
+
+  > A lightweight utility that converts any error-like value into a safe,
+  > human-readable string.
+
+  📂
+  [**`./packages/stringify-error`**](https://github.com/simbo/packages/tree/main/packages/stringify-error/)
+
+  📦
+  [`@simbo/stringify-error`](https://www.npmjs.com/package/@simbo/stringify-error)
+  @ `3.1.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/stringify-error/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/stringify-error/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_stringify-error/)
+
 - ### **User Facing Error**
 
   > A custom Error class for creating user-facing error messages with an
@@ -484,7 +484,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/user-facing-error`](https://www.npmjs.com/package/@simbo/user-facing-error)
-  @ `3.0.0`
+  @ `3.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/user-facing-error/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/user-facing-error/CHANGELOG.md)  • 
@@ -500,7 +500,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/vite-plugin-html-minifier`](https://www.npmjs.com/package/@simbo/vite-plugin-html-minifier)
-  @ `2.0.0`
+  @ `2.0.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/vite-plugin-html-minifier/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/vite-plugin-html-minifier/CHANGELOG.md)  • 
@@ -516,7 +516,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/vite-plugin-nunjucks`](https://www.npmjs.com/package/@simbo/vite-plugin-nunjucks)
-  @ `2.0.0`
+  @ `2.0.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/vite-plugin-nunjucks/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/vite-plugin-nunjucks/CHANGELOG.md)  • 
@@ -529,7 +529,7 @@ There are currently _**35**_ packages managed in this repository:
   📂
   [**`./packages/zodpak`**](https://github.com/simbo/packages/tree/main/packages/zodpak/)
 
-  📦 [`@simbo/zodpak`](https://www.npmjs.com/package/@simbo/zodpak) @ `2.0.0`
+  📦 [`@simbo/zodpak`](https://www.npmjs.com/package/@simbo/zodpak) @ `2.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/zodpak/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/zodpak/CHANGELOG.md)  • 

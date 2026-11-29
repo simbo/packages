@@ -20,6 +20,8 @@ export default defineConfig([
   {
     targetFile: 'PACKAGES.md',
 
+    sortCompareFn: (a: WorkspaceMetadata, b: WorkspaceMetadata): number => a.title.localeCompare(b.title),
+
     templateFn: async (workspace: WorkspaceMetadata, data: TemplateData): Promise<string> => {
       const { name, title, version, description, relativePath } = workspace;
       const { repoUrlFn, packageUrlFn, docsUrlFn, readmeUrlFn, changelogUrlFn } = data as Required<TemplateData>;

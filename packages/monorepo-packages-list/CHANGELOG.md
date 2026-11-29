@@ -1,5 +1,14 @@
 # @simbo/monorepo-packages-list
 
+## 3.0.4
+
+### Patch Changes
+
+- Updated dependencies [209dc05]
+- Updated dependencies [209dc05]
+  - @simbo/zodpak@2.1.0
+  - @simbo/monorepo-utils@4.0.2
+
 ## 3.0.3
 
 ### Patch Changes
