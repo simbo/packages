@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**35**_ packages managed in this repository:
+There are currently _**36**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -328,6 +328,20 @@ There are currently _**35**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/package-json/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/package-json/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_package-json/)
+
+- ### **Path Slashes**
+
+  > Add, remove, or check leading and trailing slashes in paths, and join path
+  > parts with single slashes.
+
+  📂
+  [**`./packages/path-slashes`**](https://github.com/simbo/packages/tree/main/packages/path-slashes/)
+
+  📦 [`path-slashes`](https://www.npmjs.com/package/path-slashes) @ `2.0.1`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/path-slashes/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/path-slashes/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/path-slashes/)
 
 - ### **Plural**
 
