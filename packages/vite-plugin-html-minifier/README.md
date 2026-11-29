@@ -159,4 +159,4 @@ explicitly permits parser recovery. Vite can reject invalid entry HTML earlier.
 
 ## License
 
-[MIT © Simon Lepel](./LICENSE.md)
+[MIT © Simon Lepel](https://simbo.mit-license.org/2026/)

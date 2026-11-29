@@ -267,4 +267,4 @@ HTML escaping does not isolate template execution.
 
 ## License
 
-[MIT © 2026 Simon Lepel](./LICENSE.md)
+[MIT © Simon Lepel](https://simbo.mit-license.org/2026/)
