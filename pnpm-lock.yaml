@@ -747,6 +747,9 @@ importers:
 
   packages/git-constants:
     devDependencies:
+      '@simbo/browserslist-config':
+        specifier: workspace:*
+        version: link:../browserslist-config
       '@simbo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -998,6 +1001,9 @@ importers:
 
   packages/inject-between-html-comments:
     devDependencies:
+      '@simbo/browserslist-config':
+        specifier: workspace:*
+        version: link:../browserslist-config
       '@simbo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -1270,6 +1276,9 @@ importers:
 
   packages/plural:
     devDependencies:
+      '@simbo/browserslist-config':
+        specifier: workspace:*
+        version: link:../browserslist-config
       '@simbo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -1385,6 +1394,9 @@ importers:
 
   packages/stringify-error:
     devDependencies:
+      '@simbo/browserslist-config':
+        specifier: workspace:*
+        version: link:../browserslist-config
       '@simbo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -1435,6 +1447,9 @@ importers:
         specifier: workspace:*
         version: link:../stringify-error
     devDependencies:
+      '@simbo/browserslist-config':
+        specifier: workspace:*
+        version: link:../browserslist-config
       '@simbo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -1548,6 +1563,9 @@ importers:
 
   packages/zodpak:
     devDependencies:
+      '@simbo/browserslist-config':
+        specifier: workspace:*
+        version: link:../browserslist-config
       '@simbo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config

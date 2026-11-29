@@ -14,6 +14,9 @@
   "engines": {
     "node": "^24.15.0 || >=26.0.0"
   },
+  "browserslist": [
+    "extends @simbo/browserslist-config"
+  ],
   "type": "module",
   "exports": {
     ".": "./dist/index.js"
@@ -45,6 +48,7 @@
     "zod-validation-error": "^5"
   },
   "devDependencies": {
+    "@simbo/browserslist-config": "workspace:*",
     "@simbo/eslint-config": "workspace:*",
     "@simbo/tsconfig": "workspace:*",
     "@types/node": "^24.19.2",

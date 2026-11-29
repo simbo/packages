@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "extends": "@simbo/tsconfig/node",
+  "extends": "@simbo/tsconfig/universal",
   "include": ["**/*.ts"],
   "compilerOptions": {
     "rootDir": ".",

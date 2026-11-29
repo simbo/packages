@@ -1,3 +1,4 @@
+import { escapeRegExp } from './escape-reg-exp.js';
 import type { Options, TextOption } from './inject-between-html-comments.types.js';
 
 /**
@@ -31,7 +32,7 @@ export function injectBetweenHtmlComments(content: string, inject: string, optio
   }
 
   const text = getCommentText(textOption, name);
-  const escapedText = RegExp.escape(text);
+  const escapedText = escapeRegExp(text);
 
   const opening = `<!-- ${text} -->`;
   const closing = `<!-- /${text} -->`;
