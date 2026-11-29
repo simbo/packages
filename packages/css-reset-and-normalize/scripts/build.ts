@@ -3,16 +3,24 @@
  *
  * Run from the package directory: `node scripts/build.ts` writes
  * `css/<name>.css`, `css/<name>.min.css` and `scss/<name>.scss` for every
- * source. Lightning CSS transforms the CSS for the targets of the package's
- * Browserslist configuration; the SCSS files are copies of the sources, as
- * SCSS is a superset of CSS.
+ * source. An `@import` of a package, such as `@import 'modern-normalize';`, is
+ * replaced with the stylesheet that the package resolves to. Lightning CSS
+ * transforms the CSS for the targets of the package's Browserslist
+ * configuration; the SCSS files contain the sources with their imports
+ * inlined, as SCSS is a superset of CSS.
  */
-import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { basename, join, resolve } from 'node:path';
 import process from 'node:process';
 
 import browserslist from 'browserslist';
 import { browserslistToTargets, transform } from 'lightningcss';
+
+/**
+ * Matches an `@import` of a package on its own line, not of a relative path or URL.
+ */
+const PACKAGE_IMPORT = /^@import ['"](?<specifier>[^'"./][^'":]*)['"];$/gm;
 
 /**
  * Options for {@link build}.
@@ -32,6 +40,49 @@ export interface BuildOptions {
    * The directory whose Browserslist configuration selects the targets.
    */
   browserslistDir: string;
+}
+
+/**
+ * Matches the license comments, which start with `/*!`, at the start of a stylesheet.
+ */
+const LEADING_LICENSE_COMMENTS = /^(?:\s*\/\*![\s\S]*?\*\/)+/;
+
+/**
+ * Splits the license comments at the start of a stylesheet from the rest.
+ *
+ * @param code - The stylesheet.
+ * @returns The license comments, possibly empty, and the rest of the stylesheet.
+ */
+function splitLicenseComments(code: string): [licenses: string, rest: string] {
+  const licenses = LEADING_LICENSE_COMMENTS.exec(code)?.[0] ?? '';
+  return [licenses.trim(), code.slice(licenses.length).trim()];
+}
+
+/**
+ * Replaces every `@import` of a package with the content of its stylesheet.
+ *
+ * The license comments of the imported stylesheets move to the start of the
+ * result, after those of the source, because Lightning CSS keeps license
+ * comments only there.
+ *
+ * @param code - The CSS source.
+ * @param filename - The path of the source, from which packages are resolved.
+ * @returns The source with the imports inlined.
+ * @throws {Error} If a package cannot be resolved or read.
+ */
+export async function inlinePackageImports(code: string, filename: string): Promise<string> {
+  const require = createRequire(filename);
+  const imports = await Promise.all(
+    [...code.matchAll(PACKAGE_IMPORT)].map(async ({ 0: statement, groups }) => {
+      const [licenses, content] = splitLicenseComments(
+        await readFile(require.resolve(groups?.specifier ?? ''), 'utf8'),
+      );
+      return { statement, licenses, content };
+    }),
+  );
+  const [sourceLicenses, rest] = splitLicenseComments(code);
+  const body = imports.reduce((result, { statement, content }) => result.replace(statement, () => content), rest);
+  return `${[sourceLicenses, ...imports.map(({ licenses }) => licenses), body].filter(Boolean).join('\n\n')}\n`;
 }
 
 /**
@@ -57,12 +108,13 @@ export async function build({ sourceDir, outDir, browserslistDir }: BuildOptions
   await Promise.all(
     names.map(async name => {
       const filename = join(sourceDir, `${name}.css`);
-      const code = await readFile(filename);
+      const source = await inlinePackageImports(await readFile(filename, 'utf8'), filename);
+      const code = Buffer.from(source);
       const [css, min] = [false, true].map(minify => transform({ filename, code, minify, targets }).code);
       await Promise.all([
         writeFile(join(cssDir, `${name}.css`), css),
         writeFile(join(cssDir, `${name}.min.css`), min),
-        copyFile(filename, join(scssDir, `${name}.scss`)),
+        writeFile(join(scssDir, `${name}.scss`), source),
       ]);
     }),
   );

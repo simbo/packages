@@ -7,20 +7,25 @@ A combination of CSS reset and normalize, available as CSS and SCSS.
 
 ## Features
 
-- Based on [CSS Reset 2.0](https://meyerweb.com/eric/tools/css/reset/) (public
-  domain) by Eric Meyer,
-  [normalize.css 8.0.1](https://github.com/necolas/normalize.css) (MIT) by
-  Nicolas Gallagher and Jonathan Neal, and the
-  [Bootstrap 4.5.3 Reboot](https://github.com/twbs/bootstrap/blob/v4.5.3/scss/_reboot.scss)
-  (MIT) by Twitter Inc.
+- [modern-normalize](https://github.com/sindresorhus/modern-normalize) (MIT) by
+  Sindre Sorhus corrects browser inconsistencies; the build bundles it, so the
+  package has no dependencies.
+- A reset on top removes the default margins, paddings, list markers, quotes,
+  heading sizes, and borders, following
+  [CSS Reset 2.0](https://meyerweb.com/eric/tools/css/reset/) (public domain) by
+  Eric Meyer, with parts adapted from the
+  [Bootstrap Reboot](https://github.com/twbs/bootstrap/blob/main/scss/_reboot.scss)
+  (MIT). It resets the line height to 1 and leaves typography to you.
+- The rules of the reset use `:where()` and have zero specificity, so every
+  selector of your stylesheets wins over them.
+- Media elements are blocks that do not overflow their container.
+- Focus styles stay with the browsers, which show them for `:focus-visible`.
 - Optional addons `button-reset` and `link-reset`.
 - Built with [Lightning CSS](https://lightningcss.dev/) for the browsers of
   [`@simbo/browserslist-config`](https://www.npmjs.com/package/@simbo/browserslist-config).
 - Every rule is explained in a comment of the
-  [sources](https://github.com/simbo/packages/tree/main/packages/css-reset-and-normalize/src/).
-  Chris Coyier's article
-  [Reboot, Resets, and Reasoning](https://css-tricks.com/reboot-resets-reasoning/)
-  explains the approach.
+  [sources](https://github.com/simbo/packages/tree/main/packages/css-reset-and-normalize/src/)
+  and the SCSS files.
 
 ## Requirements
 
@@ -73,6 +78,17 @@ Use the SCSS files with Sass:
 ```
 
 Include the addons after the base.
+
+To put the reset into a cascade layer, so that all styles outside of layers win
+over it, import it with `layer()`:
+
+```css
+@import url('css-reset-and-normalize/css/reset-and-normalize.min.css')
+layer(reset);
+```
+
+Lists without markers lose their list semantics in Safari's VoiceOver. Add
+`role="list"` to lists whose semantics matter.
 
 ## License
 
