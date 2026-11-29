@@ -17,9 +17,9 @@ with no dependencies at run time.
 | [`bitmaps/`](bitmaps/)                               | Those bitmaps as rendered, with the hashes of their SVG files                                                |
 | [`icons.ts`](../../src/artwork/icons.ts)             | `favicon.ico`, `apple-touch-icon.png`, and the PNG versions of the app icon and the symbol from the bitmaps  |
 
-Every module except `build.ts` has a test next to it (`*.test.ts`). The test of
-the artwork checks that the build reproduces every SVG file in `artwork/`
-exactly; the test of the icons does the same for the bitmaps.
+Every module has a test next to it (`*.test.ts`). The test of the artwork checks
+that the build reproduces every SVG file in `artwork/` exactly; the test of the
+icons does the same for the bitmaps.
 
 The wordmark is read from
 [`14-final-negative.svg`](../exploration/wordmark/14-final-negative.svg), the
