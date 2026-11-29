@@ -1,4 +1,4 @@
-// Builds the artwork from its sources: outlines only, transforms baked in. Usage: node artwork/source/build.ts
+// Builds the artwork from its sources: outlines only, transforms baked in. Usage: node src/artwork/build.ts
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

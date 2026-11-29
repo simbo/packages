@@ -77,11 +77,12 @@ A name that is also a command or package keeps its own form in inline code:
 
 ### Simbo
 
-Simbo is a name and is capitalized like any other, even where it means the
-brand: "the symbol of Simbo". The lowercase form appears in two places only. As
-a handle or technical name, it is always in inline code, such as `simbo`,
-`@simbo`, and `simbo-actions`. In the wordmark and the lockup, it is artwork
-that shows the handle, and the alt text is "simbo".
+Simbo is a name and is capitalized like any other, also in "the brand of Simbo"
+or "the symbol of Simbo". Simbo is the name of the owner, not of the brand:
+never "Simbo, the brand of Simon Lepel". The lowercase form appears in two
+places only. As a handle or technical name, it is always in inline code, such as
+`simbo`, `@simbo`, and `simbo-actions`. In the wordmark and the lockup, it is
+artwork that shows the handle, and the alt text is "simbo".
 
 Display names are proper names. Those of branded projects read "Simbo’s …" with
 the typographic apostrophe, such as Simbo’s Actions; generic and independent

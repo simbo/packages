@@ -209,7 +209,7 @@ gives it.
 Using the files of the artwork to refer to Simon Lepel or his projects is
 allowed as the [brand usage policy](../BRAND-USAGE.md) describes.
 
-The sources and the build are in
+The build is in [`src/artwork/`](../src/artwork/), described with its bitmaps in
 [`artwork/source/`](../artwork/source/README.md).
 
 ## Misuse

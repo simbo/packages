@@ -63,7 +63,8 @@ pnpm --filter @simbo/brand run test
 
 `check` lints (ESLint), checks the types (TypeScript), and checks that the
 generated files match their sources; `test` runs the tests (Vitest). The checks
-of the monorepo add formatting (Prettier) and spelling (CSpell).
+of the monorepo add the package archive (`check:pack`), formatting (Prettier),
+and spelling (CSpell).
 
 ### Build and Release
 

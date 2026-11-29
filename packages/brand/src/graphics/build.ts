@@ -1,4 +1,4 @@
-// Builds the graphics: social previews, the organization avatar, and the files of READMEs. Usage: node graphics/source/build.ts
+// Builds the graphics: social previews, the organization avatar, and the files of READMEs. Usage: node src/graphics/build.ts
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

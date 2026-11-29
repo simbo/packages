@@ -215,7 +215,8 @@ the stroke of 20 became the only one, on every ground
 ([0014](../../../docs/decisions/0014-wordmark-with-an-even-stroke.md)).
 
 Its geometry is [`14-final-negative.svg`](14-final-negative.svg); the outlined
-artwork is built from it in [`artwork/source/`](../../source/README.md).
+artwork is built from it by [`src/artwork/`](../../../src/artwork/), as
+[`artwork/source/`](../../source/README.md) describes.
 
 The measures in [section 14](#14-lighter-stroke) were taken at stroke 21.
 

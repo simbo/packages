@@ -15,8 +15,8 @@ Change this file only when the owner asks for it; keep it short.
   background.
 - The avatar stays as it is. Never change its exports in
   `avatar/source/exports/` or its masters in `simbo/brand-sources` without the
-  owner's consent. Scripts, tests, texts, and generated files in `avatar/` are
-  handled like everything else.
+  owner's consent. Scripts and tests in `src/avatar/`, and texts and generated
+  files in `avatar/`, are handled like everything else.
 - Final artwork is clean, hand-built SVG. AI image generators are a source of
   ideas at most.
 - Masters and raw files of the avatar and the bots live in the archived

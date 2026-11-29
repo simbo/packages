@@ -144,7 +144,7 @@ describe('packageManifest', () => {
       exports: { './package.json': './package.json', './tokens': './dist/tokens/a.json', './*': './dist/*' },
       files: ['dist'],
       publishConfig: { directory: 'dist', linkDirectory: false },
-      scripts: { build: 'node kit/pack.ts' },
+      scripts: { build: 'node src/kit/pack.ts' },
       devDependencies: { sharp: '^0.35.5' },
     };
     expect(packageManifest(workspace)).toStrictEqual({
@@ -209,12 +209,12 @@ describe('pack', () => {
       'artwork/exploration/a.svg',
       'artwork/figures/a.svg',
       'artwork/exploration/a.svg',
-      'artwork/source/build.ts',
+      'artwork/source/README.md',
       'artwork/.DS_Store',
       'bots/simbo-bot.png',
       'bots/source/exports/simbo-bot-512.png',
       'graphics/social-preview.png',
-      'graphics/source/build.ts',
+      'graphics/source/pictures/a.jpg',
       'graphics/readme/showcase.svg',
       'docs/decisions/0001-record.md',
     ];

@@ -27,7 +27,8 @@ the avatar.
 
 **Bots:** The bots of the apps, `simbo[bot]` and `simbo-actions[bot]`, act for
 the work but appear next to people in pull requests and commits. So they keep
-figures: robots, told apart by their shape. They are made in the style of the
+figures: robots, told apart by their shape. They are shown by their heads alone,
+so they stay legible as small app icons. They are made in the style of the
 avatar, an ink drawing in grayscale on C44, without quoting features of the
 owner. The figures may be generated: bot avatars are not artwork, so the rule
 for hand-built artwork does not apply.
