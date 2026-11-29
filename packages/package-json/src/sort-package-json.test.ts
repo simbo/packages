@@ -47,6 +47,19 @@ describe('sortPackageJson()', () => {
     ]);
   });
 
+  it('puts browserslist after engines and sideEffects after type', () => {
+    const sorted = sortPackageJson({
+      exports: {},
+      sideEffects: false,
+      type: 'module',
+      browserslist: ['extends @simbo/browserslist-config'],
+      engines: {},
+      name: 'pkg',
+    });
+
+    expect(Object.keys(sorted)).toEqual(['name', 'engines', 'browserslist', 'type', 'sideEffects', 'exports']);
+  });
+
   it('puts unlisted keys after the listed ones', () => {
     const sorted = sortPackageJson({ zzz: true, prettier: 'config', name: 'pkg' });
 
