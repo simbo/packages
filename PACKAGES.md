@@ -337,7 +337,7 @@ There are currently _**36**_ packages managed in this repository:
   📂
   [**`./packages/path-slashes`**](https://github.com/simbo/packages/tree/main/packages/path-slashes/)
 
-  📦 [`path-slashes`](https://www.npmjs.com/package/path-slashes) @ `2.0.1`
+  📦 [`path-slashes`](https://www.npmjs.com/package/path-slashes) @ `3.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/path-slashes/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/path-slashes/CHANGELOG.md)  • 

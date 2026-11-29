@@ -1,7 +1,7 @@
 {
   "name": "path-slashes",
   "description": "Add, remove, or check leading and trailing slashes in paths, and join path parts with single slashes.",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "keywords": [
     "path",
     "slash",
