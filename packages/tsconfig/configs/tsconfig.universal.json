@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+
+    // TypeScript has no lib for the APIs that Node.js and browsers share.
+    // The WebWorker lib comes closest: web platform APIs such as URL, fetch,
+    // TextEncoder, streams and timers, but no DOM and no Node.js APIs.
+    "lib": ["ES2023", "WebWorker"],
+    "types": []
+  }
+}

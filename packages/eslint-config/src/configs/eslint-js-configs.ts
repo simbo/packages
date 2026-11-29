@@ -34,6 +34,20 @@ const recommendedBrowser = defineConfig({
   },
 });
 
+// Code for Node.js and browsers may use neither Node.js nor browser globals,
+// and no globals that only exist in web workers, such as `importScripts`.
+const recommendedUniversal = defineConfig({
+  extends: [eslintJs.configs.recommended],
+  rules: {
+    ...rules,
+    ...noRestrictedGlobalsRule({ ...globals.node, ...globals.browser, ...globals.worker }, ['console']),
+    'no-restricted-imports': [
+      'error',
+      { patterns: [{ group: ['node:*'], message: 'Node.js modules are not available in browsers.' }] },
+    ],
+  },
+});
+
 /**
  * Shared ESLint configurations based on `@eslint/js` configurations.
  *
@@ -60,5 +74,15 @@ export const eslintJsConfigs: ConfigsRecord = {
      * A recommended ESLint configuration for browser projects based on `@eslint/js`.
      */
     recommended: recommendedBrowser,
+  },
+
+  /**
+   * ESLint configurations for universal projects based on `@eslint/js`.
+   */
+  universal: {
+    /**
+     * A recommended ESLint configuration for universal projects based on `@eslint/js`.
+     */
+    recommended: recommendedUniversal,
   },
 };

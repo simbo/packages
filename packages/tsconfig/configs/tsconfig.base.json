@@ -7,7 +7,6 @@
     "inlineSources": true,
     "pretty": true,
     "newLine": "lf",
-    "jsx": "react",
 
     // ESM doesn't yet support JSON modules.
     "resolveJsonModule": false,

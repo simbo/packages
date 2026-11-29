@@ -55,5 +55,30 @@ describe(
       const result = await testConfig('browser-recommended');
       expect(result).toBeDefined();
     });
+
+    it('should not fail on using configs.universal.recommended', async () => {
+      const result = await testConfig('universal-recommended');
+      expect(result).toBeDefined();
+    });
+
+    it('should report Node.js, DOM and worker APIs in universal code', async () => {
+      const result: unknown = await execFileAsync(
+        ESLINT,
+        ['--config', 'eslint-universal-recommended.config.ts', '--format', 'json', 'universal.ts'],
+        { cwd: MOCKS_PATH },
+      ).catch((error: unknown) => error);
+      expect(result).toMatchObject({ code: 1 });
+      const [report] = JSON.parse((result as { stdout: string }).stdout) as {
+        messages: { ruleId: string | null; line: number }[];
+      }[];
+      // Type-aware rules also report the unresolved APIs; only the restrictions matter here.
+      const restrictions = report.messages.filter(({ ruleId }) => ruleId?.startsWith('no-restricted-'));
+      expect(restrictions.map(({ ruleId, line }) => ({ ruleId, line }))).toEqual([
+        { ruleId: 'no-restricted-imports', line: 1 },
+        { ruleId: 'no-restricted-globals', line: 4 },
+        { ruleId: 'no-restricted-globals', line: 5 },
+        { ruleId: 'no-restricted-globals', line: 7 },
+      ]);
+    });
   },
 );

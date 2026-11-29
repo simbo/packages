@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**34**_ packages managed in this repository:
+There are currently _**35**_ packages managed in this repository:
 
 - ### **Simbo's Packages — Changelog**
 
@@ -34,6 +34,20 @@ There are currently _**34**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/accessible/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/accessible/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_accessible/)
+
+- ### **Simbo's Browserslist Configuration**
+
+  > Simbo's shared Browserslist configuration.
+
+  📂
+  [**`./packages/browserslist-config`**](https://github.com/simbo/packages/tree/main/packages/browserslist-config/)
+
+  📦
+  [`@simbo/browserslist-config`](https://www.npmjs.com/package/@simbo/browserslist-config)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/browserslist-config/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/browserslist-config/CHANGELOG.md)
 
 - ### **Call Prettier**
 

@@ -28,6 +28,15 @@ const recommendedBrowser = defineConfig([
   testingConfigs.browser.recommended,
 ]);
 
+const recommendedUniversal = defineConfig([
+  eslintJsConfigs.universal.recommended,
+  typescriptEslintConfigs.universal.recommended,
+  unicornConfigs.universal.recommended,
+  jsdocConfigs.universal.recommended,
+  prettierConfigs.universal.recommended,
+  testingConfigs.universal.recommended,
+]);
+
 /**
  * Shared ESLint configurations.
  */
@@ -50,5 +59,15 @@ export const configs: ConfigsRecord = {
      * Recommended ESLint configuration for browser projects.
      */
     recommended: recommendedBrowser,
+  },
+
+  /**
+   * ESLint configurations for projects that run in Node.js and browsers.
+   */
+  universal: {
+    /**
+     * Recommended ESLint configuration for projects that run in Node.js and browsers.
+     */
+    recommended: recommendedUniversal,
   },
 };

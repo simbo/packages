@@ -2,6 +2,8 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "@simbo/tsconfig/node",
   "include": ["**/*.ts"],
+  // Uses APIs that the universal configuration reports; type-checked by mocks/tsconfig.universal.json.
+  "exclude": ["node_modules", "dist", "mocks/universal.ts"],
   "compilerOptions": {
     "rootDir": ".",
     "noEmit": true

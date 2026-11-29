@@ -33,7 +33,7 @@ const recommended = defineConfig({
  * @see {@link https://github.com/eslint-community/eslint-plugin-n#-configs Configs}
  * @see {@link https://github.com/eslint-community/eslint-plugin-n#-rules Rules}
  */
-export const nConfigs: Omit<ConfigsRecord, 'browser'> = {
+export const nConfigs: Omit<ConfigsRecord, 'browser' | 'universal'> = {
   /**
    * ESLint configurations for Node.js projects based on `eslint-plugin-n`.
    */

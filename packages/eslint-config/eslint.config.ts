@@ -3,8 +3,8 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import { configs, globals } from './src/index.js';
 
 export default defineConfig([
-  // The runtime test lints mocks/no-sync.ts and expects its sync call to be reported.
-  globalIgnores(['dist/', 'coverage/', 'mocks/no-sync.ts']),
+  // The runtime test lints these mocks and expects their violations to be reported.
+  globalIgnores(['dist/', 'coverage/', 'mocks/no-sync.ts', 'mocks/universal.ts']),
   {
     languageOptions: {
       globals: { ...globals.node },

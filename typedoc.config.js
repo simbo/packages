@@ -10,7 +10,7 @@ const config = {
   entryPoints: ['packages/*'],
   entryPointStrategy: 'packages',
   plugin: ['typedoc-github-theme', 'typedoc-plugin-mdn-links', customHeadScripts],
-  exclude: ['packages/tsconfig/'],
+  exclude: ['packages/browserslist-config/', 'packages/tsconfig/'],
   treatWarningsAsErrors: true,
 
   name: "Documentation for Simbo's Packages",

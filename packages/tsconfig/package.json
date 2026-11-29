@@ -12,6 +12,9 @@
     "base",
     "browser",
     "node",
+    "universal",
+    "isomorphic",
+    "vue",
     "compiler",
     "settings"
   ],
@@ -31,7 +34,9 @@
   "exports": {
     "./base": "./configs/tsconfig.base.json",
     "./node": "./configs/tsconfig.node.json",
-    "./browser": "./configs/tsconfig.browser.json"
+    "./browser": "./configs/tsconfig.browser.json",
+    "./universal": "./configs/tsconfig.universal.json",
+    "./vue": "./configs/tsconfig.vue.json"
   },
   "files": [
     "CHANGELOG.md",

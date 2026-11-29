@@ -93,8 +93,16 @@ interface ConfigsRecord {
   browser: {
     recommended: Linter.Config[]; // Recommended for browser projects
   };
+  universal: {
+    recommended: Linter.Config[]; // Recommended for Node.js and browser projects
+  };
 }
 ```
+
+The `universal` configurations are for code that runs in Node.js and in browsers
+alike. They report Node.js, browser and web worker globals except `console`, and
+imports of `node:` modules. The configurations based on `eslint-plugin-n` have
+no `browser` or `universal` variation.
 
 ### All-in-One Configurations
 
@@ -247,6 +255,37 @@ export default defineConfig([
     },
     // Extend the recommended browser configuration.
     extends: [configs.browser.recommended],
+    rules: {
+      // Your rule overrides can be added here.
+    },
+  },
+  // Additional configurations can be added here.
+]);
+```
+
+### Universal Project
+
+Using the recommended configuration for projects that run in Node.js and in
+browsers, together with `@simbo/tsconfig/universal`:
+
+<!-- prettier-ignore -->
+```ts
+import { configs, globals } from '@simbo/eslint-config';
+import { defineConfig, globalIgnores } from 'eslint/config';
+
+export default defineConfig([
+  globalIgnores(['**/dist/', '**/coverage/']),
+  {
+    // Set up language options for TypeScript with the globals that Node.js and browsers share.
+    languageOptions: {
+      globals: { ...globals['shared-node-browser'] },
+      parserOptions: {
+        project: ['./tsconfig.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    // Extend the recommended universal configuration.
+    extends: [configs.universal.recommended],
     rules: {
       // Your rule overrides can be added here.
     },
