@@ -44,7 +44,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/browserslist-config`](https://www.npmjs.com/package/@simbo/browserslist-config)
-  @ `0.0.0`
+  @ `1.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/browserslist-config/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/browserslist-config/CHANGELOG.md)
@@ -135,7 +135,7 @@ There are currently _**35**_ packages managed in this repository:
 
   📦
   [`@simbo/eslint-config`](https://www.npmjs.com/package/@simbo/eslint-config) @
-  `5.0.0`
+  `5.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/eslint-config/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/eslint-config/CHANGELOG.md)  • 
@@ -469,7 +469,7 @@ There are currently _**35**_ packages managed in this repository:
   [**`./packages/tsconfig`**](https://github.com/simbo/packages/tree/main/packages/tsconfig/)
 
   📦 [`@simbo/tsconfig`](https://www.npmjs.com/package/@simbo/tsconfig) @
-  `3.0.1`
+  `4.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/tsconfig/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/tsconfig/CHANGELOG.md)

@@ -1,5 +1,38 @@
 # @simbo/tsconfig
 
+## 4.0.0
+
+### Major Changes
+
+- ccf5e65: Remove the `jsx` option from the base configuration.
+
+  - `@simbo/tsconfig/base` set `jsx` to `react`, the classic React transform,
+    which every configuration inherited and projects with other JSX setups had
+    to override.
+  - `@simbo/tsconfig/vue` sets `jsx` to `preserve` for Vue.
+
+  Projects that compile JSX with the classic React transform add
+  `"jsx": "react"` to their `compilerOptions`. Projects that already set `jsx`
+  themselves need no change.
+
+### Minor Changes
+
+- ccf5e65: Add the configuration `@simbo/tsconfig/universal` for code that runs
+  in Node.js and in browsers.
+
+  - It provides only the APIs that both share, using the `WebWorker` lib without
+    DOM and without `@types/node`.
+  - It resolves modules with `NodeNext` and targets `ES2022`.
+
+- ccf5e65: Add the configuration `@simbo/tsconfig/vue` for Vue applications.
+
+  - It extends `@simbo/tsconfig/browser` with `jsx` `preserve`,
+    `jsxImportSource` `vue` and `verbatimModuleSyntax`.
+  - It sets `noEmit`, `allowImportingTsExtensions` and `resolveJsonModule` for
+    projects built by a bundler.
+  - It replaces `@vue/tsconfig`; projects add the types of their bundler, such
+    as `vite/client`, themselves.
+
 ## 3.0.1
 
 ### Patch Changes
