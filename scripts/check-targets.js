@@ -8,8 +8,9 @@
  * configurations extend `@simbo/tsconfig/<target>` (or `vue` for `browser`), that `eslint.config.ts`
  * uses only the `<target>` configurations of `@simbo/eslint-config`, that
  * `vitest.config.ts` runs `node` and `universal` workspaces in the `node`
- * environment, and that `browserslist` starts with
- * `extends @simbo/browserslist-config`. Configuration files that a workspace
+ * environment, that `browserslist` starts with
+ * `extends @simbo/browserslist-config`, and that `browser` and `universal`
+ * workspaces declare `sideEffects` for bundlers. Configuration files that a workspace
  * does not have are not checked. A failed check exits with status 1; importing
  * the module has no CLI side effects.
  */
@@ -209,6 +210,21 @@ async function checkVitestConfig(directory, target) {
 }
 
 /**
+ * Checks that a `browser` or `universal` workspace tells bundlers whether its
+ * modules have side effects. Any value is accepted, because a package that
+ * ships CSS must list it as a side effect.
+ *
+ * @param {Record<string, unknown>} manifest - The parsed `package.json`.
+ * @param {Target} target - The workspace target.
+ * @returns {string[]} The problems found.
+ */
+function checkSideEffects(manifest, target) {
+  return target === 'node' || manifest.sideEffects !== undefined
+    ? []
+    : [`\`sideEffects\` must be declared in package.json for the ${target} target`];
+}
+
+/**
  * Checks the configuration files of a workspace against its target.
  *
  * @param {string} directory - The workspace directory.
@@ -221,6 +237,7 @@ export async function checkWorkspaceTarget(directory) {
   if (!target) return ['declares neither `engines.node` nor `browserslist` in package.json'];
   const results = await Promise.all([
     checkBrowserslist(manifest, directory),
+    Promise.resolve(checkSideEffects(manifest, target)),
     checkTsconfigs(directory, target),
     checkEslintConfig(directory, target),
     checkVitestConfig(directory, target),

@@ -23,6 +23,7 @@ const SORT_ORDER: readonly string[] = [
   'repository',
   'bugs',
   'engines',
+  'browserslist',
   'devEngines',
   'packageManager',
   'workspaces',
