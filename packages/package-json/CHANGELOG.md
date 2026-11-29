@@ -1,5 +1,12 @@
 # @simbo/package-json
 
+## 2.2.0
+
+### Minor Changes
+
+- 3128ab2: Sort `browserslist` directly after `engines` in the default key order
+  of `sortPackageJson()`.
+
 ## 2.1.1
 
 ### Patch Changes

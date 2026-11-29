@@ -1,5 +1,17 @@
 # packages-changelog
 
+## 1.8.15
+
+### Patch Changes
+
+- 3128ab2: Require `sideEffects` in `browser` and `universal` workspaces.
+
+  - `check:targets` reports a `browser` or `universal` workspace without
+    `sideEffects` in `package.json`; any value is accepted, since packages that
+    ship CSS must list it.
+  - The runbook "Adding a Package" names `browserslist` and `sideEffects` and
+    their position in `package.json`.
+
 ## 1.8.14
 
 ### Patch Changes

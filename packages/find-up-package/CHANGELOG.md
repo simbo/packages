@@ -1,5 +1,12 @@
 # @simbo/find-up-package
 
+## 3.0.3
+
+### Patch Changes
+
+- Updated dependencies [3128ab2]
+  - @simbo/package-json@2.2.0
+
 ## 3.0.2
 
 ### Patch Changes
