@@ -1,5 +1,14 @@
 # packages-changelog
 
+## 1.8.14
+
+### Patch Changes
+
+- 9fa3639: Sort the packages list in `PACKAGES.md` by package title.
+
+  - `packages-list.config.ts` sets `sortCompareFn` to compare the README titles
+    instead of the workspace folders.
+
 ## 1.8.13
 
 ### Patch Changes
