@@ -200,8 +200,10 @@ The `tsconfig.json` and `tsconfig.build.json` of a workspace must extend the
 instead. Its `eslint.config.ts` must use only the configurations of
 `@simbo/eslint-config` for its target. A `browserslist` must start with
 `extends @simbo/browserslist-config`, optionally with a sub-path, and must be
-declared in `package.json`, not in `.browserslistrc`. Files that a workspace
-does not have are not checked.
+declared in `package.json`, not in `.browserslistrc`. `browser` and `universal`
+workspaces must declare `sideEffects`, so bundlers know which modules they may
+drop: `false` for plain modules, `true` or a list such as `["*.css"]` for
+packages that ship CSS. Files that a workspace does not have are not checked.
 
 The root uses `monorepo-packages-list-cli` from its build output
 (`packages-list.config.ts`, `packages-list` script) without declaring it, so the

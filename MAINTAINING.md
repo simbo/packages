@@ -144,8 +144,12 @@ configuration without a build from `packages/tsconfig/` or
    - `version` `0.0.0`, so the first release with a major changeset is 1.0.0.
    - `author`, `license`, `homepage`, `repository` with `directory`, and `bugs`
      as in the other packages.
-   - `engines` as described in "Node.js Versions", `"type": "module"` and
-     `exports`.
+   - `engines` as described in "Node.js Versions" for packages that run in
+     Node.js, followed by
+     `"browserslist": ["extends @simbo/browserslist-config"]` for packages that
+     run in browsers.
+   - `"type": "module"`, followed by `sideEffects` for packages that run in
+     browsers (`false`, or the CSS files a package ships), and `exports`.
    - `files` with `CHANGELOG.md`, `LICENSE.md`, `README.md` and the build
      output.
    - The scripts of the template, including `check:pack`, and the shared

@@ -68,8 +68,8 @@ describe('getTarget()', () => {
 describe('checkWorkspaceTarget()', () => {
   test.each([
     ['node', { engines }],
-    ['universal', { engines, browserslist }],
-    ['browser', { browserslist }],
+    ['universal', { engines, browserslist, sideEffects: false }],
+    ['browser', { browserslist, sideEffects: false }],
   ])('accepts a %s workspace with matching configurations', async (target, manifest) => {
     const directory = await fixture({ 'package.json': manifest, ...configurations(target) });
     await expect(checkWorkspaceTarget(directory)).resolves.toEqual([]);
@@ -77,7 +77,7 @@ describe('checkWorkspaceTarget()', () => {
 
   test('accepts a browser workspace with the Vue configuration', async () => {
     const directory = await fixture({
-      'package.json': { browserslist },
+      'package.json': { browserslist, sideEffects: false },
       ...configurations('browser'),
       'tsconfig.json': { extends: '@simbo/tsconfig/vue' },
     });
@@ -86,7 +86,7 @@ describe('checkWorkspaceTarget()', () => {
 
   test('reports the Vue configuration in a universal workspace', async () => {
     const directory = await fixture({
-      'package.json': { engines, browserslist },
+      'package.json': { engines, browserslist, sideEffects: false },
       'tsconfig.json': { extends: '@simbo/tsconfig/vue' },
     });
     await expect(checkWorkspaceTarget(directory)).resolves.toEqual([
@@ -95,13 +95,16 @@ describe('checkWorkspaceTarget()', () => {
   });
 
   test('accepts a browser workspace with any Vitest environment', async () => {
-    const directory = await fixture({ 'package.json': { browserslist }, ...configurations('browser', 'happy-dom') });
+    const directory = await fixture({
+      'package.json': { browserslist, sideEffects: false },
+      ...configurations('browser', 'happy-dom'),
+    });
     await expect(checkWorkspaceTarget(directory)).resolves.toEqual([]);
   });
 
   test('accepts a variation of the shared Browserslist configuration with additional queries', async () => {
     const directory = await fixture({
-      'package.json': { browserslist: ['extends @simbo/browserslist-config/legacy', 'not dead'] },
+      'package.json': { browserslist: ['extends @simbo/browserslist-config/legacy', 'not dead'], sideEffects: false },
     });
     await expect(checkWorkspaceTarget(directory)).resolves.toEqual([]);
   });
@@ -120,7 +123,7 @@ describe('checkWorkspaceTarget()', () => {
 
   test('reports configurations of another target', async () => {
     const directory = await fixture({
-      'package.json': { engines, browserslist },
+      'package.json': { engines, browserslist, sideEffects: false },
       ...configurations('node', 'jsdom'),
       'tsconfig.build.json': { extends: '@simbo/tsconfig/browser' },
     });
@@ -157,9 +160,29 @@ describe('checkWorkspaceTarget()', () => {
     ]);
   });
 
+  test.each([
+    ['universal', { engines, browserslist }],
+    ['browser', { browserslist }],
+  ])('reports a %s workspace without sideEffects', async (target, manifest) => {
+    const directory = await fixture({ 'package.json': manifest });
+    await expect(checkWorkspaceTarget(directory)).resolves.toEqual([
+      `\`sideEffects\` must be declared in package.json for the ${target} target`,
+    ]);
+  });
+
+  test.each([true, ['*.css']])('accepts sideEffects %j for a browser workspace that ships CSS', async sideEffects => {
+    const directory = await fixture({ 'package.json': { browserslist, sideEffects } });
+    await expect(checkWorkspaceTarget(directory)).resolves.toEqual([]);
+  });
+
+  test('does not require sideEffects for a node workspace', async () => {
+    const directory = await fixture({ 'package.json': { engines } });
+    await expect(checkWorkspaceTarget(directory)).resolves.toEqual([]);
+  });
+
   test('reports a Browserslist configuration that does not extend the shared one', async () => {
     const directory = await fixture({
-      'package.json': { browserslist: ['defaults'] },
+      'package.json': { browserslist: ['defaults'], sideEffects: false },
       '.browserslistrc': 'defaults\n',
     });
     await expect(checkWorkspaceTarget(directory)).resolves.toEqual([
@@ -181,6 +204,7 @@ describe('checkTargets()', () => {
         version: '1.0.0',
         description: 'A workspace.',
         browserslist: ['defaults'],
+        sideEffects: false,
       },
       'packages/b/README.md': '# B\n',
       'packages/private/package.json': {
