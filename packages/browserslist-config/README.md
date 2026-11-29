@@ -47,7 +47,17 @@ Samsung Internet, Opera or Chromium-based Android browsers.
 The lower bound moves with updates of the Browserslist data: as features become
 widely available, older browser versions drop out of the list. Keep
 `caniuse-lite` and `baseline-browser-mapping` up to date to get the current
-list.
+list, for example with:
+
+```bash
+npx update-browserslist-db@latest
+```
+
+To see which browsers the configuration currently resolves to in your project:
+
+```bash
+npx browserslist
+```
 
 ## Deviating From the Shared Configuration
 
