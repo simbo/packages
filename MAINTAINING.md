@@ -111,6 +111,70 @@ After a release, confirm that the Release, GitHub Release, Publish and Docs
 workflows passed for every bumped package. Retry a failed Release or Docs run
 with "Re-run"; a run started by hand is skipped.
 
+## Adding a Package
+
+A new package starts from an existing one of the same kind: a package with
+TypeScript sources from a recent one such as `packages/git-exec/`, a
+configuration without a build from `packages/tsconfig/` or
+`packages/browserslist-config/`.
+
+1. Choose the workspace folder `packages/<name>/` for `@simbo/<name>`, the Turbo
+   layer tag (see "Checks" in [README.md](README.md)) and where the package
+   runs: Node.js, browsers or both. The environment selects the `node`,
+   `browser` or `universal` presets of `@simbo/tsconfig` and
+   `@simbo/eslint-config`.
+
+2. Create the files:
+
+   | File                                   | Content                                                                                |
+   | -------------------------------------- | -------------------------------------------------------------------------------------- |
+   | `LICENSE.md`                           | MIT with the year the package is created; the year never changes afterwards.           |
+   | `README.md`                            | See the structure below.                                                               |
+   | `package.json`                         | See the fields below.                                                                  |
+   | `turbo.json`                           | `"extends": ["//"]` and exactly one layer tag.                                         |
+   | `tsconfig.json`, `tsconfig.build.json` | The preset for the environment; `tsconfig.build.json` only for packages with a build.  |
+   | `eslint.config.ts`, `vitest.config.ts` | The configuration for the environment.                                                 |
+   | `src/`                                 | Sources with their tests next to them; `tests/` only for combined behavior or helpers. |
+
+   Do not create `CHANGELOG.md`; the release writes it.
+
+3. Fill `package.json`:
+   - `name`, `description` (it also appears in the packages list) and
+     `keywords`.
+   - `version` `0.0.0`, so the first release with a major changeset is 1.0.0.
+   - `author`, `license`, `homepage`, `repository` with `directory`, and `bugs`
+     as in the other packages.
+   - `engines` as described in "Node.js Versions", `"type": "module"` and
+     `exports`.
+   - `files` with `CHANGELOG.md`, `LICENSE.md`, `README.md` and the build
+     output.
+   - The scripts of the template, including `check:pack`, and the shared
+     configurations as `workspace:*` development dependencies.
+
+4. Structure `README.md` like the other packages:
+   1. The title and a line with the npm link.
+   2. One paragraph on what the package does.
+   3. Optionally "Features".
+   4. "Requirements" with the supported Node.js versions.
+   5. "Installation".
+   6. "Usage", with subsections such as options and errors where needed.
+   7. "License" with a link to `https://simbo.mit-license.org/<year>/`, using
+      the year of `LICENSE.md`.
+
+5. Integrate the workspace:
+   - Run `pnpm install` and `pnpm run packages-list`.
+   - A package without a TypeScript API, such as a JSON configuration, is
+     excluded from TypeDoc in `typedoc.config.js` and from the documentation
+     links in `packages-list.config.ts`.
+   - Add new technical terms to `cspell.yml`.
+   - Add a major changeset that starts with ``Add package `@simbo/<name>` `` and
+     lists the main features, as described in "Writing Changesets" in
+     [README.md](README.md).
+
+6. After the merge, publish the first version and set up trusted publishing as
+   described in [NPM_PUBLISHING.md](NPM_PUBLISHING.md). Validate publishing from
+   CI with the next real patch.
+
 ## Deprecating a Package
 
 A deprecated package gets a final release with a deprecation notice and is then
