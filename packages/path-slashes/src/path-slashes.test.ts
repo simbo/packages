@@ -104,6 +104,25 @@ describe('withoutTrailingSlash', () => {
   });
 });
 
+describe.each([
+  ['withoutLeadingSlash', withoutLeadingSlash],
+  ['withoutTrailingSlash', withoutTrailingSlash],
+  ['withoutSlashes', withoutSlashes],
+  ['slashJoin', (path: string) => slashJoin('foo', path, 'bar')],
+])('%s with long runs of slashes', (_name, fn) => {
+  const runs = '/'.repeat(100_000);
+
+  it.each([
+    ['before other characters', `${runs}x`],
+    ['after other characters', `x${runs}`],
+    ['between other characters', `x${runs}x`],
+  ])('takes linear time %s', (_case, path) => {
+    const start = Date.now();
+    fn(path);
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+});
+
 describe('withoutSlashes', () => {
   it.each([
     ['/foo/', 'foo'],

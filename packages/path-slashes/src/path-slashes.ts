@@ -1,5 +1,3 @@
-const LEADING_SLASHES = /^\/+/;
-const TRAILING_SLASHES = /\/+$/;
 const REPEATED_SLASHES = /\/{2,}/g;
 const URL_SCHEME = /^[a-z][\d+.a-z-]*:\/\//i;
 
@@ -60,7 +58,9 @@ export function withSlashes(path: string): string {
  * @returns The path without leading slashes.
  */
 export function withoutLeadingSlash(path: string): string {
-  return path.replace(LEADING_SLASHES, '');
+  let start = 0;
+  while (path[start] === '/') start++;
+  return path.slice(start);
 }
 
 /**
@@ -70,7 +70,10 @@ export function withoutLeadingSlash(path: string): string {
  * @returns The path without trailing slashes.
  */
 export function withoutTrailingSlash(path: string): string {
-  return path.replace(TRAILING_SLASHES, '');
+  // A loop instead of /\/+$/, which takes quadratic time for long runs of slashes before other characters.
+  let end = path.length;
+  while (path[end - 1] === '/') end--;
+  return path.slice(0, end);
 }
 
 /**
