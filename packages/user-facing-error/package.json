@@ -27,7 +27,11 @@
   "engines": {
     "node": "^24.15.0 || >=26.0.0"
   },
+  "browserslist": [
+    "extends @simbo/browserslist-config"
+  ],
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js"
   },
@@ -57,6 +61,7 @@
     "@simbo/stringify-error": "workspace:*"
   },
   "devDependencies": {
+    "@simbo/browserslist-config": "workspace:*",
     "@simbo/eslint-config": "workspace:*",
     "@simbo/tsconfig": "workspace:*",
     "@types/node": "^24.19.2",

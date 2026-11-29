@@ -5,13 +5,13 @@ export default defineConfig([
   globalIgnores(['dist/', 'coverage/']),
   {
     languageOptions: {
-      globals: { ...globals.node },
+      globals: { ...globals['shared-node-browser'] },
       parserOptions: {
         project: ['./tsconfig.json'],
         tsconfigRootDir: import.meta.dirname,
         allowDefaultProject: ['*.js', '.*.js'],
       },
     },
-    extends: [configs.node.recommended],
+    extends: [configs.universal.recommended],
   },
 ]) as unknown;
