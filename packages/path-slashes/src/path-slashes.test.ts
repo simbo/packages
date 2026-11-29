@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  collapseSlashes,
   hasLeadingSlash,
   hasTrailingSlash,
   slashJoin,
@@ -80,7 +81,8 @@ describe('withoutLeadingSlash', () => {
     ['/foo', 'foo'],
     ['foo', 'foo'],
     ['/foo/', 'foo/'],
-    ['//foo', '/foo'],
+    ['//foo', 'foo'],
+    ['///', ''],
     ['/', ''],
     ['', ''],
   ])('turns %j into %j', (path, expected) => {
@@ -93,7 +95,8 @@ describe('withoutTrailingSlash', () => {
     ['foo/', 'foo'],
     ['foo', 'foo'],
     ['/foo/', '/foo'],
-    ['foo//', 'foo/'],
+    ['foo//', 'foo'],
+    ['///', ''],
     ['/', ''],
     ['', ''],
   ])('turns %j into %j', (path, expected) => {
@@ -107,7 +110,8 @@ describe('withoutSlashes', () => {
     ['/foo', 'foo'],
     ['foo/', 'foo'],
     ['foo', 'foo'],
-    ['//foo//', '/foo/'],
+    ['//foo//', 'foo'],
+    ['//foo/bar//', 'foo/bar'],
     ['/', ''],
     ['', ''],
   ])('turns %j into %j', (path, expected) => {
@@ -119,17 +123,44 @@ describe('slashJoin', () => {
   it('joins parts with single slashes', () => {
     expect(slashJoin('foo/', '/bar', 'baz/', '/boom')).toBe('foo/bar/baz/boom');
     expect(slashJoin('foo', 'bar', 'baz')).toBe('foo/bar/baz');
+    expect(slashJoin('foo//', '//bar')).toBe('foo/bar');
   });
 
   it('keeps the leading slash of the first part and the trailing slash of the last part', () => {
     expect(slashJoin('/foo/', '/bar/', '/baz/')).toBe('/foo/bar/baz/');
-    expect(slashJoin('foo', 'bar')).toBe('foo/bar');
+    expect(slashJoin('//foo', 'bar//')).toBe('/foo/bar/');
+    expect(slashJoin('/', 'foo')).toBe('/foo');
+    expect(slashJoin('foo', '/')).toBe('foo/');
   });
 
-  it('returns a single part unchanged', () => {
+  it('keeps slashes inside parts', () => {
+    expect(slashJoin('/foo/bar/', 'baz/boom')).toBe('/foo/bar/baz/boom');
+    expect(slashJoin('foo//bar', 'baz')).toBe('foo//bar/baz');
+  });
+
+  it('reduces a single part to one slash on each side', () => {
     expect(slashJoin('/foo/')).toBe('/foo/');
     expect(slashJoin('foo')).toBe('foo');
-    expect(slashJoin(['/foo/'])).toBe('/foo/');
+    expect(slashJoin('//foo//')).toBe('/foo/');
+    expect(slashJoin('/')).toBe('/');
+    expect(slashJoin('///')).toBe('/');
+  });
+
+  it('ignores empty parts', () => {
+    expect(slashJoin('', 'foo')).toBe('foo');
+    expect(slashJoin('', '/foo')).toBe('/foo');
+    expect(slashJoin('foo/', '')).toBe('foo/');
+    expect(slashJoin('foo', '', 'bar')).toBe('foo/bar');
+    expect(slashJoin('', '')).toBe('');
+  });
+
+  it('skips parts that consist only of slashes between other parts', () => {
+    expect(slashJoin('foo', '/', 'bar')).toBe('foo/bar');
+    expect(slashJoin('foo', '//', 'bar')).toBe('foo/bar');
+  });
+
+  it('joins URLs', () => {
+    expect(slashJoin('https://example.com/', '/api/', 'users')).toBe('https://example.com/api/users');
   });
 
   it('flattens arrays of parts', () => {
@@ -137,16 +168,39 @@ describe('slashJoin', () => {
     expect(slashJoin(['/foo', 'bar'], [], 'baz')).toBe('/foo/bar/baz');
   });
 
-  it('removes only one slash on each side of a part', () => {
-    expect(slashJoin('foo//', '//bar')).toBe('foo///bar');
-  });
-
-  it('joins empty parts with a slash', () => {
-    expect(slashJoin('foo', '', 'bar')).toBe('foo//bar');
+  it('accepts readonly arrays', () => {
+    const parts = ['/foo', 'bar/'] as const;
+    expect(slashJoin(parts)).toBe('/foo/bar/');
   });
 
   it('returns an empty string without parts', () => {
     expect(slashJoin()).toBe('');
     expect(slashJoin([])).toBe('');
+  });
+});
+
+describe('collapseSlashes', () => {
+  it.each([
+    ['foo//bar///baz', 'foo/bar/baz'],
+    ['//foo//', '/foo/'],
+    ['///', '/'],
+    ['/foo/bar/', '/foo/bar/'],
+    ['foo', 'foo'],
+    ['', ''],
+  ])('turns %j into %j', (path, expected) => {
+    expect(collapseSlashes(path)).toBe(expected);
+  });
+
+  it.each([
+    ['https://example.com//foo//bar', 'https://example.com/foo/bar'],
+    ['file:///foo//bar', 'file:///foo/bar'],
+    ['git+ssh://host//repo', 'git+ssh://host/repo'],
+  ])('keeps the slashes after the scheme of %j', (url, expected) => {
+    expect(collapseSlashes(url)).toBe(expected);
+  });
+
+  it('collapses slashes after a colon that is not a scheme', () => {
+    expect(collapseSlashes('/foo/bar://baz')).toBe('/foo/bar:/baz');
+    expect(collapseSlashes('1a://foo')).toBe('1a:/foo');
   });
 });

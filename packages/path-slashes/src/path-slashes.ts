@@ -1,3 +1,8 @@
+const LEADING_SLASHES = /^\/+/;
+const TRAILING_SLASHES = /\/+$/;
+const REPEATED_SLASHES = /\/{2,}/g;
+const URL_SCHEME = /^[a-z][\d+.a-z-]*:\/\//i;
+
 /**
  * Checks whether a path starts with a slash.
  *
@@ -49,30 +54,30 @@ export function withSlashes(path: string): string {
 }
 
 /**
- * Removes one leading slash from a path.
+ * Removes all leading slashes from a path.
  *
  * @param path - The path to change.
- * @returns The path without its first leading slash.
+ * @returns The path without leading slashes.
  */
 export function withoutLeadingSlash(path: string): string {
-  return hasLeadingSlash(path) ? path.slice(1) : path;
+  return path.replace(LEADING_SLASHES, '');
 }
 
 /**
- * Removes one trailing slash from a path.
+ * Removes all trailing slashes from a path.
  *
  * @param path - The path to change.
- * @returns The path without its last trailing slash.
+ * @returns The path without trailing slashes.
  */
 export function withoutTrailingSlash(path: string): string {
-  return hasTrailingSlash(path) ? path.slice(0, -1) : path;
+  return path.replace(TRAILING_SLASHES, '');
 }
 
 /**
- * Removes one leading and one trailing slash from a path.
+ * Removes all leading and trailing slashes from a path.
  *
  * @param path - The path to change.
- * @returns The path without its first leading and its last trailing slash.
+ * @returns The path without leading and trailing slashes.
  */
 export function withoutSlashes(path: string): string {
   return withoutLeadingSlash(withoutTrailingSlash(path));
@@ -81,21 +86,38 @@ export function withoutSlashes(path: string): string {
 /**
  * Joins path parts with single slashes.
  *
- * Arrays are flattened one level. Slashes between the parts are reduced to one,
- * while the leading slash of the first part and the trailing slash of the last
- * part are kept.
+ * Arrays are flattened one level and empty strings are ignored. The slashes
+ * between the parts are reduced to one, and parts that consist only of slashes
+ * add nothing between other parts. A leading slash of the first part and a
+ * trailing slash of the last part are kept as one slash each. Slashes inside a
+ * part are kept; use {@link collapseSlashes} to reduce them as well.
  *
  * @param parts - The path parts or arrays of path parts.
  * @returns The joined path.
  */
-export function slashJoin(...parts: (string | string[])[]): string {
-  const flatParts = parts.flat();
-  const lastIndex = flatParts.length - 1;
-  return flatParts
-    .map((part, index) => {
-      if (index === 0) return index === lastIndex ? part : withoutTrailingSlash(part);
-      if (index === lastIndex) return withoutLeadingSlash(part);
-      return withoutSlashes(part);
-    })
+export function slashJoin(...parts: (string | readonly string[])[]): string {
+  const flatParts = parts.flat().filter(part => part !== '');
+  const first = flatParts.at(0);
+  const last = flatParts.at(-1);
+  if (first === undefined || last === undefined) return '';
+  const inner = flatParts
+    .map(part => withoutSlashes(part))
+    .filter(part => part !== '')
     .join('/');
+  const leading = hasLeadingSlash(first) ? '/' : '';
+  const trailing = inner !== '' && hasTrailingSlash(last) ? '/' : '';
+  return `${leading}${inner}${trailing}`;
+}
+
+/**
+ * Reduces every sequence of slashes in a path or URL to a single slash.
+ *
+ * The slashes after a URL scheme, such as `https://` or `file:///`, are kept.
+ *
+ * @param path - The path or URL to change.
+ * @returns The path with single slashes.
+ */
+export function collapseSlashes(path: string): string {
+  const scheme = URL_SCHEME.exec(path)?.[0] ?? '';
+  return scheme + path.slice(scheme.length).replaceAll(REPEATED_SLASHES, '/');
 }

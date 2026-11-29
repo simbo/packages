@@ -9,9 +9,11 @@ path parts with single slashes between them.
 
 - Check for leading and trailing slashes.
 
-- Add or remove leading and trailing slashes, one at a time.
+- Add or remove leading and trailing slashes.
 
-- Join path parts and arrays of path parts without duplicate slashes.
+- Join path parts and arrays of path parts without duplicate or empty segments.
+
+- Collapse repeated slashes in paths and URLs.
 
 - Runs in Node.js and in browsers.
 
@@ -62,7 +64,7 @@ withSlashes('/foo/'); // -> '/foo/'
 
 ### Remove Slashes
 
-The functions remove one slash on each side; repeated slashes are not collapsed.
+The functions remove all slashes on the respective side.
 
 ```ts
 import {
@@ -74,22 +76,37 @@ import {
 withoutLeadingSlash('/foo/'); // -> 'foo/'
 withoutTrailingSlash('/foo/'); // -> '/foo'
 withoutSlashes('/foo/'); // -> 'foo'
-withoutSlashes('//foo//'); // -> '/foo/'
+withoutSlashes('//foo//'); // -> 'foo'
 ```
 
 ### Join Path Parts
 
 `slashJoin` joins strings and arrays of strings with one slash between each
-part. It keeps the leading slash of the first part and the trailing slash of the
-last part.
+part. Empty parts and parts that consist only of slashes add nothing. A leading
+slash of the first part and a trailing slash of the last part are kept as one
+slash each; slashes inside a part are kept.
 
 ```ts
 import { slashJoin } from 'path-slashes';
 
 slashJoin('foo', 'bar/', '/baz'); // -> 'foo/bar/baz'
 slashJoin('/foo/', ['/bar/', 'baz/']); // -> '/foo/bar/baz/'
-slashJoin('/foo/'); // -> '/foo/'
+slashJoin('', 'foo', '/', 'bar'); // -> 'foo/bar'
+slashJoin('https://example.com/', '/api'); // -> 'https://example.com/api'
+slashJoin('//foo//'); // -> '/foo/'
 slashJoin(); // -> ''
+```
+
+### Collapse Slashes
+
+`collapseSlashes` reduces every sequence of slashes to one. The slashes after a
+URL scheme, such as `https://` or `file:///`, are kept.
+
+```ts
+import { collapseSlashes } from 'path-slashes';
+
+collapseSlashes('/foo//bar///baz/'); // -> '/foo/bar/baz/'
+collapseSlashes('https://example.com//foo//bar'); // -> 'https://example.com/foo/bar'
 ```
 
 ## License
