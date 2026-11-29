@@ -1,5 +1,5 @@
 {
-  "$description": "The design tokens of Simbo, the brand of Simon Lepel: the brand color, the colors of the artwork, and the minimum sizes of the symbol, the lockup, the branded titles, and the avatar. Values only, in the W3C DTCG format. Rules: https://github.com/simbo/packages/tree/main/packages/brand",
+  "$description": "The design tokens of the brand of Simon Lepel (Simbo): the brand color, the colors of the artwork, and the minimum sizes of the symbol, the lockup, the branded titles, and the avatar. Values only, in the W3C DTCG format. Rules: https://github.com/simbo/packages/tree/main/packages/brand",
   "color": {
     "$type": "color",
     "brand": {

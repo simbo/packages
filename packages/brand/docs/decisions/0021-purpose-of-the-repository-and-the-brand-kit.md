@@ -43,9 +43,9 @@ artwork and of the graphics, shows how the brand was made. It is there to be
 read, not to be used. The masters of the avatar and the bots, which no build
 needs, are kept in the archived repository `simbo/brand-sources`.
 
-**Private:** The brand belongs to the name Simbo and is private. It is not used
-commercially; professional work appears under the name Simon Lepel and may refer
-to the brand.
+**Private:** The brand belongs to Simon Lepel as Simbo and is private. It is not
+used commercially; professional work appears under the name Simon Lepel and may
+refer to the brand.
 
 ## Alternatives
 

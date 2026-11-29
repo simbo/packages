@@ -7,7 +7,7 @@
 # <img alt="" src="../graphics/readme/title-symbol.svg" height="24"> Simbo’s Brand Kit
 
 The artwork, the avatar, the bot avatars, the graphics, and the design tokens of
-Simbo, the brand of Simon Lepel, as ready-made files. It holds every file that
+the brand of Simon Lepel (Simbo), as ready-made files. It holds every file that
 the projects of Simbo use or that is uploaded elsewhere. The image files follow
 the [usage policy](../BRAND-USAGE.md); the design tokens are under the MIT
 license.
