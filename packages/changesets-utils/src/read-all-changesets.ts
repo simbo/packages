@@ -7,22 +7,8 @@ import type { NewChangeset } from '@changesets/types';
 import { stringifyError } from '@simbo/stringify-error';
 
 import type { ChangesetProblem } from './changesets-utils.types.js';
+import type { AllChangesets } from './internal.types.js';
 import { compareStrings } from './paths.js';
-
-/**
- * The changesets of a repository, with the problems of invalid ones.
- */
-export interface AllChangesets {
-  /**
-   * The valid changesets.
-   */
-  changesets: NewChangeset[];
-
-  /**
-   * The problems of invalid changesets.
-   */
-  problems: ChangesetProblem[];
-}
 
 /**
  * Reads all changesets and collects a problem for every invalid one.

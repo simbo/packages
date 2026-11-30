@@ -1,0 +1,59 @@
+import type { Config, NewChangeset, Packages, PreState } from '@changesets/types';
+import type { Matcher } from 'picomatch';
+
+import type { ChangesetProblem, ReleasePlan } from './changesets-utils.types.js';
+
+/**
+ * The workspace of a repository as Changesets sees it.
+ */
+export interface Workspace {
+  /**
+   * The packages and the root directory.
+   */
+  packages: Packages;
+
+  /**
+   * The configuration, or `undefined` if it is invalid.
+   */
+  config: Config | undefined;
+
+  /**
+   * The pre mode state, or `undefined` outside pre mode or if it is invalid.
+   */
+  preState: PreState | undefined;
+
+  /**
+   * The problems of the configuration and the pre mode state.
+   */
+  problems: ChangesetProblem[];
+}
+
+/**
+ * The changesets of a repository, with the problems of invalid ones.
+ */
+export interface AllChangesets {
+  /**
+   * The valid changesets.
+   */
+  changesets: NewChangeset[];
+
+  /**
+   * The problems of invalid changesets.
+   */
+  problems: ChangesetProblem[];
+}
+
+/**
+ * A release plan with the problems of the changesets it leaves out.
+ */
+export interface BuiltReleasePlan extends ReleasePlan {
+  /**
+   * The problems of changesets that Changesets cannot plan.
+   */
+  problems: ChangesetProblem[];
+}
+
+/**
+ * A picomatch matcher with the state that tells whether its pattern is negated.
+ */
+export type StatefulMatcher = Matcher & { state: { negated: boolean } };

@@ -7,16 +7,6 @@ import type { ChangesetProblem, PackageRelease, ReleasePlan } from './changesets
 import { changesetFile, compareStrings, packageDir } from './paths.js';
 
 /**
- * A release plan with the problems of the changesets it leaves out.
- */
-export interface BuiltReleasePlan extends ReleasePlan {
-  /**
-   * The problems of changesets that Changesets cannot plan.
-   */
-  problems: ChangesetProblem[];
-}
-
-/**
  * Assembles the release plan as `changeset status` does and collects a
  * problem for every changeset that `assembleReleasePlan()` rejects, such as a
  * changeset for an unknown package or a mixed changeset.

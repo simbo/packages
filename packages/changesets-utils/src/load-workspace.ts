@@ -1,35 +1,11 @@
 import { readConfig } from '@changesets/config';
 import { readPreState } from '@changesets/pre';
-import type { Config, Packages, PreState } from '@changesets/types';
+import type { Config, PreState } from '@changesets/types';
 import { getPackages } from '@manypkg/get-packages';
 import { stringifyError } from '@simbo/stringify-error';
 
 import type { ChangesetProblem } from './changesets-utils.types.js';
-
-/**
- * The workspace of a repository as Changesets sees it.
- */
-export interface Workspace {
-  /**
-   * The packages and the root directory.
-   */
-  packages: Packages;
-
-  /**
-   * The configuration, or `undefined` if it is invalid.
-   */
-  config: Config | undefined;
-
-  /**
-   * The pre mode state, or `undefined` outside pre mode or if it is invalid.
-   */
-  preState: PreState | undefined;
-
-  /**
-   * The problems of the configuration and the pre mode state.
-   */
-  problems: ChangesetProblem[];
-}
+import type { Workspace } from './internal.types.js';
 
 /**
  * Reads the packages, the configuration, and the pre mode state the way the

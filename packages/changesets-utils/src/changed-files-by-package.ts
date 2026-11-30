@@ -4,6 +4,7 @@ import type { Package } from '@changesets/types';
 import { git } from '@simbo/git-exec';
 import picomatch from 'picomatch';
 
+import type { StatefulMatcher } from './internal.types.js';
 import { compareStrings, rootRelative } from './paths.js';
 
 /**
@@ -59,7 +60,7 @@ function matchesPatterns(path: string, matchers: readonly picomatch.Matcher[]): 
   const normalized = path.replaceAll('\\', '/');
   let passed = false;
   for (const matcher of matchers) {
-    const negated = (matcher as picomatch.Matcher & { state: { negated: boolean } }).state.negated;
+    const negated = (matcher as StatefulMatcher).state.negated;
     if (!passed) {
       if (!negated && matcher(normalized)) passed = true;
     } else if (negated && !matcher(normalized)) {
