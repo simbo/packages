@@ -1,20 +1,19 @@
 /*! css-reset-and-normalize v{{version}} | https://www.npmjs.com/package/css-reset-and-normalize | MIT License | Copyright © 2015 Simon Lepel <simbo@simbo.de> (https://simbo.de)
- * Parts adapted from the Reboot of Bootstrap | MIT License | Copyright (c) 2011-2024 The Bootstrap Authors
+ * Parts adapted from the Reboot of Bootstrap 5.3.3 | MIT License | Copyright (c) 2011-2024 The Bootstrap Authors
  * The reset follows CSS Reset 2.0 by Eric Meyer (public domain)
  * Font stacks from Primer Primitives | MIT License | Copyright (c) 2018 GitHub Inc. */
 
 /**
  * The normalize: modern-normalize corrects browser inconsistencies. The build
- * inlines it here.
+ * inlines it here and wraps its selectors in `:where()`.
  */
 
 @import 'modern-normalize';
 
 /**
  * The reset removes the default styles of the browsers, on top of the
- * normalize. Its own rules use `:where()` and have zero specificity, so every
- * selector of a stylesheet wins over them. Rules that change a property of the
- * normalize use the selector of the normalize instead.
+ * normalize. Like those of the normalize, its rules use `:where()` and have
+ * zero specificity, so every selector of a stylesheet wins over them.
  */
 
 /**
@@ -26,7 +25,7 @@
  * 4. Remove the gray highlight on tap in iOS.
  */
 
-html {
+:where(html) {
   /* 1 */
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif, 'Apple Color Emoji',
@@ -44,10 +43,7 @@ html {
  * platforms.
  */
 
-code,
-kbd,
-samp,
-pre {
+:where(code, kbd, samp, pre) {
   font-family:
     ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -207,11 +203,7 @@ pre {
  * normalize sets.
  */
 
-button,
-input,
-optgroup,
-select,
-textarea {
+:where(button, input, optgroup, select, textarea) {
   font: inherit;
   letter-spacing: inherit;
   word-spacing: inherit;

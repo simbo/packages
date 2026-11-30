@@ -3,17 +3,13 @@
 /**
  * Resets buttons to unstyled boxes. Include it after the reset and normalize.
  *
- * The selectors match those of the normalize, so the reset overrides its
- * `-webkit-appearance: button`; a class selector still wins over them.
+ * Like the reset, it uses `:where()` and has zero specificity; it overrides
+ * the `-webkit-appearance: button` of the normalize because it comes later.
  *
  * Keep a visible focus style: the browsers show one for `:focus-visible`.
  */
 
-button,
-[type='button'],
-[type='reset'],
-[type='submit'],
-[role='button'] {
+:where(button, [type='button'], [type='reset'], [type='submit'], [role='button']) {
   padding: 0;
   border: 0;
   border-radius: 0;

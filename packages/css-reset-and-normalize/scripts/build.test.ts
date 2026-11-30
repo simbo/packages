@@ -2,16 +2,43 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { transform } from 'lightningcss';
 import { compileString } from 'sass';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { build, inlinePackageImports } from './build.ts';
+import { build, inlinePackageImports, wrapSelectorsInWhere } from './build.ts';
 
 const PACKAGE_DIR = resolve(import.meta.dirname, '..');
 const SOURCE_DIR = join(PACKAGE_DIR, 'src');
 const FIXTURES_DIR = join(PACKAGE_DIR, 'tests', 'fixtures');
 const VERSION = '1.2.3';
 const NAMES = ['button-reset', 'link-reset', 'reset-and-normalize'];
+
+/**
+ * Collects the selectors of all style rules of a stylesheet that do not start
+ * with `:where()` or a pseudo-element.
+ *
+ * @param css - The stylesheet.
+ * @returns The first components of the selectors with specificity.
+ */
+function findSelectorsWithSpecificity(css: string): unknown[] {
+  const found: unknown[] = [];
+  transform({
+    filename: 'test.css',
+    code: Buffer.from(css),
+    visitor: {
+      Rule: {
+        style({ value: { selectors } }) {
+          for (const [first] of selectors) {
+            const zero = first.type === 'pseudo-element' || (first.type === 'pseudo-class' && first.kind === 'where');
+            if (!zero) found.push(first);
+          }
+        },
+      },
+    },
+  });
+  return found;
+}
 
 let outDir: string;
 
@@ -72,6 +99,15 @@ describe('build', () => {
     expect(css).toContain('text-decoration: none');
   });
 
+  it('gives every rule zero specificity except the one for the hidden attribute', async () => {
+    await build({ sourceDir: SOURCE_DIR, outDir, browserslistDir: PACKAGE_DIR, version: VERSION });
+    for (const name of NAMES) {
+      const css = await readFile(join(outDir, 'css', `${name}.css`), 'utf8');
+      const expected = name === 'reset-and-normalize' ? [{ type: 'attribute', name: 'hidden' }] : [];
+      expect(findSelectorsWithSpecificity(css)).toMatchObject(expected);
+    }
+  });
+
   it('transforms the CSS for the targets of the Browserslist configuration', async () => {
     await build({
       sourceDir: join(FIXTURES_DIR, 'sources'),
@@ -111,12 +147,41 @@ describe('build', () => {
   });
 });
 
+describe('wrapSelectorsInWhere', () => {
+  it('wraps selector lists in :where() and keeps pseudo-elements outside of it', () => {
+    expect(
+      wrapSelectorsInWhere(
+        "*,\n::before {\n  a: b;\n}\n\nbutton,\n[type='a'] {\n  a: b;\n}\n\nbutton::-moz-focus-inner {\n  a: b;\n}\n",
+        'test.css',
+      ),
+    ).toBe(
+      ":where(*),\n::before {\n  a: b;\n}\n\n:where(button, [type='a']) {\n  a: b;\n}\n\n:where(button)::-moz-focus-inner {\n  a: b;\n}\n",
+    );
+  });
+
+  it('keeps comments, commas inside of selectors, and wraps nested rules', () => {
+    expect(
+      wrapSelectorsInWhere(
+        '/* a, b { } */\n:is(a, b) {\n  c: d;\n}\n\n@media print {\n  [title="x, y"] {\n    c: d;\n  }\n}\n',
+        'test.css',
+      ),
+    ).toBe(
+      '/* a, b { } */\n:where(:is(a, b)) {\n  c: d;\n}\n\n@media print {\n  :where([title="x, y"]) {\n    c: d;\n  }\n}\n',
+    );
+  });
+
+  it('rejects a stylesheet that Lightning CSS cannot parse', () => {
+    expect(() => wrapSelectorsInWhere('a[ {\n  b: c;\n}\n', 'broken.css')).toThrow();
+  });
+});
+
 describe('inlinePackageImports', () => {
   it('inlines package imports, moves their license comments to the start, and keeps relative imports', async () => {
     const filename = join(FIXTURES_DIR, 'imports', 'imports.css');
     const result = await inlinePackageImports(await readFile(filename, 'utf8'), filename);
     expect(result).toMatch(/^\/\*! fixture \| MIT License \*\/\n\n\/\*! modern-normalize v[^\n]*\*\/\n\n/);
     expect(result).toContain('box-sizing: border-box');
+    expect(result).toContain(':where(html) {');
     expect(result).not.toContain("@import 'modern-normalize'");
     expect(result).toContain("@import './local.css';");
     expect(result.indexOf('box-sizing: border-box')).toBeLessThan(result.indexOf('color: red'));
