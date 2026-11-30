@@ -72,7 +72,7 @@ The workflow `codeql.yml` runs the scans; keep the default setup of code
 scanning off, since GitHub rejects the results of a workflow while it is on. It
 scans pull requests when they are ready for review, every commit on `main`
 without unreleased changesets once its checks pass, and `main` every week. A
-commit whose checks fail or whose release fails is not scanned before the next
+commit whose checks fail or whose release fails stays unscanned until the next
 of these scans. Fix findings in the code where possible; the next scan of `main`
 closes the alert. Dismiss an alert only with an exception recorded in this
 section and the same reason on GitHub.
@@ -121,6 +121,25 @@ Released". Wait for the release commit and update the branch. If the release
 cannot finish, re-run it; if `main` itself needs a fix first, merge the fix with
 "Merge without waiting for requirements", accepting that it is released together
 with the pending changesets.
+
+## Spelling Findings
+
+`@simbo/cspell-config` is meant to be a useful spelling configuration for all
+projects that use it, in and outside this repository. It imports the
+dictionaries of `@simbo/cspell-dictionaries`, which should know ordinary English
+words and widespread technical terms and abbreviations. When CSpell flags one,
+add it to the dictionaries instead of rewording the text. The same applies to
+such words that users of the configuration report.
+
+- Add it to `@simbo/cspell-dictionaries`: words to `dictionaries/words.txt`,
+  abbreviations to `dictionaries/abbreviations.txt`, in natural sort order. Its
+  tests check the order and that no word is in both files.
+- Add a minor changeset for `@simbo/cspell-dictionaries` in the same pull
+  request; its release ships the word. `@simbo/cspell-config` depends on it with
+  an exact version, so the release also bumps the configuration.
+- Only words that make no sense in any other project stay in the configuration
+  of that project, such as the `words` of `cspell.yml`. That should be rare.
+- Fix real typos, and use inline code for identifiers in prose.
 
 ## Adding a Package
 
@@ -181,7 +200,7 @@ configuration without a build from `packages/tsconfig/` or
    - A package without a TypeScript API, such as a JSON configuration, is
      excluded from TypeDoc in `typedoc.config.js` and from the documentation
      links in `packages-list.config.ts`.
-   - Add new technical terms to `cspell.yml`.
+   - Handle spelling findings as described in "Spelling Findings".
    - Add a major changeset that starts with ``Add package `@simbo/<name>` `` and
      lists the main features, as described in "Writing Changesets" in
      [README.md](README.md).

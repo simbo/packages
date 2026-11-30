@@ -50,4 +50,7 @@ this file only when the owner asks for it; keep it to about one screen.
 - Support the Node.js versions that Node.js itself still maintains (`engines`).
   `@types/node` follows the lowest supported major, `.nvmrc` the current Active
   LTS.
+- Never reword text only because CSpell flags an ordinary word or a common
+  technical term; add it to `@simbo/cspell-dictionaries` as described in
+  "Spelling Findings" in [MAINTAINING.md](MAINTAINING.md).
 - Verify with `pnpm preflight` and report checks that were not run.

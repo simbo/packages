@@ -3,6 +3,3 @@ ignorePaths:
   - .handoffs/
   # TypeDoc output, generated while the other checks run
   - /docs/
-words:
-  - Sindre
-  - Sorhus
