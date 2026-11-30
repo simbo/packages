@@ -449,7 +449,7 @@ There are currently _**39**_ packages managed in this repository:
 
 - ### **Simbo's CSpell Dictionaries**
 
-  > Simbo's CSpell dictionaries of words and abbreviations.
+  > Simbo's CSpell dictionaries of names, terms, and abbreviations.
 
   📂
   [**`./packages/cspell-dictionaries`**](https://github.com/simbo/packages/tree/main/packages/cspell-dictionaries/)

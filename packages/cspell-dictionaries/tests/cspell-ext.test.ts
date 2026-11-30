@@ -39,7 +39,7 @@ const spellcheck = async (text: string): Promise<{ code: number; output: string 
 
 // Spawns a real CSpell CLI process, which starts slowly under high system load.
 describe('CSpell extension', { timeout: 30_000 }, () => {
-  it('adds the words and abbreviations of both dictionaries', async () => {
+  it('adds the names, terms, and abbreviations of its dictionaries', async () => {
     await expect(spellcheck('Sindre Sorhus left it unscanned in DTCG.\n')).resolves.toMatchObject({ code: 0 });
   });
 

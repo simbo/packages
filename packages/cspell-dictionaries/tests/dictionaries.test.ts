@@ -17,15 +17,15 @@ const readDictionary = async (filename: string): Promise<string[]> => {
 
 const DICTS = {
   abbreviations: await readDictionary('abbreviations.txt'),
-  words: await readDictionary('words.txt'),
+  names: await readDictionary('names.txt'),
+  terms: await readDictionary('terms.txt'),
 };
 
 describe('Dictionaries', () => {
   it('should have known dictionaries with content', () => {
-    expect(DICTS.abbreviations).toBeDefined();
-    expect(DICTS.abbreviations.length).toBeGreaterThan(0);
-    expect(DICTS.words).toBeDefined();
-    expect(DICTS.words.length).toBeGreaterThan(0);
+    for (const lines of Object.values(DICTS)) {
+      expect(lines.length).toBeGreaterThan(0);
+    }
   });
 
   it('should not contain duplicates', async () => {
@@ -50,7 +50,8 @@ describe('Dictionaries', () => {
   });
 
   it('should not contain the same word in multiple dictionaries', () => {
-    const allWords = new Set([...DICTS.abbreviations, ...DICTS.words].map(word => word.toLowerCase()));
-    expect(allWords.size).toBe(DICTS.abbreviations.length + DICTS.words.length);
+    const lines = Object.values(DICTS).flat();
+    const allWords = new Set(lines.map(word => word.toLowerCase()));
+    expect(allWords.size).toBe(lines.length);
   });
 });

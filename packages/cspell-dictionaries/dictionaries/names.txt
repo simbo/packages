@@ -6,9 +6,6 @@ Simbo
 Simbos
 Sindre
 Sorhus
-stringifying
 Turborepo
 Umami
-unpushed
-unscanned
 Zodpak

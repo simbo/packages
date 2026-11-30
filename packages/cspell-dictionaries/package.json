@@ -1,12 +1,13 @@
 {
   "name": "@simbo/cspell-dictionaries",
-  "description": "Simbo's CSpell dictionaries of words and abbreviations.",
+  "description": "Simbo's CSpell dictionaries of names, terms, and abbreviations.",
   "version": "0.0.0",
   "keywords": [
     "cspell",
     "dictionary",
     "dictionaries",
-    "words",
+    "names",
+    "terms",
     "abbreviations",
     "spelling",
     "spellcheck"

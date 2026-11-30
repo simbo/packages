@@ -3,7 +3,7 @@
 📦
 [**`@simbo/cspell-dictionaries`**](https://npmjs.com/package/@simbo/cspell-dictionaries)
 
-[CSpell](https://cspell.org/) dictionaries with ordinary English words,
+[CSpell](https://cspell.org/) dictionaries with names, ordinary English words,
 widespread technical terms, and abbreviations that CSpell does not know yet.
 
 ## Requirements
@@ -28,9 +28,11 @@ Import the dictionaries in your
 import: '@simbo/cspell-dictionaries'
 ```
 
-This adds and enables two dictionaries:
+This adds and enables three dictionaries:
 
-- `simbo-words` (`dictionaries/words.txt`): ordinary English words and
+- `simbo-names` (`dictionaries/names.txt`): names of people, products, fonts,
+  and packages.
+- `simbo-terms` (`dictionaries/terms.txt`): ordinary English words and
   widespread technical terms.
 - `simbo-abbreviations` (`dictionaries/abbreviations.txt`): abbreviations.
 
