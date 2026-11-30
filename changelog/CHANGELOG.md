@@ -1,5 +1,17 @@
 # packages-changelog
 
+## 1.8.23
+
+### Patch Changes
+
+- 9a01ce6: Accept `@simbo/tsconfig/vite` in the target check of `browser`
+  workspaces.
+- 9a01ce6: Document how the `@simbo/tsconfig` presets follow the supported
+  environments.
+
+  - `MAINTAINING.md` describes the rules for `lib`, `target` and
+    `resolveJsonModule` and where to check them.
+
 ## 1.8.22
 
 ### Patch Changes

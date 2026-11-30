@@ -1,5 +1,12 @@
 # @simbo/browserslist-config
 
+## 1.0.2
+
+### Patch Changes
+
+- 9a01ce6: Document that the `lib` of `@simbo/tsconfig/browser` follows the same
+  Baseline.
+
 ## 1.0.1
 
 ### Patch Changes

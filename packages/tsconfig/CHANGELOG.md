@@ -1,5 +1,77 @@
 # @simbo/tsconfig
 
+## 5.0.0
+
+### Major Changes
+
+- 9a01ce6: Limit the APIs of `@simbo/tsconfig/browser` and
+  `@simbo/tsconfig/universal` to Baseline Widely Available.
+
+  - `lib` lists the TypeScript sub-libs whose APIs are all Baseline Widely
+    Available: `ES2022`, `ES2023.Array`, `ES2023.Intl`, `ES2024.Collection`,
+    `ES2024.Object`, `ES2024.Promise`, `ES2024.Regexp` and `ES2024.String`.
+  - New APIs include `Object.groupBy`, `Map.groupBy`, `Promise.withResolvers`
+    and `String.prototype.isWellFormed`.
+  - `ES2023.Collection` (symbols as keys of weak collections) is no longer
+    included, as browsers do not widely support it yet.
+  - `@simbo/tsconfig/vite` and `@simbo/tsconfig/vue` inherit the changes.
+
+  Code that uses symbols as keys of `WeakMap`, `WeakSet` or `WeakRef` fails to
+  type-check. Add `ES2023.Collection` to your own `lib` if your browsers support
+  it.
+
+- 9a01ce6: Base `@simbo/tsconfig/vue` on the new configuration
+  `@simbo/tsconfig/vite`.
+
+  - It includes the types of `vite/client`, so projects no longer add them.
+  - It sets `isolatedModules` in addition to `verbatimModuleSyntax`.
+
+  Projects that extend `@simbo/tsconfig/vue` need `vite` installed. Remove
+  `vite/client` from your own `compilerOptions.types` unless the list adds other
+  types, such as `vitest/globals`, in which case keep it. Projects that build
+  Vue without Vite extend `@simbo/tsconfig/browser` and set the Vue options
+  themselves.
+
+- 9a01ce6: Disable `resolveJsonModule` in `@simbo/tsconfig/vue`, like in the
+  other browser configurations.
+
+  - Not all browsers of `@simbo/browserslist-config` support standard JSON
+    modules yet.
+  - The configurations enable `resolveJsonModule` once all their environments
+    support JSON modules.
+
+  Projects that import JSON files load them at runtime instead, or set
+  `"resolveJsonModule": true` themselves.
+
+### Minor Changes
+
+- 9a01ce6: Add the configuration `@simbo/tsconfig/vite` for browser applications
+  built with Vite.
+
+  - It extends `@simbo/tsconfig/browser` with `noEmit` and
+    `allowImportingTsExtensions`, as Vite builds the code.
+  - It sets `isolatedModules` and `verbatimModuleSyntax`, as Vite transpiles
+    every file on its own.
+  - It includes the types of `vite/client`.
+
+- 9a01ce6: Raise `target` of `@simbo/tsconfig/browser` and
+  `@simbo/tsconfig/universal` to `ES2024`.
+
+  - The syntax up to ES2024 is Baseline Widely Available, such as the regular
+    expression flag `v`.
+  - `@simbo/tsconfig/vite` and `@simbo/tsconfig/vue` inherit the change.
+
+- 9a01ce6: Raise `target` of `@simbo/tsconfig/node` to `ES2025`.
+
+  - `target` now matches `lib` `ES2025`, which all supported Node.js versions
+    support.
+
+- 9a01ce6: Enable `resolveJsonModule` in `@simbo/tsconfig/node`.
+
+  - All supported Node.js versions support standard JSON modules.
+  - TypeScript requires the import attribute `with { type: 'json' }` in
+    ECMAScript modules.
+
 ## 4.0.0
 
 ### Major Changes

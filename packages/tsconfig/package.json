@@ -1,7 +1,7 @@
 {
   "name": "@simbo/tsconfig",
   "description": "Simbo's shared TypeScript configurations.",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "keywords": [
     "typescript",
     "tsconfig",
