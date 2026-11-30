@@ -31,7 +31,6 @@
   },
   "files": [
     "CHANGELOG.md",
-    "dictionaries",
     "dist",
     "LICENSE.md",
     "README.md"
@@ -51,6 +50,9 @@
     "test": "vitest run --coverage",
     "test:ui": "pnpm run test:watch --ui",
     "test:watch": "vitest dev --coverage"
+  },
+  "dependencies": {
+    "@simbo/cspell-dictionaries": "workspace:*"
   },
   "peerDependencies": {
     "cspell": "^9 || ^10"

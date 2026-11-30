@@ -36,6 +36,16 @@ Add `cspell` command to your `package.json` scripts:
     "check:spelling": "cspell",
 ```
 
+## Dictionaries
+
+Besides the CSpell defaults, the configuration imports
+[`@simbo/cspell-dictionaries`](https://npmjs.com/package/@simbo/cspell-dictionaries),
+a dependency of this package, with ordinary English words, widespread technical
+terms, and abbreviations that CSpell does not know yet. If CSpell flags a word
+that belongs in a dictionary,
+[open an issue](https://github.com/simbo/packages/issues) instead of rewording
+your text.
+
 ## Ignored content
 
 Fenced code blocks and inline code are excluded from spelling checks.

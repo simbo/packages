@@ -9,6 +9,9 @@ import type { CSpellUserSettings } from 'cspell';
 export const config: CSpellUserSettings = {
   description: "Simbo's Shared CSpell Configuration",
 
+  // Add the dictionaries `simbo-words` and `simbo-abbreviations`
+  import: ['@simbo/cspell-dictionaries'],
+
   // Define text content file types to scan
   files: ['**/*.(md|mdx|txt)'],
   enableGlobDot: true,
@@ -49,19 +52,4 @@ export const config: CSpellUserSettings = {
 
   // Allow combined words
   allowCompoundWords: true,
-
-  // Add custom dictionaries
-  dictionaries: ['simbo-words', 'simbo-abbreviations'],
-  dictionaryDefinitions: [
-    {
-      name: 'simbo-words',
-      path: '../dictionaries/words.txt',
-      addWords: false,
-    },
-    {
-      name: 'simbo-abbreviations',
-      path: '../dictionaries/abbreviations.txt',
-      addWords: false,
-    },
-  ],
 };
