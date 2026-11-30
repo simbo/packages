@@ -1,0 +1,81 @@
+{
+  "name": "@simbo/changesets-utils",
+  "description": "Read changesets, their release plan, and the packages that require changesets, with the rules of Changesets.",
+  "version": "0.0.0",
+  "keywords": [
+    "changesets",
+    "changeset",
+    "release",
+    "release-plan",
+    "versioning",
+    "monorepo",
+    "git",
+    "github-actions",
+    "utilities",
+    "typescript"
+  ],
+  "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de/)",
+  "license": "MIT",
+  "homepage": "https://github.com/simbo/packages/tree/main/packages/changesets-utils",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simbo/packages.git",
+    "directory": "packages/changesets-utils"
+  },
+  "bugs": "https://github.com/simbo/packages/issues",
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist",
+    "LICENSE.md",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "check": "pnpm run check:eslint && pnpm run check:types",
+    "check:eslint": "eslint --config ./eslint.config.ts --max-warnings 0",
+    "check:pack": "node ../../scripts/check-pack.js",
+    "check:types": "tsc --noEmit",
+    "clean": "pnpm run clean:dist && pnpm run clean:coverage && pnpm run clean:turbo && pnpm run clean:node_modules",
+    "clean:dist": "rm -rf dist",
+    "clean:node_modules": "rm -rf node_modules",
+    "clean:turbo": "rm -rf .turbo",
+    "clean:coverage": "rm -rf coverage",
+    "fix:eslint": "pnpm run check:eslint --fix",
+    "test": "vitest run --coverage",
+    "test:ui": "pnpm run test:watch --ui",
+    "test:watch": "vitest dev --coverage"
+  },
+  "dependencies": {
+    "@changesets/assemble-release-plan": "^7.0.0",
+    "@changesets/config": "^4.0.1",
+    "@changesets/git": "^4.0.1",
+    "@changesets/pre": "^3.0.0",
+    "@changesets/read": "^1.0.1",
+    "@changesets/should-skip-package": "^1.0.0",
+    "@changesets/types": "^7.0.0",
+    "@manypkg/get-packages": "^3.1.0",
+    "@simbo/git-exec": "workspace:*",
+    "@simbo/stringify-error": "workspace:*",
+    "picomatch": "^4.0.7"
+  },
+  "devDependencies": {
+    "@simbo/eslint-config": "workspace:*",
+    "@simbo/git-fixture": "workspace:*",
+    "@simbo/tsconfig": "workspace:*",
+    "@types/node": "^24.19.2",
+    "@types/picomatch": "^4.0.3",
+    "@vitest/coverage-v8": "^5.1.1",
+    "@vitest/ui": "^5.1.1",
+    "eslint": "^10.15.0",
+    "jiti": "^2.7.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
+  }
+}
