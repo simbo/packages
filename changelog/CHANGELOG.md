@@ -1,5 +1,42 @@
 # packages-changelog
 
+## 1.8.24
+
+### Patch Changes
+
+- e1f64b6: Add the workspace folder `sites/` for private sites.
+
+  - `pnpm-workspace.yaml` and `workspaces` list `sites/*`.
+  - The Turbo boundaries tag `site` may depend on every workspace; no workspace
+    may depend on it.
+  - The Checks workflow checks only the affected workspaces when a pull request
+    changes nothing but workspaces in `sites/`, `packages/`, `changelog/`, and
+    changesets.
+  - Drafts skip the build and checks of the sites, which replaces the root
+    script `preflight:repository:no-docs`.
+  - The packages list links API documentation only for the packages that
+    `packages-typedocs` depends on, which are the ones it documents.
+
+- e1f64b6: Deploy the TypeDoc pages from the releases of `packages-typedocs`.
+
+  - After a release of `packages-typedocs`, a separate job of the GitHub Release
+    workflow dispatches the Docs workflow, but only for the latest stable
+    version, so that a re-run for an older tag never replaces newer pages.
+  - The Docs workflow accepts only a published stable release, verifies its
+    tarball, and deploys `package/dist/` to GitHub Pages. A manual run with a
+    version deploys that release, for example to roll back.
+  - The Release workflow no longer dispatches the Docs workflow.
+  - The root scripts `docs`, `docs:typedoc`, `clean:docs`, and `serve:docs` and
+    the root task `//#docs:typedoc` are removed; TypeDoc and its plugins are
+    development dependencies of the site.
+
+- e1f64b6: Install only what the release jobs run.
+
+  - The GitHub Release workflow installs the root, the tagged workspace with its
+    workspace dependencies, and `@simbo/monorepo-utils`.
+  - The Release workflow installs the root and its tools, and updates the
+    lockfile with `pnpm install --lockfile-only`.
+
 ## 1.8.23
 
 ### Patch Changes
