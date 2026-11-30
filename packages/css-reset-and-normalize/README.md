@@ -15,7 +15,12 @@ A combination of CSS reset and normalize, available as CSS and SCSS.
   [CSS Reset 2.0](https://meyerweb.com/eric/tools/css/reset/) (public domain) by
   Eric Meyer, with parts adapted from the
   [Bootstrap Reboot](https://github.com/twbs/bootstrap/blob/main/scss/_reboot.scss)
-  (MIT). It resets the line height to 1 and leaves typography to you.
+  (MIT). It resets the line height to 1, takes the font style and weight of the
+  context for elements like `th`, `i`, and `cite`, aligns table cells on the
+  baseline, and disables the zoom on double tap.
+- Font stacks of [Primer Primitives](https://github.com/primer/primitives) (MIT)
+  for sans-serif and monospace text, with the color emoji fonts of all
+  platforms.
 - The rules of the reset use `:where()` and have zero specificity, so every
   selector of your stylesheets wins over them.
 - Media elements are blocks that do not overflow their container.
