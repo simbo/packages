@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "name": "Simbo's CSpell Dictionaries",
+  "description": "Ordinary English words, widespread technical terms, and abbreviations that CSpell does not know yet.",
+  "dictionaryDefinitions": [
+    {
+      "name": "simbo-words",
+      "path": "./dictionaries/words.txt",
+      "addWords": false
+    },
+    {
+      "name": "simbo-abbreviations",
+      "path": "./dictionaries/abbreviations.txt",
+      "addWords": false
+    }
+  ],
+  "dictionaries": ["simbo-words", "simbo-abbreviations"]
+}

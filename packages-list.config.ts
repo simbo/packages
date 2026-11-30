@@ -8,6 +8,7 @@ import {
 const PACKAGES_EXCLUDED_FROM_DOCS = new Set([
   'packages-changelog',
   '@simbo/browserslist-config',
+  '@simbo/cspell-dictionaries',
   '@simbo/tsconfig',
   'css-reset-and-normalize',
 ]);
