@@ -78,7 +78,7 @@ There are currently _**37**_ packages managed in this repository:
 
   📦
   [`css-reset-and-normalize`](https://www.npmjs.com/package/css-reset-and-normalize)
-  @ `2.3.6`
+  @ `3.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/css-reset-and-normalize/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/css-reset-and-normalize/CHANGELOG.md)
@@ -453,7 +453,7 @@ There are currently _**37**_ packages managed in this repository:
 
   📂 [**`./changelog`**](https://github.com/simbo/packages/tree/main/changelog/)
 
-  📦 `packages-changelog` @ `1.8.15`
+  📦 `packages-changelog` @ `1.8.16`
 
   [README.md](https://github.com/simbo/packages/blob/main/changelog/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/changelog/CHANGELOG.md)
