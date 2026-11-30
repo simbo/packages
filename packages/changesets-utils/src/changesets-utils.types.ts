@@ -1,0 +1,193 @@
+/**
+ * Options for every function of this package.
+ */
+export interface ChangesetsOptions {
+  /**
+   * A directory inside the repository. The root with `.changeset/` is found
+   * from there, as the Changesets CLI does.
+   *
+   * @default process.cwd()
+   */
+  cwd?: string;
+}
+
+/**
+ * Options with an optional Git ref to compare against.
+ */
+export interface ChangesetsSinceOptions extends ChangesetsOptions {
+  /**
+   * A Git ref, such as `origin/main`. Only changesets added or changed since
+   * the merge base of `HEAD` and this ref count, as with `changeset status
+   * --since`.
+   */
+  since?: string;
+}
+
+/**
+ * Options with a required Git ref to compare against.
+ */
+export interface ChangesetsBaseOptions extends ChangesetsOptions {
+  /**
+   * A Git ref, such as `origin/main`. Changes are compared between the merge
+   * base of `HEAD` and this ref and the working tree.
+   */
+  base: string;
+}
+
+/**
+ * A version type that a changeset can request for a package.
+ */
+export type ChangesetVersionType = 'major' | 'minor' | 'patch' | 'none';
+
+/**
+ * A version type that releases a package.
+ */
+export type ReleaseVersionType = Exclude<ChangesetVersionType, 'none'>;
+
+/**
+ * A parsed changeset file.
+ */
+export interface ChangesetFile {
+  /**
+   * The Changesets ID, the file name without `.md`, such as `brave-cats-dance`
+   * or `pre/brave-cats-dance`.
+   */
+  id: string;
+
+  /**
+   * The path relative to the root, such as `.changeset/brave-cats-dance.md`.
+   */
+  file: string;
+
+  /**
+   * The summary below the front matter.
+   */
+  summary: string;
+
+  /**
+   * The packages and version types of the front matter.
+   */
+  releases: { name: string; type: ChangesetVersionType }[];
+}
+
+/**
+ * A problem that keeps Changesets from versioning.
+ */
+export interface ChangesetProblem {
+  /**
+   * The file with the problem, relative to the root, such as
+   * `.changeset/brave-cats-dance.md` or `.changeset/config.json`. It is
+   * missing when the problem belongs to no single file.
+   */
+  file?: string;
+
+  /**
+   * The message of Changesets.
+   */
+  message: string;
+}
+
+/**
+ * A package that applying the changesets would release.
+ */
+export interface PackageRelease {
+  /**
+   * The package name.
+   */
+  name: string;
+
+  /**
+   * The package directory relative to the root, with `/` as separator; `.`
+   * for the root package of a single package repository.
+   */
+  dir: string;
+
+  /**
+   * The version type of the release.
+   */
+  type: ReleaseVersionType;
+
+  /**
+   * The current version.
+   */
+  oldVersion: string;
+
+  /**
+   * The version after the release.
+   */
+  newVersion: string;
+
+  /**
+   * Whether the package is private.
+   */
+  private: boolean;
+
+  /**
+   * The changeset files that release the package, relative to the root. Empty
+   * when only a dependency or a fixed or linked group bumps it.
+   */
+  changesets: string[];
+}
+
+/**
+ * What applying the changesets with `changeset version` would do.
+ */
+export interface ReleasePlan {
+  /**
+   * The packages that would be released, sorted by name.
+   */
+  releases: PackageRelease[];
+
+  /**
+   * The changeset files that `changeset version` would consume, relative to
+   * the root and sorted: deleted, or moved to `.changeset/pre/` in pre mode.
+   * Changesets of ignored or skipped private packages stay and are not
+   * pending.
+   */
+  pending: string[];
+}
+
+/**
+ * The state of the changesets, with all problems collected.
+ */
+export interface ChangesetStatus extends ReleasePlan {
+  /**
+   * The changeset files relative to the root, sorted, including invalid ones.
+   * With `since`, only those added or changed since the merge base.
+   */
+  files: string[];
+
+  /**
+   * All problems of all changesets, the configuration, and the pre mode state,
+   * also of changesets that `since` leaves out, because one broken file breaks
+   * the release.
+   */
+  problems: ChangesetProblem[];
+
+  /**
+   * Whether applying the changesets would release at least one package.
+   */
+  releasing: boolean;
+}
+
+/**
+ * A changed package that Changesets would version.
+ */
+export interface PackageRequiringChangesets {
+  /**
+   * The package name.
+   */
+  name: string;
+
+  /**
+   * The package directory relative to the root, with `/` as separator; `.`
+   * for the root package of a single package repository.
+   */
+  dir: string;
+
+  /**
+   * The changed files of the package that match `changedFilePatterns`,
+   * relative to the root and sorted.
+   */
+  files: string[];
+}
