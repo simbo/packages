@@ -63,10 +63,17 @@ jobs:
           cache: true
           require-lockfile: true
 
-      # Pull requests reuse the Turbo cache of the latest run on main. Runs on
-      # main start without a cache, check everything, and save a fresh one.
+      # Pull requests reuse the Turbo cache of the latest run on main. Merges
+      # to main start without a cache, check everything, and save a fresh one.
+      # Release commits of the app reuse the cache of the merge they release:
+      # they change only versions, changelogs, and changesets, and every task
+      # whose inputs they change runs again.
       - name: 🗄️ Restore Turbo Cache
-        if: github.event_name == 'pull_request'
+        if: >
+          github.event_name == 'pull_request' || (
+            github.actor == 'simbo[bot]' &&
+            startsWith(github.event.head_commit.message, 'ci(release): ')
+          )
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .turbo/cache

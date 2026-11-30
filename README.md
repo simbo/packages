@@ -166,8 +166,9 @@ requests that change only files in workspaces and `.changeset/`, it runs the
 ESLint, type, and archive checks only for the affected packages and their
 dependents (`--affected`); all other runs check everything. Pull requests
 restore the Turbo cache of the latest run on `main`, so unchanged checks come
-from the cache. Runs on `main` start without a cache, check everything, and save
-a fresh cache.
+from the cache. Merges to `main` start without a cache, check everything, and
+save a fresh cache. Release commits reuse the cache of the merge they release,
+since they change only versions, changelogs, and changesets.
 
 The boundaries check also enforces package layers. Each package declares one tag
 in its `turbo.json`, and the root `turbo.json` defines which tags may depend on
