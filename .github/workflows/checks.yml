@@ -1,4 +1,5 @@
-# Builds, tests, and checks every push to main and every pull request.
+# Builds, tests, and checks every push to main and every pull request. Drafts
+# skip TypeDoc and the release check of their base until they are ready.
 # Pull requests must add a changeset, except Dependabot updates of workflows,
 # and their base must have no unreleased changesets. Pushes to main with
 # unreleased changesets dispatch the release workflow for the checked commit;
@@ -15,6 +16,7 @@ on:
       - opened
       - synchronize
       - reopened
+      - ready_for_review
 
 run-name: >
   ${{
@@ -86,7 +88,9 @@ jobs:
       # yet, and merging would release both together. The check passes once
       # the branch is updated after the release commit.
       - name: 🏷️ Base Must Be Released
-        if: github.event_name == 'pull_request'
+        if: >
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.draft == false
         run: |
           set -euo pipefail
           pnpm exec turbo run build --filter='@simbo/changesets-utils' --output-logs=errors-only
@@ -123,7 +127,15 @@ jobs:
         run: pnpm run preflight:checks ${AFFECTED:+"$AFFECTED"}
 
       - name: 👨‍🔬 Tests, Docs, and Repository Checks
-        run: pnpm run preflight:repository
+        env:
+          # Drafts cannot merge, so they skip TypeDoc until they are ready.
+          SCRIPT: >-
+            ${{
+              github.event.pull_request.draft == true
+                && 'preflight:repository:no-docs'
+                || 'preflight:repository'
+            }}
+        run: pnpm run "$SCRIPT"
 
       - name: 🗄️ Save Turbo Cache
         if: github.event_name == 'push'

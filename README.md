@@ -145,9 +145,10 @@ pnpm run check:targets
 (`preflight:checks`) builds all packages and runs the ESLint, type, and archive
 checks of the packages and the ESLint and type checks of the root. The second
 (`preflight:repository`) runs the tests, TypeDoc, and the format, spelling,
-boundaries, and target checks in parallel. Last, it updates the packages list.
-Both runs show only the logs of failed tasks and continue after a failure, so
-one run reports all failures.
+boundaries, and target checks in parallel; `preflight:repository:no-docs` runs
+them without TypeDoc. Last, it updates the packages list. Both runs show only
+the logs of failed tasks and continue after a failure, so one run reports all
+failures.
 
 The archive check (`scripts/check-pack.js`) packs a package with `pnpm pack`, as
 the release does, and fails if the packed manifest has workspace ranges or if a
@@ -168,7 +169,9 @@ dependents (`--affected`); all other runs check everything. Pull requests
 restore the Turbo cache of the latest run on `main`, so unchanged checks come
 from the cache. Merges to `main` start without a cache, check everything, and
 save a fresh cache. Release commits reuse the cache of the merge they release,
-since they change only versions, changelogs, and changesets.
+since they change only versions, changelogs, and changesets. Drafts skip TypeDoc
+and the check "Base Must Be Released" (see "Releases"), which run once the pull
+request is ready for review.
 
 The boundaries check also enforces package layers. Each package declares one tag
 in its `turbo.json`, and the root `turbo.json` defines which tags may depend on
