@@ -1,5 +1,15 @@
 # packages-changelog
 
+## 1.8.21
+
+### Patch Changes
+
+- c2dee8c: Check the spelling of the repository with
+  `@simbo/cspell-dictionaries`.
+
+  - `cspell.yml` imports the extension of the new package from its workspace, so
+    words in its dictionaries, such as `unscanned`, are known in the repository.
+
 ## 1.8.20
 
 ### Patch Changes
