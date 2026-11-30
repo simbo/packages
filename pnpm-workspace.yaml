@@ -14,6 +14,7 @@ minimumReleaseAgeExclude:
 trustPolicy: no-downgrade
 
 allowBuilds:
+  '@parcel/watcher': false
   esbuild: true
 
 overrides:

@@ -4,6 +4,8 @@ node_modules/
 dist/
 coverage/
 /docs
+/packages/css-reset-and-normalize/css/
+/packages/css-reset-and-normalize/scss/
 
 # Agent Handoffs
 /.handoffs

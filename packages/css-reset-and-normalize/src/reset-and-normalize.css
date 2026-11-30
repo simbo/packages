@@ -1,0 +1,215 @@
+/*! css-reset-and-normalize v{{version}} | https://www.npmjs.com/package/css-reset-and-normalize | MIT License | Copyright © 2015 Simon Lepel <simbo@simbo.de> (https://simbo.de)
+ * Parts adapted from the Reboot of Bootstrap | MIT License | Copyright (c) 2011-2024 The Bootstrap Authors
+ * The reset follows CSS Reset 2.0 by Eric Meyer (public domain) */
+
+/**
+ * The normalize: modern-normalize corrects browser inconsistencies. The build
+ * inlines it here.
+ */
+
+@import 'modern-normalize';
+
+/**
+ * The reset removes the default styles of the browsers, on top of the
+ * normalize. Its own rules use `:where()` and have zero specificity, so every
+ * selector of a stylesheet wins over them. Rules that change a property of the
+ * normalize use the selector of the normalize instead.
+ */
+
+/**
+ * 1. Reset the line height to 1 instead of the 1.15 of the normalize.
+ * 2. Remove the gray highlight on tap in iOS.
+ */
+
+html {
+  /* 1 */
+  line-height: 1;
+  /* 2 */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/**
+ * Remove the margins and paddings of block elements.
+ */
+
+:where(blockquote, dd, dl, fieldset, figure, h1, h2, h3, h4, h5, h6, hr, menu, ol, p, pre, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+/**
+ * Headings take the font of their context.
+ */
+
+:where(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/**
+ * Remove the list markers.
+ *
+ * Safari does not announce lists without markers as lists in VoiceOver; add
+ * `role="list"` to lists whose semantics matter.
+ */
+
+:where(menu, ol, ul) {
+  list-style: none;
+}
+
+/**
+ * Remove the quotation marks of quotes.
+ */
+
+:where(blockquote, q) {
+  quotes: none;
+}
+
+:where(blockquote, q)::before,
+:where(blockquote, q)::after {
+  content: none;
+}
+
+/**
+ * Tables
+ * 1. Collapse the borders and remove their spacing.
+ * 2. Place captions below the table.
+ * 3. Align table headers like the cells, inheriting from the closest parent
+ *    with a set `text-align`; `-webkit-match-parent` fixes the alignment in
+ *    Safari.
+ */
+
+:where(table) {
+  /* 1 */
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+:where(caption) {
+  /* 2 */
+  caption-side: bottom;
+}
+
+:where(th) {
+  /* 3 */
+  text-align: inherit;
+  text-align: -webkit-match-parent;
+}
+
+/**
+ * Horizontal rules show only their top border.
+ */
+
+:where(hr) {
+  border: 0;
+  border-top: 1px solid;
+}
+
+/**
+ * Preformatted text scrolls instead of overflowing its container.
+ */
+
+:where(pre) {
+  overflow: auto;
+}
+
+/**
+ * Addresses are not italic.
+ */
+
+:where(address) {
+  font-style: normal;
+}
+
+/**
+ * Media elements are blocks that do not overflow their container. Images and
+ * videos keep their aspect ratio.
+ */
+
+:where(img, picture, video, canvas, svg) {
+  display: block;
+  max-width: 100%;
+}
+
+:where(img, video) {
+  height: auto;
+}
+
+/**
+ * Form controls take the complete font of their context, including the line
+ * height of 1.15 that the normalize sets.
+ */
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+}
+
+/**
+ * Remove the default `border-radius` that macOS Chrome adds to buttons.
+ * See https://github.com/twbs/bootstrap/issues/24093
+ */
+
+:where(button) {
+  border-radius: 0;
+}
+
+/**
+ * Set the cursor for non-`<button>` buttons.
+ * See https://github.com/twbs/bootstrap/pull/30562
+ */
+
+:where([role='button']) {
+  cursor: pointer;
+}
+
+/**
+ * Remove the inheritance of word-wrap in Safari.
+ * See https://github.com/twbs/bootstrap/issues/24990
+ */
+
+:where(select) {
+  word-wrap: normal;
+}
+
+/**
+ * Textareas resize only vertically, so they do not break their containers.
+ */
+
+:where(textarea) {
+  resize: vertical;
+}
+
+/**
+ * Fieldsets have no border and no `min-width: min-content`, so they behave
+ * like other block elements.
+ * See https://github.com/twbs/bootstrap/issues/12359
+ */
+
+:where(fieldset) {
+  min-width: 0;
+  border: 0;
+}
+
+/**
+ * Display `output` elements as inline blocks.
+ */
+
+:where(output) {
+  display: inline-block;
+}
+
+/**
+ * Always hide elements with the `hidden` attribute, also when a stylesheet
+ * sets their `display`, but keep `hidden="until-found"` searchable. This rule
+ * keeps its specificity.
+ */
+
+[hidden]:not([hidden='until-found']) {
+  display: none !important;
+}

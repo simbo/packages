@@ -1,0 +1,84 @@
+{
+  "name": "css-reset-and-normalize",
+  "description": "A combination of CSS reset and normalize, available as CSS and SCSS.",
+  "version": "2.3.6",
+  "keywords": [
+    "reset",
+    "normalize",
+    "reboot",
+    "css",
+    "scss"
+  ],
+  "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de)",
+  "license": "MIT",
+  "homepage": "https://github.com/simbo/packages/tree/main/packages/css-reset-and-normalize",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simbo/packages.git",
+    "directory": "packages/css-reset-and-normalize"
+  },
+  "bugs": "https://github.com/simbo/packages/issues",
+  "browserslist": [
+    "extends @simbo/browserslist-config"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css",
+    "*.scss"
+  ],
+  "main": "./css/reset-and-normalize.min.css",
+  "style": "./css/reset-and-normalize.min.css",
+  "exports": {
+    ".": "./css/reset-and-normalize.min.css",
+    "./css/button-reset.css": "./css/button-reset.css",
+    "./css/button-reset.min.css": "./css/button-reset.min.css",
+    "./css/link-reset.css": "./css/link-reset.css",
+    "./css/link-reset.min.css": "./css/link-reset.min.css",
+    "./css/reset-and-normalize.css": "./css/reset-and-normalize.css",
+    "./css/reset-and-normalize.min.css": "./css/reset-and-normalize.min.css",
+    "./scss/button-reset": "./scss/button-reset.scss",
+    "./scss/button-reset.scss": "./scss/button-reset.scss",
+    "./scss/link-reset": "./scss/link-reset.scss",
+    "./scss/link-reset.scss": "./scss/link-reset.scss",
+    "./scss/reset-and-normalize": "./scss/reset-and-normalize.scss",
+    "./scss/reset-and-normalize.scss": "./scss/reset-and-normalize.scss",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "README.md",
+    "css",
+    "scss"
+  ],
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "check": "pnpm run check:eslint && pnpm run check:types",
+    "check:eslint": "eslint --config ./eslint.config.ts --max-warnings 0 .",
+    "check:pack": "node ../../scripts/check-pack.js",
+    "check:types": "tsc --noEmit",
+    "clean": "pnpm run clean:dist && pnpm run clean:turbo && pnpm run clean:node_modules",
+    "clean:dist": "rm -rf css scss",
+    "clean:node_modules": "rm -rf node_modules",
+    "clean:turbo": "rm -rf .turbo",
+    "fix:eslint": "pnpm run check:eslint --fix",
+    "test": "vitest run",
+    "test:ui": "pnpm run test:watch --ui",
+    "test:watch": "vitest dev"
+  },
+  "devDependencies": {
+    "@simbo/browserslist-config": "workspace:*",
+    "@simbo/eslint-config": "workspace:*",
+    "@simbo/tsconfig": "workspace:*",
+    "@types/node": "^24.19.2",
+    "@vitest/ui": "^5.1.1",
+    "browserslist": "^4.29.6",
+    "eslint": "^10.15.0",
+    "jiti": "^2.7.0",
+    "lightningcss": "^1.33.0",
+    "modern-normalize": "^3.0.1",
+    "sass": "^1.108.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
+  }
+}

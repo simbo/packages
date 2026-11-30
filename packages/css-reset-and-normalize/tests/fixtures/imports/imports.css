@@ -1,0 +1,8 @@
+/*! fixture | MIT License */
+
+@import 'modern-normalize';
+@import './local.css';
+
+a {
+  color: red;
+}

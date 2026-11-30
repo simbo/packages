@@ -1,0 +1,30 @@
+/*! css-reset-and-normalize/button-reset v{{version}} | https://www.npmjs.com/package/css-reset-and-normalize | MIT License | Copyright © 2015 Simon Lepel <simbo@simbo.de> (https://simbo.de) */
+
+/**
+ * Resets buttons to unstyled boxes. Include it after the reset and normalize.
+ *
+ * The selectors match those of the normalize, so the reset overrides its
+ * `-webkit-appearance: button`; a class selector still wins over them.
+ *
+ * Keep a visible focus style: the browsers show one for `:focus-visible`.
+ */
+
+button,
+[type='button'],
+[type='reset'],
+[type='submit'],
+[role='button'] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  background: none;
+  appearance: none;
+  user-select: none;
+}
+
+:where(button, [type='button'], [type='reset'], [type='submit'], [role='button']):where(:not(:disabled)) {
+  cursor: pointer;
+}

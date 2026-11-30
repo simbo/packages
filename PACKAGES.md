@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**36**_ packages managed in this repository:
+There are currently _**37**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -68,6 +68,20 @@ There are currently _**36**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/clirk/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/clirk/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_clirk/)
+
+- ### **CSS Reset and Normalize**
+
+  > A combination of CSS reset and normalize, available as CSS and SCSS.
+
+  📂
+  [**`./packages/css-reset-and-normalize`**](https://github.com/simbo/packages/tree/main/packages/css-reset-and-normalize/)
+
+  📦
+  [`css-reset-and-normalize`](https://www.npmjs.com/package/css-reset-and-normalize)
+  @ `2.3.6`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/css-reset-and-normalize/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/css-reset-and-normalize/CHANGELOG.md)
 
 - ### **Find Bin**
 

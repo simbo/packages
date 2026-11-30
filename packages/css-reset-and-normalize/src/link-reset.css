@@ -1,0 +1,13 @@
+/*! css-reset-and-normalize/link-reset v{{version}} | https://www.npmjs.com/package/css-reset-and-normalize | MIT License | Copyright © 2015 Simon Lepel <simbo@simbo.de> (https://simbo.de) */
+
+/**
+ * Resets links to the color of their context and removes their underline.
+ * Like the reset, it uses `:where()` and has zero specificity.
+ *
+ * Keep a visible focus style: the browsers show one for `:focus-visible`.
+ */
+
+:where(a) {
+  color: inherit;
+  text-decoration: none;
+}
