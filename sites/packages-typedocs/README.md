@@ -20,3 +20,7 @@ pnpm --filter=packages-typedocs run serve
 The site is a private workspace and is never published to npm. Its GitHub
 release carries the pages in the tarball under `package/dist/`; the Docs
 workflow deploys that tarball to GitHub Pages.
+
+## License
+
+[MIT © Simon Lepel](https://simbo.mit-license.org/2026/)

@@ -19,6 +19,7 @@
   "files": [
     "CHANGELOG.md",
     "dist",
+    "LICENSE.md",
     "README.md"
   ],
   "scripts": {
