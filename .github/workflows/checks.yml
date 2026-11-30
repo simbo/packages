@@ -1,7 +1,7 @@
 # Builds, tests, and checks every push to main and every pull request.
-# Pull requests must add a changeset, except Dependabot updates of workflows.
-# Pushes to main with pending changesets dispatch the release workflow for the
-# checked commit.
+# Pull requests must add a changeset, except Dependabot updates of workflows,
+# and their base must have no unreleased changesets. Pushes to main with
+# unreleased changesets dispatch the release workflow for the checked commit.
 
 name: Checks 🧐
 
@@ -73,6 +73,18 @@ jobs:
           key: turbo-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-${{ runner.os }}-
 
+      # A pull request merges only on top of a released main: while the base
+      # still has unreleased changesets, the previous merge is not released
+      # yet, and merging would release both together. The check passes once
+      # the branch is updated after the release commit.
+      - name: 🏷️ Base Must Be Released
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          pnpm exec turbo run build --filter='@simbo/changesets-utils' --output-logs=errors-only
+          # HEAD is the merge commit of the pull request, its first parent the base branch
+          node scripts/unreleased-changesets.js 'HEAD^1' --require-released
+
       - name: 🔭 Scope
         id: scope
         env:
@@ -112,12 +124,12 @@ jobs:
           path: .turbo/cache
           key: turbo-${{ runner.os }}-${{ github.sha }}
 
-      - name: 📄 Check for Changesets
+      # Counts the changesets that changeset version would consume, and invalid
+      # ones, which fail the release visibly.
+      - name: 📄 Check for Unreleased Changesets
         id: has-changesets
-        run: |
-          set -euo pipefail
-          result=$([[ -d .changeset ]] && find .changeset -type f -name '*.md' -print -quit | grep -q . && echo true || echo false)
-          echo "result=${result}" >> "$GITHUB_OUTPUT"
+        if: github.event_name == 'push'
+        run: node scripts/unreleased-changesets.js HEAD
 
       - name: 👮‍♂️ Pull Requests Must Add Changesets
         if: >

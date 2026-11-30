@@ -39,7 +39,13 @@
       "cache": false
     },
     "//#check:eslint": {
-      "dependsOn": ["^build", "@simbo/monorepo-packages-list-cli#build", "@simbo/monorepo-utils#build"],
+      "dependsOn": [
+        "^build",
+        "@simbo/changesets-utils#build",
+        "@simbo/git-fixture#build",
+        "@simbo/monorepo-packages-list-cli#build",
+        "@simbo/monorepo-utils#build"
+      ],
       "inputs": ["*.ts", "*.js", "scripts/**", "tsconfig.json", "package.json"]
     },
     "//#check:format": {
@@ -53,7 +59,13 @@
       "cache": false
     },
     "//#check:types": {
-      "dependsOn": ["^build", "@simbo/monorepo-packages-list-cli#build", "@simbo/monorepo-utils#build"],
+      "dependsOn": [
+        "^build",
+        "@simbo/changesets-utils#build",
+        "@simbo/git-fixture#build",
+        "@simbo/monorepo-packages-list-cli#build",
+        "@simbo/monorepo-utils#build"
+      ],
       "inputs": ["*.ts", "*.js", "scripts/**", "tsconfig.json", "package.json"]
     },
     "//#docs:typedoc": {

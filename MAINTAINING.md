@@ -111,6 +111,12 @@ After a release, confirm that the Release, GitHub Release, Publish and Docs
 workflows passed for every bumped package. Retry a failed Release or Docs run
 with "Re-run"; a run started by hand is skipped.
 
+While `main` has unreleased changesets, every pull request fails "Base Must Be
+Released". Wait for the release commit and update the branch. If the release
+cannot finish, re-run it; if `main` itself needs a fix first, merge the fix with
+"Merge without waiting for requirements", accepting that it is released together
+with the pending changesets.
+
 ## Adding a Package
 
 A new package starts from an existing one of the same kind: a package with

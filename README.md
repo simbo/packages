@@ -233,6 +233,14 @@ The Release and Docs workflows run only when dispatched by the previous workflow
 on `main`; manual runs are skipped. Retry a failed run with "Re-run", which
 keeps the original actor.
 
+Every merge to `main` releases on its own. A pull request merges only on top of
+a released `main`: its check "Base Must Be Released" fails while the base still
+has unreleased changesets, that is, changeset files that `changeset version`
+would consume, or invalid ones. Branch protection requires an up-to-date branch,
+so the branch is updated after the release commit anyway, and the check passes
+then. Pushes to `main` dispatch the release by the same rule
+(`scripts/unreleased-changesets.js`, built on `@simbo/changesets-utils`).
+
 #### Writing Changesets
 
 Each changeset becomes one entry in the changelogs of its packages: the first
@@ -302,7 +310,7 @@ flowchart LR
     RunChecks["👨‍🏫 Run Checks"]
     BuildDocs["📘 Build Docs"]
     ChecksPassed{"✅ All Checks<br>Passed?"}
-    Changesets{"📄 Changesets<br>Present?"}
+    Changesets{"📄 Unreleased<br>Changesets?"}
     ReleaseEventDispatch["🎉 Dispatch<br>Release Workflow"]
 
     direction TB
