@@ -73,11 +73,12 @@ Additional queries widen the list, and queries starting with `not` narrow it:
 }
 ```
 
-## TypeScript Target
+## TypeScript
 
-Browserslist does not affect TypeScript. The TypeScript `target` of
-`@simbo/tsconfig/browser` is set independently. A project that supports older
-browsers than the shared configuration sets a lower `target` itself.
+Browserslist does not affect TypeScript. `@simbo/tsconfig/browser` follows the
+same Baseline: its `lib` contains only APIs that are Baseline Widely Available,
+because bundlers transpile syntax but add no polyfills. A project that supports
+older browsers than the shared configuration lowers `lib` and `target` itself.
 
 ## License
 

@@ -98,6 +98,28 @@ release line starts or reaches its end of life.
   `node-version-file`.
 - Update the requirements in [README.md](README.md) together with these files.
 
+## ECMAScript Versions
+
+The `@simbo/tsconfig` presets follow the environments the packages support:
+Node.js as in [Node.js Versions](#nodejs-versions), browsers as in
+`@simbo/browserslist-config` (Baseline Widely Available). Check them when a
+Node.js release line reaches its end of life and at least once a year.
+
+- `lib` of `node` contains the APIs of the lowest supported Node.js version.
+  `lib` of `browser` contains the TypeScript sub-libs, such as `ES2024.Promise`,
+  whose APIs are all Baseline Widely Available. `universal` uses the libs of
+  `browser`; browsers must never be ahead of Node.js.
+- `target` is the highest ECMAScript version whose syntax all supported
+  environments support.
+- `resolveJsonModule` is enabled where all supported environments support
+  standard JSON modules.
+- Check browser support in
+  [web-features](https://web-platform-dx.github.io/web-features/) at the level
+  of the single features, not the feature groups; check Node.js support in
+  [MDN browser-compat-data](https://github.com/mdn/browser-compat-data).
+- Raising `lib` or `target` is a minor change; lowering them or removing a lib
+  is a breaking change.
+
 ## Pull Requests from Contributors
 
 1. Review the changes before approving the workflow runs of a pull request from

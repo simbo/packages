@@ -4,12 +4,23 @@
   "compilerOptions": {
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "target": "ES2022",
+    "target": "ES2024",
 
-    // TypeScript has no lib for the APIs that Node.js and browsers share.
-    // The WebWorker lib comes closest: web platform APIs such as URL, fetch,
-    // TextEncoder, streams and timers, but no DOM and no Node.js APIs.
-    "lib": ["ES2023", "WebWorker"],
+    // The ECMAScript APIs of the browser configuration, which Node.js supports
+    // as well. TypeScript has no lib for the web APIs that Node.js and browsers
+    // share. The WebWorker lib comes closest: web platform APIs such as URL,
+    // fetch, TextEncoder, streams and timers, but no DOM and no Node.js APIs.
+    "lib": [
+      "ES2022",
+      "ES2023.Array",
+      "ES2023.Intl",
+      "ES2024.Collection",
+      "ES2024.Object",
+      "ES2024.Promise",
+      "ES2024.Regexp",
+      "ES2024.String",
+      "WebWorker"
+    ],
     "types": []
   }
 }

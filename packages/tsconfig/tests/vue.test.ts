@@ -18,7 +18,7 @@ describe('tsconfig vue', () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  it('resolves the options for Vue on top of the browser configuration', async () => {
+  it('resolves the options for Vue on top of the Vite configuration', async () => {
     const configPath = join(root, 'tsconfig.json');
     await writeFile(configPath, JSON.stringify({ extends: vueConfigPath, files: [] }));
     const { config } = typescript.readConfigFile(configPath, (path: string) => typescript.sys.readFile(path));
@@ -28,12 +28,14 @@ describe('tsconfig vue', () => {
     expect(options).toMatchObject({
       jsx: typescript.JsxEmit.Preserve,
       jsxImportSource: 'vue',
+      isolatedModules: true,
       verbatimModuleSyntax: true,
       noEmit: true,
       allowImportingTsExtensions: true,
-      resolveJsonModule: true,
+      resolveJsonModule: false,
+      types: ['vite/client'],
       moduleResolution: typescript.ModuleResolutionKind.Bundler,
-      lib: ['lib.es2023.d.ts', 'lib.dom.d.ts'],
+      target: typescript.ScriptTarget.ES2024,
       strict: true,
     });
   });

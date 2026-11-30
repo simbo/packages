@@ -5,7 +5,7 @@
  * `node scripts/check-targets.js` derives the target of each public workspace
  * from its `package.json`: `engines.node` alone is `node`, `browserslist` alone
  * is `browser`, both are `universal`. It then checks that the TypeScript
- * configurations extend `@simbo/tsconfig/<target>` (or `vue` for `browser`), that `eslint.config.ts`
+ * configurations extend `@simbo/tsconfig/<target>` (or `vite` or `vue` for `browser`), that `eslint.config.ts`
  * uses only the `<target>` configurations of `@simbo/eslint-config`, that
  * `vitest.config.ts` runs `node` and `universal` workspaces in the `node`
  * environment, that `browserslist` starts with
@@ -36,7 +36,7 @@ const TSCONFIG_FILES = ['tsconfig.json', 'tsconfig.build.json'];
  *
  * @type {Record<Target, string[]>}
  */
-const TSCONFIG_PRESETS = { node: ['node'], browser: ['browser', 'vue'], universal: ['universal'] };
+const TSCONFIG_PRESETS = { node: ['node'], browser: ['browser', 'vite', 'vue'], universal: ['universal'] };
 const TSCONFIG_PRESET = /^@simbo\/tsconfig\/(?<preset>[\w-]+)$/;
 const ESLINT_CONFIG_USAGE = /\b\w*[Cc]onfigs\.(?<target>node|browser|universal)\b/g;
 const VITEST_ENVIRONMENT = /\benvironment:\s*['"](?<environment>[\w-]+)['"]/;

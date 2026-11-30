@@ -30,13 +30,42 @@ npm i -D typescript @types/node @simbo/tsconfig
 - `@simbo/tsconfig/universal` Configuration for code that runs in Node.js and in
   browsers (see [tsconfig.universal.json](./configs/tsconfig.universal.json))
 
-- `@simbo/tsconfig/vue` Configuration for Vue applications, based on the browser
-  configuration (see [tsconfig.vue.json](./configs/tsconfig.vue.json))
+- `@simbo/tsconfig/vite` Configuration for browser applications built with Vite,
+  based on the browser configuration (see
+  [tsconfig.vite.json](./configs/tsconfig.vite.json))
+
+- `@simbo/tsconfig/vue` Configuration for Vue applications built with Vite,
+  based on the Vite configuration (see
+  [tsconfig.vue.json](./configs/tsconfig.vue.json))
 
 The Node.js configuration explicitly includes `@types/node`. Install it
 alongside TypeScript when using `@simbo/tsconfig/node`. If your project needs
 additional global types, list them together with `node` in
 `compilerOptions.types`.
+
+## ECMAScript Versions
+
+The configurations provide the ECMAScript APIs that all supported environments
+have, because bundlers transpile syntax but add no polyfills:
+
+- `node` provides ES2025, the APIs of the lowest supported Node.js version, and
+  enables `resolveJsonModule`. Import JSON modules with `with { type: 'json' }`.
+- `browser`, `vite`, `vue` and `universal` provide the APIs that are
+  [Baseline Widely Available](https://web.dev/baseline), like
+  `@simbo/browserslist-config`. `lib` lists TypeScript sub-libs, as some APIs of
+  ES2023 and ES2024 are not widely available yet, such as resizable array
+  buffers or `Atomics.waitAsync`. JSON modules are not widely available either.
+
+To use newer APIs, add their libs together with a polyfill:
+
+```json
+{
+  "extends": "@simbo/tsconfig/browser",
+  "compilerOptions": {
+    "lib": ["ES2025", "DOM"]
+  }
+}
+```
 
 ## Universal Configuration
 
@@ -54,24 +83,43 @@ A few globals exist only in web workers, such as `self`, `postMessage` and
 `importScripts`. The universal configuration of `@simbo/eslint-config` reports
 them. It does not need `@types/node`; `compilerOptions.types` is empty.
 
+## Vite Configuration
+
+The Vite configuration extends the browser configuration for applications that
+Vite builds. TypeScript only checks the code: `noEmit` with
+`allowImportingTsExtensions`. Vite transpiles every file on its own, so the
+configuration sets `isolatedModules` and `verbatimModuleSyntax`; import types
+with `import type`. It includes the types of `vite/client` for
+`import.meta.env`, `import.meta.hot` and asset imports, so install `vite` in the
+project.
+
+Vite builds for Baseline Widely Available browsers by default, which matches
+`@simbo/browserslist-config`; there is no need to set `build.target`.
+
+`compilerOptions.types` replaces the list of the configuration instead of
+extending it. A configuration that adds types, such as one for tests, lists
+`vite/client` again:
+
+```json
+{
+  "extends": "@simbo/tsconfig/vite",
+  "include": ["src/**/*.test.ts"],
+  "compilerOptions": {
+    "types": ["vite/client", "vitest/globals", "node"]
+  }
+}
+```
+
 ## Vue Configuration
 
-The Vue configuration extends the browser configuration with the options that
-Vue single-file components and a bundler need: `jsx` `preserve` with
-`jsxImportSource` `vue`, `verbatimModuleSyntax` for `<script setup>`, and
-`noEmit` with `allowImportingTsExtensions` and `resolveJsonModule`. It replaces
-`@vue/tsconfig`; do not extend both.
-
-Type-check with `vue-tsc`. Add the types of your bundler yourself, for example
-for Vite:
+The Vue configuration extends the Vite configuration with `jsx` `preserve` and
+`jsxImportSource` `vue` for single-file components. It replaces `@vue/tsconfig`;
+do not extend both. Type-check with `vue-tsc`:
 
 ```json
 {
   "extends": "@simbo/tsconfig/vue",
-  "include": ["src/**/*.ts", "src/**/*.vue"],
-  "compilerOptions": {
-    "types": ["vite/client"]
-  }
+  "include": ["src/**/*.ts", "src/**/*.vue"]
 }
 ```
 

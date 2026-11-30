@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./tsconfig.browser.json",
+  "compilerOptions": {
+    // Vite transpiles every file on its own, without type information.
+    "isolatedModules": true,
+    // Keeps imports without a type modifier and requires `import type` for types.
+    "verbatimModuleSyntax": true,
+
+    // Vite builds the code, so TypeScript only checks it.
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+
+    // Types of `import.meta.env`, `import.meta.hot` and asset imports.
+    "types": ["vite/client"]
+  }
+}

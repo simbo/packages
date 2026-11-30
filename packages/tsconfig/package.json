@@ -14,6 +14,7 @@
     "node",
     "universal",
     "isomorphic",
+    "vite",
     "vue",
     "compiler",
     "settings"
@@ -36,6 +37,7 @@
     "./node": "./configs/tsconfig.node.json",
     "./browser": "./configs/tsconfig.browser.json",
     "./universal": "./configs/tsconfig.universal.json",
+    "./vite": "./configs/tsconfig.vite.json",
     "./vue": "./configs/tsconfig.vue.json"
   },
   "files": [

@@ -4,7 +4,21 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "target": "ES2022",
-    "lib": ["ES2023", "DOM"]
+    "target": "ES2024",
+
+    // The APIs of Baseline Widely Available browsers, by TypeScript sub-lib.
+    // Not yet: ES2023.Collection (symbols as weak keys), ES2024.ArrayBuffer
+    // (resizable buffers) and ES2024.SharedMemory (`Atomics.waitAsync`).
+    "lib": [
+      "ES2022",
+      "ES2023.Array",
+      "ES2023.Intl",
+      "ES2024.Collection",
+      "ES2024.Object",
+      "ES2024.Promise",
+      "ES2024.Regexp",
+      "ES2024.String",
+      "DOM"
+    ]
   }
 }

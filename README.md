@@ -196,12 +196,12 @@ its `package.json`:
 | Declares                       | Target      | Presets and configurations             |
 | ------------------------------ | ----------- | -------------------------------------- |
 | `engines.node`                 | `node`      | `node`, Vitest environment `node`      |
-| `browserslist`                 | `browser`   | `browser` or `vue`                     |
+| `browserslist`                 | `browser`   | `browser`, `vite` or `vue`             |
 | `engines.node`, `browserslist` | `universal` | `universal`, Vitest environment `node` |
 
 The `tsconfig.json` and `tsconfig.build.json` of a workspace must extend the
-`@simbo/tsconfig` preset of its target; `browser` workspaces may extend `vue`
-instead. Its `eslint.config.ts` must use only the configurations of
+`@simbo/tsconfig` preset of its target; `browser` workspaces may extend `vite`
+or `vue` instead. Its `eslint.config.ts` must use only the configurations of
 `@simbo/eslint-config` for its target. A `browserslist` must start with
 `extends @simbo/browserslist-config`, optionally with a sub-path, and must be
 declared in `package.json`, not in `.browserslistrc`. `browser` and `universal`
