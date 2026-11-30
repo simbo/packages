@@ -122,6 +122,30 @@ cannot finish, re-run it; if `main` itself needs a fix first, merge the fix with
 "Merge without waiting for requirements", accepting that it is released together
 with the pending changesets.
 
+## Spelling Findings
+
+`@simbo/cspell-config` is meant to be a useful spelling configuration for all
+projects that use it, in and outside this repository. It imports the
+dictionaries of `@simbo/cspell-dictionaries`, which should know ordinary English
+words and widespread technical terms and abbreviations. When CSpell flags one,
+add it to the dictionaries instead of rewording the text. The same applies to
+such words that users of the configuration report.
+
+- First check with `pnpm exec cspell trace --all <word>` whether a dictionary
+  that comes with CSpell knows it. If one of them fits all projects, enable it
+  in `cspell-ext.json` of `@simbo/cspell-dictionaries` instead of adding words.
+- Otherwise add it to `@simbo/cspell-dictionaries` in natural sort order: names
+  of people, products, fonts, and packages to `dictionaries/names.txt`, ordinary
+  words and technical terms to `dictionaries/terms.txt`, abbreviations to
+  `dictionaries/abbreviations.txt`. Its tests check the order and that no word
+  is in two files.
+- Add a minor changeset for `@simbo/cspell-dictionaries` in the same pull
+  request; its release ships the word. `@simbo/cspell-config` depends on it with
+  an exact version, so the release also bumps the configuration.
+- Only words that make no sense in any other project stay in the configuration
+  of that project, such as the `words` of `cspell.yml`. That should be rare.
+- Fix real typos, and use inline code for identifiers in prose.
+
 ## Adding a Package
 
 A new package starts from an existing one of the same kind: a package with
@@ -181,7 +205,7 @@ configuration without a build from `packages/tsconfig/` or
    - A package without a TypeScript API, such as a JSON configuration, is
      excluded from TypeDoc in `typedoc.config.js` and from the documentation
      links in `packages-list.config.ts`.
-   - Add new technical terms to `cspell.yml`.
+   - Handle spelling findings as described in "Spelling Findings".
    - Add a major changeset that starts with ``Add package `@simbo/<name>` `` and
      lists the main features, as described in "Writing Changesets" in
      [README.md](README.md).
