@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**38**_ packages managed in this repository:
+There are currently _**39**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -441,11 +441,25 @@ There are currently _**38**_ packages managed in this repository:
 
   📦
   [`@simbo/cspell-config`](https://www.npmjs.com/package/@simbo/cspell-config) @
-  `3.0.0`
+  `3.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_cspell-config/)
+
+- ### **Simbo's CSpell Dictionaries**
+
+  > Simbo's CSpell dictionaries of names, terms, and abbreviations.
+
+  📂
+  [**`./packages/cspell-dictionaries`**](https://github.com/simbo/packages/tree/main/packages/cspell-dictionaries/)
+
+  📦
+  [`@simbo/cspell-dictionaries`](https://www.npmjs.com/package/@simbo/cspell-dictionaries)
+  @ `1.0.2`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-dictionaries/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-dictionaries/CHANGELOG.md)
 
 - ### **Simbo's ESLint Configurations**
 
@@ -469,7 +483,7 @@ There are currently _**38**_ packages managed in this repository:
 
   📂 [**`./changelog`**](https://github.com/simbo/packages/tree/main/changelog/)
 
-  📦 `packages-changelog` @ `1.8.19`
+  📦 `packages-changelog` @ `1.8.22`
 
   [README.md](https://github.com/simbo/packages/blob/main/changelog/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/changelog/CHANGELOG.md)

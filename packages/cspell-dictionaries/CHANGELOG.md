@@ -1,0 +1,38 @@
+# @simbo/cspell-dictionaries
+
+## 1.0.2
+
+### Patch Changes
+
+- f6fc00e: Mention `@simbo/cspell-config` in the README.
+
+  - `@simbo/cspell-config` imports the dictionaries, so projects that use it
+    need nothing else.
+  - Installing the package is only needed without `@simbo/cspell-config`.
+
+## 1.0.1
+
+### Patch Changes
+
+- 111f4e5: Publish from CI with npm trusted publishing.
+
+  - This release is the first one published by the release workflow, with
+    provenance, instead of by hand; the package itself is unchanged.
+
+## 1.0.0
+
+### Major Changes
+
+- c2dee8c: Add package `@simbo/cspell-dictionaries` with shared CSpell
+  dictionaries.
+
+  - A CSpell extension to import, with three dictionaries: `simbo-names` for
+    names of people, products, fonts, and packages, `simbo-terms` for ordinary
+    English words and widespread technical terms, and `simbo-abbreviations`.
+  - Also enables the dictionaries `fonts` and `fullstack` that come with CSpell
+    for all files.
+  - Contains the words of `@simbo/cspell-config` plus `Sindre`, `Sorhus`, and
+    `unscanned`, except those that CSpell already knows in all files: `Fira`,
+    `Futura`, `Grotesk`, `Noto`, `Tauri`, `CMYK`, `RGB`, `TBD`, and `WCAG`.
+  - Its tests check the order of the dictionaries, that no word is in two of
+    them, and that CSpell picks them up.

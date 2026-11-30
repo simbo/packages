@@ -6,7 +6,7 @@
 
 <!-- PACKAGES -->
 
-There are currently _**38**_ packages managed in this repository.
+There are currently _**39**_ packages managed in this repository.
 
 <!-- /PACKAGES -->
 
@@ -145,9 +145,10 @@ pnpm run check:targets
 (`preflight:checks`) builds all packages and runs the ESLint, type, and archive
 checks of the packages and the ESLint and type checks of the root. The second
 (`preflight:repository`) runs the tests, TypeDoc, and the format, spelling,
-boundaries, and target checks in parallel. Last, it updates the packages list.
-Both runs show only the logs of failed tasks and continue after a failure, so
-one run reports all failures.
+boundaries, and target checks in parallel; `preflight:repository:no-docs` runs
+them without TypeDoc. Last, it updates the packages list. Both runs show only
+the logs of failed tasks and continue after a failure, so one run reports all
+failures.
 
 The archive check (`scripts/check-pack.js`) packs a package with `pnpm pack`, as
 the release does, and fails if the packed manifest has workspace ranges or if a
@@ -168,7 +169,9 @@ dependents (`--affected`); all other runs check everything. Pull requests
 restore the Turbo cache of the latest run on `main`, so unchanged checks come
 from the cache. Merges to `main` start without a cache, check everything, and
 save a fresh cache. Release commits reuse the cache of the merge they release,
-since they change only versions, changelogs, and changesets.
+since they change only versions, changelogs, and changesets. Drafts skip TypeDoc
+and the check "Base Must Be Released" (see "Releases"), which run once the pull
+request is ready for review.
 
 The boundaries check also enforces package layers. Each package declares one tag
 in its `turbo.json`, and the root `turbo.json` defines which tags may depend on
@@ -230,9 +233,9 @@ is private. See [NPM_PUBLISHING.md](./NPM_PUBLISHING.md) for first publishes and
 retries.
 
 The workflows hand over with `gh workflow run` and the full SHA of the commit.
-The Release and Docs workflows run only when dispatched by the previous workflow
-on `main`; manual runs are skipped. Retry a failed run with "Re-run", which
-keeps the original actor.
+Dispatched runs of the Release, Docs, and CodeQL workflows run only when the
+previous workflow on `main` dispatched them; manual runs are skipped. Retry a
+failed run with "Re-run", which keeps the original actor.
 
 Every merge to `main` releases on its own. A pull request merges only on top of
 a released `main`: its check "Base Must Be Released" fails while the base still
@@ -322,6 +325,7 @@ flowchart LR
     BuildDocs --> ChecksPassed
     ChecksPassed --"YES"--> Changesets
     Changesets --"YES"--> ReleaseEventDispatch
+    Changesets --"NO"--> CodeQLDispatch["🛡️ Dispatch<br>CodeQL Workflow"]
   end
 
   subgraph ReleaseWorkflow[".github/workflows/release.yml"]

@@ -1,5 +1,61 @@
 # packages-changelog
 
+## 1.8.22
+
+### Patch Changes
+
+- f6fc00e: Document how spelling findings are handled.
+
+  - New section "Spelling Findings" in `MAINTAINING.md`: `@simbo/cspell-config`
+    should be useful for every project that uses it, so ordinary English words
+    and common technical terms and abbreviations, including those that its users
+    report, are added to `@simbo/cspell-dictionaries` with a minor changeset
+    instead of rewording. Only words that make no sense in any other project
+    stay in a project's configuration. Dictionaries that come with CSpell are
+    checked first.
+  - "Adding a Package" and `AGENTS.md` point to it.
+  - `cspell.yml` gets the dictionaries through `@simbo/cspell-config` again
+    instead of from the workspace, and no longer lists `Sindre` and `Sorhus`;
+    the dictionaries know them.
+
+## 1.8.21
+
+### Patch Changes
+
+- c2dee8c: Check the spelling of the repository with
+  `@simbo/cspell-dictionaries`.
+
+  - `cspell.yml` imports the extension of the new package from its workspace, so
+    words in its dictionaries, such as `unscanned`, are known in the repository.
+
+## 1.8.20
+
+### Patch Changes
+
+- 07b336e: Skip what drafts do not need in the pull request checks, and check
+  pull requests again when they are ready for review.
+
+  - Drafts skip TypeDoc and the check "Base Must Be Released"; the new script
+    `preflight:repository:no-docs` runs the repository checks without TypeDoc.
+  - The Checks workflow now also runs on `ready_for_review`. Before, a draft
+    marked as ready without another push was never checked for a changeset.
+
+- 07b336e: Scan `main` with CodeQL only once per merge, in a workflow of this
+  repository instead of the default setup.
+
+  - The new workflow `codeql.yml` scans pull requests, runs weekly, and is
+    dispatched by the Checks workflow for every commit on `main` that has no
+    unreleased changesets: release commits and merges that release nothing.
+  - Pull request scans skip drafts until they are ready for review, skip pull
+    requests that change only Markdown files and changesets, and are canceled by
+    a new push.
+  - Dispatched runs are runs of their own and scan the checked commit; manual
+    runs are skipped.
+  - A merge with changesets is scanned through its release commit instead of
+    twice.
+  - It scans the languages `actions` and `javascript-typescript` with the
+    categories of the default setup, so existing alerts carry over.
+
 ## 1.8.19
 
 ### Patch Changes

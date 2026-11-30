@@ -1,0 +1,62 @@
+{
+  "name": "@simbo/cspell-dictionaries",
+  "description": "Simbo's CSpell dictionaries of names, terms, and abbreviations.",
+  "version": "1.0.2",
+  "keywords": [
+    "cspell",
+    "dictionary",
+    "dictionaries",
+    "names",
+    "terms",
+    "abbreviations",
+    "spelling",
+    "spellcheck"
+  ],
+  "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de/)",
+  "license": "MIT",
+  "homepage": "https://github.com/simbo/packages/tree/main/packages/cspell-dictionaries",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simbo/packages.git",
+    "directory": "packages/cspell-dictionaries"
+  },
+  "bugs": "https://github.com/simbo/packages/issues",
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./cspell-ext.json"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "README.md",
+    "cspell-ext.json",
+    "dictionaries"
+  ],
+  "scripts": {
+    "check": "pnpm run check:types",
+    "check:pack": "node ../../scripts/check-pack.js",
+    "check:types": "tsc --noEmit",
+    "clean": "pnpm run clean:coverage && pnpm run clean:turbo && pnpm run clean:node_modules",
+    "clean:node_modules": "rm -rf node_modules",
+    "clean:turbo": "rm -rf .turbo",
+    "clean:coverage": "rm -rf coverage",
+    "test": "vitest run --coverage",
+    "test:ui": "pnpm run test:watch --ui",
+    "test:watch": "vitest dev --coverage"
+  },
+  "peerDependencies": {
+    "cspell": "^9 || ^10"
+  },
+  "devDependencies": {
+    "@simbo/tsconfig": "workspace:*",
+    "@types/node": "^24.19.2",
+    "@vitest/coverage-v8": "^5.1.1",
+    "@vitest/ui": "^5.1.1",
+    "cspell": "^10.5.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
+  }
+}
