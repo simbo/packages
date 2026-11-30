@@ -6,7 +6,7 @@
 
 <!-- PACKAGES -->
 
-There are currently _**39**_ packages managed in this repository.
+There are currently _**40**_ packages managed in this repository.
 
 <!-- /PACKAGES -->
 
@@ -143,12 +143,11 @@ pnpm run check:targets
 
 `preflight` runs in two Turbo runs after the install. The first
 (`preflight:checks`) builds all packages and runs the ESLint, type, and archive
-checks of the packages and the ESLint and type checks of the root. The second
-(`preflight:repository`) runs the tests, TypeDoc, and the format, spelling,
-boundaries, and target checks in parallel; `preflight:repository:no-docs` runs
-them without TypeDoc. Last, it updates the packages list. Both runs show only
-the logs of failed tasks and continue after a failure, so one run reports all
-failures.
+checks of the packages and the ESLint and type checks of the root; the build of
+the site `packages-typedocs` runs TypeDoc. The second (`preflight:repository`)
+runs the tests and the format, spelling, boundaries, and target checks in
+parallel. Last, it updates the packages list. Both runs show only the logs of
+failed tasks and continue after a failure, so one run reports all failures.
 
 The archive check (`scripts/check-pack.js`) packs a package with `pnpm pack`, as
 the release does, and fails if the packed manifest has workspace ranges or if a
@@ -158,9 +157,9 @@ an exported JavaScript file, is missing from the archive.
 Turbo caches the ESLint, type, and archive checks. A package's checks rerun when
 its files, the builds of its workspace dependencies, its locked dependencies, or
 a global input (`.npmrc`, `.nvmrc`, `pnpm-workspace.yaml`, the root
-dependencies) change; the root checks rerun when the root files change. Tests,
-TypeDoc, and the format, spelling, boundaries, and target checks always run. To
-skip the cache, add `--force` to a `turbo run` command.
+dependencies) change; the root checks rerun when the root files change. Tests
+and the format, spelling, boundaries, and target checks always run. To skip the
+cache, add `--force` to a `turbo run` command.
 
 The Checks workflow builds all packages and runs both Turbo runs. In pull
 requests that change only files in workspaces and `.changeset/`, it runs the
@@ -169,25 +168,26 @@ dependents (`--affected`); all other runs check everything. Pull requests
 restore the Turbo cache of the latest run on `main`, so unchanged checks come
 from the cache. Merges to `main` start without a cache, check everything, and
 save a fresh cache. Release commits reuse the cache of the merge they release,
-since they change only versions, changelogs, and changesets. Drafts skip TypeDoc
-and the check "Base Must Be Released" (see "Releases"), which run once the pull
-request is ready for review.
+since they change only versions, changelogs, and changesets. Drafts skip the
+sites, such as TypeDoc, and the check "Base Must Be Released" (see "Releases"),
+which run once the pull request is ready for review.
 
 The boundaries check also enforces package layers. Each package declares one tag
 in its `turbo.json`, and the root `turbo.json` defines which tags may depend on
 each other, including transitive and development dependencies:
 
-| Tag      | Packages                                    | May depend on           |
-| -------- | ------------------------------------------- | ----------------------- |
-| `config` | shared configurations, like `eslint-config` | `config`                |
-| `core`   | utilities without internal dependencies     | `config`                |
-| `lib`    | libraries and plugins                       | `config`, `core`, `lib` |
-| `cli`    | command line tools                          | `config`, `core`, `lib` |
-| `meta`   | the private `packages-changelog` package    | nothing depends on it   |
+| Tag      | Packages                                            | May depend on                     |
+| -------- | --------------------------------------------------- | --------------------------------- |
+| `config` | shared configurations, like `eslint-config`         | `config`                          |
+| `core`   | utilities without internal dependencies             | `config`                          |
+| `lib`    | libraries and plugins                               | `config`, `core`, `lib`           |
+| `cli`    | command line tools                                  | `config`, `core`, `lib`           |
+| `meta`   | the private `packages-changelog` package            | nothing depends on it             |
+| `site`   | private sites in `sites/`, like `packages-typedocs` | everything; nothing depends on it |
 
-No package may depend on `cli` or `meta` packages. Every workspace implicitly
-depends on the repository root, so the root must only add `config` packages as
-development dependencies.
+No package may depend on `cli`, `meta`, or `site` packages. Every workspace
+implicitly depends on the repository root, so the root must only add `config`
+packages as development dependencies.
 
 The target check (`scripts/check-targets.js`) makes sure that every public
 workspace is configured for the environment it runs in. The target follows from
@@ -215,12 +215,15 @@ layer rules stay intact; the Turbo root tasks build it first.
 
 #### Docs
 
-```bash
-# generate API docs for all packages using typedoc
-pnpm run docs
+The TypeDoc pages are the private site `sites/packages-typedocs`; see its
+[README.md](sites/packages-typedocs/README.md).
 
-# serve the documentation locally
-pnpm run serve:docs
+```bash
+# build all packages and the TypeDoc pages
+pnpm exec turbo run build --filter=packages-typedocs
+
+# serve the pages locally
+pnpm --filter=packages-typedocs run serve
 ```
 
 ### Releases
@@ -233,9 +236,24 @@ is private. See [NPM_PUBLISHING.md](./NPM_PUBLISHING.md) for first publishes and
 retries.
 
 The workflows hand over with `gh workflow run` and the full SHA of the commit.
-Dispatched runs of the Release, Docs, and CodeQL workflows run only when the
-previous workflow on `main` dispatched them; manual runs are skipped. Retry a
-failed run with "Re-run", which keeps the original actor.
+Dispatched runs of the Release and CodeQL workflows run only when the previous
+workflow on `main` dispatched them; manual runs are skipped. Retry a failed run
+with "Re-run", which keeps the original actor.
+
+Sites in `sites/` are private workspaces with the Turbo tag `site`. They are
+released like packages, but never published to npm. A site lists the workspaces
+it is built from as `workspace:*` dependencies, not development dependencies:
+Changesets then releases a patch of the site with every release of one of them,
+as it does for every dependent package. The GitHub Release workflow dispatches
+the Docs workflow for each release of the latest stable version of
+`packages-typedocs`, so that a re-run for an older tag never replaces newer
+pages. Docs accepts only a published stable release and deploys its verified
+tarball (`package/dist/`) to GitHub Pages; to roll back, run it by hand with an
+earlier version.
+
+The release jobs install only what they run: the GitHub Release workflow the
+tagged workspace with its workspace dependencies, the Release workflow its
+tools; Publish and Docs install nothing.
 
 Every merge to `main` releases on its own. A pull request merges only on top of
 a released `main`: its check "Base Must Be Released" fails while the base still
@@ -309,10 +327,9 @@ flowchart LR
 
   subgraph ChecksWorkflow[".github/workflows/checks.yml"]
     PushToMain@{ shape: rounded, label: "📥 Pushed to Main" }
-    BuildPackages["👷 Build Packages"]
+    BuildPackages["👷 Build Packages<br>and Sites"]
     RunTests["👨‍🔬 Run Tests"]
     RunChecks["👨‍🏫 Run Checks"]
-    BuildDocs["📘 Build Docs"]
     ChecksPassed{"✅ All Checks<br>Passed?"}
     Changesets{"📄 Unreleased<br>Changesets?"}
     ReleaseEventDispatch["🎉 Dispatch<br>Release Workflow"]
@@ -321,8 +338,7 @@ flowchart LR
     PushToMain --> BuildPackages
     BuildPackages --> RunTests
     RunTests --> RunChecks
-    RunChecks --> BuildDocs
-    BuildDocs --> ChecksPassed
+    RunChecks --> ChecksPassed
     ChecksPassed --"YES"--> Changesets
     Changesets --"YES"--> ReleaseEventDispatch
     Changesets --"NO"--> CodeQLDispatch["🛡️ Dispatch<br>CodeQL Workflow"]
@@ -336,7 +352,6 @@ flowchart LR
     UpdatePackageDocs["📝 Update<br>Package Lists"]
     CommitAndPushChanges["💾 Create Signed<br>Release Commit"]
     PushReleaseTags["🏷️ Create Release Tags<br>for Bumped Packages<br>NAME/vVERSION"]
-    DocsDispatch["📘 Dispatch Docs Workflow<br>for the Release Commit"]
 
     direction TB
     ReleaseEvent --> CheckCommit
@@ -345,7 +360,6 @@ flowchart LR
     CollectPackages --> UpdatePackageDocs
     UpdatePackageDocs --> CommitAndPushChanges
     CommitAndPushChanges --> PushReleaseTags
-    PushReleaseTags --> DocsDispatch
   end
 
   subgraph GitHubReleaseWorkflow[".github/workflows/github-release.yml"]
@@ -356,6 +370,7 @@ flowchart LR
     ExtractChangelogEntry["📝 Extract<br>Changelog Entry"]
     UploadDraft["🎁 Create Draft Release<br>and Upload Assets"]
     PublishRelease["🚀 Publish Final Release<br>with Tarball<br>and Checksum"]
+    DocsDispatch["📘 Dispatch Docs for<br>the Latest Stable<br>packages-typedocs"]
 
     direction TB
     TagEvent --> ValidateRelease
@@ -364,6 +379,7 @@ flowchart LR
     PackTarball --> ExtractChangelogEntry
     ExtractChangelogEntry --> UploadDraft
     UploadDraft --> PublishRelease
+    PublishRelease --> DocsDispatch
   end
 
   subgraph PublishWorkflow[".github/workflows/publish.yml"]
@@ -380,23 +396,36 @@ flowchart LR
     VerifyDownload --> PublishToNpm
   end
 
+  subgraph DocsWorkflow[".github/workflows/docs.yml"]
+    SiteReleasePublished@{ shape: rounded, label: "🎉 Dispatched by GitHub Release<br>for packages-typedocs" }
+    DownloadPages["📥 Fetch Release Tarball<br>with Checksum"]
+    VerifyPages["🔐 Verify Identity<br>and Checksum"]
+    DeployPages["🚚 Deploy package/dist<br>to GitHub Pages"]
+
+    direction TB
+    SiteReleasePublished --> DownloadPages
+    DownloadPages --> VerifyPages
+    VerifyPages --> DeployPages
+  end
+
   ChecksWorkflow Link1@=== ReleaseWorkflow
   ReleaseWorkflow Link2@=== GitHubReleaseWorkflow
   GitHubReleaseWorkflow Link3@=== PublishWorkflow
+  GitHubReleaseWorkflow Link4@=== DocsWorkflow
 
   linkStyle default stroke:#888888,stroke-width:1.5px;
 
   classDef animateLink stroke: #888888,stroke-dasharray:9,5,stroke-dashoffset:900, animation: dash 25s linear infinite;
-  class Link1,Link2,Link3 animateLink
+  class Link1,Link2,Link3,Link4 animateLink
 
   classDef workflow stroke:#888888,fill:transparent,font-size:12px;
-  class ChecksWorkflow,ReleaseWorkflow,GitHubReleaseWorkflow,PublishWorkflow workflow
+  class ChecksWorkflow,ReleaseWorkflow,GitHubReleaseWorkflow,PublishWorkflow,DocsWorkflow workflow
 
   classDef event stroke:#B54BC8,stroke-width:2px,fill:transparent;
-  class PushToMain,TagEvent,ReleaseEvent,ReleasePublished event
+  class PushToMain,TagEvent,ReleaseEvent,ReleasePublished,SiteReleasePublished event
 
   classDef step stroke:#6366F1,stroke-width:2px,fill:transparent;
-  class BuildPackages,RunTests,RunChecks,BuildDocs,ReleaseEventDispatch,CheckCommit,DocsDispatch,IntegrateChangesets,CollectPackages,UpdatePackageDocs,CommitAndPushChanges,PushReleaseTags,ValidateRelease,BuildPackage,PackTarball,ExtractChangelogEntry,UploadDraft,PublishRelease,ValidatePublish,DownloadArchive,VerifyDownload,PublishToNpm step
+  class BuildPackages,RunTests,RunChecks,ReleaseEventDispatch,CodeQLDispatch,CheckCommit,IntegrateChangesets,CollectPackages,UpdatePackageDocs,CommitAndPushChanges,PushReleaseTags,ValidateRelease,BuildPackage,PackTarball,ExtractChangelogEntry,UploadDraft,PublishRelease,DocsDispatch,ValidatePublish,DownloadArchive,VerifyDownload,PublishToNpm,DownloadPages,VerifyPages,DeployPages step
 
   classDef gate stroke:#E67E22,stroke-width:2px,fill:transparent
   class ChecksPassed,Changesets gate

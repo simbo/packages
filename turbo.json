@@ -31,6 +31,11 @@
         "dependents": {
           "deny": ["config", "core", "lib", "cli", "meta"]
         }
+      },
+      "site": {
+        "dependents": {
+          "deny": ["config", "core", "lib", "cli", "meta", "site"]
+        }
       }
     }
   },
@@ -46,7 +51,7 @@
         "@simbo/monorepo-packages-list-cli#build",
         "@simbo/monorepo-utils#build"
       ],
-      "inputs": ["*.ts", "*.js", "scripts/**", "tsconfig.json", "package.json"]
+      "inputs": ["*.ts", "scripts/**", "tsconfig.json", "package.json"]
     },
     "//#check:format": {
       "cache": false
@@ -66,10 +71,7 @@
         "@simbo/monorepo-packages-list-cli#build",
         "@simbo/monorepo-utils#build"
       ],
-      "inputs": ["*.ts", "*.js", "scripts/**", "tsconfig.json", "package.json"]
-    },
-    "//#docs:typedoc": {
-      "cache": false
+      "inputs": ["*.ts", "scripts/**", "tsconfig.json", "package.json"]
     },
     "//#test": {
       "cache": false

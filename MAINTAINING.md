@@ -134,9 +134,10 @@ Releases run automatically when changesets reach `main`; see "Releases" in
 [README.md](README.md). For first publishes, trusted publishing and retries, see
 [NPM_PUBLISHING.md](NPM_PUBLISHING.md).
 
-After a release, confirm that the Release, GitHub Release, Publish and Docs
-workflows passed for every bumped package. Retry a failed Release or Docs run
-with "Re-run"; a run started by hand is skipped.
+After a release, confirm that the Release, GitHub Release and Publish workflows
+passed for every bumped package, and the Docs workflow for a release of
+`packages-typedocs`. Retry a failed Release run with "Re-run"; a run started by
+hand is skipped. Docs can also be run by hand with a version.
 
 While `main` has unreleased changesets, every pull request fails "Base Must Be
 Released". Wait for the release commit and update the branch. If the release
@@ -224,9 +225,13 @@ configuration without a build from `packages/tsconfig/` or
 
 5. Integrate the workspace:
    - Run `pnpm install` and `pnpm run packages-list`.
-   - A package without a TypeScript API, such as a JSON configuration, is
-     excluded from TypeDoc in `typedoc.config.js` and from the documentation
-     links in `packages-list.config.ts`.
+   - Add the package as a `workspace:*` dependency of `sites/packages-typedocs`.
+     The site documents exactly its dependencies, builds them first, and
+     releases a new version with each of their releases; the packages list links
+     their documentation. A package without a TypeScript API, such as a JSON
+     configuration, is instead added to `UNDOCUMENTED_PACKAGES` in
+     `sites/packages-typedocs/typedoc.config.test.js`, which fails if neither is
+     done.
    - Handle spelling findings as described in "Spelling Findings".
    - Add a major changeset that starts with ``Add package `@simbo/<name>` `` and
      lists the main features, as described in "Writing Changesets" in
@@ -284,6 +289,8 @@ must be built from a tag that still contains it.
 
 5. Open the second pull request to remove the workspace:
    - Make sure that no pending changeset in `.changeset/` names the package.
+   - Remove the package from the dependencies of `sites/packages-typedocs`, or
+     from `UNDOCUMENTED_PACKAGES` in its test.
    - Delete `packages/<workspace>/` and update the lockfile. Remove the
      workspace state first, otherwise `pnpm install` reports "Already up to
      date" and keeps the importer of the deleted workspace, which
@@ -308,8 +315,8 @@ must be built from a tag that still contains it.
 
 6. Keep the tags `<package-name>/v*` and their GitHub releases. They document
    the published versions, and the publish workflow needs them for retries.
-   After the merge, confirm that the Docs workflow removed the TypeDoc pages of
-   the package.
+   After the merge, confirm that the release of `packages-typedocs` and the Docs
+   workflow removed the TypeDoc pages of the package.
 
 ## Exceptions
 

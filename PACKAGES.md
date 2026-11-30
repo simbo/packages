@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**39**_ packages managed in this repository:
+There are currently _**40**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -487,6 +487,18 @@ There are currently _**39**_ packages managed in this repository:
 
   [README.md](https://github.com/simbo/packages/blob/main/changelog/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/changelog/CHANGELOG.md)
+
+- ### **Simbo's Packages — TypeDoc**
+
+  > The TypeDoc pages of the packages in this monorepo.
+
+  📂
+  [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
+
+  📦 `packages-typedocs` @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
 
 - ### **Simbo's Prettier Configuration**
 

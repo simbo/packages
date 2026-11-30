@@ -2,7 +2,7 @@ import { configs, globals } from '@simbo/eslint-config';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
-  globalIgnores(['**/dist/', '**/coverage/', '**/docs/']),
+  globalIgnores(['**/dist/', '**/coverage/']),
   {
     languageOptions: {
       globals: { ...globals.node },
@@ -15,7 +15,7 @@ export default defineConfig([
     extends: [configs.node.recommended],
   },
   {
-    files: ['*.js', 'scripts/*.js'],
+    files: ['scripts/*.js'],
     // JavaScript signatures use JSDoc; TypeScript syntax cannot be written here.
     // Keep type-aware rules and the shared JavaScript JSDoc requirements active.
     rules: {
