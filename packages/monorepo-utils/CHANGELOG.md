@@ -1,5 +1,15 @@
 # @simbo/monorepo-utils
 
+## 4.0.4
+
+### Patch Changes
+
+- b19dfba: Move types into type files so that they can be imported on their own.
+
+  - The package entry points export the same types as before.
+  - Modules that need only a type import it from its type file with
+    `import type`.
+
 ## 4.0.3
 
 ### Patch Changes

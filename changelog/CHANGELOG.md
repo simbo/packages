@@ -1,5 +1,14 @@
 # packages-changelog
 
+## 1.8.17
+
+### Patch Changes
+
+- b19dfba: Require types in separate type files in the assistant rules.
+
+  - `AGENTS.md` asks for `interface` and `type` declarations in
+    `<name>.types.ts` or `*.interface.ts` files, never in implementation files.
+
 ## 1.8.16
 
 ### Patch Changes

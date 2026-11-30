@@ -1,5 +1,12 @@
 # @simbo/monorepo-packages-list
 
+## 3.0.6
+
+### Patch Changes
+
+- Updated dependencies [b19dfba]
+  - @simbo/monorepo-utils@4.0.4
+
 ## 3.0.5
 
 ### Patch Changes

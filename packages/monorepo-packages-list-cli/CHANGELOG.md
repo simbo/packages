@@ -1,5 +1,21 @@
 # @simbo/monorepo-packages-list-cli
 
+## 3.0.8
+
+### Patch Changes
+
+- b19dfba: Move types into type files so that they can be imported on their own.
+
+  - The package entry points export the same types as before.
+  - Modules that need only a type import it from its type file with
+    `import type`.
+
+- Updated dependencies [b19dfba]
+  - @simbo/clirk@3.0.4
+  - @simbo/monorepo-utils@4.0.4
+  - @simbo/call-prettier@3.0.2
+  - @simbo/monorepo-packages-list@3.0.6
+
 ## 3.0.7
 
 ### Patch Changes
