@@ -134,19 +134,25 @@ describe('getChangesetStatus()', () => {
     });
   });
 
-  it('releases private packages only with privatePackages.version, which is off by default', async () => {
-    const files = { '.changeset/private.md': changeset({ c: 'minor' }) };
-    await using versioned = await createRepository({
+  it('releases private packages with privatePackages.version', async () => {
+    await using repo = await createRepository({
       ...monorepoFiles({ privatePackages: { version: true, tag: false } }),
-      ...files,
+      '.changeset/private.md': changeset({ c: 'minor' }),
     });
-    await using skipped = await createRepository({ ...monorepoFiles(), ...files });
 
-    await expect(getChangesetStatus({ cwd: versioned.dir })).resolves.toMatchObject({
+    await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
       releases: [{ name: 'c', private: true, newVersion: '3.1.0' }],
       pending: ['.changeset/private.md'],
     });
-    await expect(getChangesetStatus({ cwd: skipped.dir })).resolves.toMatchObject({
+  });
+
+  it('skips private packages by default', async () => {
+    await using repo = await createRepository({
+      ...monorepoFiles(),
+      '.changeset/private.md': changeset({ c: 'minor' }),
+    });
+
+    await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
       problems: [],
       releases: [],
       releasing: false,
@@ -186,21 +192,25 @@ describe('getChangesetStatus()', () => {
     });
   });
 
-  it('reports configuration problems and plans nothing', async () => {
-    await using invalid = await createRepository({
+  it('reports an invalid configuration and plans nothing', async () => {
+    await using repo = await createRepository({
       ...monorepoFiles({ fixed: [['a'], ['a']] }),
       '.changeset/valid.md': changeset({ a: 'patch' }),
     });
-    await using unreadable = await createRepository({ ...monorepoFiles(), '.changeset/config.json': '{ invalid' });
 
-    await expect(getChangesetStatus({ cwd: invalid.dir })).resolves.toEqual({
+    await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toEqual({
       files: ['.changeset/valid.md'],
       problems: [{ file: '.changeset/config.json', message: containing('defined in multiple groups') }],
       releases: [],
       releasing: false,
       pending: [],
     });
-    await expect(getChangesetStatus({ cwd: unreadable.dir })).resolves.toMatchObject({
+  });
+
+  it('reports an unreadable configuration', async () => {
+    await using repo = await createRepository({ ...monorepoFiles(), '.changeset/config.json': '{ invalid' });
+
+    await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
       problems: [{ file: '.changeset/config.json', message: anyString() }],
     });
   });

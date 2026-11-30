@@ -4,6 +4,7 @@ import type { ReleasePlan as ChangesetsReleasePlan, Config, NewChangeset, Packag
 import { stringifyError } from '@simbo/stringify-error';
 
 import type { ChangesetProblem, PackageRelease, ReleasePlan } from './changesets-utils.types.js';
+import type { BuiltReleasePlan } from './internal.types.js';
 import { changesetFile, compareStrings, packageDir } from './paths.js';
 
 /**

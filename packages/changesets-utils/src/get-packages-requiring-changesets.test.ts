@@ -59,19 +59,24 @@ describe('getPackagesRequiringChangesets()', () => {
     await expect(getPackagesRequiringChangesets({ cwd: repo.dir, base: 'main' })).resolves.toEqual([]);
   });
 
-  it('skips ignored packages, and private packages unless privatePackages.version', async () => {
-    const changes = {
-      'packages/b/index.js': 'export const b = 2;\n',
-      'packages/c/index.js': 'export const c = 2;\n',
-    };
-    await using skipped = await createBranch(monorepoFiles({ ignore: ['b'] }), changes);
-    await using versioned = await createBranch(
+  const ignoredAndPrivateChanges = {
+    'packages/b/index.js': 'export const b = 2;\n',
+    'packages/c/index.js': 'export const c = 2;\n',
+  };
+
+  it('skips ignored packages and private packages by default', async () => {
+    await using repo = await createBranch(monorepoFiles({ ignore: ['b'] }), ignoredAndPrivateChanges);
+
+    await expect(getPackagesRequiringChangesets({ cwd: repo.dir, base: 'main' })).resolves.toEqual([]);
+  });
+
+  it('includes private packages with privatePackages.version', async () => {
+    await using repo = await createBranch(
       monorepoFiles({ ignore: ['b'], privatePackages: { version: true, tag: false } }),
-      changes,
+      ignoredAndPrivateChanges,
     );
 
-    await expect(getPackagesRequiringChangesets({ cwd: skipped.dir, base: 'main' })).resolves.toEqual([]);
-    await expect(getPackagesRequiringChangesets({ cwd: versioned.dir, base: 'main' })).resolves.toEqual([
+    await expect(getPackagesRequiringChangesets({ cwd: repo.dir, base: 'main' })).resolves.toEqual([
       { name: 'c', dir: 'packages/c', files: ['packages/c/index.js'] },
     ]);
   });
