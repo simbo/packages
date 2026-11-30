@@ -1,5 +1,14 @@
 # @simbo/cspell-dictionaries
 
+## 1.0.1
+
+### Patch Changes
+
+- 111f4e5: Publish from CI with npm trusted publishing.
+
+  - This release is the first one published by the release workflow, with
+    provenance, instead of by hand; the package itself is unchanged.
+
 ## 1.0.0
 
 ### Major Changes

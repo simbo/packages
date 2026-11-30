@@ -1,7 +1,7 @@
 {
   "name": "@simbo/cspell-dictionaries",
   "description": "Simbo's CSpell dictionaries of names, terms, and abbreviations.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "cspell",
     "dictionary",
