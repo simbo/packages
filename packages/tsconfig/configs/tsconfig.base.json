@@ -8,7 +8,8 @@
     "pretty": true,
     "newLine": "lf",
 
-    // ESM doesn't yet support JSON modules.
+    // Enabled only where all supported environments support standard JSON
+    // modules, imported with `with { type: 'json' }`.
     "resolveJsonModule": false,
 
     // To provide backwards compatibility, Node.js allows you to import most

@@ -75,11 +75,11 @@ describe('checkWorkspaceTarget()', () => {
     await expect(checkWorkspaceTarget(directory)).resolves.toEqual([]);
   });
 
-  test('accepts a browser workspace with the Vue configuration', async () => {
+  test.each(['vite', 'vue'])('accepts a browser workspace with the %s configuration', async preset => {
     const directory = await fixture({
       'package.json': { browserslist, sideEffects: false },
       ...configurations('browser'),
-      'tsconfig.json': { extends: '@simbo/tsconfig/vue' },
+      'tsconfig.json': { extends: `@simbo/tsconfig/${preset}` },
     });
     await expect(checkWorkspaceTarget(directory)).resolves.toEqual([]);
   });
