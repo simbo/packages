@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**38**_ packages managed in this repository:
+There are currently _**39**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -446,6 +446,20 @@ There are currently _**38**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_cspell-config/)
+
+- ### **Simbo's CSpell Dictionaries**
+
+  > Simbo's CSpell dictionaries of names, terms, and abbreviations.
+
+  📂
+  [**`./packages/cspell-dictionaries`**](https://github.com/simbo/packages/tree/main/packages/cspell-dictionaries/)
+
+  📦
+  [`@simbo/cspell-dictionaries`](https://www.npmjs.com/package/@simbo/cspell-dictionaries)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-dictionaries/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-dictionaries/CHANGELOG.md)
 
 - ### **Simbo's ESLint Configurations**
 

@@ -1,4 +1,7 @@
-import: '@simbo/cspell-config'
+import:
+  - '@simbo/cspell-config'
+  # Until @simbo/cspell-config imports the published package
+  - ./packages/cspell-dictionaries/cspell-ext.json
 ignorePaths:
   - .handoffs/
   # TypeDoc output, generated while the other checks run
