@@ -1,7 +1,8 @@
 # Scans the code with CodeQL: pull requests, a weekly run, and every commit on
 # main that has no unreleased changesets. The Checks workflow dispatches it for
 # those commits, so a merge with changesets is scanned through its release
-# commit instead of twice. Manual runs are skipped.
+# commit instead of twice. Manual runs, drafts, and pull requests that change
+# only Markdown files and changesets are skipped.
 
 name: CodeQL 🛡️
 
@@ -11,6 +12,11 @@ on:
       - opened
       - synchronize
       - reopened
+      - ready_for_review
+    # CodeQL does not analyze these files.
+    paths-ignore:
+      - '**/*.md'
+      - '.changeset/**'
   schedule:
     - cron: '17 4 * * 1'
   workflow_dispatch:
@@ -37,14 +43,33 @@ run-name: >
       || github.workflow
   }}
 
+# A new push to a pull request cancels its running scan.
+concurrency:
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: >
+    ${{
+      format(
+        '{0}--{1}',
+        github.workflow,
+        github.event_name == 'pull_request'
+          && github.event.pull_request.number
+          || github.run_id
+      )
+    }}
+
 permissions: {}
 
 jobs:
   analyze:
-    # Only the dispatch by the Checks workflow scans a commit on main; a manual
-    # run is skipped. A re-run keeps the actor of the original run.
+    # Drafts are scanned once they are ready for review. Only the dispatch by
+    # the Checks workflow scans a commit on main; a manual run is skipped. A
+    # re-run keeps the actor of the original run.
     if: >
-      github.event_name != 'workflow_dispatch' || (
+      github.event_name == 'schedule' || (
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.draft == false
+      ) || (
+        github.event_name == 'workflow_dispatch' &&
         github.ref == 'refs/heads/main' &&
         github.actor == 'github-actions[bot]'
       )
