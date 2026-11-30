@@ -34,6 +34,12 @@ This adds and enables two dictionaries:
   widespread technical terms.
 - `simbo-abbreviations` (`dictionaries/abbreviations.txt`): abbreviations.
 
+It also enables two dictionaries that come with CSpell for all files, since
+CSpell enables them only for some file types:
+
+- `fonts`: font names.
+- `fullstack`: terms of web and fullstack development.
+
 ## Adding Words
 
 The dictionaries grow with every such word that a project finds. If CSpell flags

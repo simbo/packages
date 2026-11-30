@@ -15,5 +15,5 @@
       "addWords": false
     }
   ],
-  "dictionaries": ["simbo-words", "simbo-abbreviations"]
+  "dictionaries": ["simbo-words", "simbo-abbreviations", "fonts", "fullstack"]
 }

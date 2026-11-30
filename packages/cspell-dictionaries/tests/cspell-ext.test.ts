@@ -40,7 +40,11 @@ const spellcheck = async (text: string): Promise<{ code: number; output: string 
 // Spawns a real CSpell CLI process, which starts slowly under high system load.
 describe('CSpell extension', { timeout: 30_000 }, () => {
   it('adds the words and abbreviations of both dictionaries', async () => {
-    await expect(spellcheck('Sindre Sorhus left it unscanned in CMYK.\n')).resolves.toMatchObject({ code: 0 });
+    await expect(spellcheck('Sindre Sorhus left it unscanned in DTCG.\n')).resolves.toMatchObject({ code: 0 });
+  });
+
+  it('enables the bundled dictionaries for fonts and fullstack terms', async () => {
+    await expect(spellcheck('Fira and Noto meet WCAG in CMYK.\n')).resolves.toMatchObject({ code: 0 });
   });
 
   it('still reports unknown words', async () => {
