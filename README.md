@@ -230,9 +230,9 @@ is private. See [NPM_PUBLISHING.md](./NPM_PUBLISHING.md) for first publishes and
 retries.
 
 The workflows hand over with `gh workflow run` and the full SHA of the commit.
-The Release and Docs workflows run only when dispatched by the previous workflow
-on `main`; manual runs are skipped. Retry a failed run with "Re-run", which
-keeps the original actor.
+Dispatched runs of the Release, Docs, and CodeQL workflows run only when the
+previous workflow on `main` dispatched them; manual runs are skipped. Retry a
+failed run with "Re-run", which keeps the original actor.
 
 Every merge to `main` releases on its own. A pull request merges only on top of
 a released `main`: its check "Base Must Be Released" fails while the base still
@@ -322,7 +322,7 @@ flowchart LR
     BuildDocs --> ChecksPassed
     ChecksPassed --"YES"--> Changesets
     Changesets --"YES"--> ReleaseEventDispatch
-    Changesets --"NO"--> CodeQL["🛡️ Scan with CodeQL"]
+    Changesets --"NO"--> CodeQLDispatch["🛡️ Dispatch<br>CodeQL Workflow"]
   end
 
   subgraph ReleaseWorkflow[".github/workflows/release.yml"]

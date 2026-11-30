@@ -2,7 +2,7 @@
 # Pull requests must add a changeset, except Dependabot updates of workflows,
 # and their base must have no unreleased changesets. Pushes to main with
 # unreleased changesets dispatch the release workflow for the checked commit;
-# all other pushes to main are scanned with CodeQL.
+# all other pushes to main dispatch the CodeQL workflow.
 
 name: Checks 🧐
 
@@ -168,16 +168,29 @@ jobs:
 
   # Commits with unreleased changesets are scanned through their release
   # commit, which is the next commit on main.
-  codeql:
+  dispatch-codeql:
     needs: checks
     if: >
       github.event_name == 'push' &&
       github.ref_name == 'main' &&
       needs.checks.outputs.has-changesets == 'false'
+    runs-on: ubuntu-latest
     permissions:
-      contents: read
-      security-events: write
-    uses: ./.github/workflows/codeql.yml
+      # required to dispatch a workflow with GITHUB_TOKEN
+      actions: write
+    steps:
+      - name: '🛡️ Workflow: CodeQL'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          # Passes the checked commit, which CodeQL scans, and names the run
+          # after it: short SHA and the first line of its message.
+          gh workflow run codeql.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            --field sha="$GITHUB_SHA" \
+            --field commit="${GITHUB_SHA:0:7}" \
+            --field subject="${MESSAGE%%$'\n'*}"
 
   dispatch-release:
     needs: checks
