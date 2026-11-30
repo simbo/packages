@@ -8,9 +8,12 @@ Magawa
 Noto
 Simbo
 Simbos
+Sindre
+Sorhus
 stringifying
 Tauri
 Turborepo
 Umami
 unpushed
+unscanned
 Zodpak
