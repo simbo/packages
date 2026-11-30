@@ -4,7 +4,7 @@ import { configs, globals } from './src/index.js';
 
 export default defineConfig([
   // The runtime test lints these mocks and expects their violations to be reported.
-  globalIgnores(['dist/', 'coverage/', 'mocks/no-sync.ts', 'mocks/universal.ts']),
+  globalIgnores(['dist/', 'coverage/', 'mocks/no-sync.ts', 'mocks/universal.ts', 'mocks/json-imports.*']),
   {
     languageOptions: {
       globals: { ...globals.node },

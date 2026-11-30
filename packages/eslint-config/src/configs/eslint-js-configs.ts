@@ -6,6 +6,11 @@ import globals from 'globals';
 import type { ConfigsRecord } from '../configs-record.interface.js';
 import { noRestrictedGlobalsRule } from '../utils/no-restricted-globals-rule.js';
 
+// Match `type: 'json'` and the `with` option of `import()`, with the keys
+// written as identifiers or strings.
+const jsonTypeAttribute = ":matches([key.name='type'], [key.value='type'])[value.value='json']";
+const withKey = ":matches([key.name='with'], [key.value='with'])";
+
 const rules: Linter.RulesRecord = {
   'arrow-body-style': ['error', 'as-needed'],
   complexity: ['error', { max: 12 }],
@@ -14,6 +19,20 @@ const rules: Linter.RulesRecord = {
   'no-console': 'error',
   'no-duplicate-imports': 'error',
   'no-irregular-whitespace': ['error', { skipStrings: true }],
+  // JSON modules are standard only with the `type: 'json'` import attribute,
+  // even where a bundler or TypeScript would resolve them without it.
+  // Type-only imports and exports are erased and cannot have attributes.
+  'no-restricted-syntax': [
+    'error',
+    {
+      selector: `:matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration):not([importKind='type'], [exportKind='type'])[source.value=/\\.json$/]:not(:has(ImportAttribute${jsonTypeAttribute}))`,
+      message: "Import JSON modules with the import attribute `with { type: 'json' }`.",
+    },
+    {
+      selector: `ImportExpression[source.value=/\\.json$/]:not(:has(Property${withKey} > ObjectExpression > Property${jsonTypeAttribute}))`,
+      message: "Import JSON modules with the import attribute `{ with: { type: 'json' } }`.",
+    },
+  ],
   'prefer-template': 'error',
   'unicode-bom': ['error', 'never'],
 };

@@ -1,4 +1,4 @@
 {
   "extends": "@simbo/tsconfig/browser",
-  "include": ["file.ts"]
+  "include": ["file.ts", "json-imports.ts"]
 }
