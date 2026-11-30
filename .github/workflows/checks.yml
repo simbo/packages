@@ -126,7 +126,7 @@ jobs:
           TURBO_SCM_HEAD: HEAD
         run: pnpm run preflight:checks ${AFFECTED:+"$AFFECTED"}
 
-      - name: 👨‍🔬 Tests, Docs, and Repository Checks
+      - name: 👨‍🔬 Tests and Repository Checks
         env:
           # Drafts cannot merge, so they skip TypeDoc until they are ready.
           SCRIPT: >-

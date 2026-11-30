@@ -43,7 +43,9 @@ run-name: >
       || github.workflow
   }}
 
-# A new push to a pull request cancels its running scan.
+# A new push to a pull request cancels its running scan. Scans of main run one
+# after another, so that the newest commit uploads last; a newer pending scan
+# replaces an older one.
 concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
   group: >
@@ -53,7 +55,7 @@ concurrency:
         github.workflow,
         github.event_name == 'pull_request'
           && github.event.pull_request.number
-          || github.run_id
+          || 'main'
       )
     }}
 

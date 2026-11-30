@@ -69,10 +69,13 @@ GitHub with the same reason.
 
 CodeQL code scanning reports findings in the code itself, test code included.
 The workflow `codeql.yml` runs the scans; keep the default setup of code
-scanning off, since GitHub rejects the results of a workflow while it is on. Fix
-findings in the code where possible; the next scan of `main` closes the alert.
-Dismiss an alert only with an exception recorded in this section and the same
-reason on GitHub.
+scanning off, since GitHub rejects the results of a workflow while it is on. It
+scans pull requests when they are ready for review, every commit on `main`
+without unreleased changesets once its checks pass, and `main` every week. A
+commit whose checks fail or whose release fails is not scanned before the next
+of these scans. Fix findings in the code where possible; the next scan of `main`
+closes the alert. Dismiss an alert only with an exception recorded in this
+section and the same reason on GitHub.
 
 - `js/second-order-command-line-injection` in `@simbo/git-exec` and in packages
   whose purpose is to run Git with arguments of their callers, such as a test
