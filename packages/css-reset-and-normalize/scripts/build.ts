@@ -70,11 +70,110 @@ function splitLicenseComments(code: string): [licenses: string, rest: string] {
 }
 
 /**
+ * The characters that open and close a nested part of a selector.
+ */
+const OPENING_BRACKETS = new Set(['(', '[']);
+const CLOSING_BRACKETS = new Set([')', ']']);
+
+/**
+ * The characters that start and end a string in a selector.
+ */
+const QUOTES = new Set(['"', "'"]);
+
+/**
+ * Splits a selector list at its top-level commas.
+ *
+ * @param selectors - The selector list.
+ * @returns The trimmed selectors.
+ */
+function splitSelectorList(selectors: string): string[] {
+  const result: string[] = [];
+  let depth = 0;
+  let quote = '';
+  let start = 0;
+  for (let index = 0; index < selectors.length; index += 1) {
+    const char = selectors.charAt(index);
+    if (quote !== '') {
+      if (char === quote) quote = '';
+    } else if (QUOTES.has(char)) {
+      quote = char;
+    } else if (OPENING_BRACKETS.has(char)) {
+      depth += 1;
+    } else if (CLOSING_BRACKETS.has(char)) {
+      depth -= 1;
+    } else if (char === ',' && depth === 0) {
+      result.push(selectors.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+  result.push(selectors.slice(start).trim());
+  return result;
+}
+
+/**
+ * Wraps a selector list in `:where()`, so that it has zero specificity.
+ *
+ * Pseudo-elements are not allowed inside `:where()` and stay outside of it; a
+ * selector of a pseudo-element alone stays as it is.
+ *
+ * @param selectors - The selector list.
+ * @returns The wrapped selector list.
+ */
+function wrapSelectorList(selectors: string): string {
+  const plain: string[] = [];
+  const withPseudoElement: string[] = [];
+  for (const selector of splitSelectorList(selectors)) {
+    const pseudoElement = selector.indexOf('::');
+    if (pseudoElement === -1) plain.push(selector);
+    else if (pseudoElement === 0) withPseudoElement.push(selector);
+    else withPseudoElement.push(`:where(${selector.slice(0, pseudoElement)})${selector.slice(pseudoElement)}`);
+  }
+  return [...(plain.length > 0 ? [`:where(${plain.join(', ')})`] : []), ...withPseudoElement].join(',\n');
+}
+
+/**
+ * Wraps the selectors of every style rule of a stylesheet in `:where()`, so
+ * that all its rules have zero specificity.
+ *
+ * Lightning CSS locates the rules; the selectors are replaced in the text, so
+ * the comments and the formatting of the stylesheet stay.
+ *
+ * @param code - The stylesheet.
+ * @param filename - The path of the stylesheet, for error messages.
+ * @returns The stylesheet with wrapped selectors.
+ * @throws {Error} If Lightning CSS cannot parse the stylesheet.
+ */
+export function wrapSelectorsInWhere(code: string, filename: string): string {
+  const lineStarts = [0, ...[...code.matchAll(/\n/g)].map(({ index }) => index + 1)];
+  const starts: number[] = [];
+  transform({
+    filename,
+    code: Buffer.from(code),
+    visitor: {
+      Rule: {
+        style({ value: { loc } }) {
+          starts.push((lineStarts[loc.line] ?? 0) + loc.column - 1);
+        },
+      },
+    },
+  });
+  return starts
+    .toSorted((a, b) => b - a)
+    .reduce((result, start) => {
+      const end = result.indexOf('{', start);
+      const selectors = result.slice(start, end);
+      const trailing = /\s*$/.exec(selectors)?.[0] ?? '';
+      return `${result.slice(0, start)}${wrapSelectorList(selectors)}${trailing}${result.slice(end)}`;
+    }, code);
+}
+
+/**
  * Replaces every `@import` of a package with the content of its stylesheet.
  *
- * The license comments of the imported stylesheets move to the start of the
- * result, after those of the source, because Lightning CSS keeps license
- * comments only there.
+ * The selectors of the imported stylesheets are wrapped in `:where()`, so they
+ * have zero specificity like the rules of the sources. Their license comments
+ * move to the start of the result, after those of the source, because
+ * Lightning CSS keeps license comments only there.
  *
  * @param code - The CSS source.
  * @param filename - The path of the source, from which packages are resolved.
@@ -85,10 +184,9 @@ export async function inlinePackageImports(code: string, filename: string): Prom
   const require = createRequire(filename);
   const imports = await Promise.all(
     [...code.matchAll(PACKAGE_IMPORT)].map(async ({ 0: statement, groups }) => {
-      const [licenses, content] = splitLicenseComments(
-        await readFile(require.resolve(groups?.specifier ?? ''), 'utf8'),
-      );
-      return { statement, licenses, content };
+      const path = require.resolve(groups?.specifier ?? '');
+      const [licenses, content] = splitLicenseComments(await readFile(path, 'utf8'));
+      return { statement, licenses, content: wrapSelectorsInWhere(content, path) };
     }),
   );
   const [sourceLicenses, rest] = splitLicenseComments(code);

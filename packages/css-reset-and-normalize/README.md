@@ -14,10 +14,18 @@ A combination of CSS reset and normalize, available as CSS and SCSS.
   heading sizes, and borders, following
   [CSS Reset 2.0](https://meyerweb.com/eric/tools/css/reset/) (public domain) by
   Eric Meyer, with parts adapted from the
-  [Bootstrap Reboot](https://github.com/twbs/bootstrap/blob/main/scss/_reboot.scss)
-  (MIT). It resets the line height to 1 and leaves typography to you.
-- The rules of the reset use `:where()` and have zero specificity, so every
-  selector of your stylesheets wins over them.
+  [Reboot of Bootstrap 5.3.3](https://github.com/twbs/bootstrap/blob/v5.3.3/scss/_reboot.scss)
+  (MIT). It resets the line height to 1, takes the font style and weight of the
+  context for elements like `th`, `i`, and `cite`, aligns table cells on the
+  baseline, and disables the zoom on double tap.
+- Font stacks of [Primer Primitives](https://github.com/primer/primitives) (MIT)
+  for sans-serif and monospace text, with the color emoji fonts of all
+  platforms.
+- All rules use `:where()` and have zero specificity, so every selector of your
+  stylesheets wins over them: the build wraps the selectors of modern-normalize,
+  and the reset and the addons are written that way. Only rules for
+  pseudo-elements, such as `::before`, and the rule that always hides `[hidden]`
+  keep their specificity.
 - Media elements are blocks that do not overflow their container.
 - Focus styles stay with the browsers, which show them for `:focus-visible`.
 - Optional addons `button-reset` and `link-reset`.

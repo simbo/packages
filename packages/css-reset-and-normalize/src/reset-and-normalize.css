@@ -1,31 +1,52 @@
 /*! css-reset-and-normalize v{{version}} | https://www.npmjs.com/package/css-reset-and-normalize | MIT License | Copyright © 2015 Simon Lepel <simbo@simbo.de> (https://simbo.de)
- * Parts adapted from the Reboot of Bootstrap | MIT License | Copyright (c) 2011-2024 The Bootstrap Authors
- * The reset follows CSS Reset 2.0 by Eric Meyer (public domain) */
+ * Parts adapted from the Reboot of Bootstrap 5.3.3 | MIT License | Copyright (c) 2011-2024 The Bootstrap Authors
+ * The reset follows CSS Reset 2.0 by Eric Meyer (public domain)
+ * Font stacks from Primer Primitives | MIT License | Copyright (c) 2018 GitHub Inc. */
 
 /**
  * The normalize: modern-normalize corrects browser inconsistencies. The build
- * inlines it here.
+ * inlines it here and wraps its selectors in `:where()`.
  */
 
 @import 'modern-normalize';
 
 /**
  * The reset removes the default styles of the browsers, on top of the
- * normalize. Its own rules use `:where()` and have zero specificity, so every
- * selector of a stylesheet wins over them. Rules that change a property of the
- * normalize use the selector of the normalize instead.
+ * normalize. Like those of the normalize, its rules use `:where()` and have
+ * zero specificity, so every selector of a stylesheet wins over them.
  */
 
 /**
- * 1. Reset the line height to 1 instead of the 1.15 of the normalize.
- * 2. Remove the gray highlight on tap in iOS.
+ * 1. Use the sans-serif font stack of Primer, GitHub's design system, with the
+ *    color emoji fonts of all platforms.
+ * 2. Reset the line height to 1 instead of the 1.15 of the normalize.
+ * 3. Disable the zoom on double tap, which also removes the delay of taps;
+ *    pinch zoom stays.
+ * 4. Remove the gray highlight on tap in iOS.
  */
 
-html {
+:where(html) {
   /* 1 */
-  line-height: 1;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   /* 2 */
+  line-height: 1;
+  /* 3 */
+  touch-action: manipulation;
+  /* 4 */
   -webkit-tap-highlight-color: transparent;
+}
+
+/**
+ * Use the monospace font stack of Primer, with the color emoji fonts of all
+ * platforms.
+ */
+
+:where(code, kbd, samp, pre) {
+  font-family:
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 /**
@@ -43,6 +64,17 @@ html {
 
 :where(h1, h2, h3, h4, h5, h6) {
   font-size: inherit;
+  font-weight: inherit;
+}
+
+/**
+ * Citations, definitions, variables, idiomatic text, and table headers take
+ * the font style and weight of their context. `em`, `b`, and `strong` keep
+ * their emphasis.
+ */
+
+:where(cite, dfn, i, th, var) {
+  font-style: inherit;
   font-weight: inherit;
 }
 
@@ -72,26 +104,38 @@ html {
 
 /**
  * Tables
- * 1. Collapse the borders and remove their spacing.
- * 2. Place captions below the table.
- * 3. Align table headers like the cells, inheriting from the closest parent
+ * 1. Align the content of rows and cells on the baseline instead of the middle.
+ * 2. Collapse the borders and remove their spacing.
+ * 3. Place captions below the table.
+ * 4. Remove the padding of cells.
+ * 5. Align table headers like the cells, inheriting from the closest parent
  *    with a set `text-align`; `-webkit-match-parent` fixes the alignment in
  *    Safari.
  */
 
-:where(table) {
+:where(table, caption, thead, tbody, tfoot, tr, th, td) {
   /* 1 */
+  vertical-align: baseline;
+}
+
+:where(table) {
+  /* 2 */
   border-collapse: collapse;
   border-spacing: 0;
 }
 
 :where(caption) {
-  /* 2 */
+  /* 3 */
   caption-side: bottom;
 }
 
+:where(th, td) {
+  /* 4 */
+  padding: 0;
+}
+
 :where(th) {
-  /* 3 */
+  /* 5 */
   text-align: inherit;
   text-align: -webkit-match-parent;
 }
@@ -122,6 +166,16 @@ html {
 }
 
 /**
+ * Abbreviations with a title show the help cursor, and their dotted underline
+ * is not interrupted by descenders.
+ */
+
+:where(abbr[title]) {
+  text-decoration-skip-ink: none;
+  cursor: help;
+}
+
+/**
  * Media elements are blocks that do not overflow their container. Images and
  * videos keep their aspect ratio.
  */
@@ -136,15 +190,20 @@ html {
 }
 
 /**
- * Form controls take the complete font of their context, including the line
- * height of 1.15 that the normalize sets.
+ * Remove the border of inline frames.
  */
 
-button,
-input,
-optgroup,
-select,
-textarea {
+:where(iframe) {
+  border: 0;
+}
+
+/**
+ * Form controls take the complete font of their context. The `font` shorthand
+ * includes the line height, so this replaces the line height of 1.15 that the
+ * normalize sets.
+ */
+
+:where(button, input, optgroup, select, textarea) {
   font: inherit;
   letter-spacing: inherit;
   word-spacing: inherit;
