@@ -7,7 +7,8 @@
  * replaced with the stylesheet that the package resolves to. Lightning CSS
  * transforms the CSS for the targets of the package's Browserslist
  * configuration; the SCSS files contain the sources with their imports
- * inlined, as SCSS is a superset of CSS.
+ * inlined, as SCSS is a superset of CSS. The placeholder `{{version}}`, which
+ * every source must contain, is replaced with the version of the package.
  */
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -16,6 +17,11 @@ import process from 'node:process';
 
 import browserslist from 'browserslist';
 import { browserslistToTargets, transform } from 'lightningcss';
+
+/**
+ * The placeholder for the package version in the sources.
+ */
+const VERSION_PLACEHOLDER = '{{version}}';
 
 /**
  * Matches an `@import` of a package on its own line, not of a relative path or URL.
@@ -40,6 +46,11 @@ export interface BuildOptions {
    * The directory whose Browserslist configuration selects the targets.
    */
   browserslistDir: string;
+
+  /**
+   * The version that replaces the placeholder `{{version}}` in every source.
+   */
+  version: string;
 }
 
 /**
@@ -92,10 +103,12 @@ export async function inlinePackageImports(code: string, filename: string): Prom
  * @param options.sourceDir - The directory with the `.css` sources.
  * @param options.outDir - The directory to write `css/` and `scss/` into.
  * @param options.browserslistDir - The directory whose Browserslist configuration selects the targets.
+ * @param options.version - The version that replaces the placeholder `{{version}}` in every source.
  * @returns The names of the built sources without extension, sorted.
- * @throws {Error} If a source cannot be read or transformed.
+ * @throws {Error} If the version is empty, a source lacks the placeholder, or a source cannot be read or transformed.
  */
-export async function build({ sourceDir, outDir, browserslistDir }: BuildOptions): Promise<string[]> {
+export async function build({ sourceDir, outDir, browserslistDir, version }: BuildOptions): Promise<string[]> {
+  if (version.trim() === '') throw new Error('The version must not be empty.');
   const targets = browserslistToTargets(browserslist(undefined, { path: browserslistDir }));
   const names = (await readdir(sourceDir))
     .filter(file => file.endsWith('.css'))
@@ -108,7 +121,14 @@ export async function build({ sourceDir, outDir, browserslistDir }: BuildOptions
   await Promise.all(
     names.map(async name => {
       const filename = join(sourceDir, `${name}.css`);
-      const source = await inlinePackageImports(await readFile(filename, 'utf8'), filename);
+      const text = await readFile(filename, 'utf8');
+      if (!text.includes(VERSION_PLACEHOLDER)) {
+        throw new Error(`${filename} has no ${VERSION_PLACEHOLDER} placeholder.`);
+      }
+      const source = await inlinePackageImports(
+        text.replaceAll(VERSION_PLACEHOLDER, () => version),
+        filename,
+      );
       const code = Buffer.from(source);
       const [css, min] = [false, true].map(minify => transform({ filename, code, minify, targets }).code);
       await Promise.all([
@@ -123,6 +143,7 @@ export async function build({ sourceDir, outDir, browserslistDir }: BuildOptions
 
 if (import.meta.main) {
   const packageDir = resolve(import.meta.dirname, '..');
-  await build({ sourceDir: join(packageDir, 'src'), outDir: packageDir, browserslistDir: packageDir });
+  const { version } = JSON.parse(await readFile(join(packageDir, 'package.json'), 'utf8')) as { version: string };
+  await build({ sourceDir: join(packageDir, 'src'), outDir: packageDir, browserslistDir: packageDir, version });
   process.stdout.write('✅ Built css/ and scss/.\n');
 }

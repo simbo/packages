@@ -29,8 +29,8 @@ repository.
   `link-reset` uses zero specificity.
 - Build `css/` with Lightning CSS for
   `baseline widely available with downstream`; it adds the vendor prefixes these
-  browsers need. The license comments stay in every file, the other comments
-  only in the SCSS files.
+  browsers need. Every file starts with a license comment with the package
+  version and the copyright; the other comments stay only in the SCSS files.
 - Declare `exports` for the package entry and every CSS and SCSS file, mark the
   stylesheets as `sideEffects`, and point `homepage`, `repository`, and `bugs`
   to this repository.
