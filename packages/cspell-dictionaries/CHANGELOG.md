@@ -1,5 +1,15 @@
 # @simbo/cspell-dictionaries
 
+## 1.0.2
+
+### Patch Changes
+
+- f6fc00e: Mention `@simbo/cspell-config` in the README.
+
+  - `@simbo/cspell-config` imports the dictionaries, so projects that use it
+    need nothing else.
+  - Installing the package is only needed without `@simbo/cspell-config`.
+
 ## 1.0.1
 
 ### Patch Changes
