@@ -94,7 +94,7 @@ There are currently _**40**_ packages managed in this repository:
 
   📦
   [`css-reset-and-normalize`](https://www.npmjs.com/package/css-reset-and-normalize)
-  @ `3.0.0`
+  @ `3.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/css-reset-and-normalize/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/css-reset-and-normalize/CHANGELOG.md)

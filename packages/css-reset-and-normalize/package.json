@@ -1,7 +1,7 @@
 {
   "name": "css-reset-and-normalize",
   "description": "A combination of CSS reset and normalize, available as CSS and SCSS.",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "keywords": [
     "reset",
     "normalize",

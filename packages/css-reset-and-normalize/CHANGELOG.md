@@ -1,5 +1,52 @@
 # css-reset-and-normalize
 
+## 3.1.0
+
+### Minor Changes
+
+- 8fd2e92: Use the font stacks of Primer Primitives with the color emoji fonts
+  of all platforms.
+
+  - `html` uses the sans-serif stack, `code`, `kbd`, `samp`, and `pre` use the
+    monospace stack.
+  - Both stacks end with Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, and
+    Noto Color Emoji.
+
+- 8fd2e92: Give all rules zero specificity with `:where()`, including those of
+  modern-normalize.
+
+  - The build wraps the selectors of modern-normalize in `:where()`, keeping its
+    comments in the SCSS files. Pseudo-elements stay outside of `:where()`.
+  - The rules of the reset that override modern-normalize, such as those for
+    `html`, `code`, and form controls, and the rules of `button-reset` use
+    `:where()` too.
+  - Only rules for pseudo-elements and the rule for `[hidden]` keep their
+    specificity.
+
+  Element selectors of your stylesheets now win over these rules even when they
+  come before the reset, and `button` selectors win over `button-reset`. Check
+  styles that relied on the reset winning.
+
+### Patch Changes
+
+- 8fd2e92: Name and link the Reboot of Bootstrap 5.3.3, from which parts of the
+  reset are adapted, instead of the moving `main` branch, where it no longer
+  exists.
+- 8fd2e92: Restore reset rules of version 2 that version 3 dropped.
+
+  - Table rows and cells align on the baseline instead of the middle, and cells
+    have no padding.
+  - `th`, `cite`, `dfn`, `i`, and `var` take the font style and weight of their
+    context, so table headers are no longer bold and the others no longer
+    italic.
+  - `html` has `touch-action: manipulation` again, which disables the zoom on
+    double tap; pinch zoom stays.
+  - Inline frames have no border.
+  - `abbr[title]` shows the help cursor, and its dotted underline is not
+    interrupted by descenders.
+  - The comment on form controls states that they take the line height of their
+    context.
+
 ## 3.0.0
 
 ### Major Changes
