@@ -5,6 +5,8 @@
 
 [CSpell](https://cspell.org/) dictionaries with names, ordinary English words,
 widespread technical terms, and abbreviations that CSpell does not know yet.
+[`@simbo/cspell-config`](https://npmjs.com/package/@simbo/cspell-config) imports
+them, so projects that use it need nothing else.
 
 ## Requirements
 
@@ -12,7 +14,8 @@ Requires Node.js `^24.15.0 || >=26.0.0`. CSpell 9 and 10 are supported.
 
 ## Installation
 
-Install cspell and `@simbo/cspell-dictionaries` from the npm registry:
+Only needed without `@simbo/cspell-config`. Install cspell and
+`@simbo/cspell-dictionaries` from the npm registry:
 
 ```bash
 npm i -D cspell @simbo/cspell-dictionaries

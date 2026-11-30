@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -15,7 +15,7 @@ describe('CSpell Configuration Package', () => {
   it('provides a cspell config as default export', () => {
     expect(pkg.default).toBeDefined();
     expect(pkg.default.files).toBeDefined();
-    expect(pkg.default.dictionaries).toBeDefined();
+    expect(pkg.default.import).toEqual(['@simbo/cspell-dictionaries']);
   });
 
   it('has no other exports', () => {
@@ -30,12 +30,10 @@ describe('Changelog commit hashes', () => {
   it('ignores hash prefixes only in changelogs while still checking descriptions and prose', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'cspell-config-'));
     try {
+      // The temporary directory cannot resolve package names, so the import gets a path.
       const settings = {
         ...pkg.default,
-        dictionaryDefinitions: pkg.default.dictionaryDefinitions?.map(dictionary => ({
-          ...dictionary,
-          path: resolve(import.meta.dirname, '../src', dictionary.path ?? ''),
-        })),
+        import: [fileURLToPath(import.meta.resolve('@simbo/cspell-dictionaries'))],
       };
       await writeFile(join(directory, 'cspell.json'), JSON.stringify(settings));
       await mkdir(join(directory, 'nested'));
