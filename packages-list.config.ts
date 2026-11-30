@@ -1,17 +1,16 @@
 /* eslint-disable n/no-missing-import */
+import { readFile } from 'node:fs/promises';
+
 import {
   defineConfig,
   type TemplateData,
   type WorkspaceMetadata,
 } from './packages/monorepo-packages-list-cli/dist/index.js';
 
-const PACKAGES_EXCLUDED_FROM_DOCS = new Set([
-  'packages-changelog',
-  '@simbo/browserslist-config',
-  '@simbo/cspell-dictionaries',
-  '@simbo/tsconfig',
-  'css-reset-and-normalize',
-]);
+// The TypeDoc site documents exactly the packages it depends on.
+const { dependencies: DOCUMENTED_PACKAGES } = JSON.parse(
+  await readFile(new URL('sites/packages-typedocs/package.json', import.meta.url), 'utf8'),
+) as { dependencies: Record<string, string> };
 
 export default defineConfig([
   {
@@ -65,7 +64,7 @@ export default defineConfig([
       },
 
       docsUrlFn: (workspace: WorkspaceMetadata): string | undefined => {
-        if (PACKAGES_EXCLUDED_FROM_DOCS.has(workspace.name)) return;
+        if (!Object.hasOwn(DOCUMENTED_PACKAGES, workspace.name)) return;
         return `https://simbo.de/packages/modules/${workspace.name.replaceAll(/[^\da-z-]/gi, '_')}/`;
       },
 

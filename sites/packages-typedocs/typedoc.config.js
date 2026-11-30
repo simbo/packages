@@ -1,4 +1,19 @@
+import { readWorkspaces } from '@simbo/monorepo-utils';
+
 import { customHeadScripts } from './typedoc-scripts.js';
+
+const workspaces = await readWorkspaces({ workingDir: import.meta.dirname });
+const dependencies = workspaces.find(workspace => workspace.absolutePath === import.meta.dirname)?.packageJson
+  .dependencies;
+
+/**
+ * The paths of the documented packages: the workspace dependencies of this
+ * site, so that each is built before the documentation and its releases release
+ * the site.
+ */
+const documentedPaths = workspaces
+  .filter(workspace => dependencies?.[workspace.name] !== undefined)
+  .map(workspace => workspace.absolutePath);
 
 /**
  * TypeDoc configuration.
@@ -7,15 +22,10 @@ import { customHeadScripts } from './typedoc-scripts.js';
  */
 const config = {
   cleanOutputDir: true,
-  entryPoints: ['packages/*'],
+  out: './dist',
+  entryPoints: documentedPaths,
   entryPointStrategy: 'packages',
   plugin: ['typedoc-github-theme', 'typedoc-plugin-mdn-links', customHeadScripts],
-  exclude: [
-    'packages/browserslist-config/',
-    'packages/cspell-dictionaries/',
-    'packages/css-reset-and-normalize/',
-    'packages/tsconfig/',
-  ],
   treatWarningsAsErrors: true,
 
   name: "Documentation for Simbo's Packages",
@@ -28,7 +38,7 @@ const config = {
   hideGenerator: true,
   includeVersion: false,
   githubPages: true,
-  readme: './typedoc-index.md',
+  readme: './index.md',
   sidebarLinks: {},
   navigationLinks: {
     'GitHub Repository': 'https://github.com/simbo/packages',

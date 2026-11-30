@@ -1,6 +1,6 @@
 # Applies pending changesets, commits the version bumps as a signed commit, and
 # creates one tag per bumped package. The tags trigger the GitHub release
-# workflow; the docs workflow is dispatched for the release commit afterwards.
+# workflow.
 # Dispatched by the checks workflow on main; manual runs are skipped. Releases
 # only the commit that the checks workflow tested: main must still be at it.
 
@@ -41,9 +41,6 @@ jobs:
     # skipped. A re-run keeps the actor of the original run.
     if: github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]'
     runs-on: ubuntu-latest
-    outputs:
-      commit-sha: ${{ steps.commit.outputs.commit-sha }}
-      tags: ${{ steps.bumped-packages.outputs.tags }}
     environment:
       name: release
       deployment: false
@@ -87,7 +84,17 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: true
-          require-lockfile: true
+          install: false
+
+      # Installs only the root and the workspaces that this workflow runs, not
+      # the dependencies of every package and site.
+      - name: 📥 Install Release Tools
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile \
+            --filter='@simbo/prettier-config...' \
+            --filter='@simbo/monorepo-utils...' \
+            --filter='@simbo/monorepo-packages-list-cli...'
 
       - name: 🔄 Integrate Changesets and Sync Versions
         run: |
@@ -100,7 +107,7 @@ jobs:
           pnpm exec changeset version
 
           # update lockfile
-          pnpm install
+          pnpm install --lockfile-only
 
       # Temporary until simbo-actions/version-bumps exists; the script has the
       # same outputs: packages (JSON), tags, count.
@@ -115,7 +122,6 @@ jobs:
       # unchecked changes. Tags are annotated, with the app as tagger and the
       # message "Release <tag>", and point to the new commit.
       - name: 💾 Commit Release and Create Tags
-        id: commit
         uses: simbo-actions/signed-commit@b849fbd0c14db4ccfa873320255ecf4a56f53f88 # v2.0.0
         with:
           token: ${{ steps.app-token.outputs.token }}
@@ -125,24 +131,3 @@ jobs:
           tag-type: annotated
           tag-message: 'Release {tag}'
           sync: false
-
-  dispatch-docs:
-    needs: release
-    runs-on: ubuntu-latest
-    permissions:
-      # required to dispatch a workflow with GITHUB_TOKEN
-      actions: write
-    steps:
-      - name: '📘 Workflow: Docs'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ needs.release.outputs.commit-sha }}
-          TAGS: ${{ needs.release.outputs.tags }}
-        run: |
-          set -euo pipefail
-          # Passes the release commit and names the run after it: short SHA
-          # and subject.
-          gh workflow run docs.yml --repo "$GITHUB_REPOSITORY" --ref main \
-            --field sha="$SHA" \
-            --field commit="${SHA:0:7}" \
-            --field subject="ci(release): ${TAGS}"

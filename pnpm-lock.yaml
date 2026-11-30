@@ -232,15 +232,6 @@ importers:
       turbo:
         specifier: ^2.11.13
         version: 2.11.13
-      typedoc:
-        specifier: ^0.28.20
-        version: 0.28.20(typescript@6.0.3)
-      typedoc-github-theme:
-        specifier: ^0.4.0
-        version: 0.4.0(typedoc@0.28.20(typescript@6.0.3))
-      typedoc-plugin-mdn-links:
-        specifier: ^5.1.1
-        version: 5.1.1(typedoc@0.28.20(typescript@6.0.3))
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -1772,6 +1763,145 @@ importers:
       zod-validation-error:
         specifier: ^5.0.0
         version: 5.0.0(zod@4.6.7)
+
+  sites/packages-typedocs:
+    dependencies:
+      '@simbo/accessible':
+        specifier: workspace:*
+        version: link:../../packages/accessible
+      '@simbo/call-prettier':
+        specifier: workspace:*
+        version: link:../../packages/call-prettier
+      '@simbo/changesets-utils':
+        specifier: workspace:*
+        version: link:../../packages/changesets-utils
+      '@simbo/cli-output':
+        specifier: workspace:*
+        version: link:../../packages/cli-output
+      '@simbo/clirk':
+        specifier: workspace:*
+        version: link:../../packages/clirk
+      '@simbo/commitlint-config':
+        specifier: workspace:*
+        version: link:../../packages/commitlint-config
+      '@simbo/cspell-config':
+        specifier: workspace:*
+        version: link:../../packages/cspell-config
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@simbo/find-bin':
+        specifier: workspace:*
+        version: link:../../packages/find-bin
+      '@simbo/find-git-repository-root':
+        specifier: workspace:*
+        version: link:../../packages/find-git-repository-root
+      '@simbo/find-up-package':
+        specifier: workspace:*
+        version: link:../../packages/find-up-package
+      '@simbo/git-changes':
+        specifier: workspace:*
+        version: link:../../packages/git-changes
+      '@simbo/git-constants':
+        specifier: workspace:*
+        version: link:../../packages/git-constants
+      '@simbo/git-exec':
+        specifier: workspace:*
+        version: link:../../packages/git-exec
+      '@simbo/git-fixture':
+        specifier: workspace:*
+        version: link:../../packages/git-fixture
+      '@simbo/github-actions-octokit':
+        specifier: workspace:*
+        version: link:../../packages/github-actions-octokit
+      '@simbo/github-actions-utils':
+        specifier: workspace:*
+        version: link:../../packages/github-actions-utils
+      '@simbo/globby-has-matches':
+        specifier: workspace:*
+        version: link:../../packages/globby-has-matches
+      '@simbo/graceful-exit':
+        specifier: workspace:*
+        version: link:../../packages/graceful-exit
+      '@simbo/inject-between-html-comments':
+        specifier: workspace:*
+        version: link:../../packages/inject-between-html-comments
+      '@simbo/is-git-repository-root':
+        specifier: workspace:*
+        version: link:../../packages/is-git-repository-root
+      '@simbo/monorepo-packages-list':
+        specifier: workspace:*
+        version: link:../../packages/monorepo-packages-list
+      '@simbo/monorepo-packages-list-cli':
+        specifier: workspace:*
+        version: link:../../packages/monorepo-packages-list-cli
+      '@simbo/monorepo-utils':
+        specifier: workspace:*
+        version: link:../../packages/monorepo-utils
+      '@simbo/package-json':
+        specifier: workspace:*
+        version: link:../../packages/package-json
+      '@simbo/plural':
+        specifier: workspace:*
+        version: link:../../packages/plural
+      '@simbo/prettier-config':
+        specifier: workspace:*
+        version: link:../../packages/prettier-config
+      '@simbo/rollup-github-actions-config':
+        specifier: workspace:*
+        version: link:../../packages/rollup-github-actions-config
+      '@simbo/stringify-error':
+        specifier: workspace:*
+        version: link:../../packages/stringify-error
+      '@simbo/user-facing-error':
+        specifier: workspace:*
+        version: link:../../packages/user-facing-error
+      '@simbo/vite-plugin-html-minifier':
+        specifier: workspace:*
+        version: link:../../packages/vite-plugin-html-minifier
+      '@simbo/vite-plugin-nunjucks':
+        specifier: workspace:*
+        version: link:../../packages/vite-plugin-nunjucks
+      '@simbo/zodpak':
+        specifier: workspace:*
+        version: link:../../packages/zodpak
+      path-slashes:
+        specifier: workspace:*
+        version: link:../../packages/path-slashes
+    devDependencies:
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.2
+      '@vitest/coverage-v8':
+        specifier: ^5.1.1
+        version: 5.1.1(vitest@5.1.1)
+      '@vitest/ui':
+        specifier: ^5.1.1
+        version: 5.1.1(vitest@5.1.1)
+      eslint:
+        specifier: ^10.15.0
+        version: 10.15.0(jiti@2.7.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      typedoc:
+        specifier: ^0.28.20
+        version: 0.28.20(typescript@6.0.3)
+      typedoc-github-theme:
+        specifier: ^0.4.0
+        version: 0.4.0(typedoc@0.28.20(typescript@6.0.3))
+      typedoc-plugin-mdn-links:
+        specifier: ^5.1.1
+        version: 5.1.1(typedoc@0.28.20(typescript@6.0.3))
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
 packages:
 

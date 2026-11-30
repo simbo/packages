@@ -2,7 +2,8 @@
 # publishes a complete GitHub release with the tarball and its checksum, for
 # every workspace, private ones included. The release is published with the app
 # token, so that it triggers the publish workflow. Only packages-changelog
-# releases become the latest release.
+# releases become the latest release. A release of the latest stable version of
+# packages-typedocs dispatches the docs workflow.
 
 name: GitHub Release 🎁
 
@@ -47,6 +48,9 @@ jobs:
       deployment: false
     permissions:
       contents: read
+    outputs:
+      name: ${{ steps.package.outputs.name }}
+      version: ${{ steps.package.outputs.version }}
     steps:
       - name: 🛎️ Checkout Release Tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,7 +63,18 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: true
-          require-lockfile: true
+          install: false
+
+      - name: 🏷️ Parse Release Tag
+        id: tag
+        run: node scripts/release-package.js parse "$RELEASE_TAG"
+
+      # Installs only the root, the tagged workspace with its workspace
+      # dependencies, and monorepo-utils for the identity check.
+      - name: 📥 Install Tagged Workspace
+        env:
+          PACKAGE_NAME: ${{ steps.tag.outputs.name }}
+        run: pnpm install --frozen-lockfile --filter="${PACKAGE_NAME}..." --filter='@simbo/monorepo-utils...'
 
       - name: 🧾 Validate Package Identity
         id: package
@@ -112,3 +127,29 @@ jobs:
             SHA256SUMS
           make-latest: ${{ steps.package.outputs.name == 'packages-changelog' && 'true' || 'false' }}
           if-released: skip
+
+  # Deploys the docs only for the latest stable version of packages-typedocs,
+  # so that a re-run for an older tag never replaces newer pages.
+  dispatch-docs:
+    needs: github-release
+    if: needs.github-release.outputs.name == 'packages-typedocs'
+    runs-on: ubuntu-latest
+    permissions:
+      # read the release tags
+      contents: read
+      # required to dispatch a workflow with GITHUB_TOKEN
+      actions: write
+    steps:
+      - name: '📘 Workflow: Docs'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.github-release.outputs.version }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/packages-typedocs/v" \
+            --jq '.[].ref | ltrimstr("refs/tags/packages-typedocs/v")' | { grep -vF -e '-' || true; } | sort -V | tail -n 1)
+          if [[ "$VERSION" != "$latest" ]]; then
+            echo "::notice title=Docs Not Dispatched::v${VERSION} is not the latest stable version of packages-typedocs (v${latest})."
+            exit 0
+          fi
+          gh workflow run docs.yml --repo "$GITHUB_REPOSITORY" --ref main --field version="$VERSION"

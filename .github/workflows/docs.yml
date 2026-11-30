@@ -1,31 +1,23 @@
-# Builds the TypeDoc pages of a release commit and deploys them to the gh-pages
-# branch. Dispatched by the release workflow for every release commit; manual
-# runs are skipped.
+# Deploys the TypeDoc pages of a packages-typedocs release to the gh-pages
+# branch. The pages come from the verified tarball of the release; nothing is
+# rebuilt. The GitHub Release workflow dispatches it for every release of
+# packages-typedocs; a manual run deploys the release of the given version, for
+# example to roll back.
 
 name: Docs 📘
 
 on:
   workflow_dispatch:
     inputs:
-      sha:
-        description: 'Full SHA of the release commit (set by "Release")'
-        required: false
-        default: ''
-      commit:
-        description: 'Short SHA of the release commit (set by "Release")'
-        required: false
-        default: ''
-      subject:
-        description: 'Subject of the release commit (set by "Release")'
-        required: false
-        default: ''
+      version:
+        description: 'Version of packages-typedocs (e.g. "1.2.3")'
+        type: string
+        required: true
 
-run-name: >
-  ${{
-    inputs.commit != ''
-      && format('{0} {1} "{2}"', github.workflow, inputs.commit, inputs.subject)
-      || github.workflow
-  }}
+env:
+  RELEASE_TAG: packages-typedocs/v${{ inputs.version }}
+
+run-name: ${{ format('{0} packages-typedocs/v{1}', github.workflow, inputs.version) }}
 
 concurrency:
   cancel-in-progress: false
@@ -35,48 +27,58 @@ permissions: {}
 
 jobs:
   docs:
-    # Only the dispatch by the release workflow deploys; a manual run is
-    # skipped. A re-run keeps the actor of the original run.
-    if: github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]'
     runs-on: ubuntu-latest
     permissions:
       # push to the gh-pages branch with GITHUB_TOKEN
       contents: write
     steps:
-      - name: 🔎 Check the Commit
-        env:
-          SHA: ${{ inputs.sha }}
-        run: |
-          set -euo pipefail
-          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error title=Invalid Commit::Expected the full SHA of the release commit."
-            exit 1
-          fi
-
-      # Builds the release commit, not the current main.
-      - name: 🛎️ Checkout
+      - name: 🛎️ Checkout Release Tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.sha }}
+          ref: refs/tags/${{ env.RELEASE_TAG }}
           persist-credentials: false
 
       - name: 🚚 Setup pnpm and Node.js
         uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: .nvmrc
-          cache: true
-          require-lockfile: true
+          install: false
 
-      - name: 👷‍♂️ Build Packages
-        run: pnpm run each:build
+      - name: 🧾 Parse Package Identity
+        id: package
+        run: node scripts/release-package.js parse "$RELEASE_TAG"
 
-      - name: 📘 Build Docs
-        run: pnpm run docs
+      - name: 📥 Download Published Release Archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ASSET_NAME: ${{ steps.package.outputs.asset }}
+        run: |
+          set -euo pipefail
+          encoded_tag=$(node -p 'encodeURIComponent(process.env.RELEASE_TAG)')
+          release=$(gh api "repos/$GH_REPO/releases/tags/$encoded_tag")
+          if ! jq -e --arg tag "$RELEASE_TAG" '.tag_name == $tag and .draft == false and .prerelease == false' <<< "$release" > /dev/null; then
+            echo '::error title=Invalid GitHub Release::Expected a published stable release for the requested tag.'
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/package-release"
+          gh release download "$RELEASE_TAG" --pattern "$ASSET_NAME" --pattern SHA256SUMS --dir "$RUNNER_TEMP/package-release"
+
+      - name: 🔐 Verify Archive Identity and Checksum
+        run: node scripts/release-package.js verify "$RELEASE_TAG" "$RUNNER_TEMP/package-release"
+
+      - name: 📦 Extract Pages
+        env:
+          ASSET_NAME: ${{ steps.package.outputs.asset }}
+        run: |
+          set -euo pipefail
+          tar -xzf "$RUNNER_TEMP/package-release/$ASSET_NAME" package/dist
+          test -f package/dist/index.html
 
       - name: 🚚 Deploy Docs
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
-          folder: docs
+          folder: package/dist
           branch: gh-pages
           clean: true
           single-commit: true

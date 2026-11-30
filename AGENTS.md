@@ -17,8 +17,7 @@ this file only when the owner asks for it; keep it to about one screen.
   accounts, or their state.
 - Change only this repository. Report changes needed elsewhere as a list.
 - No new tooling, platforms, or dependencies without a request.
-- Write handoffs to `.handoffs/`, not `docs/handoffs/`: `docs/` is the TypeDoc
-  output and is emptied on every run.
+- Write handoffs to `.handoffs/`, not `docs/handoffs/`.
 
 ## Packages
 
