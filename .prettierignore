@@ -2,3 +2,6 @@
 
 .claude/
 pnpm-lock.yaml
+
+# Keeps the separate and quoted JSON imports that the runtime test lints.
+packages/eslint-config/mocks/json-imports.*

@@ -3,7 +3,8 @@
   "extends": "@simbo/tsconfig/node",
   "include": ["**/*.ts"],
   // Uses APIs that the universal configuration reports; type-checked by mocks/tsconfig.universal.json.
-  "exclude": ["node_modules", "dist", "mocks/universal.ts"],
+  // Imports modules that do not exist to cover the reported and allowed JSON imports.
+  "exclude": ["node_modules", "dist", "mocks/universal.ts", "mocks/json-imports.ts"],
   "compilerOptions": {
     "rootDir": ".",
     "noEmit": true

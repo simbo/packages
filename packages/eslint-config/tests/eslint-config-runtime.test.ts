@@ -27,6 +27,24 @@ async function testConfig(configName: string): Promise<string> {
   }
 }
 
+/**
+ * Lints a mock file that is expected to fail and returns the reported rules and lines.
+ *
+ * @param configFile - The ESLint config file in the mocks folder.
+ * @param file - The mock file to lint.
+ * @returns A promise that resolves to the reported rule IDs and lines.
+ */
+async function lintFailing(configFile: string, file: string): Promise<{ ruleId: string | null; line: number }[]> {
+  const result: unknown = await execFileAsync(ESLINT, ['--config', configFile, '--format', 'json', file], {
+    cwd: MOCKS_PATH,
+  }).catch((error: unknown) => error);
+  expect(result).toMatchObject({ code: 1 });
+  const [report] = JSON.parse((result as { stdout: string }).stdout) as {
+    messages: { ruleId: string | null; line: number }[];
+  }[];
+  return report.messages.map(({ ruleId, line }) => ({ ruleId, line }));
+}
+
 describe(
   'eslint-config runtime test',
   {
@@ -39,16 +57,8 @@ describe(
     });
 
     it('should report sync Node.js APIs unless a disable comment justifies them', async () => {
-      const result: unknown = await execFileAsync(
-        ESLINT,
-        ['--config', 'eslint-node-recommended.config.ts', '--format', 'json', 'no-sync.ts'],
-        { cwd: MOCKS_PATH },
-      ).catch((error: unknown) => error);
-      expect(result).toMatchObject({ code: 1 });
-      const [report] = JSON.parse((result as { stdout: string }).stdout) as {
-        messages: { ruleId: string | null; line: number }[];
-      }[];
-      expect(report.messages.map(({ ruleId, line }) => ({ ruleId, line }))).toEqual([{ ruleId: 'n/no-sync', line: 5 }]);
+      const messages = await lintFailing('eslint-node-recommended.config.ts', 'no-sync.ts');
+      expect(messages).toEqual([{ ruleId: 'n/no-sync', line: 5 }]);
     });
 
     it('should not fail on using configs.browser.recommended', async () => {
@@ -62,23 +72,32 @@ describe(
     });
 
     it('should report Node.js, DOM and worker APIs in universal code', async () => {
-      const result: unknown = await execFileAsync(
-        ESLINT,
-        ['--config', 'eslint-universal-recommended.config.ts', '--format', 'json', 'universal.ts'],
-        { cwd: MOCKS_PATH },
-      ).catch((error: unknown) => error);
-      expect(result).toMatchObject({ code: 1 });
-      const [report] = JSON.parse((result as { stdout: string }).stdout) as {
-        messages: { ruleId: string | null; line: number }[];
-      }[];
+      const messages = await lintFailing('eslint-universal-recommended.config.ts', 'universal.ts');
       // Type-aware rules also report the unresolved APIs; only the restrictions matter here.
-      const restrictions = report.messages.filter(({ ruleId }) => ruleId?.startsWith('no-restricted-'));
-      expect(restrictions.map(({ ruleId, line }) => ({ ruleId, line }))).toEqual([
+      const restrictions = messages.filter(({ ruleId }) => ruleId?.startsWith('no-restricted-'));
+      expect(restrictions).toEqual([
         { ruleId: 'no-restricted-imports', line: 1 },
         { ruleId: 'no-restricted-globals', line: 4 },
         { ruleId: 'no-restricted-globals', line: 5 },
         { ruleId: 'no-restricted-globals', line: 7 },
       ]);
+    });
+
+    it.each(['node', 'browser', 'universal'])(
+      'should report JSON imports without the JSON import attribute in TypeScript with configs.%s.recommended',
+      async environment => {
+        const messages = await lintFailing(`eslint-${environment}-recommended.config.ts`, 'json-imports.ts');
+        // Other rules also report the mock's unused and unresolved imports.
+        const lines = messages.filter(({ ruleId }) => ruleId === 'no-restricted-syntax').map(({ line }) => line);
+        // Allowed: attributes with quoted keys, type-only imports and exports, other file types and Vite queries.
+        expect(lines).toEqual([1, 2, 5, 7, 11, 13, 17, 18, 19]);
+      },
+    );
+
+    it('should report JSON imports without the JSON import attribute in JavaScript', async () => {
+      const messages = await lintFailing('eslint-eslint-js.config.ts', 'json-imports.js');
+      const lines = messages.filter(({ ruleId }) => ruleId === 'no-restricted-syntax').map(({ line }) => line);
+      expect(lines).toEqual([1, 2, 5, 9, 11, 14, 15, 16]);
     });
   },
 );

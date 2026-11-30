@@ -126,6 +126,24 @@ Each of the following supersets extends curated third-party configurations:
   import { eslintJsConfigs } from '@simbo/eslint-config/eslint-js';
   ```
 
+  Reports JSON imports without the import attribute `type: 'json'` with
+  [`no-restricted-syntax`], so that they follow the standard regardless of the
+  bundler or TypeScript's `moduleResolution`:
+
+  ```ts
+  import data from './data.json' with { type: 'json' };
+  export * from './data.json' with { type: 'json' };
+  const lazy = await import('./data.json', { with: { type: 'json' } });
+  ```
+
+  Type-only imports and exports and paths with a query, such as Vite's
+  `./data.json?url`, are not reported.
+
+  > [!IMPORTANT]  
+  > ESLint replaces rule options instead of merging them. If your project sets
+  > its own `no-restricted-syntax`, it replaces this configuration's selectors
+  > completely. Add them to your own options to keep the check.
+
 - **Superset of [`typescript-eslint`]**  
   _Exported as_ [`typescriptEslintConfigs`]
 
@@ -338,6 +356,7 @@ export default defineConfig([
 
 [ESLint]: https://eslint.org/
 [`no-restricted-globals`]: https://eslint.org/docs/rules/no-restricted-globals
+[`no-restricted-syntax`]: https://eslint.org/docs/rules/no-restricted-syntax
 [`@simbo/eslint-config`]: https://npmjs.com/package/@simbo/eslint-config
 [`@eslint/js`]: https://npmjs.com/package/@eslint/js
 [`@eslint/config-inspector`]: https://npmjs.com/package/@eslint/config-inspector
