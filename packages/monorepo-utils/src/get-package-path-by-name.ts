@@ -1,27 +1,7 @@
 import { cwd } from 'node:process';
 
 import { getMonorepo } from './get-monorepo.js';
-
-/**
- * Options for `getPackagePathByName`.
- */
-export interface GetPackagePathByNameOptions {
-  /**
-   * A directory inside the monorepo; the root is searched from there.
-   * Defaults to the current working directory.
-   *
-   * @default process.cwd()
-   */
-  workingDir?: string;
-
-  /**
-   * Whether to return an absolute path or a path relative to the monorepo root.
-   * Defaults to false (relative path).
-   *
-   * @default false
-   */
-  absolute?: boolean;
-}
+import type { GetPackagePathByNameOptions } from './monorepo-utils.types.js';
 
 /**
  * Get the file system path of a workspace by its package name.

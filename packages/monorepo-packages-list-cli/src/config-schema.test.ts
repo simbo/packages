@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { defineConfig, validateConfig, type Config } from './config-schema.js';
+import { defineConfig, validateConfig } from './config-schema.js';
+import type { Config } from './monorepo-packages-list-cli.types.js';
 
 describe('Config Schema', () => {
   describe('validateConfig', () => {

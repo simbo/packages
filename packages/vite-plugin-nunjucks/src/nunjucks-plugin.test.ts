@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { build, createServer, type ViteDevServer } from 'vite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import nunjucksPlugin, { type NunjucksPluginOptions } from './nunjucks-plugin.js';
+import nunjucksPlugin from './nunjucks-plugin.js';
+import type { NunjucksPluginOptions } from './vite-plugin-nunjucks.types.js';
 
 let directory: string;
 let server: ViteDevServer | undefined;

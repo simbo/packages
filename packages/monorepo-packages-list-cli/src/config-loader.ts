@@ -6,7 +6,8 @@ import { cosmiconfig } from 'cosmiconfig';
 import { TypeScriptLoader } from 'cosmiconfig-typescript-loader';
 import { dim } from 'yoctocolors';
 
-import { validateConfig, type Config, type ValidatedConfig } from './config-schema.js';
+import { validateConfig } from './config-schema.js';
+import type { Config, ValidatedConfig } from './monorepo-packages-list-cli.types.js';
 
 /**
  * Creates a config loader function for the monorepo packages list.

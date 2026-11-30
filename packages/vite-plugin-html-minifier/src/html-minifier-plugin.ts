@@ -1,12 +1,7 @@
-import { minify, type Options } from 'html-minifier-terser';
+import { minify } from 'html-minifier-terser';
 import type { Plugin } from 'vite';
 
-/**
- * html-minifier-terser options, applied directly over the plugin's four defaults.
- * CSS and JavaScript minification remain disabled unless explicitly enabled.
- * See the engine's option reference for parser and whitespace tradeoffs.
- */
-export type HtmlMinifierPluginOptions = Options;
+import type { HtmlMinifierPluginOptions } from './vite-plugin-html-minifier.types.js';
 
 /**
  * Minifies emitted HTML assets after Vite renders templates and resolves asset URLs.

@@ -43,6 +43,9 @@ this file only when the owner asks for it; keep it to about one screen.
 - Preserve the shared `@simbo` configurations; ask before changing their rules.
 - Test behavior, including real Git or file system behavior where a package
   depends on it. Do not mirror the implementation in tests.
+- Declare types (`interface`, `type`) in type files (`<name>.types.ts`, or
+  `*.interface.ts` where a package uses them), never in implementation files, so
+  that they can be imported as types only.
 - Document public functions and interfaces with valid JSDoc.
 - Support the Node.js versions that Node.js itself still maintains (`engines`).
   `@types/node` follows the lowest supported major, `.nvmrc` the current Active

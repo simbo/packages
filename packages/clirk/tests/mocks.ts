@@ -5,8 +5,8 @@ import {
   DEFAULT_SIGINT_MESSAGE,
   DEFAULT_USAGE_LABEL,
 } from '../src/schemas/options-defaults.js';
-import type { ParsedOptions } from '../src/schemas/options-schema.js';
 import type { ClirkContext, ClirkContextWithoutMessages } from '../src/types/clirk-context.interface.js';
+import type { ParsedOptions } from '../src/types/parsed-options.interface.js';
 
 /**
  * Creates an options object with default values for testing.
