@@ -12,6 +12,9 @@ import { createGitFixture } from '../packages/git-fixture/dist/index.js';
 
 import { describeUnreleased, getUnreleasedChangesets } from './unreleased-changesets.js';
 
+// Each test creates a real Git repository and worktree, which is slow on a loaded machine.
+vi.setConfig({ testTimeout: 20_000 });
+
 const execFileAsync = promisify(execFile);
 const script = new URL('unreleased-changesets.js', import.meta.url).pathname;
 
