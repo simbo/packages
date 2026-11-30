@@ -2,6 +2,8 @@ import { optionsSchema } from '@simbo/monorepo-packages-list';
 import { createValidationFunction, nonEmptyStringSchema } from '@simbo/zodpak';
 import { z } from 'zod';
 
+import type { Config } from './monorepo-packages-list-cli.types.js';
+
 /**
  * The configuration object schema.
  */
@@ -36,13 +38,3 @@ export const defineConfig = (config: Config): Config => config;
  * @throws {ValidationError} If the input is invalid.
  */
 export const validateConfig = createValidationFunction(configSchema);
-
-/**
- * The user configuration object.
- */
-export type Config = z.input<typeof configSchema>;
-
-/**
- * The parsed and validated configuration object.
- */
-export type ValidatedConfig = z.output<typeof configSchema>;

@@ -1,5 +1,13 @@
 # @simbo/git-changes
 
+## 4.1.4
+
+### Patch Changes
+
+- Updated dependencies [b19dfba]
+  - @simbo/git-exec@1.0.3
+  - @simbo/find-git-repository-root@4.0.2
+
 ## 4.1.3
 
 ### Patch Changes

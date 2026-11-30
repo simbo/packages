@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ParsedOptions } from './schemas/options-schema.js';
 import type { ClirkOptions } from './types/clirk-options.interface.js';
+import type { ParsedOptions } from './types/parsed-options.interface.js';
 
 vi.mock('node:console', () => ({
   log: vi.fn(),

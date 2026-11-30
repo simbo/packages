@@ -7,10 +7,10 @@ import { applySigintHandler } from './lib/apply-sigint-handler.js';
 import { createClirkContext } from './lib/create-clirk-context.js';
 import { generateHelpMessage } from './lib/generate-help-message.js';
 import { generateVersionMessage } from './lib/generate-version-message.js';
-import type { ParsedOptions } from './schemas/options-schema.js';
 import { validateOptions } from './schemas/validate-options.js';
 import type { ClirkContext } from './types/clirk-context.interface.js';
 import type { ClirkOptions } from './types/clirk-options.interface.js';
+import type { ParsedOptions } from './types/parsed-options.interface.js';
 
 /**
  * clirk - The CLI Clerk.

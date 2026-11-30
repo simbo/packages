@@ -1,5 +1,15 @@
 # @simbo/find-bin
 
+## 3.1.1
+
+### Patch Changes
+
+- b19dfba: Move types into type files so that they can be imported on their own.
+
+  - The package entry points export the same types as before.
+  - Modules that need only a type import it from its type file with
+    `import type`.
+
 ## 3.1.0
 
 ### Minor Changes

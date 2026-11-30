@@ -1,5 +1,12 @@
 # @simbo/git-fixture
 
+## 1.0.3
+
+### Patch Changes
+
+- Updated dependencies [b19dfba]
+  - @simbo/git-exec@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes

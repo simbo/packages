@@ -1,19 +1,7 @@
 import { cwd } from 'node:process';
 
 import { findMonorepo } from './get-monorepo.js';
-
-/**
- * Options for finding the monorepo root.
- */
-export interface FindMonorepoRootOptions {
-  /**
-   * The directory to start the search from.
-   * Defaults to the current working directory.
-   *
-   * @default process.cwd()
-   */
-  workingDir?: string;
-}
+import type { FindMonorepoRootOptions } from './monorepo-utils.types.js';
 
 /**
  * Finds the root of the monorepo that contains the working directory.

@@ -1,5 +1,12 @@
 # @simbo/call-prettier
 
+## 3.0.2
+
+### Patch Changes
+
+- Updated dependencies [b19dfba]
+  - @simbo/find-bin@3.1.1
+
 ## 3.0.1
 
 ### Patch Changes

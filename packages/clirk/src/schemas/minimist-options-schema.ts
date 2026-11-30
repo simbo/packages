@@ -15,5 +15,3 @@ export const minimistOptionsSchema = z.strictObject({
     .default({}),
   default: z.record(z.string(), z.any()).optional().default({}),
 }) satisfies z.ZodType<unknown, MinimistOptions>;
-
-export type ParsedMinimistOptions = z.output<typeof minimistOptionsSchema>;
