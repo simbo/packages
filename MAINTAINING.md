@@ -68,9 +68,11 @@ GitHub with the same reason.
   and update `write-package` with it.
 
 CodeQL code scanning reports findings in the code itself, test code included.
-Fix them in the code where possible; a merge to `main` closes the alert. Dismiss
-an alert only with an exception recorded in this section and the same reason on
-GitHub.
+The workflow `codeql.yml` runs the scans; keep the default setup of code
+scanning off, since GitHub rejects the results of a workflow while it is on. Fix
+findings in the code where possible; the next scan of `main` closes the alert.
+Dismiss an alert only with an exception recorded in this section and the same
+reason on GitHub.
 
 - `js/second-order-command-line-injection` in `@simbo/git-exec` and in packages
   whose purpose is to run Git with arguments of their callers, such as a test

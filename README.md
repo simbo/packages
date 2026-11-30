@@ -322,6 +322,7 @@ flowchart LR
     BuildDocs --> ChecksPassed
     ChecksPassed --"YES"--> Changesets
     Changesets --"YES"--> ReleaseEventDispatch
+    Changesets --"NO"--> CodeQL["🛡️ Scan with CodeQL"]
   end
 
   subgraph ReleaseWorkflow[".github/workflows/release.yml"]
