@@ -30,3 +30,29 @@ export interface GitOptions {
    */
   debug?: (message: string) => void;
 }
+
+/**
+ * Details of a failed Git command.
+ */
+export interface GitErrorDetails {
+  /**
+   * The Git arguments.
+   */
+  args: readonly string[];
+
+  /**
+   * The exit code, or `undefined` if Git did not exit on its own, for example
+   * because it could not be started or was terminated by a signal.
+   */
+  exitCode: number | undefined;
+
+  /**
+   * The trimmed standard error output.
+   */
+  stderr: string;
+
+  /**
+   * The original error.
+   */
+  cause: unknown;
+}

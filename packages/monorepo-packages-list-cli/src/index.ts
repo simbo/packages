@@ -1,4 +1,5 @@
-export { configSchema, defineConfig, type Config } from './config-schema.js';
+export { configSchema, defineConfig } from './config-schema.js';
+export type { Config } from './monorepo-packages-list-cli.types.js';
 export * from './monorepo-packages-list-cli.js';
 
 export type {

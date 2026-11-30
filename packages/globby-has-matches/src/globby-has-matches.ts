@@ -1,10 +1,8 @@
-import { globbyStream, type Options as GlobbyOptions } from 'globby';
+import { globbyStream } from 'globby';
 
-export type MatcherFunction = (path: string) => boolean | Promise<boolean>;
+import type { Options } from './globby-has-matches.types.js';
 
-export interface Options extends GlobbyOptions {
-  matcher?: MatcherFunction;
-}
+export type * from './globby-has-matches.types.js';
 
 /**
  * Glob using globby and exit early if there are any findings.

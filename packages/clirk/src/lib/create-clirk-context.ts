@@ -4,9 +4,9 @@ import { argv } from 'node:process';
 import { findUpPackage } from '@simbo/find-up-package';
 import minimist from 'minimist';
 
-import type { ParsedMinimistOptions } from '../schemas/minimist-options-schema.js';
-import type { ParsedOptions } from '../schemas/options-schema.js';
 import type { CliOption, CliParameter, ClirkContextWithoutMessages } from '../types/clirk-context.interface.js';
+import type { ParsedMinimistOptions } from '../types/parsed-minimist-options.interface.js';
+import type { ParsedOptions } from '../types/parsed-options.interface.js';
 
 /**
  * Creates a ClirkContext based on the provided CLI options.

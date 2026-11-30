@@ -1,4 +1,4 @@
-import type { ParsedOptions } from '../schemas/options-schema.js';
+import type { ParsedOptions } from '../types/parsed-options.interface.js';
 
 const FLAGS = ['help', 'version'] as const;
 

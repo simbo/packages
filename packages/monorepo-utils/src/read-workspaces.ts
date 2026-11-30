@@ -5,28 +5,7 @@ import pMap, { pMapSkip } from 'p-map';
 
 import { getMonorepo } from './get-monorepo.js';
 import { getWorkspaceMetadata } from './get-workspace-metadata.js';
-import type { WorkspaceMetadata } from './monorepo-utils.types.js';
-
-/**
- * Options for reading workspaces.
- */
-export interface ReadWorkspacesOptions {
-  /**
-   * A directory inside the monorepo; the root is searched from there.
-   * Defaults to the current working directory.
-   *
-   * @default process.cwd()
-   */
-  workingDir?: string;
-
-  /**
-   * The number of workspaces to read at the same time: a positive integer or `Infinity`.
-   * If not specified, it will default to 10 in non-CI environments and 5 in CI environments.
-   *
-   * @default process.env.CI ? 5 : 10
-   */
-  concurrency?: number;
-}
+import type { ReadWorkspacesOptions, WorkspaceMetadata } from './monorepo-utils.types.js';
 
 const CONCURRENCY = 10;
 const CONCURRENCY_CI = 5;

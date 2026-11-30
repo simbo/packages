@@ -1,7 +1,7 @@
 import type { PackageNormalized } from '@simbo/find-up-package';
 import type { ParsedArgs } from 'minimist';
 
-import type { ParsedMinimistOptions } from '../schemas/minimist-options-schema.js';
+import type { ParsedMinimistOptions } from './parsed-minimist-options.interface.js';
 
 /**
  * The context for the clirk CLI.

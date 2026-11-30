@@ -1,27 +1,7 @@
 import { cwd } from 'node:process';
 
 import { getMonorepo } from './get-monorepo.js';
-
-/**
- * Options for getting workspace paths.
- */
-export interface GetWorkspacePathsOptions {
-  /**
-   * A directory inside the monorepo; the root is searched from there.
-   * Defaults to the current working directory.
-   *
-   * @default process.cwd()
-   */
-  workingDir?: string;
-
-  /**
-   * Whether to return absolute paths or paths relative to the monorepo root.
-   * Defaults to false (relative paths).
-   *
-   * @default false
-   */
-  absolutePaths?: boolean;
-}
+import type { GetWorkspacePathsOptions } from './monorepo-utils.types.js';
 
 /**
  * Get the paths of all workspaces of the monorepo, sorted by path.

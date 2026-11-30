@@ -7,21 +7,7 @@ import { stringifyError } from '@simbo/stringify-error';
 import type { PackageJson } from 'type-fest';
 
 import { getDisplayTitle } from './get-display-title.js';
-import type { ValidatedPackageJson, WorkspaceMetadata } from './monorepo-utils.types.js';
-
-/**
- * Options for getting workspace metadata.
- */
-export interface GetWorkspaceMetadataOptions {
-  /**
-   * The working directory to get the workspace metadata from.
-   * Should be the path to the root of the repository.
-   * Defaults to the current working directory.
-   *
-   * @default process.cwd()
-   */
-  workingDir?: string;
-}
+import type { GetWorkspaceMetadataOptions, ValidatedPackageJson, WorkspaceMetadata } from './monorepo-utils.types.js';
 
 /**
  * Get metadata for a workspace.

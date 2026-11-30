@@ -6,7 +6,8 @@ import nunjucksPlugin from '@simbo/vite-plugin-nunjucks';
 import { build, createServer, type Plugin, type ViteDevServer } from 'vite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import htmlMinifierPlugin, { type HtmlMinifierPluginOptions } from './html-minifier-plugin.js';
+import htmlMinifierPlugin from './html-minifier-plugin.js';
+import type { HtmlMinifierPluginOptions } from './vite-plugin-html-minifier.types.js';
 
 let directory: string;
 let server: ViteDevServer | undefined;

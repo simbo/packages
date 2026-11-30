@@ -43,5 +43,3 @@ export const optionsSchema = z.strictObject({
     .default(() => DEFAULT_SIGINT_HANDLER),
   sigintMessage: nonEmptyStringSchema.optional().default(DEFAULT_SIGINT_MESSAGE),
 }) satisfies z.ZodType<unknown, ClirkOptions>;
-
-export type ParsedOptions = z.output<typeof optionsSchema>;
