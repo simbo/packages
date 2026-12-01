@@ -52,7 +52,7 @@ export function checkEngines(
 
 /**
  * Checks that an `@types/node` range follows the lowest maintained Node.js
- * release line.
+ * release line. Specifiers with a protocol, such as `catalog:`, are skipped.
  *
  * @param subject - The manifest path.
  * @param range - The `@types/node` range.
@@ -60,6 +60,8 @@ export function checkEngines(
  * @returns The findings.
  */
 export function checkTypesNode(subject: string, range: string, support: NodeSupport): Finding[] {
+  // Protocols such as `catalog:`, `workspace:` or `npm:` are resolved elsewhere.
+  if (semver.validRange(range) === null && /^[a-z]+:/u.test(range)) return [];
   const lowest = support.maintained.at(0);
   const major = semver.validRange(range) === null ? undefined : semver.minVersion(range)?.major;
   if (lowest === undefined || major === lowest) return [];

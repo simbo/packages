@@ -1,3 +1,4 @@
+import semver from 'semver';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createFetch, createFixture, type Fixture } from '../tests/fixture.js';
@@ -21,7 +22,11 @@ async function createRegistryFetch(published: string): Promise<FetchFn> {
   const registry = Object.fromEntries(
     (await findOwnDataPackages()).map(({ name, version }) => [
       name,
-      { 'dist-tags': { latest: '999.0.0' }, time: { [version]: published } },
+      {
+        'dist-tags': { latest: '999.0.0' },
+        versions: { [version]: {}, [semver.inc(version, 'patch') ?? version]: {}, '999.0.0': {} },
+        time: { [version]: published, '999.0.0': '2026-11-30T00:00:00Z' },
+      },
     ]),
   );
   return createFetch(registry);
@@ -79,6 +84,7 @@ describe('platformCheck()', () => {
     expect(result.date).toBe('2026-12-01');
     expect(result.node).toEqual({ maintained: [22, 24, 26], activeLts: 26, dropped: [22], lowestVersion: '24.15.0' });
     expect(result.expected.node?.target).toBe(2025);
+    expect(result.typescript.esLibs).toContain('es2025.promise');
     expect(result.data.map(({ name }) => name)).toEqual(['web-features', '@mdn/browser-compat-data']);
   });
 
@@ -174,6 +180,56 @@ describe('platformCheck()', () => {
     expect(summarize(findings)).toEqual([
       ['data', 'web-features', 'update'],
       ['data', '@mdn/browser-compat-data', 'update'],
+    ]);
+  });
+
+  it('follows project references and compares Node.js configurations of browser workspaces with Node.js', async () => {
+    await fixture.write('packages/site/package.json', { name: 'site', version: '0.0.0', browserslist: ['defaults'] });
+    await fixture.write('packages/site/tsconfig.json', {
+      files: [],
+      references: [{ path: './tsconfig.app.json' }, { path: './tsconfig.node.json' }],
+    });
+    await fixture.write('packages/site/tsconfig.app.json', { compilerOptions: { target: 'ES2022', lib: ['ESNext'] } });
+    await fixture.write('packages/site/tsconfig.node.json', {
+      compilerOptions: { target: 'ES2022', lib: ['ES2025'], types: ['node'] },
+    });
+
+    const { findings } = await check();
+
+    expect(summarize(findings)).toEqual([['lib', 'packages/site/tsconfig.app.json', 'lower']]);
+  });
+
+  it('reports an invalid engines range without failing', async () => {
+    await fixture.write('packages/lib/package.json', { name: 'lib', version: '1.0.0', engines: { node: 'latest' } });
+    await fixture.write('packages/lib/tsconfig.json', { compilerOptions: { target: 'ESNext' } });
+
+    const { findings } = await check();
+
+    expect(summarize(findings)).toEqual([['engines', 'packages/lib/package.json', 'update']]);
+  });
+
+  it('reports configuration entries that no longer apply', async () => {
+    const { findings } = await check({
+      droppedNodeLines: [
+        { major: 22, reason: 'dropped early' },
+        { major: 20, reason: 'end of life' },
+      ],
+      libExceptions: [{ workspace: './packages/lib', libs: ['ESNext'], reason: 'polyfilled' }],
+    });
+
+    expect(findings).toEqual([
+      {
+        check: 'config',
+        subject: 'droppedNodeLines',
+        change: 'remove',
+        message: 'Node.js 20 is no longer maintained; remove it from droppedNodeLines',
+      },
+      {
+        check: 'config',
+        subject: 'libExceptions',
+        change: 'update',
+        message: 'libExceptions names ./packages/lib, which is no workspace path',
+      },
     ]);
   });
 

@@ -1,5 +1,8 @@
 import type { ClirkOptions } from '@simbo/clirk';
 
+/**
+ * The options of the CLI for `clirk`: arguments, help and version.
+ */
 export const CLI_CONFIG: ClirkOptions = {
   importMetaDirname: import.meta.dirname,
   argsOptions: {

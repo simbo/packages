@@ -68,6 +68,22 @@ export function getUnmapped(esLibs: string[], targets: number[]): { libs: string
 }
 
 /**
+ * Finds the keys of the mapping that the installed browser-compat-data or
+ * web-features do not know or have no data for.
+ *
+ * @param compatData - The compatibility checks.
+ * @returns The unknown keys, sorted.
+ */
+export function getUnknownKeys(compatData: CompatData): string[] {
+  const keys = [
+    ...Object.values(LIB_FEATURES).flat(),
+    ...Object.values(SYNTAX_FEATURES).flat(),
+    ...JSON_MODULES_FEATURES,
+  ].filter(key => key !== undefined);
+  return [...new Set(keys)].filter(key => !compatData.isKnown(key)).toSorted((a, b) => a.localeCompare(b));
+}
+
+/**
  * Formats ECMAScript sub-libs compactly: the highest version whose sub-libs are
  * all included, followed by the included sub-libs of newer versions.
  *

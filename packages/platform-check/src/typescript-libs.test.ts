@@ -8,6 +8,7 @@ import {
   getTypeScriptEsLibs,
   getTypeScriptTargets,
   readConfiguredTargets,
+  readTsconfig,
 } from './typescript-libs.js';
 
 describe('expandEsLibs()', () => {
@@ -106,6 +107,12 @@ describe('readConfiguredTargets()', () => {
     expect(targets).toEqual({ libs: await expandEsLibs(['ES2022']), target: 2022, resolveJsonModule: false });
   });
 
+  it('uses the default target without target', async () => {
+    await fixture.write('tsconfig.json', { compilerOptions: { lib: ['ES5'] } });
+
+    expect((await readConfiguredTargets('./tsconfig.json', fixture.root)).target).toBeGreaterThanOrEqual(2025);
+  });
+
   it('reads ES5 and ESNext targets', async () => {
     await fixture.write('es5.json', { compilerOptions: { target: 'ES5', lib: ['ES5'] } });
     await fixture.write('esnext.json', { compilerOptions: { target: 'ESNext', lib: ['ES5'] } });
@@ -118,5 +125,48 @@ describe('readConfiguredTargets()', () => {
     await expect(readConfiguredTargets('./missing.json', fixture.root)).rejects.toThrow(
       'Invalid TypeScript configuration ./missing.json',
     );
+  });
+});
+
+describe('readTsconfig()', () => {
+  let fixture: Fixture;
+
+  beforeEach(async () => {
+    fixture = await createFixture();
+  });
+
+  afterEach(async () => {
+    await fixture.cleanup();
+  });
+
+  it('reads the settings, types and references of a file', async () => {
+    await fixture.write('tsconfig.app.json', { compilerOptions: { target: 'ES2024', lib: ['ES2023'] } });
+    await fixture.write('tsconfig.node.json', { compilerOptions: { types: ['node'] }, include: ['vite.config.ts'] });
+    await fixture.write('tsconfig.json', {
+      files: [],
+      references: [{ path: './tsconfig.app.json' }, { path: './tsconfig.node.json' }],
+    });
+
+    const solution = await readTsconfig(`${fixture.root}/tsconfig.json`);
+    const app = await readTsconfig(`${fixture.root}/tsconfig.app.json`);
+    const node = await readTsconfig(`${fixture.root}/tsconfig.node.json`);
+
+    expect(solution).toMatchObject({
+      solution: true,
+      references: [`${fixture.root}/tsconfig.app.json`, `${fixture.root}/tsconfig.node.json`],
+    });
+    expect(app).toEqual({
+      targets: { libs: await expandEsLibs(['ES2023']), target: 2024, resolveJsonModule: false },
+      references: [],
+      types: [],
+      solution: false,
+    });
+    expect(node.types).toEqual(['node']);
+  });
+
+  it('fails for invalid files', async () => {
+    await fixture.write('tsconfig.json', '{ "compilerOptions": { "target": "ES1999" } }');
+
+    await expect(readTsconfig(`${fixture.root}/tsconfig.json`)).rejects.toThrow('Invalid TypeScript configuration');
   });
 });

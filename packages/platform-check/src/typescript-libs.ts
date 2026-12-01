@@ -4,14 +4,14 @@ import { dirname, join } from 'node:path';
 import typescript from 'typescript';
 
 import { ES5_YEAR } from './es-mapping.js';
-import type { LibFile } from './internal.types.js';
+import type { LibFile, TsconfigFile } from './internal.types.js';
 import type { PlatformTargets } from './platform-check.types.js';
 
 /**
  * The ECMAScript libs of TypeScript, such as `es5`, `es2024` or
  * `es2024.promise`, without `esnext` and `full`.
  */
-const ES_LIB = /^es(?:5|20\d\d)(?:\.[\d.a-z]+)?$/u;
+const ES_LIB = /^es(?:5|20\d\d)(?:\.(?!full$)[\d.a-z]+)?$/u;
 
 const LIB_FILE = /^lib\.(?<name>.+)\.d\.ts$/u;
 
@@ -122,6 +122,41 @@ export function formatTarget(year: number): string {
 }
 
 /**
+ * Derives the settings from parsed compiler options.
+ *
+ * @param options - The compiler options.
+ * @returns The settings, with `lib` expanded into ECMAScript sub-libs.
+ */
+async function toTargets(options: typescript.CompilerOptions): Promise<PlatformTargets> {
+  // Without `lib` and `target`, TypeScript uses its defaults, which the
+  // default lib file names, such as `lib.es2025.full.d.ts`.
+  const defaultLib = typescript.getDefaultLibFileName(options);
+  const libFiles = options.lib ?? [defaultLib];
+  const libs = await expandEsLibs(libFiles.map(file => LIB_FILE.exec(file)?.groups?.name ?? file));
+  let target = options.target === undefined ? undefined : targetToYear(options.target);
+  if (target === undefined) {
+    const name = LIB_FILE.exec(defaultLib)?.groups?.name ?? '';
+    const year = /^es(?<year>\d{4})\.full$/u.exec(name)?.groups?.year;
+    target = name === 'esnext.full' ? Infinity : year === undefined ? ES5_YEAR : Number(year);
+  }
+  return { libs, target, resolveJsonModule: options.resolveJsonModule === true };
+}
+
+/**
+ * Formats the errors of a parsed configuration, without "no inputs found",
+ * which does not affect the settings.
+ *
+ * @param errors - The diagnostics.
+ * @returns The error messages.
+ */
+function getConfigErrors(errors: readonly typescript.Diagnostic[]): string[] {
+  const NO_INPUTS_FOUND = 18_003;
+  return errors
+    .filter(error => error.code !== NO_INPUTS_FOUND)
+    .map(error => typescript.flattenDiagnosticMessageText(error.messageText, ' '));
+}
+
+/**
  * Reads the effective `lib`, `target` and `resolveJsonModule` of a TypeScript
  * configuration, following `extends`.
  *
@@ -133,24 +168,37 @@ export function formatTarget(year: number): string {
 export async function readConfiguredTargets(config: string, basePath: string): Promise<PlatformTargets> {
   // The TypeScript configuration API is synchronous.
   const parsed = typescript.parseJsonConfigFileContent({ extends: config, files: [] }, typescript.sys, basePath);
-  if (parsed.errors.length > 0) {
-    const messages = parsed.errors.map(error => typescript.flattenDiagnosticMessageText(error.messageText, ' '));
-    throw new Error(`Invalid TypeScript configuration ${config}: ${messages.join('; ')}`);
+  const errors = getConfigErrors(parsed.errors);
+  if (errors.length > 0) {
+    throw new Error(`Invalid TypeScript configuration ${config}: ${errors.join('; ')}`);
   }
-  const { options } = parsed;
-  // Without `lib`, TypeScript uses the default lib of the target.
-  const libFiles = options.lib ?? [typescript.getDefaultLibFileName(options)];
-  const libs = await expandEsLibs(libFiles.map(file => LIB_FILE.exec(file)?.groups?.name ?? file));
-  const defaultTarget = /^lib\.es(?<year>\d{4})\.full\.d\.ts$/u.exec(typescript.getDefaultLibFileName(options))?.groups
-    ?.year;
-  return {
-    libs,
-    target:
-      options.target === undefined
-        ? defaultTarget === undefined
-          ? ES5_YEAR
-          : Number(defaultTarget)
-        : targetToYear(options.target),
-    resolveJsonModule: options.resolveJsonModule === true,
+  return toTargets(parsed.options);
+}
+
+/**
+ * Reads a TypeScript configuration file with its settings and project
+ * references.
+ *
+ * @param path - The absolute path of the configuration file.
+ * @returns The settings, the referenced configuration files, the `types` and
+ * whether the file is a solution that only references other configurations.
+ * @throws {Error} If the configuration cannot be read.
+ */
+export async function readTsconfig(path: string): Promise<TsconfigFile> {
+  const { config, error } = typescript.readConfigFile(path, file => typescript.sys.readFile(file)) as {
+    config: unknown;
+    error?: typescript.Diagnostic;
   };
+  const parsed = typescript.parseJsonConfigFileContent(config, typescript.sys, dirname(path), undefined, path);
+  const errors = getConfigErrors(error ? [error, ...parsed.errors] : parsed.errors);
+  if (errors.length > 0) {
+    throw new Error(`Invalid TypeScript configuration ${path}: ${errors.join('; ')}`);
+  }
+  const references = (parsed.projectReferences ?? []).map(reference =>
+    typescript.resolveProjectReferencePath(reference),
+  );
+  const raw = (parsed.raw ?? {}) as { files?: unknown; include?: unknown };
+  const solution =
+    references.length > 0 && Array.isArray(raw.files) && raw.files.length === 0 && raw.include === undefined;
+  return { targets: await toTargets(parsed.options), references, types: parsed.options.types ?? [], solution };
 }

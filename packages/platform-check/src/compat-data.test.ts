@@ -24,13 +24,21 @@ const BROWSER_COMPAT_DATA = {
 const FEATURES: WebFeatures = {
   widely: {
     kind: 'feature',
-    status: { by_compat_key: { 'javascript.builtins.Plain': { baseline: 'high' } } },
+    status: {
+      by_compat_key: {
+        'javascript.builtins.Plain': {
+          baseline: 'high',
+          baseline_low_date: '2022-08-23',
+          baseline_high_date: '2025-02-23',
+        },
+      },
+    },
   },
   newly: {
     kind: 'feature',
     status: {
       by_compat_key: {
-        'javascript.builtins.Ranged': { baseline: 'low' },
+        'javascript.builtins.Ranged': { baseline: 'low', baseline_low_date: '≤2024-06-11' },
         'javascript.builtins.Flagged': { baseline: false },
       },
     },
@@ -39,7 +47,7 @@ const FEATURES: WebFeatures = {
 };
 
 describe('createCompatData()', () => {
-  const compatData = createCompatData(BROWSER_COMPAT_DATA, FEATURES);
+  const compatData = createCompatData(BROWSER_COMPAT_DATA, FEATURES, new Date('2026-12-01'));
 
   it('reports Baseline Widely Available features', () => {
     expect(compatData.isWidelyAvailable('javascript.builtins.Plain')).toBe(true);
@@ -47,10 +55,27 @@ describe('createCompatData()', () => {
     expect(compatData.isWidelyAvailable('javascript.builtins.Flagged')).toBe(false);
   });
 
-  it('fails for keys without a Baseline status', () => {
-    expect(() => compatData.isWidelyAvailable('javascript.builtins.Removed')).toThrow(
-      'web-features has no Baseline status for: javascript.builtins.Removed',
-    );
+  it('counts Newly Available features as Widely Available 30 months later', () => {
+    const later = createCompatData(BROWSER_COMPAT_DATA, FEATURES, new Date('2026-12-11'));
+
+    expect(later.isWidelyAvailable('javascript.builtins.Ranged')).toBe(true);
+  });
+
+  it('uses the date of the check for Widely Available features', () => {
+    const earlier = createCompatData(BROWSER_COMPAT_DATA, FEATURES, new Date('2025-02-22'));
+
+    expect(earlier.isWidelyAvailable('javascript.builtins.Plain')).toBe(false);
+  });
+
+  it('does not count unknown keys as available', () => {
+    expect(compatData.isWidelyAvailable('javascript.builtins.Removed')).toBe(false);
+    expect(compatData.isSupportedByNode('javascript.builtins.Unknown', '24.0.0')).toBe(false);
+  });
+
+  it('knows keys with a Baseline status and Node.js data', () => {
+    expect(compatData.isKnown('javascript.builtins.Plain')).toBe(true);
+    expect(compatData.isKnown('javascript.builtins.Removed')).toBe(false);
+    expect(compatData.isKnown('javascript.builtins.Unknown')).toBe(false);
   });
 
   it('compares the Node.js version with the version that added a feature', () => {
@@ -69,17 +94,11 @@ describe('createCompatData()', () => {
     expect(compatData.isSupportedByNode('javascript.builtins.Readded', '20.1.0')).toBe(true);
     expect(compatData.isSupportedByNode('javascript.builtins.Readded', '18.20.0')).toBe(false);
   });
-
-  it('fails for unknown keys', () => {
-    expect(() => compatData.isSupportedByNode('javascript.builtins.Unknown', '24.0.0')).toThrow(
-      'Unknown browser-compat-data key: javascript.builtins.Unknown',
-    );
-  });
 });
 
 describe('loadCompatData()', () => {
   it('loads the installed data', async () => {
-    const compatData = await loadCompatData();
+    const compatData = await loadCompatData(new Date('2026-12-01'));
 
     expect(compatData.isWidelyAvailable('javascript.builtins.Array.at')).toBe(true);
     expect(compatData.isSupportedByNode('javascript.builtins.Array.at', '16.6.0')).toBe(true);

@@ -69,9 +69,13 @@ describe('checkTypesNode()', () => {
   });
 
   it('reports a range that is not a version range', () => {
-    expect(checkTypesNode('package.json', 'workspace:*', support)).toEqual([
-      expect.objectContaining({ change: 'update' }),
-    ]);
+    expect(checkTypesNode('package.json', 'latest', support)).toEqual([expect.objectContaining({ change: 'update' })]);
+  });
+
+  it('skips specifiers with a protocol', () => {
+    for (const specifier of ['catalog:', 'catalog:node', 'workspace:*', 'npm:@types/node@^22.0.0']) {
+      expect(checkTypesNode('package.json', specifier, support)).toEqual([]);
+    }
   });
 });
 

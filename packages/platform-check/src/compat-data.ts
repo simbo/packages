@@ -5,48 +5,77 @@ import type {
 } from '@mdn/browser-compat-data';
 import semver from 'semver';
 
-import type { CompatData, WebFeatures } from './platform-check.types.js';
+import type { BaselineStatus, CompatData, WebFeatures } from './platform-check.types.js';
+
+/**
+ * The months after which a Baseline Newly Available feature becomes Baseline
+ * Widely Available.
+ */
+const WIDELY_AVAILABLE_MONTHS = 30;
+
+/**
+ * Parses a Baseline date, counting ranged dates such as `≤2020-03-24` as
+ * their upper bound.
+ *
+ * @param value - The date as `YYYY-MM-DD`, optionally prefixed with `≤`.
+ * @returns The date, or `undefined`.
+ */
+function parseBaselineDate(value: string | undefined): Date | undefined {
+  return value === undefined ? undefined : new Date(`${value.replace(/^≤/u, '')}T00:00:00Z`);
+}
+
+/**
+ * Checks whether a Baseline status means Widely Available on a date.
+ *
+ * @param status - The Baseline status.
+ * @param date - The date.
+ * @returns `true` if the feature is widely available on the date.
+ */
+function isWidelyAvailableOn(status: BaselineStatus, date: Date): boolean {
+  const high = parseBaselineDate(status.baseline_high_date);
+  if (high !== undefined) return high <= date;
+  const low = parseBaselineDate(status.baseline_low_date);
+  if (low === undefined) return false;
+  const widely = new Date(low);
+  widely.setUTCMonth(widely.getUTCMonth() + WIDELY_AVAILABLE_MONTHS);
+  return widely <= date;
+}
 
 /**
  * Creates the compatibility checks from browser-compat-data and web-features.
  *
  * @param browserCompatData - The data of `@mdn/browser-compat-data`.
  * @param features - The `features` of `web-features`.
+ * @param date - The date to check Baseline Widely Available against.
  * @returns The compatibility checks.
  */
-export function createCompatData(browserCompatData: BrowserCompatData, features: WebFeatures): CompatData {
+export function createCompatData(browserCompatData: BrowserCompatData, features: WebFeatures, date: Date): CompatData {
   // web-features states the Baseline status of each browser-compat-data key.
-  const baselineByKey = new Map<string, boolean | string>();
+  const statusByKey = new Map<string, BaselineStatus>();
   for (const feature of Object.values(features)) {
     if (feature.kind !== 'feature') continue;
     const statuses = Object.entries(feature.status?.by_compat_key ?? {});
-    for (const [key, { baseline }] of statuses) {
-      baselineByKey.set(key, baseline);
+    for (const [key, status] of statuses) {
+      statusByKey.set(key, status);
     }
   }
 
-  const getCompatStatement = (key: string): CompatStatement => {
+  const getCompatStatement = (key: string): CompatStatement | undefined => {
     let node: unknown = browserCompatData;
     for (const part of key.split('.')) {
-      node = (node as Record<string, unknown> | undefined)?.[part];
+      node = (node as Partial<Record<string, unknown>> | undefined)?.[part];
     }
-    const statement = (node as { __compat?: CompatStatement } | undefined)?.__compat;
-    if (!statement) {
-      throw new Error(`Unknown browser-compat-data key: ${key}`);
-    }
-    return statement;
+    return (node as { __compat?: CompatStatement } | undefined)?.__compat;
   };
 
   return {
+    isKnown: (key: string): boolean => statusByKey.has(key) && getCompatStatement(key)?.support.nodejs !== undefined,
     isWidelyAvailable: (key: string): boolean => {
-      const baseline = baselineByKey.get(key);
-      if (baseline === undefined) {
-        throw new Error(`web-features has no Baseline status for: ${key}`);
-      }
-      return baseline === 'high';
+      const status = statusByKey.get(key);
+      return status !== undefined && isWidelyAvailableOn(status, date);
     },
     isSupportedByNode: (key: string, version: string): boolean => {
-      const support = getCompatStatement(key).support.nodejs;
+      const support = getCompatStatement(key)?.support.nodejs;
       return [support ?? []].flat().some(statement => isSupportedBy(statement, version));
     },
   };
@@ -81,12 +110,13 @@ function isSupportedBy(statement: SimpleSupportStatement, version: string): bool
  * Loads the compatibility checks from the installed `@mdn/browser-compat-data`
  * and `web-features`.
  *
+ * @param date - The date to check Baseline Widely Available against.
  * @returns The compatibility checks.
  */
-export async function loadCompatData(): Promise<CompatData> {
+export async function loadCompatData(date: Date): Promise<CompatData> {
   const [{ default: browserCompatData }, webFeatures] = await Promise.all([
     import('@mdn/browser-compat-data', { with: { type: 'json' } }),
     import('web-features') as Promise<{ features: WebFeatures }>,
   ]);
-  return createCompatData(browserCompatData, webFeatures.features);
+  return createCompatData(browserCompatData, webFeatures.features, date);
 }

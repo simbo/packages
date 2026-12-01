@@ -2,6 +2,8 @@ import type { FetchFn, NodeSchedule, NodeSupport } from './platform-check.types.
 
 const ISO_DATE_LENGTH = 10;
 
+const FETCH_TIMEOUT = 30_000;
+
 /**
  * The URL of the Node.js release schedule.
  */
@@ -15,7 +17,7 @@ export const NODE_SCHEDULE_URL = 'https://raw.githubusercontent.com/nodejs/Relea
  * @throws {Error} If the schedule cannot be fetched.
  */
 export async function fetchNodeSchedule(fetchFn: FetchFn = globalThis.fetch): Promise<NodeSchedule> {
-  const response = await fetchFn(NODE_SCHEDULE_URL);
+  const response = await fetchFn(NODE_SCHEDULE_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT) });
   if (!response.ok) {
     throw new Error(`Failed to fetch the Node.js release schedule: ${response.status} ${response.statusText}`);
   }

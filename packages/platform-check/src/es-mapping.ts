@@ -20,6 +20,7 @@ export const LIB_FEATURES: Readonly<Partial<Record<string, readonly string[]>>> 
     'javascript.builtins.Intl.Segmenter',
     'javascript.builtins.Intl.Segmenter.segment',
     'javascript.builtins.Intl.Segments.containing',
+    'javascript.builtins.Intl.supportedValuesOf',
   ],
   'es2022.object': ['javascript.builtins.Object.hasOwn'],
   'es2022.regexp': ['javascript.builtins.RegExp.hasIndices'],
@@ -95,6 +96,7 @@ export const LIB_FEATURES: Readonly<Partial<Record<string, readonly string[]>>> 
     'javascript.builtins.Intl.DurationFormat.resolvedOptions',
   ],
   'es2025.iterator': [
+    'javascript.builtins.Iterator.Iterator',
     'javascript.builtins.Iterator.drop',
     'javascript.builtins.Iterator.every',
     'javascript.builtins.Iterator.filter',
@@ -125,6 +127,8 @@ export const SYNTAX_FEATURES: Readonly<Partial<Record<number, readonly string[]>
     'javascript.classes.private_class_methods',
     'javascript.classes.public_class_fields',
     'javascript.classes.static.initialization_blocks',
+    // The `d` flag of regular expressions.
+    'javascript.builtins.RegExp.hasIndices',
   ],
   2023: [],
   // The `v` flag of regular expressions.

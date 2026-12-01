@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ES_MAPPING_FLOOR, LIB_FEATURES, SYNTAX_FEATURES } from './es-mapping.js';
-import { formatLibs, getExpectedTargets, getLibYear, getUnmapped } from './expected-targets.js';
+import { formatLibs, getExpectedTargets, getLibYear, getUnknownKeys, getUnmapped } from './expected-targets.js';
 import type { CompatData } from './platform-check.types.js';
 
 /**
@@ -14,6 +14,7 @@ import type { CompatData } from './platform-check.types.js';
  */
 function createCompat(browserMissing: readonly string[], nodeMissing: readonly string[] = []): CompatData {
   return {
+    isKnown: key => key !== 'javascript.builtins.Array.at',
     isWidelyAvailable: key => !browserMissing.includes(key),
     isSupportedByNode: (key, version) => !nodeMissing.includes(key) || Number(version.split('.', 1)[0]) >= 26,
   };
@@ -72,6 +73,12 @@ describe('getExpectedTargets()', () => {
 describe('getUnmapped()', () => {
   it('finds sub-libs and targets from the mapping floor on that the mapping lacks', () => {
     expect(getUnmapped(ES_LIBS, [2021, 2025, 2099])).toEqual({ libs: ['es2099.unknown'], targets: [2099] });
+  });
+});
+
+describe('getUnknownKeys()', () => {
+  it('lists the keys of the mapping that the data does not know', () => {
+    expect(getUnknownKeys(createCompat([]))).toEqual(['javascript.builtins.Array.at']);
   });
 });
 

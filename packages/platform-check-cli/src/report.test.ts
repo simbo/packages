@@ -6,9 +6,7 @@ import { RESULT } from '../tests/fixture.js';
 
 import { formatReport, groupFindings } from './report.js';
 
-const ES_LIBS = ['es5', 'es2025.promise'];
-
-const format = (result = RESULT): string[] => formatReport(result, ES_LIBS).map(line => stripVTControlCharacters(line));
+const format = (result = RESULT): string[] => formatReport(result).map(line => stripVTControlCharacters(line));
 
 describe('groupFindings()', () => {
   it('groups findings with the same check, change and message', () => {
@@ -33,7 +31,7 @@ describe('formatReport()', () => {
       'Node.js  maintained 22, 24, 26 · dropped 22 · Active LTS 26 · lowest supported 24.15.0',
       'node  target ES2025 · lib ES2025 · JSON modules yes',
       'browser  target ES2024 · lib ES5 · JSON modules no',
-      'Data  web-features 3.48.0 · caniuse-lite 1.0.30001826 (1.0.30001829 available)',
+      'Data  web-features 3.48.0 (4.0.0 outside ^3.48.0) · caniuse-lite 1.0.30001826 (1.0.30001829 available)',
       '',
       '✔ Everything is current.',
     ]);

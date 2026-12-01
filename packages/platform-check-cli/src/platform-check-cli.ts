@@ -3,7 +3,7 @@ import { cwd } from 'node:process';
 
 import { clirk } from '@simbo/clirk';
 import { findMonorepoRoot } from '@simbo/monorepo-utils';
-import { getTypeScriptEsLibs, platformCheck } from '@simbo/platform-check';
+import { platformCheck } from '@simbo/platform-check';
 import { dim } from 'yoctocolors';
 
 import { validateArgs } from './args-schema.js';
@@ -32,7 +32,7 @@ export async function platformCheckCli(workingDir = cwd()): Promise<number> {
     log(
       dim(path === undefined ? 'No configuration file found, using the defaults.' : `Using configuration from ${path}`),
     );
-    const lines = formatReport(result, await getTypeScriptEsLibs());
+    const lines = formatReport(result);
     for (const line of lines) log(line);
   }
 

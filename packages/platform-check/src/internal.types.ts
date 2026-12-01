@@ -1,3 +1,5 @@
+import type { PlatformTargets } from './platform-check.types.js';
+
 /**
  * A lib file of TypeScript.
  */
@@ -32,4 +34,30 @@ export interface Manifest {
    * The parsed manifest.
    */
   packageJson: Record<string, unknown>;
+}
+
+/**
+ * A TypeScript configuration file of a workspace.
+ */
+export interface TsconfigFile {
+  /**
+   * The effective settings.
+   */
+  targets: PlatformTargets;
+
+  /**
+   * The absolute paths of the referenced configuration files.
+   */
+  references: string[];
+
+  /**
+   * The effective `types`.
+   */
+  types: string[];
+
+  /**
+   * Whether the file only references other configurations, with an empty
+   * `files` list and no `include`.
+   */
+  solution: boolean;
 }

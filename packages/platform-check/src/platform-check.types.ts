@@ -34,11 +34,21 @@ export interface PlatformTargets {
  */
 export interface CompatData {
   /**
-   * Whether a feature is Baseline Widely Available.
+   * Whether web-features has a Baseline status and browser-compat-data has
+   * Node.js support data for a feature.
+   *
+   * @param key - The browser-compat-data key, such as `javascript.builtins.Array.at`.
+   * @returns `true` if both know the feature.
+   */
+  isKnown: (key: string) => boolean;
+
+  /**
+   * Whether a feature is Baseline Widely Available on the date of the check:
+   * 30 months after it became Baseline Newly Available. Unknown features are
+   * not.
    *
    * @param key - The browser-compat-data key, such as `javascript.builtins.Array.at`.
    * @returns `true` if the feature is widely available.
-   * @throws {Error} If web-features does not know the key.
    */
   isWidelyAvailable: (key: string) => boolean;
 
@@ -47,8 +57,7 @@ export interface CompatData {
    *
    * @param key - The browser-compat-data key, such as `javascript.builtins.Array.at`.
    * @param version - The Node.js version, such as `24.15.0`.
-   * @returns `true` if the version supports the feature.
-   * @throws {Error} If browser-compat-data does not know the key.
+   * @returns `true` if the version supports the feature; `false` for unknown features.
    */
   isSupportedByNode: (key: string, version: string) => boolean;
 }
@@ -56,10 +65,28 @@ export interface CompatData {
 /**
  * The `features` of `web-features`, reduced to what the checks read.
  */
-export type WebFeatures = Record<
-  string,
-  { kind: string; status?: { by_compat_key?: Record<string, { baseline: boolean | string }> } }
->;
+export type WebFeatures = Record<string, { kind: string; status?: { by_compat_key?: Record<string, BaselineStatus> } }>;
+
+/**
+ * The Baseline status of a feature in web-features. Dates are `YYYY-MM-DD`,
+ * possibly prefixed with `≤` for ranges.
+ */
+export interface BaselineStatus {
+  /**
+   * The Baseline status at the release of the data.
+   */
+  baseline: boolean | string;
+
+  /**
+   * When the feature became Baseline Newly Available.
+   */
+  baseline_low_date?: string;
+
+  /**
+   * When the feature became Baseline Widely Available.
+   */
+  baseline_high_date?: string;
+}
 
 /**
  * The release schedule of Node.js, as published in `schedule.json` of the
@@ -116,7 +143,7 @@ export interface NodeSupport {
  * The kind of a finding.
  */
 export type FindingCheck =
-  'engines' | 'types-node' | 'nvmrc' | 'lib' | 'target' | 'resolve-json-module' | 'mapping' | 'data';
+  'engines' | 'types-node' | 'nvmrc' | 'lib' | 'target' | 'resolve-json-module' | 'mapping' | 'config' | 'data';
 
 /**
  * The change that resolves a finding.
@@ -172,6 +199,52 @@ export interface Finding {
 }
 
 /**
+ * An installed data package and the range that its dependent requires.
+ */
+export interface InstalledPackage {
+  /**
+   * The package name.
+   */
+  name: string;
+
+  /**
+   * The installed version.
+   */
+  version: string;
+
+  /**
+   * The range that the dependent requires.
+   */
+  range: string;
+
+  /**
+   * The package that depends on it, such as `@simbo/platform-check` or
+   * `browserslist`.
+   */
+  dependent: string;
+}
+
+/**
+ * The registry data of a package that the checks read.
+ */
+export interface RegistryPackage {
+  /**
+   * The published versions.
+   */
+  versions: string[];
+
+  /**
+   * The publish dates by version, as ISO date strings.
+   */
+  time: Partial<Record<string, string>>;
+
+  /**
+   * The version of the `latest` dist-tag.
+   */
+  latest: string | undefined;
+}
+
+/**
  * The version information of an installed data package.
  */
 export interface DataPackage {
@@ -181,9 +254,30 @@ export interface DataPackage {
   name: string;
 
   /**
+   * The package that depends on it.
+   */
+  dependent: string;
+
+  /**
+   * The range that the dependent requires.
+   */
+  range: string;
+
+  /**
    * The installed version.
    */
   installed: string;
+
+  /**
+   * When the installed version was published, as an ISO date string; empty
+   * if unknown.
+   */
+  published: string;
+
+  /**
+   * The newest version within the range.
+   */
+  latestInRange: string;
 
   /**
    * The latest version on the npm registry.
@@ -191,9 +285,10 @@ export interface DataPackage {
   latest: string;
 
   /**
-   * When the installed version was published, as an ISO date string.
+   * When the latest version was published, as an ISO date string; empty if
+   * unknown.
    */
-  published: string;
+  latestPublished: string;
 }
 
 /**
@@ -220,6 +315,21 @@ export interface PlatformCheckResult {
      * The lowest minimum version of all `engines.node` ranges.
      */
     lowestVersion: string | undefined;
+  };
+
+  /**
+   * The installed TypeScript that the settings were read with.
+   */
+  typescript: {
+    /**
+     * The TypeScript version.
+     */
+    version: string;
+
+    /**
+     * The ECMAScript sub-libs that it knows, in lowercase and sorted.
+     */
+    esLibs: string[];
   };
 
   /**
@@ -295,7 +405,7 @@ export interface DroppedNodeLine {
 /**
  * A function that fetches a URL, compatible with the global `fetch`.
  */
-export type FetchFn = (url: string) => Promise<Response>;
+export type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;
 
 /**
  * Options for the platform check.

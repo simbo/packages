@@ -1,5 +1,11 @@
 import { failure, success } from '@simbo/cli-output';
-import { formatLibs, formatTarget, type Finding, type PlatformCheckResult } from '@simbo/platform-check';
+import {
+  formatLibs,
+  formatTarget,
+  type DataPackage,
+  type Finding,
+  type PlatformCheckResult,
+} from '@simbo/platform-check';
 import { bold, dim, yellow } from 'yoctocolors';
 
 import type { FindingGroup } from './platform-check-cli.types.js';
@@ -25,14 +31,28 @@ export function groupFindings(findings: Finding[]): FindingGroup[] {
 }
 
 /**
+ * Formats a data package with the newer versions that exist.
+ *
+ * @param data - The version information.
+ * @returns The formatted package, such as `web-features 3.48.0 (3.49.0 available)`.
+ */
+function formatDataPackage(data: DataPackage): string {
+  const { name, installed, latestInRange, latest, range } = data;
+  const notes = [
+    ...(installed === latestInRange ? [] : [`${latestInRange} available`]),
+    ...(latest === latestInRange ? [] : [`${latest} outside ${range}`]),
+  ];
+  return `${name} ${installed}${notes.length === 0 ? '' : dim(` (${notes.join(', ')})`)}`;
+}
+
+/**
  * Formats the result of a platform check as report lines.
  *
  * @param result - The result.
- * @param esLibs - The ECMAScript sub-libs that TypeScript knows.
  * @returns The report lines.
  */
-export function formatReport(result: PlatformCheckResult, esLibs: string[]): string[] {
-  const { node, expected, data, findings } = result;
+export function formatReport(result: PlatformCheckResult): string[] {
+  const { node, typescript, expected, data, findings } = result;
   const lines = [
     `${bold('Node.js')}  ${[
       `maintained ${node.maintained.join(', ')}`,
@@ -43,18 +63,10 @@ export function formatReport(result: PlatformCheckResult, esLibs: string[]): str
   ];
   for (const [platform, targets] of Object.entries(expected)) {
     lines.push(
-      `${bold(platform)}  target ${formatTarget(targets.target)} · lib ${formatLibs(targets.libs, esLibs)} · JSON modules ${targets.resolveJsonModule ? 'yes' : 'no'}`,
+      `${bold(platform)}  target ${formatTarget(targets.target)} · lib ${formatLibs(targets.libs, typescript.esLibs)} · JSON modules ${targets.resolveJsonModule ? 'yes' : 'no'}`,
     );
   }
-  lines.push(
-    `${bold('Data')}  ${data
-      .map(
-        ({ name, installed, latest }) =>
-          `${name} ${installed}${installed === latest ? '' : dim(` (${latest} available)`)}`,
-      )
-      .join(' · ')}`,
-    '',
-  );
+  lines.push(`${bold('Data')}  ${data.map(entry => formatDataPackage(entry)).join(' · ')}`, '');
 
   if (findings.length === 0) {
     lines.push(success('Everything is current.'));

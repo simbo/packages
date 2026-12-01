@@ -44,7 +44,7 @@
     "ncu:minor": "ncu --interactive --target minor",
     "ncu:patch": "ncu --interactive --target patch",
     "packages-list": "turbo run build --filter=@simbo/monorepo-packages-list-cli && ./packages/monorepo-packages-list-cli/dist/cli.js",
-    "platform-check": "turbo run build --filter=@simbo/platform-check-cli && ./packages/platform-check-cli/dist/cli.js",
+    "platform-check": "turbo run build --filter=@simbo/platform-check-cli --output-logs=errors-only 1>&2 && ./packages/platform-check-cli/dist/cli.js",
     "preflight": "pnpm install --frozen-lockfile && pnpm run preflight:checks && pnpm run preflight:repository && pnpm run packages-list && echo 'CvCfn6IgG1sxOzMybUFsbCBDaGVja3MgUGFzc2VkIRtbMG0K' | base64 --decode",
     "preflight:checks": "turbo run build check:eslint check:types check:pack --output-logs=errors-only --continue=dependencies-successful",
     "preflight:repository": "turbo run //#test //#check:format //#check:spelling //#check:boundaries //#check:targets --output-logs=errors-only --continue",
