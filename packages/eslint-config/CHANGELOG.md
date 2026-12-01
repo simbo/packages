@@ -1,5 +1,30 @@
 # @simbo/eslint-config
 
+## 7.0.0
+
+### Major Changes
+
+- 83007c8: Update `eslint-plugin-unicorn` to ^80.0.0, which enables new rules in
+  the `unicorn` configurations.
+
+  - Enable `unicorn/prefer-options-parameter`, `unicorn/prefer-regexp-exec` and
+    `unicorn/require-spread-parentheses` through the `recommended` preset.
+  - Turn off `unicorn/no-async-promise-finally`, which the preset no longer
+    enables.
+  - Several rules report more cases, such as `unicorn/no-useless-coercion` for a
+    redundant `!!` and `unicorn/prefer-json-import` for `createRequire()`.
+
+  The new and extended rules can report errors in code that passed before. Fix
+  the findings or turn the rules off in your own configuration.
+
+### Patch Changes
+
+- 83007c8: Update dependencies.
+
+  - `eslint-config-prettier` to ^10.1.9
+  - `eslint-plugin-jsdoc` to ^65.6.1
+  - `eslint-plugin-n` to ^18.6.0
+
 ## 6.0.0
 
 ### Major Changes

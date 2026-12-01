@@ -1,7 +1,7 @@
 {
   "name": "packages-typedocs",
   "description": "The TypeDoc pages of the packages in this monorepo.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de)",
   "license": "MIT",
   "homepage": "https://simbo.de/packages/",
@@ -76,15 +76,15 @@
   },
   "devDependencies": {
     "@simbo/tsconfig": "workspace:*",
-    "@types/node": "^24.19.2",
-    "@vitest/coverage-v8": "^5.1.1",
-    "@vitest/ui": "^5.1.1",
-    "eslint": "^10.15.0",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
+    "eslint": "^10.16.0",
     "jiti": "^2.7.0",
     "typedoc": "^0.28.20",
     "typedoc-github-theme": "^0.4.0",
     "typedoc-plugin-mdn-links": "^5.1.1",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }
