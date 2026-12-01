@@ -53,13 +53,13 @@
     "test:watch": "vitest dev --coverage"
   },
   "dependencies": {
-    "@changesets/assemble-release-plan": "^7.0.0",
-    "@changesets/config": "^4.0.1",
-    "@changesets/git": "^4.0.1",
-    "@changesets/pre": "^3.0.0",
-    "@changesets/read": "^1.0.1",
-    "@changesets/should-skip-package": "^1.0.0",
-    "@changesets/types": "^7.0.0",
+    "@changesets/assemble-release-plan": "^7.1.0",
+    "@changesets/config": "^4.1.0",
+    "@changesets/git": "^4.0.2",
+    "@changesets/pre": "^3.0.1",
+    "@changesets/read": "^1.1.0",
+    "@changesets/should-skip-package": "^1.0.1",
+    "@changesets/types": "^7.1.0",
     "@manypkg/get-packages": "^3.1.0",
     "@simbo/git-exec": "workspace:*",
     "@simbo/stringify-error": "workspace:*",
@@ -69,13 +69,13 @@
     "@simbo/eslint-config": "workspace:*",
     "@simbo/git-fixture": "workspace:*",
     "@simbo/tsconfig": "workspace:*",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "@types/picomatch": "^4.0.3",
-    "@vitest/coverage-v8": "^5.1.1",
-    "@vitest/ui": "^5.1.1",
-    "eslint": "^10.15.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
+    "eslint": "^10.16.0",
     "jiti": "^2.7.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }

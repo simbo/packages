@@ -48,11 +48,11 @@
   },
   "devDependencies": {
     "@simbo/tsconfig": "workspace:*",
-    "@types/node": "^24.19.2",
-    "@vitest/coverage-v8": "^5.1.1",
-    "@vitest/ui": "^5.1.1",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
     "browserslist": "^4.29.6",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }

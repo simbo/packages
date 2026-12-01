@@ -57,14 +57,14 @@
   "devDependencies": {
     "@simbo/eslint-config": "workspace:*",
     "@simbo/tsconfig": "workspace:*",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "@types/which": "^3.0.4",
-    "@vitest/coverage-v8": "^5.1.1",
-    "@vitest/ui": "^5.1.1",
-    "eslint": "^10.15.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
+    "eslint": "^10.16.0",
     "jiti": "^2.7.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "npm-run-path": "^6.0.0",

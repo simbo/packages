@@ -7,6 +7,10 @@ reject:
   # release and reports `no-unsafe-member-access` on code that type checks.
   # Retry with the next release and remove this entry when it passes.
   - typescript-eslint
+  # Held at ^5 until 2027-02-28: 6.0.0 requires `exactOptionalPropertyTypes`
+  # and removes types, and the published packages expose its types to their
+  # users. Update it in a separate major release of those packages.
+  - type-fest
 workspaces: true
 root: true
 install: never
