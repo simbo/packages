@@ -1,5 +1,11 @@
 # @simbo/commitlint-config
 
+## 3.0.1
+
+### Patch Changes
+
+- 83007c8: Update `@commitlint/config-conventional` to ^21.3.0.
+
 ## 3.0.0
 
 ### Major Changes

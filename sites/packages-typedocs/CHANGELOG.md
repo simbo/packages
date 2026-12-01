@@ -1,5 +1,47 @@
 # packages-typedocs
 
+## 1.0.2
+
+### Patch Changes
+
+- Updated dependencies [83007c8]
+- Updated dependencies [83007c8]
+- Updated dependencies [83007c8]
+- Updated dependencies [83007c8]
+  - @simbo/changesets-utils@1.0.2
+  - @simbo/commitlint-config@3.0.1
+  - @simbo/eslint-config@7.0.0
+  - @simbo/accessible@3.0.0
+  - @simbo/call-prettier@3.0.2
+  - @simbo/cli-output@3.0.0
+  - @simbo/clirk@3.0.4
+  - @simbo/cspell-config@3.1.0
+  - @simbo/find-bin@3.1.1
+  - @simbo/find-git-repository-root@4.0.2
+  - @simbo/find-up-package@3.0.3
+  - @simbo/git-changes@4.1.4
+  - @simbo/git-constants@3.1.0
+  - @simbo/git-exec@1.0.3
+  - @simbo/git-fixture@1.0.3
+  - @simbo/github-actions-octokit@1.0.2
+  - @simbo/github-actions-utils@1.0.2
+  - @simbo/globby-has-matches@3.0.2
+  - @simbo/graceful-exit@3.0.1
+  - @simbo/inject-between-html-comments@3.1.0
+  - @simbo/is-git-repository-root@4.0.2
+  - @simbo/monorepo-packages-list@3.0.6
+  - @simbo/monorepo-packages-list-cli@3.0.8
+  - @simbo/monorepo-utils@4.0.4
+  - @simbo/package-json@2.2.0
+  - path-slashes@3.0.0
+  - @simbo/plural@3.1.0
+  - @simbo/rollup-github-actions-config@3.0.1
+  - @simbo/stringify-error@3.1.0
+  - @simbo/user-facing-error@3.1.0
+  - @simbo/vite-plugin-html-minifier@2.0.2
+  - @simbo/vite-plugin-nunjucks@2.0.2
+  - @simbo/zodpak@2.1.0
+
 ## 1.0.1
 
 ### Patch Changes
