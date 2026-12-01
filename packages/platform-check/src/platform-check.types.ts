@@ -1,0 +1,371 @@
+/**
+ * An environment that code runs in.
+ *
+ * - `node`: Node.js only
+ * - `browser`: browsers only
+ * - `universal`: Node.js and browsers alike
+ */
+export type Platform = 'node' | 'browser' | 'universal';
+
+/**
+ * The TypeScript settings that follow from the supported environments.
+ */
+export interface PlatformTargets {
+  /**
+   * The ECMAScript sub-libs of TypeScript, in lowercase and sorted, such as
+   * `es2024.promise`.
+   */
+  libs: string[];
+
+  /**
+   * The ECMAScript version of `target` as a year, such as `2024`.
+   * `ESNext` is `Infinity`.
+   */
+  target: number;
+
+  /**
+   * Whether `resolveJsonModule` is enabled.
+   */
+  resolveJsonModule: boolean;
+}
+
+/**
+ * Checks whether features are available in the supported environments.
+ */
+export interface CompatData {
+  /**
+   * Whether a feature is Baseline Widely Available.
+   *
+   * @param key - The browser-compat-data key, such as `javascript.builtins.Array.at`.
+   * @returns `true` if the feature is widely available.
+   * @throws {Error} If web-features does not know the key.
+   */
+  isWidelyAvailable: (key: string) => boolean;
+
+  /**
+   * Whether a Node.js version supports a feature without flags.
+   *
+   * @param key - The browser-compat-data key, such as `javascript.builtins.Array.at`.
+   * @param version - The Node.js version, such as `24.15.0`.
+   * @returns `true` if the version supports the feature.
+   * @throws {Error} If browser-compat-data does not know the key.
+   */
+  isSupportedByNode: (key: string, version: string) => boolean;
+}
+
+/**
+ * The `features` of `web-features`, reduced to what the checks read.
+ */
+export type WebFeatures = Record<
+  string,
+  { kind: string; status?: { by_compat_key?: Record<string, { baseline: boolean | string }> } }
+>;
+
+/**
+ * The release schedule of Node.js, as published in `schedule.json` of the
+ * `nodejs/Release` repository, keyed by release line such as `v24`.
+ */
+export type NodeSchedule = Record<string, NodeScheduleEntry>;
+
+/**
+ * The dates of a Node.js release line, as `YYYY-MM-DD`.
+ */
+export interface NodeScheduleEntry {
+  /**
+   * The first release.
+   */
+  start: string;
+
+  /**
+   * The start of the Active LTS phase, if the line becomes LTS.
+   */
+  lts?: string;
+
+  /**
+   * The start of the Maintenance phase.
+   */
+  maintenance?: string;
+
+  /**
+   * The end of life.
+   */
+  end: string;
+
+  /**
+   * The LTS codename.
+   */
+  codename?: string;
+}
+
+/**
+ * The Node.js release lines that Node.js maintains on a date.
+ */
+export interface NodeSupport {
+  /**
+   * The major versions of the maintained release lines, ascending.
+   */
+  maintained: number[];
+
+  /**
+   * The major version of the Active LTS release line, if there is one.
+   */
+  activeLts: number | undefined;
+}
+
+/**
+ * The kind of a finding.
+ */
+export type FindingCheck =
+  'engines' | 'types-node' | 'nvmrc' | 'lib' | 'target' | 'resolve-json-module' | 'mapping' | 'data';
+
+/**
+ * The change that resolves a finding.
+ *
+ * - `raise`: a setting can be raised, usually a minor change
+ * - `lower`: a setting must be lowered, usually a breaking change
+ * - `add`: a Node.js release line must be added to `engines`
+ * - `remove`: a Node.js release line must be removed from `engines`, a breaking change
+ * - `update`: a value or a dependency must be updated
+ */
+export type FindingChange = 'raise' | 'lower' | 'add' | 'remove' | 'update';
+
+/**
+ * Options for comparing TypeScript settings.
+ */
+export interface CompareTargetsOptions {
+  /**
+   * Whether to report settings that could be raised, not only settings that
+   * must be lowered.
+   */
+  reportBehind: boolean;
+
+  /**
+   * Sub-libs that may be provided beyond the expected ones, in lowercase.
+   */
+  allowedLibs?: string[];
+}
+
+/**
+ * A setting that does not match the supported environments.
+ */
+export interface Finding {
+  /**
+   * The kind of the finding.
+   */
+  check: FindingCheck;
+
+  /**
+   * What the finding is about, such as a file path relative to the
+   * repository root, a preset or a package name.
+   */
+  subject: string;
+
+  /**
+   * A description of the finding.
+   */
+  message: string;
+
+  /**
+   * The change that resolves the finding.
+   */
+  change: FindingChange;
+}
+
+/**
+ * The version information of an installed data package.
+ */
+export interface DataPackage {
+  /**
+   * The package name.
+   */
+  name: string;
+
+  /**
+   * The installed version.
+   */
+  installed: string;
+
+  /**
+   * The latest version on the npm registry.
+   */
+  latest: string;
+
+  /**
+   * When the installed version was published, as an ISO date string.
+   */
+  published: string;
+}
+
+/**
+ * The result of a platform check.
+ */
+export interface PlatformCheckResult {
+  /**
+   * The date of the check, as `YYYY-MM-DD`.
+   */
+  date: string;
+
+  /**
+   * The Node.js release lines and the lowest Node.js version that the
+   * repository supports.
+   */
+  node: NodeSupport & {
+    /**
+     * The maintained release lines that the repository deliberately does not
+     * support, from `droppedNodeLines`.
+     */
+    dropped: number[];
+
+    /**
+     * The lowest minimum version of all `engines.node` ranges.
+     */
+    lowestVersion: string | undefined;
+  };
+
+  /**
+   * The expected TypeScript settings per environment, for the lowest supported
+   * Node.js version.
+   */
+  expected: Partial<Record<Platform, PlatformTargets>>;
+
+  /**
+   * The data packages that the check used.
+   */
+  data: DataPackage[];
+
+  /**
+   * The findings, empty if everything is current.
+   */
+  findings: Finding[];
+}
+
+/**
+ * A shared TypeScript configuration to check.
+ */
+export interface PresetOption {
+  /**
+   * A path relative to the repository root or a package specifier, as in
+   * `extends`, such as `@simbo/tsconfig/node`.
+   */
+  config: string;
+
+  /**
+   * The environment that the configuration is for.
+   */
+  platform: Platform;
+}
+
+/**
+ * Libs that a workspace may provide beyond its environment, such as for
+ * polyfills.
+ */
+export interface LibException {
+  /**
+   * The workspace path relative to the repository root, such as `sites/app`.
+   */
+  workspace: string;
+
+  /**
+   * The TypeScript sub-libs, such as `ES2025.Collection`.
+   */
+  libs: string[];
+
+  /**
+   * Why the workspace may provide the libs.
+   */
+  reason: string;
+}
+
+/**
+ * A maintained Node.js release line that a repository deliberately no longer
+ * supports, such as shortly before its end of life.
+ */
+export interface DroppedNodeLine {
+  /**
+   * The major version, such as `22`.
+   */
+  major: number;
+
+  /**
+   * Why the release line is not supported.
+   */
+  reason: string;
+}
+
+/**
+ * A function that fetches a URL, compatible with the global `fetch`.
+ */
+export type FetchFn = (url: string) => Promise<Response>;
+
+/**
+ * Options for the platform check.
+ */
+export interface Options {
+  /**
+   * A directory inside the repository. The check runs from the monorepo root
+   * if there is one, else from this directory.
+   *
+   * @default process.cwd()
+   */
+  workingDir?: string;
+
+  /**
+   * The date to check against.
+   *
+   * @default new Date()
+   */
+  date?: Date;
+
+  /**
+   * The path of the `.nvmrc` file relative to the repository root, or `false`
+   * to skip the check.
+   *
+   * @default ".nvmrc"
+   */
+  nvmrc?: string | false;
+
+  /**
+   * Maintained Node.js release lines that the repository deliberately no
+   * longer supports. They are neither expected in `engines` nor followed by
+   * `@types/node`.
+   *
+   * @default []
+   */
+  droppedNodeLines?: DroppedNodeLine[];
+
+  /**
+   * The shared TypeScript configurations to check.
+   *
+   * @default the `node`, `browser` and `universal` presets of `@simbo/tsconfig`
+   */
+  presets?: PresetOption[];
+
+  /**
+   * Whether to check the TypeScript configurations of all workspaces against
+   * the environment that their `package.json` declares.
+   *
+   * @default true
+   */
+  workspaces?: boolean;
+
+  /**
+   * Libs that workspaces may provide beyond their environment.
+   *
+   * @default []
+   */
+  libExceptions?: LibException[];
+
+  /**
+   * The number of days after which an outdated data package is a finding.
+   *
+   * @default 60
+   */
+  maxDataAge?: number;
+
+  /**
+   * The function to fetch the Node.js release schedule and npm registry data.
+   *
+   * @default globalThis.fetch
+   */
+  fetch?: FetchFn;
+}

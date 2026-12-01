@@ -49,7 +49,8 @@
         "@simbo/changesets-utils#build",
         "@simbo/git-fixture#build",
         "@simbo/monorepo-packages-list-cli#build",
-        "@simbo/monorepo-utils#build"
+        "@simbo/monorepo-utils#build",
+        "@simbo/platform-check-cli#build"
       ],
       "inputs": ["*.ts", "scripts/**", "tsconfig.json", "package.json"]
     },
@@ -69,7 +70,8 @@
         "@simbo/changesets-utils#build",
         "@simbo/git-fixture#build",
         "@simbo/monorepo-packages-list-cli#build",
-        "@simbo/monorepo-utils#build"
+        "@simbo/monorepo-utils#build",
+        "@simbo/platform-check-cli#build"
       ],
       "inputs": ["*.ts", "scripts/**", "tsconfig.json", "package.json"]
     },

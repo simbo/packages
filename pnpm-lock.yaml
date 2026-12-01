@@ -1438,6 +1438,125 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/platform-check:
+    dependencies:
+      '@mdn/browser-compat-data':
+        specifier: ^8.1.11
+        version: 8.1.11
+      '@simbo/find-up-package':
+        specifier: workspace:*
+        version: link:../find-up-package
+      '@simbo/monorepo-utils':
+        specifier: workspace:*
+        version: link:../monorepo-utils
+      '@simbo/zodpak':
+        specifier: workspace:*
+        version: link:../zodpak
+      semver:
+        specifier: ^7.8.6
+        version: 7.8.6
+      web-features:
+        specifier: ^3.48.0
+        version: 3.48.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.2
+      '@types/semver':
+        specifier: ^7.8.0
+        version: 7.8.0
+      '@vitest/coverage-v8':
+        specifier: ^5.1.1
+        version: 5.1.1(vitest@5.1.1)
+      '@vitest/ui':
+        specifier: ^5.1.1
+        version: 5.1.1(vitest@5.1.1)
+      eslint:
+        specifier: ^10.15.0
+        version: 10.15.0(jiti@2.7.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
+  packages/platform-check-cli:
+    dependencies:
+      '@simbo/cli-output':
+        specifier: workspace:*
+        version: link:../cli-output
+      '@simbo/clirk':
+        specifier: workspace:*
+        version: link:../clirk
+      '@simbo/graceful-exit':
+        specifier: workspace:*
+        version: link:../graceful-exit
+      '@simbo/monorepo-utils':
+        specifier: workspace:*
+        version: link:../monorepo-utils
+      '@simbo/platform-check':
+        specifier: workspace:*
+        version: link:../platform-check
+      '@simbo/user-facing-error':
+        specifier: workspace:*
+        version: link:../user-facing-error
+      '@simbo/zodpak':
+        specifier: workspace:*
+        version: link:../zodpak
+      cosmiconfig:
+        specifier: ^10.0.1
+        version: 10.0.1
+      cosmiconfig-typescript-loader:
+        specifier: ^6.3.0
+        version: 6.3.0(@types/node@24.19.2)(cosmiconfig@10.0.1)(typescript@6.0.3)
+      yoctocolors:
+        specifier: ^2.2.0
+        version: 2.2.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.2
+      '@vitest/coverage-v8':
+        specifier: ^5.1.1
+        version: 5.1.1(vitest@5.1.1)
+      '@vitest/ui':
+        specifier: ^5.1.1
+        version: 5.1.1(vitest@5.1.1)
+      eslint:
+        specifier: ^10.15.0
+        version: 10.15.0(jiti@2.7.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
   packages/plural:
     devDependencies:
       '@simbo/browserslist-config':
@@ -1841,6 +1960,12 @@ importers:
       '@simbo/package-json':
         specifier: workspace:*
         version: link:../../packages/package-json
+      '@simbo/platform-check':
+        specifier: workspace:*
+        version: link:../../packages/platform-check
+      '@simbo/platform-check-cli':
+        specifier: workspace:*
+        version: link:../../packages/platform-check-cli
       '@simbo/plural':
         specifier: workspace:*
         version: link:../../packages/plural
@@ -2524,6 +2649,9 @@ packages:
     resolution: {integrity: sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ==}
     engines: {node: '>=20.0.0'}
 
+  '@mdn/browser-compat-data@8.1.11':
+    resolution: {integrity: sha512-EMKM/sZetGWgQbposvwOjUeod+pIP1splOcORycjnOi/jhd3D1YIpdyhohaLgkPELyv9XpqpztRMWEaUvMvpkw==}
+
   '@modelcontextprotocol/client@2.4.0':
     resolution: {integrity: sha512-LgrD2OphHuG12vfKFKz6SOnq7bKHQmhGJIAYdD+MZBn2npHEyry6uD8zvktodtl5CQM85MO0anUyD9JwmUmxww==}
     engines: {node: '>=20'}
@@ -3127,6 +3255,9 @@ packages:
 
   '@types/resolve@1.20.2':
     resolution: {integrity: sha512-60BCwRFOZCQhDncwQdxxeOEEkbc5dIMccYLwbxsS4TUNeVECQ/pBJ0j09mrHOl/JJvpRPGwO9SvE4nR2Nb/a4Q==}
+
+  '@types/semver@7.8.0':
+    resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
@@ -4959,6 +5090,9 @@ packages:
   vscode-uri@3.2.0:
     resolution: {integrity: sha512-m2gXo3bn0G1kT9InzMf07fTbqMbGtyckj3bH5ktLO+1Ssv+yiATZ4dhwaQv9UZWxJh6E9IFGnQyjgWVDWVBDrg==}
 
+  web-features@3.48.0:
+    resolution: {integrity: sha512-DGylVu/cuMJuumL5O4q7dwzid9aV8Hhtth/JXuc7WU5jZAwPpBRnhcypfIqNzwDgsoCNaTkrLdmT89eveubOUQ==}
+
   which-command@0.1.0:
     resolution: {integrity: sha512-XZyoF5/5hZtXitIwzrU4NKK+Wtbb9aB9CezUEw2Q0wlYK8NUYQxC1rRXgNueYLtBAJwXIb+/tFVk4dozciNJMA==}
     engines: {node: '>=22'}
@@ -5778,6 +5912,8 @@ snapshots:
       tinyglobby: 0.2.17
       yaml: 2.9.1
 
+  '@mdn/browser-compat-data@8.1.11': {}
+
   '@modelcontextprotocol/client@2.4.0':
     dependencies:
       '@modelcontextprotocol/core': 2.4.0
@@ -6229,6 +6365,8 @@ snapshots:
   '@types/picomatch@4.0.3': {}
 
   '@types/resolve@1.20.2': {}
+
+  '@types/semver@7.8.0': {}
 
   '@types/unist@3.0.3': {}
 
@@ -8056,6 +8194,8 @@ snapshots:
   vscode-languageserver-textdocument@1.0.16: {}
 
   vscode-uri@3.2.0: {}
+
+  web-features@3.48.0: {}
 
   which-command@0.1.0: {}
 

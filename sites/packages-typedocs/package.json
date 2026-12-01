@@ -64,6 +64,8 @@
     "@simbo/monorepo-packages-list-cli": "workspace:*",
     "@simbo/monorepo-utils": "workspace:*",
     "@simbo/package-json": "workspace:*",
+    "@simbo/platform-check": "workspace:*",
+    "@simbo/platform-check-cli": "workspace:*",
     "@simbo/plural": "workspace:*",
     "@simbo/prettier-config": "workspace:*",
     "@simbo/rollup-github-actions-config": "workspace:*",
