@@ -109,7 +109,7 @@ describe('getChangesetStatus()', () => {
         { file: '.changeset/empty-file.md', message: containing('file is empty') },
         { file: '.changeset/no-front-matter.md', message: containing('missing or invalid frontmatter') },
         { file: '.changeset/bad-yaml.md', message: containing('invalid YAML') },
-        { file: '.changeset/bad-type.md', message: containing('invalid version type "huge"') },
+        { file: '.changeset/bad-type.md', message: containing('Invalid change type') },
         { file: '.changeset/unknown-package.md', message: containing('which is not in the workspace') },
         { file: '.changeset/mixed.md', message: containing('Found mixed changeset mixed') },
       ]),

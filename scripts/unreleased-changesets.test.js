@@ -86,7 +86,7 @@ test('reports pending and invalid changesets as unreleased', async () => {
   expect(result).toMatchObject({ pending: ['.changeset/pending.md'], unreleased: true });
   expect(result.problems.map(({ file }) => file)).toEqual(['.changeset/broken.md']);
   expect(describeUnreleased(result)).toBe(
-    'pending: .changeset/pending.md\ninvalid: .changeset/broken.md: could not parse changeset - file is empty.',
+    'pending: .changeset/pending.md\ninvalid: .changeset/broken.md: Could not parse changeset: file is empty.',
   );
 });
 
