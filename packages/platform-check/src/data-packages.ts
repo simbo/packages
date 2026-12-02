@@ -158,7 +158,7 @@ export async function fetchRegistryPackage(
   name: string,
   fetchFn: FetchFn = globalThis.fetch,
 ): Promise<RegistryPackage> {
-  const response = await fetchFn(`https://registry.npmjs.org/${name.replace('/', '%2F')}`, {
+  const response = await fetchFn(`https://registry.npmjs.org/${encodeURIComponent(name)}`, {
     signal: AbortSignal.timeout(FETCH_TIMEOUT),
   });
   if (!response.ok) {
