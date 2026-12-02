@@ -119,10 +119,11 @@ const { filters, ...options } = config;
 const result = checkLicenses(await pnpmLicensesList({ filters }), options);
 ```
 
-It throws a `ConfigError` with the `path` of the file if there is no
-configuration file, if `file` is not a `.yml` or `.yaml` file or does not exist,
-or if the file cannot be parsed or validated; the error of the parser or the
-validation is its `cause`.
+It throws a `ConfigError` from
+[`@simbo/yaml-config`](https://npmjs.com/package/@simbo/yaml-config) with the
+`path` of the file if there is no configuration file, if `file` is not a `.yml`
+or `.yaml` file or does not exist, or if the file cannot be read, parsed or
+validated; the error from reading, parsing or validation is its `cause`.
 
 ### Listing the Licenses
 

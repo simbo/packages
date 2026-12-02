@@ -298,18 +298,3 @@ export interface LoadedConfig {
    */
   path: string;
 }
-
-/**
- * The details of a configuration error.
- */
-export interface ConfigErrorDetails {
-  /**
-   * The path of the configuration file relative to the working directory.
-   */
-  path: string;
-
-  /**
-   * The error that caused the configuration error, if any.
-   */
-  cause?: unknown;
-}

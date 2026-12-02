@@ -1896,18 +1896,15 @@ importers:
 
   packages/pnpm-license-check:
     dependencies:
-      '@simbo/accessible':
-        specifier: workspace:*
-        version: link:../accessible
       '@simbo/exec-file':
         specifier: workspace:*
         version: link:../exec-file
+      '@simbo/yaml-config':
+        specifier: workspace:*
+        version: link:../yaml-config
       '@simbo/zodpak':
         specifier: workspace:*
         version: link:../zodpak
-      cosmiconfig:
-        specifier: ^10.0.1
-        version: 10.0.1
       semver:
         specifier: ^7.8.6
         version: 7.8.6

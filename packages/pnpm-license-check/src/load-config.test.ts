@@ -1,8 +1,8 @@
+import { ConfigError } from '@simbo/yaml-config';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createPnpmProject, type PnpmProject } from '../tests/pnpm-project.js';
 
-import { ConfigError } from './config-error.js';
 import { loadConfig } from './load-config.js';
 
 /**

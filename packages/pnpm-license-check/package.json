@@ -52,10 +52,9 @@
     "test:watch": "vitest dev --coverage"
   },
   "dependencies": {
-    "@simbo/accessible": "workspace:*",
     "@simbo/exec-file": "workspace:*",
+    "@simbo/yaml-config": "workspace:*",
     "@simbo/zodpak": "workspace:*",
-    "cosmiconfig": "^10.0.1",
     "semver": "^7.8.6",
     "spdx-satisfies": "^6.0.1",
     "zod": "^4.6.7"
