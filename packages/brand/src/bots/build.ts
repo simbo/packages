@@ -49,8 +49,11 @@ export const BOT_EXPORTS: readonly ExportRules[] = BOTS.map(prefix => ({ prefix,
  * @param read - Reads a cleaned export by its file name.
  * @returns The files by path relative to `bots/`, and the problems found.
  */
-export function buildBots(read: (name: string) => Buffer): { files: Record<string, Buffer>; problems: string[] } {
-  const files: Record<string, Buffer> = {};
+export function buildBots(read: (name: string) => Uint8Array): {
+  files: Record<string, Uint8Array>;
+  problems: string[];
+} {
+  const files: Record<string, Uint8Array> = {};
   const problems: string[] = [];
   for (const bot of BOTS) {
     for (const [suffix, shape] of Object.entries(OUTPUTS)) {

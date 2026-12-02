@@ -5,9 +5,11 @@ import { readdir, readFile } from 'node:fs/promises';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { packIco } from '@simbo/ico';
+import { readHeader, stripMetadata } from '@simbo/png-utils';
+
 import { readerOf, writeFiles } from '../lib/exports.ts';
 import { toRgb } from '../lib/pixels.ts';
-import { packIco, readHeader, stripMetadata } from '../lib/png.ts';
 
 /**
  * The sizes of the favicon bitmaps.
@@ -26,7 +28,7 @@ export const PNG_SIZES = [512, 1024] as const;
  * @param size - The size in pixels.
  * @returns The bitmap without metadata.
  */
-function faviconFrame(read: (name: string) => Buffer, size: number): Buffer {
+function faviconFrame(read: (name: string) => Uint8Array, size: number): Uint8Array {
   const name = `favicon-${size}.png`;
   const png = read(name);
   const { width, height } = readHeader(png);
@@ -40,8 +42,8 @@ function faviconFrame(read: (name: string) => Buffer, size: number): Buffer {
  * @param read - Reads a bitmap from `artwork/source/bitmaps/`.
  * @returns The files by path in `artwork/`.
  */
-export async function buildIcons(read: (name: string) => Buffer): Promise<Record<string, Buffer>> {
-  const frames: [number, Buffer][] = Array.from(FAVICON_SIZES, size => [size, faviconFrame(read, size)]);
+export async function buildIcons(read: (name: string) => Uint8Array): Promise<Record<string, Uint8Array>> {
+  const frames = FAVICON_SIZES.map(size => faviconFrame(read, size));
   return {
     'icons/favicon.ico': packIco(frames),
     'icons/apple-touch-icon.png': await toRgb(read('apple-touch-icon.png')),
@@ -59,7 +61,7 @@ export async function buildIcons(read: (name: string) => Buffer): Promise<Record
  *
  * @returns Reads a bitmap by its file name.
  */
-export async function readBitmaps(): Promise<(name: string) => Buffer> {
+export async function readBitmaps(): Promise<(name: string) => Uint8Array> {
   const bitmaps = new URL('../../artwork/source/bitmaps/', import.meta.url);
   const names = (await readdir(bitmaps)).filter(name => name.endsWith('.png'));
   const files = await Promise.all(names.map(async name => [name, await readFile(new URL(name, bitmaps))] as const));

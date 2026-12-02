@@ -1,11 +1,11 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
+import { colorProfile, PNG_COLOR_TYPE, readHeader, stripMetadata, type PngHeader } from '@simbo/png-utils';
+
 import type { CheckedExports, ExportRules, ExportShape, Rgba } from './exports.types.ts';
 import { decodeRgba } from './pixels.ts';
 import type { Pixels } from './pixels.types.ts';
-import { colorProfile, readHeader, RGB, RGBA, stripMetadata } from './png.ts';
-import type { PngHeader } from './png.types.ts';
 import { rgb } from './tokens.ts';
 
 /**
@@ -116,7 +116,7 @@ function checkRound(image: Pixels): string[] {
  */
 function checkEdge(image: Pixels, shape: ExportShape, rules: ExportRules, colorType: number): string[] {
   if (!shape.round) return checkSquare(image);
-  const transparency = colorType === RGBA ? [] : ['a round export needs transparency'];
+  const transparency = colorType === PNG_COLOR_TYPE.trueColorAlpha ? [] : ['a round export needs transparency'];
   const fullCircle = rules.fullCircleSizes?.includes(shape.size) ?? false;
   return [...transparency, ...(fullCircle ? [] : checkRound(image))];
 }
@@ -131,7 +131,7 @@ function checkEdge(image: Pixels, shape: ExportShape, rules: ExportRules, colorT
  * @param rules - How the exports are named and checked.
  * @returns The problems found, empty when the export is fine.
  */
-export async function checkExportFile(name: string, png: Buffer, rules: ExportRules): Promise<string[]> {
+export async function checkExportFile(name: string, png: Uint8Array, rules: ExportRules): Promise<string[]> {
   const expected = parseExportFileName(rules.prefix, name);
   if (expected === undefined) return [`${name}: not an export of ${rules.prefix}`];
   const notTrueColor = [`${name}: not an 8-bit true color PNG`];
@@ -143,7 +143,12 @@ export async function checkExportFile(name: string, png: Buffer, rules: ExportRu
   } catch {
     return notTrueColor;
   }
-  if (header.depth !== 8 || (header.colorType !== RGB && header.colorType !== RGBA)) return notTrueColor;
+  if (
+    header.bitDepth !== 8 ||
+    (header.colorType !== PNG_COLOR_TYPE.trueColor && header.colorType !== PNG_COLOR_TYPE.trueColorAlpha)
+  ) {
+    return notTrueColor;
+  }
   if (profile !== undefined && !profile.includes('sRGB')) return [`${name}: color profile "${profile}" is not sRGB`];
   const image = await decodeRgba(png);
   return image.width === expected.size && image.height === expected.size
@@ -181,7 +186,7 @@ export async function cleanAndCheckExports(
       const path = join(directory, name);
       const original = await readFile(path);
       const found = await checkExportFile(name, original, rule);
-      let cleaned: Buffer;
+      let cleaned: Uint8Array;
       try {
         cleaned = stripMetadata(original);
       } catch {
@@ -192,7 +197,9 @@ export async function cleanAndCheckExports(
         await writeFile(path, cleaned);
         return { name, found, file: cleaned };
       }
-      if (!cleaned.equals(original)) found.push(`${name}: has metadata; strip it with the owner's consent`);
+      if (Buffer.compare(cleaned, original) !== 0) {
+        found.push(`${name}: has metadata; strip it with the owner's consent`);
+      }
       return { name, found, file: original };
     }),
   );
@@ -207,7 +214,7 @@ export async function cleanAndCheckExports(
  * @param files - The files by name.
  * @returns Reads a file by its name; throws for a file that was not read.
  */
-export function readerOf(files: ReadonlyMap<string, Buffer>): (name: string) => Buffer {
+export function readerOf(files: ReadonlyMap<string, Uint8Array>): (name: string) => Uint8Array {
   return name => {
     const file = files.get(name);
     if (file === undefined) throw new Error(`${name}: not read`);
@@ -222,7 +229,10 @@ export function readerOf(files: ReadonlyMap<string, Buffer>): (name: string) => 
  * @param directory - The folder.
  * @param files - The files by path relative to the folder.
  */
-export async function writeFiles(directory: string, files: Readonly<Record<string, Buffer | string>>): Promise<void> {
+export async function writeFiles(
+  directory: string,
+  files: Readonly<Record<string, Uint8Array | string>>,
+): Promise<void> {
   const targets = Object.entries(files).map(([path, content]) => [join(directory, path), content] as const);
   await Promise.all(
     [...new Set(targets.map(([target]) => dirname(target)))].map(async folder => mkdir(folder, { recursive: true })),

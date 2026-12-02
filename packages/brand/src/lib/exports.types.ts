@@ -43,5 +43,5 @@ export interface CheckedExports {
   /**
    * Every export by file name, as it is in the folder afterwards.
    */
-  files: ReadonlyMap<string, Buffer>;
+  files: ReadonlyMap<string, Uint8Array>;
 }

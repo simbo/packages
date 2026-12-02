@@ -35,7 +35,7 @@ export function webSettings(format: WebFormat): string {
  * @param png - The cleaned export.
  * @returns The SHA-256 as hex.
  */
-export function sourceHash(png: Buffer): string {
+export function sourceHash(png: Uint8Array): string {
   return createHash('sha256').update(png).digest('hex');
 }
 
@@ -107,7 +107,7 @@ export function writeManifest(targets: readonly WebTarget[], hashes: ReadonlyMap
  * @param format - The web format.
  * @returns The encoded image.
  */
-export async function encodeWeb(png: Buffer, format: WebFormat): Promise<Buffer> {
+export async function encodeWeb(png: Uint8Array, format: WebFormat): Promise<Buffer> {
   const image = sharp(png);
   return format === 'avif' ? image.avif(WEB_FORMATS.avif).toBuffer() : image.webp(WEB_FORMATS.webp).toBuffer();
 }

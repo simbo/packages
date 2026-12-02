@@ -2,9 +2,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { readChunks, writeChunks } from '@simbo/png-utils';
+
 import { cleanAndCheckExports, exportFileName, parseExportFileName, readerOf, writeFiles } from './exports.ts';
 import { encodePng } from './pixels.ts';
-import { pngChunk, readChunks, writeChunks } from './png.ts';
 
 describe('export file names', () => {
   it('names and parses exports by prefix', async () => {
@@ -43,9 +44,8 @@ describe('cleanAndCheckExports and writeFiles', () => {
     const written = await readFile(join(directory, 'simbo-bot-4.png'));
     expect(readChunks(written).map(({ type }) => type)).toEqual(['IHDR', 'IDAT', 'IEND']);
     expect([...files.keys()]).toEqual(['simbo-bot-4.png', 'simbo-bot-8.png']);
-    expect(files.get('simbo-bot-4.png')?.equals(written)).toBe(true);
+    expect(files.get('simbo-bot-4.png')).toEqual(new Uint8Array(written));
     expect(await readFile(join(directory, 'notes.txt'), 'utf8')).toBe('kept as it is');
-    expect(pngChunk('IEND', Buffer.alloc(0))).toHaveLength(12);
   });
 
   it('reports metadata instead of removing it when it may not write', async () => {
@@ -58,8 +58,9 @@ describe('cleanAndCheckExports and writeFiles', () => {
 
     const { problems, files } = await cleanAndCheckExports(directory, [{ prefix: 'simbo-bot' }], { write: false });
     expect(problems).toEqual(["simbo-bot-4.png: has metadata; strip it with the owner's consent"]);
-    expect((await readFile(join(directory, 'simbo-bot-4.png'))).equals(original)).toBe(true);
-    expect(files.get('simbo-bot-4.png')?.equals(original)).toBe(true);
+    const kept = await readFile(join(directory, 'simbo-bot-4.png'));
+    expect(new Uint8Array(kept)).toEqual(original);
+    expect(new Uint8Array(files.get('simbo-bot-4.png') ?? [])).toEqual(original);
   });
 
   it('checks the color profile before it removes the metadata', async () => {
@@ -84,7 +85,7 @@ describe('cleanAndCheckExports and writeFiles', () => {
 
     const { problems, files } = await cleanAndCheckExports(directory, [{ prefix: 'simbo-bot', required }]);
     expect(problems).toEqual(['simbo-bot-round-8.png: missing', 'simbo-bot-4.png: not an 8-bit true color PNG']);
-    expect(files.get('simbo-bot-4.png')?.toString()).toBe('not a PNG');
+    expect(Buffer.from(files.get('simbo-bot-4.png') ?? []).toString()).toBe('not a PNG');
     expect(await readFile(join(directory, 'simbo-bot-4.png'), 'utf8')).toBe('not a PNG');
   });
 

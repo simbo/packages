@@ -9,7 +9,7 @@ import type { Pixels } from './pixels.types.ts';
  * @param image - The image file, such as a PNG.
  * @returns The width, the height, and the pixels.
  */
-export async function decodeRgba(image: Buffer): Promise<Pixels> {
+export async function decodeRgba(image: Uint8Array): Promise<Pixels> {
   const { data, info } = await sharp(image).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return { width: info.width, height: info.height, pixels: data };
 }
@@ -34,6 +34,6 @@ export async function encodePng(image: Pixels, { alpha = false } = {}): Promise<
  * @param png - The PNG file.
  * @returns The RGB PNG.
  */
-export async function toRgb(png: Buffer): Promise<Buffer> {
+export async function toRgb(png: Uint8Array): Promise<Buffer> {
   return sharp(png).removeAlpha().png({ compressionLevel: 9 }).toBuffer();
 }

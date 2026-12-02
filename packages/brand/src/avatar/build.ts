@@ -7,6 +7,8 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { isFile } from '@simbo/accessible';
+import { packIco } from '@simbo/ico';
+import { PNG_COLOR_TYPE, readHeader } from '@simbo/png-utils';
 
 import {
   checkExportFile,
@@ -18,7 +20,6 @@ import {
 } from '../lib/exports.ts';
 import type { ExportRules, ExportShape } from '../lib/exports.types.ts';
 import { toRgb } from '../lib/pixels.ts';
-import { packIco, readHeader, RGBA } from '../lib/png.ts';
 
 import { encodeWeb, sourceHash, staleTargets, WEB_SIZES, webTargets, writeManifest } from './web.ts';
 import type { WebManifest } from './web.types.ts';
@@ -111,7 +112,7 @@ export function parseExportName(name: string): ExportShape | undefined {
  * @param png - The PNG file.
  * @returns The problems found, empty when the export is fine.
  */
-export async function checkExport(name: string, png: Buffer): Promise<string[]> {
+export async function checkExport(name: string, png: Uint8Array): Promise<string[]> {
   return checkExportFile(name, png, AVATAR_EXPORTS);
 }
 
@@ -121,12 +122,12 @@ export async function checkExport(name: string, png: Buffer): Promise<string[]> 
  * @param read - Reads a cleaned export by its file name.
  * @returns The files by path relative to `avatar/`.
  */
-export async function buildAvatar(read: (name: string) => Buffer): Promise<Record<string, Buffer>> {
-  const files: Record<string, Buffer> = {};
+export async function buildAvatar(read: (name: string) => Uint8Array): Promise<Record<string, Uint8Array>> {
+  const files: Record<string, Uint8Array> = {};
   for (const [path, { size, round }] of Object.entries(OUTPUTS)) {
     const png = read(exportName(size, round));
-    if (path.endsWith('.ico')) files[path] = packIco([[size, png]]);
-    else if (path === 'icons/apple-touch-icon.png' && readHeader(png).colorType === RGBA) {
+    if (path.endsWith('.ico')) files[path] = packIco([png]);
+    else if (path === 'icons/apple-touch-icon.png' && readHeader(png).colorType === PNG_COLOR_TYPE.trueColorAlpha) {
       files[path] = await toRgb(png);
     } else files[path] = png;
   }
@@ -159,7 +160,7 @@ async function readManifest(): Promise<WebManifest> {
  * @param read - Reads a cleaned export by its file name.
  * @returns The paths of the web versions made again.
  */
-async function buildWeb(read: (name: string) => Buffer): Promise<string[]> {
+async function buildWeb(read: (name: string) => Uint8Array): Promise<string[]> {
   const targets = webTargets(exportName);
   const hashes = new Map(targets.map(({ source }) => [source, sourceHash(read(source))]));
   const [manifest, found] = await Promise.all([

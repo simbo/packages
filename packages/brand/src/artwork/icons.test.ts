@@ -13,7 +13,10 @@ describe('buildIcons', () => {
     const same = await Promise.all(
       Object.entries(await buildIcons(read)).map(
         async ([path, content]) =>
-          [path, content.equals(await readFile(new URL(`../../artwork/${path}`, import.meta.url)))] as const,
+          [
+            path,
+            Buffer.compare(content, await readFile(new URL(`../../artwork/${path}`, import.meta.url))) === 0,
+          ] as const,
       ),
     );
     for (const [path, equal] of same) expect(equal, path).toBe(true);

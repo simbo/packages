@@ -2,8 +2,10 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import process from 'node:process';
 
+import { readIco } from '@simbo/ico';
+import { PNG_COLOR_TYPE, readChunks, readHeader, writeChunks } from '@simbo/png-utils';
+
 import { encodePng } from '../lib/pixels.ts';
-import { pngChunk, readChunks, readHeader, RGB, writeChunks } from '../lib/png.ts';
 import { runAsScript } from '../lib/script.ts';
 
 import { AVATAR_DIRECTORY, buildAvatar, checkExport, exportName, OUTPUTS, parseExportName } from './build.ts';
@@ -83,9 +85,10 @@ describe('checkExport', () => {
     expect(await checkExport('simbo-avatar-64.png', await paint(32, false))).toEqual([
       'simbo-avatar-64.png: 32×32 instead of 64',
     ]);
-    const palette = Buffer.from(await paint(4, false));
-    palette.writeUInt8(3, 8 + 8 + 9);
-    const paletteFile = writeChunks(readChunks(palette));
+    const [header, ...rest] = readChunks(await paint(4, false));
+    const indexed = Uint8Array.from(header.data);
+    indexed[9] = PNG_COLOR_TYPE.indexedColor;
+    const paletteFile = writeChunks([{ type: 'IHDR', data: indexed }, ...rest]);
     expect(await checkExport('simbo-avatar-4.png', paletteFile)).toEqual([
       'simbo-avatar-4.png: not an 8-bit true color PNG',
     ]);
@@ -95,13 +98,12 @@ describe('checkExport', () => {
       'simbo-avatar-4.png: color profile "Display P3" is not sRGB',
     ]);
     expect(await checkExport('other.png', await paint(4, false))).toEqual(['other.png: not an export of simbo-avatar']);
-    expect(pngChunk('IEND', Buffer.alloc(0))).toHaveLength(12);
   });
 });
 
 describe('buildAvatar', () => {
   const exports = new Map<string, Buffer>();
-  let files: Record<string, Buffer> = {};
+  let files: Record<string, Uint8Array> = {};
 
   beforeAll(async () => {
     for (const { size, round } of Object.values(OUTPUTS)) {
@@ -136,10 +138,9 @@ describe('buildAvatar', () => {
   });
 
   it('wraps the 32 px export in an ICO and keeps the touch icon in RGB', async () => {
-    const ico = files['icons/favicon.ico'] ?? Buffer.alloc(0);
-    expect(ico.readUInt16LE(4)).toBe(1);
-    expect(ico.readUInt8(6)).toBe(32);
-    expect(readHeader(files['icons/apple-touch-icon.png'] ?? Buffer.alloc(0)).colorType).toBe(RGB);
+    const frames = readIco(files['icons/favicon.ico'] ?? new Uint8Array(0));
+    expect(frames.map(({ width, format }) => ({ width, format }))).toEqual([{ width: 32, format: 'png' }]);
+    expect(readHeader(files['icons/apple-touch-icon.png'] ?? Buffer.alloc(0)).colorType).toBe(PNG_COLOR_TYPE.trueColor);
   });
 
   it('converts an RGBA touch icon to RGB', async () => {
@@ -150,7 +151,7 @@ describe('buildAvatar', () => {
     const built = await buildAvatar(name =>
       name === 'simbo-avatar-180.png' ? rgba : (exports.get(name) ?? Buffer.alloc(0)),
     );
-    expect(readHeader(built['icons/apple-touch-icon.png'] ?? Buffer.alloc(0)).colorType).toBe(RGB);
+    expect(readHeader(built['icons/apple-touch-icon.png'] ?? Buffer.alloc(0)).colorType).toBe(PNG_COLOR_TYPE.trueColor);
   });
 });
 
