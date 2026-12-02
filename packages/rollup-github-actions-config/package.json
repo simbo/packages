@@ -37,7 +37,7 @@
     "build": "tsc --project tsconfig.build.json",
     "check": "pnpm run check:eslint && pnpm run check:types",
     "check:eslint": "eslint --config ./eslint.config.ts --max-warnings 0",
-    "check:pack": "publint --pack pnpm --strict && attw --pack . --profile esm-only",
+    "check:pack": "pnpm pack --out node_modules/.cache/check-pack/package.tgz && publint node_modules/.cache/check-pack/package.tgz --strict && attw node_modules/.cache/check-pack/package.tgz --profile esm-only",
     "check:types": "tsc --noEmit",
     "clean": "pnpm run clean:dist && pnpm run clean:coverage && pnpm run clean:turbo && pnpm run clean:node_modules",
     "clean:dist": "rm -rf dist",

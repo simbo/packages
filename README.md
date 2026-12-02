@@ -159,10 +159,10 @@ and `@simbo/cspell-config` in Turbo. The install builds both (`prepare`), so
 `pnpm run check:format`, `fix:format`, and `check:spelling` and the editor
 integrations work right after `pnpm install`.
 
-The archive check runs [publint](https://publint.dev) on the archive that
-`pnpm pack` creates, as the release does, and fails on errors and warnings
-(`--strict`), such as a file that `exports`, `main`, `types`, or `bin` names but
-the archive misses. Then
+The archive check packs the package once with `pnpm pack`, as the release does,
+into `node_modules/.cache/check-pack/`. [publint](https://publint.dev) checks
+the archive and fails on errors and warnings (`--strict`), such as a file that
+`exports`, `main`, `types`, or `bin` names but the archive misses. Then
 [Are the Types Wrong?](https://github.com/arethetypeswrong/arethetypeswrong.github.io)
 (`attw`) resolves the types of every entry point in the archive as TypeScript
 users do, with the `node16` and `bundler` module resolution of ESM packages
