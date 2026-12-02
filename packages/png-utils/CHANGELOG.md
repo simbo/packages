@@ -1,5 +1,24 @@
 # @simbo/png-utils
 
+## 1.1.0
+
+### Minor Changes
+
+- 264ff28: Add named constants for the color types that `readHeader()` reads.
+
+  - `PNG_COLOR_TYPE` names the color types `grayscale`, `trueColor`,
+    `indexedColor`, `grayscaleAlpha`, and `trueColorAlpha`.
+  - The type `PngColorType` is the union of their values.
+
+## 1.0.1
+
+### Patch Changes
+
+- dc5f2af: Publish from CI with npm trusted publishing.
+
+  - This release is the first one published by the release workflow, with
+    provenance, instead of by hand; the package itself is unchanged.
+
 ## 1.0.0
 
 ### Major Changes
