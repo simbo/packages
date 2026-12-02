@@ -40,10 +40,9 @@ cooldown of 7 days.
 2. For every major update, read the release notes and adapt the code and the
    configurations to the changes.
 3. Run `pnpm install` and `pnpm run preflight`.
-4. Write changesets as described in "Writing Changesets" in
-   [README.md](README.md): a package changeset for runtime dependencies of a
-   published package, a `packages-changelog` changeset for development
-   dependencies.
+4. Write changesets as described in [Changesets](docs/changesets.md): a package
+   changeset for runtime dependencies of a published package, a
+   `packages-changelog` changeset for development dependencies.
 
 ## Security Alerts
 
@@ -96,7 +95,9 @@ release line starts or reaches its end of life.
 - `@types/node` follows the lowest supported major.
 - `.nvmrc` holds the current Active LTS release. The workflows read it through
   `node-version-file`.
-- Update the requirements in [README.md](README.md) together with these files.
+- Update the requirements in [README.md](README.md),
+  [Supported Environments](docs/supported-environments.md#nodejs), and
+  `sites/packages-typedocs/index.md` together with these files.
 
 ## ECMAScript Versions
 
@@ -130,9 +131,9 @@ Node.js release line reaches its end of life and at least once a year.
 
 ## Releases and npm Publishing
 
-Releases run automatically when changesets reach `main`; see "Releases" in
-[README.md](README.md). For first publishes, trusted publishing and retries, see
-[NPM_PUBLISHING.md](NPM_PUBLISHING.md).
+Releases run automatically when changesets reach `main`; see
+[Releases](docs/releases.md). For first publishes, trusted publishing and
+retries, see [NPM_PUBLISHING.md](NPM_PUBLISHING.md).
 
 After a release, confirm that the Release, GitHub Release and Publish workflows
 passed for every bumped package, and the Docs workflow for a release of
@@ -177,9 +178,9 @@ configuration without a build from `packages/tsconfig/` or
 `packages/browserslist-config/`.
 
 1. Choose the workspace folder `packages/<name>/` for `@simbo/<name>`, the Turbo
-   layer tag (see "Checks" in [README.md](README.md)) and where the package
-   runs: Node.js, browsers or both. The environment selects the `node`,
-   `browser` or `universal` presets of `@simbo/tsconfig` and
+   layer tag (see [Package Layers](docs/architecture.md#package-layers)) and
+   where the package runs: Node.js, browsers or both. The environment selects
+   the `node`, `browser` or `universal` presets of `@simbo/tsconfig` and
    `@simbo/eslint-config`.
 
 2. Create the files:
@@ -234,8 +235,7 @@ configuration without a build from `packages/tsconfig/` or
      done.
    - Handle spelling findings as described in "Spelling Findings".
    - Add a major changeset that starts with ``Add package `@simbo/<name>` `` and
-     lists the main features, as described in "Writing Changesets" in
-     [README.md](README.md).
+     lists the main features, as described in [Changesets](docs/changesets.md).
 
 6. After the merge, publish the first version and set up trusted publishing as
    described in [NPM_PUBLISHING.md](NPM_PUBLISHING.md). Validate publishing from
@@ -270,7 +270,7 @@ must be built from a tag that still contains it.
      (`tree/<package-name>/v<version>`), because `main` will no longer contain
      the package.
    - Add a patch changeset for the package that names the replacement, as
-     described in "Writing Changesets" in [README.md](README.md).
+     described in [Changesets](docs/changesets.md).
 
 3. After the merge, confirm that the Release, GitHub Release and Publish
    workflows passed and that npm serves the final version:
