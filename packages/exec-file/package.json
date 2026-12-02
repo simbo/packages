@@ -1,7 +1,7 @@
 {
   "name": "@simbo/exec-file",
   "description": "Run executables without a shell and get their output as text or buffer, with errors that hold exit code, signal, and output.",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "keywords": [
     "exec",
     "execfile",

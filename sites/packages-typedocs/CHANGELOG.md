@@ -1,5 +1,15 @@
 # packages-typedocs
 
+## 1.0.14
+
+### Patch Changes
+
+- Updated dependencies [3ae5e70]
+- Updated dependencies [3ae5e70]
+  - @simbo/exec-file@1.0.0
+  - @simbo/github-actions-utils@1.1.1
+  - @simbo/cspell-config@3.1.2
+
 ## 1.0.13
 
 ### Patch Changes
