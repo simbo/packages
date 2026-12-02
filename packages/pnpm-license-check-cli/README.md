@@ -48,7 +48,7 @@ pnpm-license-check [--config=<FILE>] [--filter=<FILTER>…]
 
 The exit code is `0` if all licenses are allowed, `1` if there are violations or
 stale exceptions, and `2` on errors, such as an invalid configuration, a filter
-without matches or a failing pnpm command.
+without matches, a failing pnpm command, or no package versions to check.
 
 The report lists all violations and stale exceptions:
 
@@ -96,7 +96,9 @@ exceptions:
     reason: Licensed under MIT in its README.
 ```
 
-Without filters, pnpm runs without `--filter` in the root.
+Without filters, pnpm runs without `--filter` in the root. If pnpm lists no
+package versions at all, for example because the filters select only workspaces
+without production dependencies, the check fails instead of passing on nothing.
 
 ## License
 

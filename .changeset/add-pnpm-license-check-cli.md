@@ -11,5 +11,7 @@ for `@simbo/pnpm-license-check`.
 - Replaces the configured filters with those given with `--filter`.
 - Prints all violations and stale exceptions, a hint to install the modules if
   pnpm found no license, or the number of package versions per license.
+- Fails if pnpm lists no package versions, so missing or wrong filters do not
+  pass on nothing.
 - Exits with 0 if all licenses are allowed, 1 if there are violations or stale
   exceptions, and 2 on errors.

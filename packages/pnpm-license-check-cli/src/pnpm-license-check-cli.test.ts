@@ -103,6 +103,26 @@ describe('pnpmLicenseCheckCli()', () => {
     });
   });
 
+  it('fails if pnpm lists no package versions', async () => {
+    pnpmLicensesList.mockResolvedValue({});
+
+    await expect(pnpmLicenseCheckCli(fixture.root)).rejects.toMatchObject({
+      name: 'UserFacingError',
+      message: 'pnpm listed no package versions.',
+      hint: 'Check that the filters select workspaces with production dependencies.',
+    });
+  });
+
+  it('asks for filters if pnpm lists no package versions without filters', async () => {
+    await fixture.write('licenses.yml', 'allow:\n  - MIT\n');
+    clirk.mockResolvedValue(args({ config: 'licenses.yml' }));
+    pnpmLicensesList.mockResolvedValue({});
+
+    await expect(pnpmLicenseCheckCli(fixture.root)).rejects.toMatchObject({
+      hint: 'Configure filters that select the workspaces to check.',
+    });
+  });
+
   it('fails with a user-facing error if pnpm fails', async () => {
     pnpmLicensesList.mockRejectedValue(new PnpmError('No workspace matches the filters: ./nope', { args: [] }));
 

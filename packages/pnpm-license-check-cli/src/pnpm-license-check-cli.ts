@@ -16,6 +16,7 @@ import { formatReport } from './report.js';
  *
  * @param workingDir - The working directory to use.
  * @returns The exit code: 0 if all licenses are allowed, 1 if there are violations or stale exceptions.
+ * @throws {UserFacingError} If the configuration is invalid, pnpm fails, or pnpm lists no package versions.
  */
 export async function pnpmLicenseCheckCli(workingDir = cwd()): Promise<number> {
   const { args } = await clirk(CLI_CONFIG);
@@ -38,6 +39,14 @@ export async function pnpmLicenseCheckCli(workingDir = cwd()): Promise<number> {
   }
 
   const result = checkLicenses(report, options);
+  if (result.packages.length === 0) {
+    throw new UserFacingError(
+      'pnpm listed no package versions.',
+      filters.length === 0
+        ? 'Configure filters that select the workspaces to check.'
+        : 'Check that the filters select workspaces with production dependencies.',
+    );
+  }
   for (const line of formatReport(result)) log(line);
 
   return result.passed ? 0 : 1;
