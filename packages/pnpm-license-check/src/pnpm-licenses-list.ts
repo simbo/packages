@@ -1,12 +1,10 @@
-import { execFile } from 'node:child_process';
 import { cwd as processCwd } from 'node:process';
-import { promisify } from 'node:util';
+
+import { execa, type ExecaError } from 'execa';
 
 import { PnpmError } from './pnpm-error.js';
 import type { LicensesReport, PnpmLicensesListOptions } from './pnpm-license-check.types.js';
 import { parseLicensesReport } from './report-schema.js';
-
-const execFileAsync = promisify(execFile);
 
 /**
  * The `maxBuffer` for the output of pnpm: 256 MiB, enough for large monorepos.
@@ -73,21 +71,23 @@ async function matchesWorkspace(filter: string, cwd: string): Promise<boolean> {
  * @throws {PnpmError} If pnpm fails or the output is not JSON.
  */
 async function pnpmJson(args: readonly string[], cwd: string): Promise<unknown> {
-  let stdout: string;
-  let stderr: string;
+  let result;
   try {
-    ({ stdout, stderr } = await execFileAsync('pnpm', args, { cwd, encoding: 'utf8', maxBuffer: MAX_BUFFER }));
+    result = await execa('pnpm', args, { cwd, maxBuffer: MAX_BUFFER });
   } catch (error) {
-    throw toPnpmError(args, error);
+    const failure = error as ExecaError;
+    throw new PnpmError(withOutput(failure.shortMessage, failure.stdout, failure.stderr), {
+      args,
+      exitCode: failure.exitCode,
+      stderr: typeof failure.stderr === 'string' ? failure.stderr.trim() : '',
+      cause: error,
+    });
   }
+  const { escapedCommand, stdout, stderr } = result;
   try {
     return JSON.parse(stdout) as unknown;
   } catch (error) {
-    const output = [stdout, stderr]
-      .map(text => text.trim())
-      .filter(text => text.length > 0)
-      .join('\n');
-    throw new PnpmError(`${formatCommand(args)} returned no valid JSON${output ? `:\n${truncate(output)}` : ''}`, {
+    throw new PnpmError(withOutput(`${escapedCommand} returned no valid JSON`, stdout, stderr), {
       args,
       stderr: stderr.trim(),
       cause: error,
@@ -96,51 +96,18 @@ async function pnpmJson(args: readonly string[], cwd: string): Promise<unknown> 
 }
 
 /**
- * Shortens a text for messages.
+ * Appends the output of pnpm to a message, shortened.
  *
- * @param text - The text.
- * @returns The text, cut after `MAX_OUTPUT_LENGTH` characters.
+ * @param message - The message.
+ * @param stdout - The standard output.
+ * @param stderr - The standard error output.
+ * @returns The message, followed by the output if there is any.
  */
-function truncate(text: string): string {
-  return text.length > MAX_OUTPUT_LENGTH ? `${text.slice(0, MAX_OUTPUT_LENGTH)}…` : text;
-}
-
-/**
- * Formats a pnpm command for messages.
- *
- * @param args - The pnpm arguments.
- * @returns The command line.
- */
-function formatCommand(args: readonly string[]): string {
-  return ['pnpm', ...args].map(arg => (/^[\w%+,./:=@^~*!-]+$/.test(arg) ? arg : JSON.stringify(arg))).join(' ');
-}
-
-/**
- * Converts an error of `execFile` into a `PnpmError`.
- *
- * @param args - The pnpm arguments.
- * @param error - The error of `execFile`.
- * @returns The pnpm error.
- */
-function toPnpmError(args: readonly string[], error: unknown): PnpmError {
-  const { code, signal, stderr } = (error ?? {}) as { code?: unknown; signal?: unknown; stderr?: unknown };
-
-  const exitCode = typeof code === 'number' ? code : undefined;
-  const stderrText = (typeof stderr === 'string' ? stderr : '').trim();
-
-  let reason: string;
-  if (exitCode !== undefined) {
-    reason = `exit code ${exitCode}`;
-  } else if (typeof code !== 'string' && typeof signal === 'string') {
-    reason = `terminated by ${signal}`;
-  } else {
-    reason = error instanceof Error ? error.message : String(error);
-  }
-
-  return new PnpmError(`${formatCommand(args)} failed (${reason})${stderrText ? `: ${stderrText}` : ''}`, {
-    args,
-    exitCode,
-    stderr: stderrText,
-    cause: error,
-  });
+function withOutput(message: string, stdout: unknown, stderr: unknown): string {
+  const output = [stdout, stderr]
+    .map(text => (typeof text === 'string' ? text.trim() : ''))
+    .filter(text => text.length > 0)
+    .join('\n');
+  if (output.length === 0) return message;
+  return `${message}:\n${output.length > MAX_OUTPUT_LENGTH ? `${output.slice(0, MAX_OUTPUT_LENGTH)}…` : output}`;
 }

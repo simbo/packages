@@ -117,7 +117,9 @@ describe('pnpmLicensesList()', () => {
 
     const promise = pnpmLicensesList({ cwd: broken.root });
 
-    await expect(promise).rejects.toThrow(/^pnpm licenses list --json --prod failed \(exit code 1\): /);
+    await expect(promise).rejects.toThrow(
+      /^Command failed with exit code 1: pnpm licenses list --json --prod:\n.*EOF while parsing/s,
+    );
     await expect(promise).rejects.toMatchObject({
       exitCode: 1,
       args: ['licenses', 'list', '--json', '--prod'],
@@ -129,7 +131,7 @@ describe('pnpmLicensesList()', () => {
     await expect(pnpmLicensesList({ cwd: `${project.root}/missing` })).rejects.toMatchObject({
       name: 'PnpmError',
       exitCode: undefined,
-      message: expect.stringContaining('pnpm licenses list --json --prod failed (') as string,
+      message: expect.stringMatching(/^Command failed with ENOENT: pnpm licenses list --json --prod/) as string,
     });
   });
 });
