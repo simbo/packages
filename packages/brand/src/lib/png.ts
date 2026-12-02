@@ -1,5 +1,7 @@
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
+import type { PngChunk, PngImage } from './png.types.ts';
+
 /**
  * The signature at the start of every PNG file.
  */
@@ -15,26 +17,6 @@ export const RGBA = 6 as const;
  * Chunks that carry the image itself; every other chunk is metadata.
  */
 const IMAGE_CHUNKS = new Set(['IHDR', 'PLTE', 'tRNS', 'IDAT', 'IEND']);
-
-/**
- * A chunk of a PNG file.
- */
-export interface PngChunk {
-  type: string;
-  data: Buffer;
-}
-
-/**
- * The header and the inflated image data of a PNG.
- */
-export interface PngImage {
-  width: number;
-  height: number;
-  depth: number;
-  colorType: number;
-  interlace: number;
-  data: Buffer;
-}
 
 /**
  * Builds a PNG chunk with its length and checksum.

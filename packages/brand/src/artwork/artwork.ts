@@ -1,23 +1,11 @@
 import { color as colorToken } from '../lib/tokens.ts';
 
+import type { Artwork, Artworks } from './artwork.types.ts';
 import { formatList, round } from './geometry.ts';
-import { formatPath, transformPath, type Command } from './path.ts';
+import { formatPath, transformPath } from './path.ts';
+import type { Command } from './path.types.ts';
 import { CUT, HALF_OFFSET, RADIUS, STROKE, SYMBOL_EXTENTS, symbolCommands } from './symbol.ts';
 import { O_RADIUS, WORDMARK_RIGHT } from './wordmark.ts';
-
-/**
- * An artwork by its view box, tight to its extents, and its path data.
- */
-export interface Artwork {
-  viewBox: readonly [number, number, number, number];
-  path: string;
-}
-
-/**
- * The artworks by name. The wordmark is built for the lockup and the figures; it is no
- * artwork of its own.
- */
-export type Artworks = Record<'symbol' | 'wordmark' | 'lockup', Artwork>;
 
 /**
  * The ascender of the `b` and the baseline.

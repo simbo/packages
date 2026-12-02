@@ -2,20 +2,12 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
-/**
- * The themes of Primer that generic graphics follow.
- */
-export type Theme = 'light' | 'dark';
+import type { PrimerToken, Theme } from './primer.types.ts';
 
 /**
  * The functional color tokens of Primer that generic graphics use.
  */
 export const PRIMER_TOKENS = ['bgColor-muted', 'fgColor-default', 'fgColor-muted', 'fgColor-accent'] as const;
-
-/**
- * A functional color token of Primer that generic graphics use.
- */
-export type PrimerToken = (typeof PRIMER_TOKENS)[number];
 
 const root = dirname(createRequire(import.meta.url).resolve('@primer/primitives/package.json'));
 

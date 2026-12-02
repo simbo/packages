@@ -10,14 +10,8 @@ import sharp from 'sharp';
 import { writeFiles } from '../lib/exports.ts';
 import { rgb } from '../lib/tokens.ts';
 
-import {
-  cornerLockupBox,
-  INDEPENDENT_PROJECTS,
-  PREVIEW,
-  renderGraphics,
-  renderLockupOverlay,
-  type CornerTone,
-} from './graphics.ts';
+import { cornerLockupBox, INDEPENDENT_PROJECTS, PREVIEW, renderGraphics, renderLockupOverlay } from './graphics.ts';
+import type { CornerTone } from './graphics.types.ts';
 
 /**
  * The folder of the graphics.

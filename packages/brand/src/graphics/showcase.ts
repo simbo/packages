@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises';
 
 import { buildArtworks, COLORS, LOCKUP_SCALE, LOCKUP_SPACE } from '../artwork/artwork.ts';
 import { WORDMARK_SOURCE } from '../artwork/build.ts';
-import { formatList, PHI, rad, round, type Point } from '../artwork/geometry.ts';
+import { formatList, PHI, rad, round } from '../artwork/geometry.ts';
+import type { Point } from '../artwork/geometry.types.ts';
 import { CUT, GAP, HALF_OFFSET, halfPoints, NORMAL, RADIUS, STROKE, SYMBOL_EXTENTS } from '../artwork/symbol.ts';
 import { I_DOT, LOWER, O_RADIUS, UPPER, wordmarkCommands } from '../artwork/wordmark.ts';
 
@@ -100,7 +101,7 @@ function label(text: string, at: Point, align: 'start' | 'middle' | 'end' = 'sta
   const set = (run: string, sub: boolean, start = 0): ReturnType<typeof setCode> =>
     setCode(run, 'Regular', sub ? SUBSCRIPT.capHeight : LABEL, start, at[1] + (sub ? SUBSCRIPT.drop : 0));
   const width = runs.reduce((sum, { run, sub }) => sum + (run === '' ? 0 : set(run, sub).width), 0);
-  let x = align === 'start' ? at[0] : align === 'middle' ? at[0] - width / 2 : at[0] - width;
+  let x = align === 'start' ? at[0] : at[0] - (align === 'middle' ? width / 2 : width);
   const paths: string[] = [];
   for (const { run, sub } of runs) {
     if (run === '') continue;

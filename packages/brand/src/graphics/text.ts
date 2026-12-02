@@ -2,7 +2,10 @@ import { readFile } from 'node:fs/promises';
 
 import * as hb from 'harfbuzzjs';
 
-import { formatPath, type Command } from '../artwork/path.ts';
+import { formatPath } from '../artwork/path.ts';
+import type { Command } from '../artwork/path.types.ts';
+
+import type { CodeWeight, LoadedFont, SetText, Weight } from './text.types.ts';
 
 /**
  * The weights of Source Sans 3 in the repository.
@@ -10,53 +13,14 @@ import { formatPath, type Command } from '../artwork/path.ts';
 export const WEIGHTS = ['Regular', 'Semibold', 'Bold'] as const;
 
 /**
- * A weight of Source Sans 3 in the repository.
- */
-export type Weight = (typeof WEIGHTS)[number];
-
-/**
  * The weights of Fira Code in the repository.
  */
 export const CODE_WEIGHTS = ['Regular', 'Medium'] as const;
 
 /**
- * A weight of Fira Code in the repository.
- */
-export type CodeWeight = (typeof CODE_WEIGHTS)[number];
-
-/**
- * Text set as outlines.
- */
-export interface SetText {
-  /**
-   * The path data.
-   */
-  path: string;
-
-  /**
-   * The advance width of the text.
-   */
-  width: number;
-
-  /**
-   * The lowest point of the outlines, such as the descender of a `g`.
-   */
-  bottom: number;
-}
-
-/**
  * The letter spacing of titles: −1% of the size.
  */
 export const TITLE_SPACING = -0.01;
-
-/**
- * A font with the metrics the setting needs, in font units.
- */
-interface LoadedFont {
-  font: hb.Font;
-  upem: number;
-  capHeight: number;
-}
 
 /**
  * Loads a font file of the repository.

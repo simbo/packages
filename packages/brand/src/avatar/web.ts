@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 
 import sharp from 'sharp';
 
+import type { WebFormat, WebManifest, WebTarget } from './web.types.ts';
+
 /**
  * The sizes of the web versions, each from its own export.
  */
@@ -16,16 +18,6 @@ export const WEB_FORMATS = {
 } as const;
 
 /**
- * A web format.
- */
-export type WebFormat = keyof typeof WEB_FORMATS;
-
-/**
- * Records for each web version the export it was made from, its hash, and the encoder settings.
- */
-export type WebManifest = Partial<Record<string, { source: string; sha256: string; settings: string }>>;
-
-/**
  * Returns the encoder settings of a format as text, so a change of them makes the versions again.
  *
  * @param format - The web format.
@@ -35,15 +27,6 @@ export function webSettings(format: WebFormat): string {
   return Object.entries(WEB_FORMATS[format])
     .map(([key, value]) => `${key}=${value}`)
     .join(' ');
-}
-
-/**
- * A web version to make: its path, its format, and its source export.
- */
-export interface WebTarget {
-  path: string;
-  format: WebFormat;
-  source: string;
 }
 
 /**

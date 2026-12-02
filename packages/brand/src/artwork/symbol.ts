@@ -1,5 +1,6 @@
-import { PHI, rad, type Point } from './geometry.ts';
-import type { Command } from './path.ts';
+import { PHI, rad } from './geometry.ts';
+import type { Point } from './geometry.types.ts';
+import type { Command } from './path.types.ts';
 
 /**
  * The stroke of the wordmark, the unit of every measure.

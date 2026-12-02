@@ -1,9 +1,5 @@
 import { round } from './geometry.ts';
-
-/**
- * An absolute SVG path command: its letter followed by its numbers.
- */
-export type Command = readonly [string, ...number[]];
+import type { Command } from './path.types.ts';
 
 const ARITY: Readonly<Partial<Record<string, number>>> = { M: 2, L: 2, H: 1, V: 1, A: 7, C: 6, Z: 0 };
 

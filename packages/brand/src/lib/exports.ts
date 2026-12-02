@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
+import type { CheckedExports, ExportRules, ExportShape, Pixels, Rgba } from './exports.types.ts';
 import { colorProfile, decodeRgba, readPng, RGBA, stripMetadata } from './png.ts';
 import { rgb } from './tokens.ts';
 
@@ -8,48 +9,6 @@ import { rgb } from './tokens.ts';
  * The ground of the avatar and the bots, C44.
  */
 const C44 = rgb('color.brand.c44');
-
-/**
- * Size and crop of an export.
- */
-export interface ExportShape {
-  size: number;
-  round: boolean;
-}
-
-/**
- * How the exports of one image are named and checked.
- */
-export interface ExportRules {
-  /**
-   * The start of every file name, such as `simbo-avatar`.
-   */
-  prefix: string;
-
-  /**
-   * Round exports whose circle may fill the canvas.
-   */
-  fullCircleSizes?: readonly number[];
-
-  /**
-   * The exports the build reads; each one missing is a problem.
-   */
-  required?: readonly ExportShape[];
-}
-
-/**
- * A pixel as red, green, blue, and alpha.
- */
-type Rgba = readonly [number, number, number, number];
-
-/**
- * The decoded pixels of an export.
- */
-interface Pixels {
-  width: number;
-  height: number;
-  pixels: Buffer;
-}
 
 /**
  * Returns the name of an export.
@@ -184,21 +143,6 @@ export function checkExportFile(name: string, png: Buffer, rules: ExportRules): 
   return image.width === expected.size && image.height === expected.size
     ? checkEdge(image, expected, rules, readPng(png).colorType).map(problem => `${name}: ${problem}`)
     : [`${name}: ${image.width}×${image.height} instead of ${expected.size}`];
-}
-
-/**
- * The result of cleaning and checking the exports of a folder.
- */
-export interface CheckedExports {
-  /**
-   * The problems found, empty when every export is fine.
-   */
-  problems: string[];
-
-  /**
-   * Every export by file name, as it is in the folder afterwards.
-   */
-  files: ReadonlyMap<string, Buffer>;
 }
 
 /**

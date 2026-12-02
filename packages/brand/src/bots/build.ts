@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-import { cleanAndCheckExports, exportFileName, readerOf, writeFiles, type ExportRules } from '../lib/exports.ts';
+import { cleanAndCheckExports, exportFileName, readerOf, writeFiles } from '../lib/exports.ts';
+import type { ExportRules } from '../lib/exports.types.ts';
 
 /**
  * The folder of the bots.

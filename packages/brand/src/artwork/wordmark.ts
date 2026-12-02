@@ -1,6 +1,9 @@
-import { PHI, rad, type Point } from './geometry.ts';
-import { parsePath, type Command } from './path.ts';
+import { PHI, rad } from './geometry.ts';
+import type { Point } from './geometry.types.ts';
+import { parsePath } from './path.ts';
+import type { Command } from './path.types.ts';
 import { STROKE } from './symbol.ts';
+import type { Ellipse, Segment } from './wordmark.types.ts';
 
 /**
  * The right edge of the `o`.
@@ -22,16 +25,6 @@ export const I_DOT = { cx: 129.24, cy: 100 - 48 / PHI, r: O_RADIUS / 4 } as cons
  * The width of a straight stroke on each side of the center line.
  */
 const HALF = STROKE / 2;
-
-/**
- * An ellipse by its center and radii.
- */
-export interface Ellipse {
-  cx: number;
-  cy: number;
-  rx: number;
-  ry: number;
-}
 
 /**
  * The upper ellipse of the `s`.
@@ -109,11 +102,6 @@ export function strokeEdge(s: number, side: number): Point {
   const t = tangent(s);
   return [c[0] + side * HALF * t[1], c[1] - side * HALF * t[0]];
 }
-
-/**
- * A cubic Bézier segment by its start, its two control points, and its end.
- */
-type Segment = readonly [Point, Point, Point, Point];
 
 /**
  * Fits cubic Bézier segments to one edge of the stroke between two parameters.

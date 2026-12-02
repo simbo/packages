@@ -3,16 +3,8 @@ import sharp from 'sharp';
 import { encodePng, RGBA } from '../lib/png.ts';
 
 import { exportName } from './build.ts';
-import {
-  encodeWeb,
-  sourceHash,
-  staleTargets,
-  WEB_SIZES,
-  webSettings,
-  webTargets,
-  writeManifest,
-  type WebManifest,
-} from './web.ts';
+import { encodeWeb, sourceHash, staleTargets, WEB_SIZES, webSettings, webTargets, writeManifest } from './web.ts';
+import type { WebManifest } from './web.types.ts';
 
 const targets = webTargets(exportName);
 

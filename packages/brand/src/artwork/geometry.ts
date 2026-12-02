@@ -1,9 +1,4 @@
 /**
- * A point or a vector as x and y.
- */
-export type Point = readonly [number, number];
-
-/**
  * The golden ratio.
  */
 export const PHI = (1 + Math.sqrt(5)) / 2;

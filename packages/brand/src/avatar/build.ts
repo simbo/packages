@@ -15,12 +15,12 @@ import {
   parseExportFileName,
   readerOf,
   writeFiles,
-  type ExportRules,
-  type ExportShape,
 } from '../lib/exports.ts';
+import type { ExportRules, ExportShape } from '../lib/exports.types.ts';
 import { packIco, readPng, RGBA, toRgb } from '../lib/png.ts';
 
-import { encodeWeb, sourceHash, staleTargets, WEB_SIZES, webTargets, writeManifest, type WebManifest } from './web.ts';
+import { encodeWeb, sourceHash, staleTargets, WEB_SIZES, webTargets, writeManifest } from './web.ts';
+import type { WebManifest } from './web.types.ts';
 
 /**
  * The folder of the avatar.
