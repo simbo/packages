@@ -47,7 +47,7 @@
     "configs"
   ],
   "scripts": {
-    "check:pack": "publint --pack pnpm --strict",
+    "check:pack": "publint --pack pnpm --strict && attw --pack . --profile esm-only",
     "test": "vitest run --coverage",
     "test:ui": "pnpm run test:watch --ui",
     "test:watch": "vitest dev --coverage"
@@ -56,6 +56,7 @@
     "typescript": "^6"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
     "publint": "^0.3.25",
