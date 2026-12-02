@@ -32,6 +32,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     "./base": "./configs/tsconfig.base.json",
     "./node": "./configs/tsconfig.node.json",

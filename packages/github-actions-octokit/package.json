@@ -25,6 +25,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js"
   },

@@ -232,8 +232,8 @@ configuration without a build from `packages/tsconfig/` or
      Node.js, followed by
      `"browserslist": ["extends @simbo/browserslist-config"]` for packages that
      run in browsers.
-   - `"type": "module"`, followed by `sideEffects` for packages that run in
-     browsers (`false`, or the CSS files a package ships), and `exports`.
+   - `"type": "module"`, followed by `sideEffects` (`false`, the CSS files a
+     package ships, or `["./dist/cli.js"]` for a CLI), and `exports`.
    - `files` with `CHANGELOG.md`, `LICENSE.md`, `README.md` and the build
      output.
    - The scripts of the template, including `check:pack`, and the shared
