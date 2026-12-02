@@ -36,7 +36,7 @@
   ],
   "scripts": {
     "check": "pnpm run check:types",
-    "check:pack": "node ../../scripts/check-pack.js",
+    "check:pack": "publint --pack pnpm --strict",
     "check:types": "tsc --noEmit",
     "clean": "pnpm run clean:coverage && pnpm run clean:turbo && pnpm run clean:node_modules",
     "clean:node_modules": "rm -rf node_modules",

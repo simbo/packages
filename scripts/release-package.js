@@ -144,17 +144,16 @@ export async function readMetadata(tag, root = process.cwd()) {
  * which only resolve inside this repository.
  *
  * @param {Record<string, unknown>} manifest - Manifest read from a package archive.
- * @param {string} hint - Advice appended to the error message.
  * @throws {Error} If any dependency field contains a `workspace:` range.
  */
-export function assertNoWorkspaceRanges(manifest, hint) {
+function assertNoWorkspaceRanges(manifest) {
   for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies', 'devDependencies']) {
     const dependencies = manifest[field];
     if (
       isRecord(dependencies) &&
       Object.values(dependencies).some(value => typeof value === 'string' && value.startsWith('workspace:'))
     ) {
-      throw new Error(`Unresolved workspace dependency in archive ${field}. ${hint}`);
+      throw new Error(`Unresolved workspace dependency in archive ${field}. Use pnpm pack from the tagged workspace.`);
     }
   }
 }
@@ -187,7 +186,7 @@ export async function verifyArchive(metadata, directory) {
       `Archive identity mismatch: expected ${metadata.name}@${metadata.version}, found ${String(manifest.name)}@${String(manifest.version)}.`,
     );
   }
-  assertNoWorkspaceRanges(manifest, 'Use pnpm pack from the tagged workspace.');
+  assertNoWorkspaceRanges(manifest);
   const isPrivate = manifest.private === true;
   process.stdout.write(
     `✅ Verified ${metadata.name}@${metadata.version}${isPrivate ? ' (private)' : ''}: ${metadata.asset} (${digest})\n`,
