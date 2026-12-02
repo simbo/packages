@@ -118,6 +118,7 @@ pnpm run each:check
 pnpm run check
 
 # prettier (formats the whole repository)
+# needs the build of @simbo/prettier-config, which the install runs
 pnpm run check:format
 pnpm run fix:format
 
@@ -125,7 +126,7 @@ pnpm run fix:format
 pnpm run [--filter=<PNPM_SELECTOR>] check:eslint
 pnpm run [--filter=<PNPM_SELECTOR>] fix:eslint
 
-# cspell
+# cspell (needs the build of @simbo/cspell-config, which the install runs)
 pnpm run check:spelling
 
 # types
@@ -152,13 +153,19 @@ pnpm run platform-check
 checks of the packages and the ESLint and type checks of the root; the build of
 the site `packages-typedocs` runs TypeDoc. The second (`preflight:repository`)
 runs the tests and the format, spelling, boundaries, target, and license checks
-in parallel. Last, it updates the packages list. Both runs show only the logs of
-failed tasks and continue after a failure, so one run reports all failures.
+in parallel, with the builds of the first run (`--only`). Last, it updates the
+packages list. Both runs show only the logs of failed tasks and continue after a
+failure, so one run reports all failures.
 
-The archive check runs [publint](https://publint.dev) on the archive that
-`pnpm pack` creates, as the release does, and fails on errors and warnings
-(`--strict`), such as a file that `exports`, `main`, `types`, or `bin` names but
-the archive misses. Then
+The format and spelling checks depend on the builds of `@simbo/prettier-config`
+and `@simbo/cspell-config` in Turbo. The install builds both (`prepare`), so
+`pnpm run check:format`, `fix:format`, and `check:spelling` and the editor
+integrations work right after `pnpm install`.
+
+The archive check packs the package once with `pnpm pack`, as the release does,
+into `node_modules/.cache/check-pack/`. [publint](https://publint.dev) checks
+the archive and fails on errors and warnings (`--strict`), such as a file that
+`exports`, `main`, `types`, or `bin` names but the archive misses. Then
 [Are the Types Wrong?](https://github.com/arethetypeswrong/arethetypeswrong.github.io)
 (`attw`) resolves the types of every entry point in the archive as TypeScript
 users do, with the `node16` and `bundler` module resolution of ESM packages
@@ -173,16 +180,21 @@ dependencies) change; the root checks rerun when the root files change. Tests
 and the format, spelling, boundaries, target, and license checks always run. To
 skip the cache, add `--force` to a `turbo run` command.
 
-The Checks workflow builds all packages and runs both Turbo runs. In pull
-requests that change only files in workspaces and `.changeset/`, it runs the
-ESLint, type, and archive checks only for the affected packages and their
-dependents (`--affected`); all other runs check everything. Pull requests
-restore the Turbo cache of the latest run on `main`, so unchanged checks come
-from the cache. Merges to `main` start without a cache, check everything, and
-save a fresh cache. Release commits reuse the cache of the merge they release,
-since they change only versions, changelogs, and changesets. Drafts skip the
-sites, such as TypeDoc, and the check "Base Must Be Released" (see "Releases"),
-which run once the pull request is ready for review.
+The Checks workflow runs the same tasks as `preflight` without its scripts, in
+three parallel jobs that each build what they need: `eslint` runs the ESLint
+checks; `packages` runs the type and archive checks and checks that the packages
+list is current; `tests` runs the tests and the repository checks. Each Turbo
+run starts a task only once; later runs pass `--only` instead of building again.
+The job `checks` passes when all three jobs pass; it is the required status
+check. In pull requests that change only files in workspaces and `.changeset/`,
+the workflow runs the ESLint, type, and archive checks only for the affected
+packages and their dependents (`--affected`); all other runs check everything.
+Pull requests restore the Turbo cache of each job's latest run on `main`, so
+unchanged checks come from the cache. Merges to `main` start without a cache,
+check everything, and save a fresh cache. Release commits reuse the cache of the
+merge they release, since they change only versions, changelogs, and changesets.
+Drafts skip the sites, such as TypeDoc, and the check "Base Must Be Released"
+(see "Releases"), which run once the pull request is ready for review.
 
 The boundaries check also enforces package layers. Each package declares one tag
 in its `turbo.json`, and the root `turbo.json` defines which tags may depend on
@@ -347,6 +359,7 @@ flowchart LR
 
   subgraph ChecksWorkflow[".github/workflows/checks.yml"]
     PushToMain@{ shape: rounded, label: "📥 Pushed to Main" }
+    RunESLint["🧹 Run ESLint"]
     BuildPackages["👷 Build Packages<br>and Sites"]
     RunTests["👨‍🔬 Run Tests"]
     RunChecks["👨‍🏫 Run Checks"]
@@ -355,10 +368,13 @@ flowchart LR
     ReleaseEventDispatch["🎉 Dispatch<br>Release Workflow"]
 
     direction TB
+    PushToMain --> RunESLint
     PushToMain --> BuildPackages
-    BuildPackages --> RunTests
-    RunTests --> RunChecks
+    PushToMain --> RunTests
+    BuildPackages --> RunChecks
+    RunESLint --> ChecksPassed
     RunChecks --> ChecksPassed
+    RunTests --> ChecksPassed
     ChecksPassed --"YES"--> Changesets
     Changesets --"YES"--> ReleaseEventDispatch
     Changesets --"NO"--> CodeQLDispatch["🛡️ Dispatch<br>CodeQL Workflow"]

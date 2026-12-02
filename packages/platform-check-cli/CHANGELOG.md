@@ -1,5 +1,23 @@
 # @simbo/platform-check-cli
 
+## 1.1.1
+
+### Patch Changes
+
+- 3b5245a: Load the configuration file with `loadConfig()` of
+  `@simbo/platform-check`; the format, arguments and output stay the same.
+
+  - Report YAML syntax errors and a missing `--config` file with a clear message
+    instead of an internal error.
+  - Treat an empty configuration file as a configuration with the defaults
+    instead of ignoring it.
+  - Load configuration files with an uppercase extension, such as `.YML`.
+  - Re-export `configSchema` and `Config` from `@simbo/platform-check`.
+  - Remove the `cosmiconfig` dependency.
+
+- Updated dependencies [3b5245a]
+  - @simbo/platform-check@1.1.0
+
 ## 1.1.0
 
 ### Minor Changes

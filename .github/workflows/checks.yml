@@ -45,34 +45,43 @@ concurrency:
 
 permissions: {}
 
+# The work runs in three parallel jobs, each on its own runner: ESLint, the
+# package checks, and the tests with the repository checks. The job "checks"
+# collects their results for the required status check and the dispatches.
+# Each job installs and builds on its own, which is faster than waiting for a
+# shared build job. Each Turbo run starts tasks only
+# once: later runs pass --only, because a build reruns clean:dist and restores
+# dist from the cache, also while other tasks read it.
 jobs:
-  checks:
+  eslint:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    outputs:
-      has-changesets: ${{ steps.has-changesets.outputs.result }}
     steps:
-      - name: 🛎️ Checkout
+      - &checkout
+        name: 🛎️ Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # the parent of a pull request's merge commit is needed to find added changesets
           fetch-depth: 2
           persist-credentials: false
 
-      - name: 🚚 Setup pnpm and Node.js
+      # The install builds the Prettier and CSpell configurations (prepare).
+      - &setup
+        name: 🚚 Setup pnpm and Node.js
         uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: .nvmrc
           cache: true
           require-lockfile: true
 
-      # Pull requests reuse the Turbo cache of the latest run on main. Merges
-      # to main start without a cache, check everything, and save a fresh one.
-      # Release commits of the app reuse the cache of the merge they release:
-      # they change only versions, changelogs, and changesets, and every task
-      # whose inputs they change runs again.
-      - name: 🗄️ Restore Turbo Cache
+      # Pull requests reuse the Turbo cache of the job's latest run on main.
+      # Merges to main start without a cache, check everything, and save a
+      # fresh one. Release commits of the app reuse the cache of the merge they
+      # release: they change only versions, changelogs, and changesets, and
+      # every task whose inputs they change runs again.
+      - &restore-turbo-cache
+        name: 🗄️ Restore Turbo Cache
         if: >
           github.event_name == 'pull_request' || (
             github.actor == 'simbo[bot]' &&
@@ -81,24 +90,11 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ github.sha }}
-          restore-keys: turbo-${{ runner.os }}-
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
 
-      # A pull request merges only on top of a released main: while the base
-      # still has unreleased changesets, the previous merge is not released
-      # yet, and merging would release both together. The check passes once
-      # the branch is updated after the release commit.
-      - name: 🏷️ Base Must Be Released
-        if: >
-          github.event_name == 'pull_request' &&
-          github.event.pull_request.draft == false
-        run: |
-          set -euo pipefail
-          pnpm exec turbo run build --filter='@simbo/changesets-utils' --output-logs=errors-only
-          # HEAD is the merge commit of the pull request, its first parent the base branch
-          node scripts/unreleased-changesets.js 'HEAD^1' --require-released
-
-      - name: 🔭 Scope
+      - &scope
+        name: 🔭 Scope
         id: scope
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -124,30 +120,80 @@ jobs:
           echo "sites=${sites}" >> "$GITHUB_OUTPUT"
           echo "Sites: ${sites:-included}"
 
-      # Tests need the builds of all packages.
-      - name: 👷 Build
-        env:
-          SITES: ${{ steps.scope.outputs.sites }}
-        run: pnpm run each:build ${SITES:+"$SITES"}
-
-      - name: 👨‍🏫 Checks
+      # Builds only the workspace dependencies of the checked packages.
+      - name: 🧹 ESLint
         env:
           AFFECTED: ${{ steps.scope.outputs.affected }}
           SITES: ${{ steps.scope.outputs.sites }}
           # HEAD is the merge commit of the pull request, its first parent the base branch
           TURBO_SCM_BASE: HEAD^1
           TURBO_SCM_HEAD: HEAD
-        run: pnpm run preflight:checks ${AFFECTED:+"$AFFECTED"} ${SITES:+"$SITES"}
+        run: >
+          pnpm exec turbo run check:eslint ${AFFECTED:+"$AFFECTED"} ${SITES:+"$SITES"}
+          --output-logs=errors-only --continue=dependencies-successful
 
-      - name: 👨‍🔬 Tests and Repository Checks
-        run: pnpm run preflight:repository
-
-      - name: 🗄️ Save Turbo Cache
+      - &save-turbo-cache
+        name: 🗄️ Save Turbo Cache
         if: github.event_name == 'push'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ github.sha }}
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+
+  packages:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      has-changesets: ${{ steps.has-changesets.outputs.result }}
+    steps:
+      - *checkout
+      - *setup
+      - *restore-turbo-cache
+
+      # A pull request merges only on top of a released main: while the base
+      # still has unreleased changesets, the previous merge is not released
+      # yet, and merging would release both together. The check passes once
+      # the branch is updated after the release commit.
+      - name: 🏷️ Base Must Be Released
+        if: >
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.draft == false
+        run: |
+          set -euo pipefail
+          pnpm exec turbo run build --filter='@simbo/changesets-utils' --output-logs=errors-only
+          # HEAD is the merge commit of the pull request, its first parent the base branch
+          node scripts/unreleased-changesets.js 'HEAD^1' --require-released
+
+      - *scope
+
+      # The packages list needs the build of its CLI; drafts skip the sites.
+      - name: 👷 Build
+        env:
+          SITES: ${{ steps.scope.outputs.sites }}
+        run: pnpm exec turbo run build ${SITES:+"$SITES"}
+
+      - name: 👨‍🏫 Package Checks
+        env:
+          AFFECTED: ${{ steps.scope.outputs.affected }}
+          SITES: ${{ steps.scope.outputs.sites }}
+          # HEAD is the merge commit of the pull request, its first parent the base branch
+          TURBO_SCM_BASE: HEAD^1
+          TURBO_SCM_HEAD: HEAD
+        run: >
+          pnpm exec turbo run check:types check:pack ${AFFECTED:+"$AFFECTED"} ${SITES:+"$SITES"}
+          --only --output-logs=errors-only --continue
+
+      - name: 📋 Packages List Must Be Current
+        run: |
+          set -euo pipefail
+          ./packages/monorepo-packages-list-cli/dist/cli.js
+          if ! git diff --exit-code -- README.md PACKAGES.md; then
+            echo "::error title=Outdated Packages List::Run 'pnpm run packages-list' and commit the result."
+            exit 1
+          fi
+
+      - *save-turbo-cache
 
       # Counts the changesets that changeset version would consume, and invalid
       # ones, which fail the release visibly.
@@ -183,14 +229,57 @@ jobs:
           echo "::error title=Missing Changeset::Pull requests must add changesets."
           exit 1
 
+  tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *setup
+      - *restore-turbo-cache
+
+      # Tests need the builds of all packages, not the sites.
+      - name: 👷 Build
+        run: pnpm exec turbo run build --filter='!./sites/*'
+
+      - name: 👨‍🔬 Tests and Repository Checks
+        run: >
+          pnpm exec turbo run //#test //#check:format //#check:spelling //#check:boundaries //#check:targets
+          //#check:licenses --only --output-logs=errors-only --continue
+
+      - *save-turbo-cache
+
+  # The required status check. A skipped job counts as passed, so it runs
+  # after failures too and fails unless all jobs passed.
+  checks:
+    needs:
+      - eslint
+      - packages
+      - tests
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: ✅ All Checks Passed
+        env:
+          ESLINT: ${{ needs.eslint.result }}
+          PACKAGES: ${{ needs.packages.result }}
+          TESTS: ${{ needs.tests.result }}
+        run: |
+          set -euo pipefail
+          echo "eslint: ${ESLINT}, packages: ${PACKAGES}, tests: ${TESTS}"
+          [[ "$ESLINT" == 'success' && "$PACKAGES" == 'success' && "$TESTS" == 'success' ]]
+
   # Commits with unreleased changesets are scanned through their release
   # commit, which is the next commit on main.
   dispatch-codeql:
-    needs: checks
+    needs:
+      - checks
+      - packages
     if: >
       github.event_name == 'push' &&
       github.ref_name == 'main' &&
-      needs.checks.outputs.has-changesets == 'false'
+      needs.packages.outputs.has-changesets == 'false'
     runs-on: ubuntu-latest
     permissions:
       # required to dispatch a workflow with GITHUB_TOKEN
@@ -210,11 +299,13 @@ jobs:
             --field subject="${MESSAGE%%$'\n'*}"
 
   dispatch-release:
-    needs: checks
+    needs:
+      - checks
+      - packages
     if: >
       github.event_name == 'push' &&
       github.ref_name == 'main' &&
-      needs.checks.outputs.has-changesets == 'true'
+      needs.packages.outputs.has-changesets == 'true'
     runs-on: ubuntu-latest
     permissions:
       # required to dispatch a workflow with GITHUB_TOKEN
