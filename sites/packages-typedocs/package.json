@@ -1,7 +1,7 @@
 {
   "name": "packages-typedocs",
   "description": "The TypeDoc pages of the packages in this monorepo.",
-  "version": "1.0.7",
+  "version": "1.0.13",
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de)",
   "license": "MIT",
   "homepage": "https://simbo.de/packages/",
@@ -65,6 +65,8 @@
     "@simbo/monorepo-packages-list-cli": "workspace:*",
     "@simbo/monorepo-utils": "workspace:*",
     "@simbo/package-json": "workspace:*",
+    "@simbo/platform-check": "workspace:*",
+    "@simbo/platform-check-cli": "workspace:*",
     "@simbo/plural": "workspace:*",
     "@simbo/png-utils": "workspace:*",
     "@simbo/prettier-config": "workspace:*",

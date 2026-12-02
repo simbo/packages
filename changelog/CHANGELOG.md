@@ -1,5 +1,115 @@
 # packages-changelog
 
+## 1.8.33
+
+### Patch Changes
+
+- baa5bdd: Remove the ineffective `allowDefaultProject` option from the ESLint
+  configurations of the repository root and the packages.
+
+  - The configurations use `parserOptions.project`, and typescript-eslint reads
+    `allowDefaultProject` only inside `parserOptions.projectService`, so the
+    option was silently ignored.
+  - Linting does not change: every linted JavaScript file is already part of the
+    TypeScript program through the `include` of its `tsconfig.json`, or is
+    ignored.
+
+## 1.8.32
+
+### Patch Changes
+
+- 1666a0e: Pack each package once for the archive check.
+
+  - `check:pack` packs with `pnpm pack` into `node_modules/.cache/check-pack/`
+    and runs publint and `attw` on that archive.
+  - `attw` checks the archive that the release publishes instead of packing its
+    own with `npm pack`.
+
+- 1666a0e: Check in the Checks workflow that the packages list is current.
+
+  - The job `packages` regenerates the package count in `README.md` and
+    `PACKAGES.md` and fails if either file changes.
+
+- 1666a0e: Run the Checks workflow in three parallel jobs without the preflight
+  scripts.
+
+  - The job `eslint` runs the ESLint checks, the job `packages` the type and
+    archive checks, and the job `tests` the tests and the repository checks;
+    each builds what it needs.
+  - The job `checks` passes only when all three jobs pass and stays the required
+    status check; the release and CodeQL dispatches wait for it.
+  - Each Turbo run starts a task only once; later runs pass `--only` instead of
+    cleaning and restoring the builds again.
+  - Each job restores and saves its own Turbo cache.
+  - `preflight:repository` runs with the builds of `preflight:checks`
+    (`--only`).
+
+- 1666a0e: Build the Prettier and CSpell configurations through Turbo and on
+  install.
+
+  - `//#check:format` and `//#check:spelling` depend on the builds of
+    `@simbo/prettier-config` and `@simbo/cspell-config` in `turbo.json`.
+  - `check:format`, `fix:format`, and `check:spelling` call Prettier and CSpell
+    directly; the `x:prettier` and `x:cspell` scripts are removed.
+  - `prepare` builds both configurations, so the scripts and the editor
+    integrations work right after `pnpm install`.
+  - `check` runs all repository checks in one Turbo run.
+
+## 1.8.31
+
+### Patch Changes
+
+- 07350d5: Check the types in package archives with Are the Types Wrong?
+
+  - `check:pack` in every package also runs `attw --pack . --profile esm-only`,
+    which resolves the types of every entry point as TypeScript users do and
+    fails if an entry point has no types or wrong ones.
+  - This restores the check that an exported JavaScript file has declarations,
+    which the switch to publint dropped.
+  - `attw` runs its own TypeScript 5.6; `MAINTAINING.md` notes to check it after
+    a major update of `typescript`.
+
+## 1.8.30
+
+### Patch Changes
+
+- fc60bbf: Check package archives with publint instead of a repository script.
+
+  - `check:pack` in every package runs `publint --pack pnpm --strict`, which
+    lints the archive that `pnpm pack` creates and fails on errors and warnings.
+  - Remove `scripts/check-pack.js`. The check that an exported JavaScript file
+    has a declaration file next to it is dropped; publint does not cover it.
+  - The release still verifies that an archive has no workspace ranges.
+
+## 1.8.29
+
+### Patch Changes
+
+- 429be5e: Check the platform targets of the repository with
+  `pnpm run platform-check`.
+
+  - `platform-check.config.yml` records that Node.js 22 was dropped before its
+    end of life.
+  - The root uses `platform-check-cli` from its build output, like
+    `monorepo-packages-list-cli`; the YAML configuration needs no build before
+    the root checks.
+  - The TypeDoc site documents `@simbo/platform-check` and
+    `@simbo/platform-check-cli`.
+  - `MAINTAINING.md` names the check in "Node.js Versions" and "ECMAScript
+    Versions".
+
+## 1.8.28
+
+### Patch Changes
+
+- bbca737: Accept the `minimatch` 10 `escape()` advisory until the existing
+  `minimatch` exception expires.
+
+  - Extend the `minimatch` 10 exception in "Security Alerts" with
+    GHSA-c859-jr93-m5j4, which affects only `minimatch.escape()`.
+  - Neither `typedoc` nor `typescript-eslint` calls `escape()`, and minimatch 10
+    has no fixed release.
+
 ## 1.8.27
 
 ### Patch Changes

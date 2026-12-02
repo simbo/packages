@@ -36,7 +36,7 @@
   ],
   "scripts": {
     "check": "pnpm run check:types",
-    "check:pack": "node ../../scripts/check-pack.js",
+    "check:pack": "pnpm pack --out node_modules/.cache/check-pack/package.tgz && publint node_modules/.cache/check-pack/package.tgz --strict && attw node_modules/.cache/check-pack/package.tgz --profile esm-only",
     "check:types": "tsc --noEmit",
     "clean": "pnpm run clean:coverage && pnpm run clean:turbo && pnpm run clean:node_modules",
     "clean:node_modules": "rm -rf node_modules",
@@ -47,11 +47,13 @@
     "test:watch": "vitest dev --coverage"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@simbo/tsconfig": "workspace:*",
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
     "browserslist": "^4.29.6",
+    "publint": "^0.3.25",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

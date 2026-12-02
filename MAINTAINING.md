@@ -38,7 +38,9 @@ cooldown of 7 days.
    described in [Node.js Versions](#nodejs-versions).
 
 2. For every major update, read the release notes and adapt the code and the
-   configurations to the changes.
+   configurations to the changes. After a major update of `typescript`, check
+   that `attw` in `check:pack` still reads the declarations: it runs its own
+   TypeScript 5.6, which may not parse syntax of newer versions.
 3. Run `pnpm install`, then `pnpm update -r` to resolve all dependencies in the
    lockfile, transitive ones included, to the newest versions within their
    ranges. The `ncu` scripts change only the ranges in the `package.json` files,
@@ -63,8 +65,12 @@ GitHub with the same reason.
   accepted until 2026-12-31. `typedoc` 0.28.20 requires `^10.2.5` and uses
   `matchOne()`, which minimatch 11 removes, so an override would break the docs.
   Here it only runs in linting and the docs build, with glob patterns from this
-  repository's configuration. Remove the exception when `typedoc` supports
-  minimatch 11 and `typescript-eslint` is updated to 8.73.0 or newer.
+  repository's configuration. The same holds for
+  [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4),
+  which affects only `minimatch.escape()`; neither `typedoc` nor
+  `typescript-eslint` calls it, and minimatch 10 has no fixed release. Remove
+  the exception when `typedoc` supports minimatch 11 and `typescript-eslint` is
+  updated to 8.73.0 or newer.
 
 CodeQL code scanning reports findings in the code itself, test code included.
 The workflow `codeql.yml` runs the scans; keep the default setup of code
@@ -88,7 +94,10 @@ section and the same reason on GitHub.
 ## Node.js Versions
 
 Check the [Node.js release schedule](https://github.com/nodejs/Release) when a
-release line starts or reaches its end of life.
+release line starts or reaches its end of life. `pnpm run platform-check`
+compares `engines`, `@types/node` and `.nvmrc` with the schedule; record a
+release line that is dropped early in `droppedNodeLines` of
+`platform-check.config.yml` with the reason.
 
 - `engines` in every `package.json` lists the release lines that Node.js still
   maintains. Dropping a line is a breaking change for every published package.
@@ -102,7 +111,9 @@ release line starts or reaches its end of life.
 The `@simbo/tsconfig` presets follow the environments the packages support:
 Node.js as in [Node.js Versions](#nodejs-versions), browsers as in
 `@simbo/browserslist-config` (Baseline Widely Available). Check them when a
-Node.js release line reaches its end of life and at least once a year.
+Node.js release line reaches its end of life and at least once a year:
+`pnpm run platform-check` compares them with the current data and reports what
+to raise or lower.
 
 - `lib` of `node` contains the APIs of the lowest supported Node.js version.
   `lib` of `browser` contains the TypeScript sub-libs, such as `ES2024.Promise`,
@@ -210,7 +221,9 @@ configuration without a build from `packages/tsconfig/` or
    - `files` with `CHANGELOG.md`, `LICENSE.md`, `README.md` and the build
      output.
    - The scripts of the template, including `check:pack`, and the shared
-     configurations as `workspace:*` development dependencies.
+     configurations as `workspace:*` development dependencies, next to the tools
+     the scripts run, such as `publint` and `@arethetypeswrong/cli` for
+     `check:pack`.
 
 4. Structure `README.md` like the other packages:
    1. The title and a line with the npm link.

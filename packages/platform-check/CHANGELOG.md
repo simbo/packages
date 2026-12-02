@@ -1,0 +1,69 @@
+# @simbo/platform-check
+
+## 1.1.1
+
+### Patch Changes
+
+- 67c7be1: Use the defaults for a configuration file with only comments instead
+  of failing to parse it.
+
+  - A file with only blank lines, comments and the document markers `---` and
+    `...` is a configuration with the defaults, like an empty file.
+
+## 1.1.0
+
+### Minor Changes
+
+- 3b5245a: Load the configuration file of the platform check with
+  `loadConfig()`, so that tools other than the CLI can read the same
+  `platform-check.config.yml`.
+
+  - Add `loadConfig({ cwd, file })`: it searches `platform-check.config.yml` and
+    `platform-check.config.yaml` in `cwd`, or loads `file` relative to `cwd`,
+    and returns the validated configuration and its path relative to `cwd`.
+    Without a file, it returns the defaults.
+  - Add `configSchema` and `validateConfig()` for the options that a
+    configuration file may contain: all options except `workingDir`, `date` and
+    `fetch`.
+  - Add `ConfigError` with the path of the file for files that are not YAML, do
+    not exist, or cannot be parsed or validated.
+  - Add the types `Config`, `ValidatedConfig`, `LoadConfigOptions`,
+    `LoadedConfig` and `ConfigErrorDetails`.
+  - Add `cosmiconfig` as a dependency.
+
+## 1.0.1
+
+### Patch Changes
+
+- 6b70f11: Publish from CI with npm trusted publishing.
+
+  - This release is the first one published by the release workflow, with
+    provenance, instead of by hand; the package itself is unchanged.
+
+## 1.0.0
+
+### Major Changes
+
+- 429be5e: Add package `@simbo/platform-check` to check whether the Node.js and
+  ECMAScript platform targets of a repository are still current.
+
+  - Checks `engines.node` of the root and all workspaces, private ones included,
+    against the release lines that Node.js maintains, `@types/node` against the
+    lowest of them, and `.nvmrc` against the Active LTS line, using the Node.js
+    release schedule.
+  - Derives the TypeScript sub-libs, `target` and `resolveJsonModule` that the
+    lowest supported Node.js version (MDN browser-compat-data) and browsers that
+    are Baseline Widely Available on the date of the check (web-features)
+    support, with `universal` requiring both.
+  - Compares them with shared presets in both directions and with the
+    configurations of every workspace, following project references, for
+    settings that are ahead of its environment.
+  - Accepts release lines that are dropped early and libs that a workspace
+    provides beyond its environment, each with a reason, and reports such
+    entries once they no longer apply.
+  - Reports sub-libs and targets of the installed TypeScript that its mapping
+    does not cover, keys of the mapping that the data does not know, and data
+    packages, its own and those of Browserslist, that are older than 60 days
+    while a newer version exists within or outside the range of their dependent.
+  - Tells for each finding whether to raise, lower, add, remove or update a
+    setting.

@@ -54,9 +54,11 @@
       "inputs": ["*.ts", "scripts/**", "tsconfig.json", "package.json"]
     },
     "//#check:format": {
+      "dependsOn": ["@simbo/prettier-config#build"],
       "cache": false
     },
     "//#check:spelling": {
+      "dependsOn": ["@simbo/cspell-config#build"],
       "cache": false
     },
     "//#check:targets": {
@@ -89,8 +91,7 @@
       "dependsOn": ["^build"]
     },
     "check:pack": {
-      "dependsOn": ["build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/check-pack.js", "$TURBO_ROOT$/scripts/release-package.js"]
+      "dependsOn": ["build"]
     },
     "check:types": {
       "dependsOn": ["build"]

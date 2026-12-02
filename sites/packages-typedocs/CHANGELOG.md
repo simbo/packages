@@ -1,5 +1,54 @@
 # packages-typedocs
 
+## 1.0.13
+
+### Patch Changes
+
+- Updated dependencies [67c7be1]
+  - @simbo/platform-check@1.1.1
+  - @simbo/platform-check-cli@1.1.2
+
+## 1.0.12
+
+### Patch Changes
+
+- Updated dependencies [3b5245a]
+- Updated dependencies [3b5245a]
+  - @simbo/platform-check-cli@1.1.1
+  - @simbo/platform-check@1.1.0
+
+## 1.0.11
+
+### Patch Changes
+
+- Updated dependencies [4de72c8]
+  - @simbo/platform-check-cli@1.1.0
+
+## 1.0.10
+
+### Patch Changes
+
+- Updated dependencies [93706c6]
+  - @simbo/github-actions-utils@1.1.0
+
+## 1.0.9
+
+### Patch Changes
+
+- Updated dependencies [6b70f11]
+- Updated dependencies [6b70f11]
+  - @simbo/platform-check@1.0.1
+  - @simbo/platform-check-cli@1.0.1
+
+## 1.0.8
+
+### Patch Changes
+
+- Updated dependencies [429be5e]
+- Updated dependencies [429be5e]
+  - @simbo/platform-check-cli@1.0.0
+  - @simbo/platform-check@1.0.0
+
 ## 1.0.7
 
 ### Patch Changes

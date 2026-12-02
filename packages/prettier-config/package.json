@@ -39,7 +39,7 @@
   "scripts": {
     "build": "tsc --project tsconfig.build.json",
     "check": "pnpm run check:types",
-    "check:pack": "node ../../scripts/check-pack.js",
+    "check:pack": "pnpm pack --out node_modules/.cache/check-pack/package.tgz && publint node_modules/.cache/check-pack/package.tgz --strict && attw node_modules/.cache/check-pack/package.tgz --profile esm-only",
     "check:types": "tsc --noEmit",
     "clean": "pnpm run clean:dist && pnpm run clean:coverage && pnpm run clean:turbo && pnpm run clean:node_modules",
     "clean:dist": "rm -rf dist",
@@ -55,6 +55,7 @@
     "prettier": "^3"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "@simbo/tsconfig": "workspace:*",
     "@types/node": "^24.19.4",
@@ -63,6 +64,7 @@
     "eslint": "^10.16.0",
     "jiti": "^2.7.0",
     "prettier": "^3.10.1",
+    "publint": "^0.3.25",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

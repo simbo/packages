@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**42**_ packages managed in this repository:
+There are currently _**44**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -231,7 +231,7 @@ There are currently _**42**_ packages managed in this repository:
 
   📦
   [`@simbo/github-actions-utils`](https://www.npmjs.com/package/@simbo/github-actions-utils)
-  @ `1.0.2`
+  @ `1.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/CHANGELOG.md)  • 
@@ -387,6 +387,38 @@ There are currently _**42**_ packages managed in this repository:
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/path-slashes/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/path-slashes/)
 
+- ### **Platform Check**
+
+  > A utility library that checks whether a repository's Node.js and ECMAScript
+  > platform targets are still current.
+
+  📂
+  [**`./packages/platform-check`**](https://github.com/simbo/packages/tree/main/packages/platform-check/)
+
+  📦
+  [`@simbo/platform-check`](https://www.npmjs.com/package/@simbo/platform-check)
+  @ `1.1.1`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/platform-check/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/platform-check/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_platform-check/)
+
+- ### **Platform Check CLI**
+
+  > A CLI that checks whether a repository's Node.js and ECMAScript platform
+  > targets are still current.
+
+  📂
+  [**`./packages/platform-check-cli`**](https://github.com/simbo/packages/tree/main/packages/platform-check-cli/)
+
+  📦
+  [`@simbo/platform-check-cli`](https://www.npmjs.com/package/@simbo/platform-check-cli)
+  @ `1.1.2`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/platform-check-cli/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/platform-check-cli/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_platform-check-cli/)
+
 - ### **Plural**
 
   > A utility for pluralizing words based on a count.
@@ -511,7 +543,7 @@ There are currently _**42**_ packages managed in this repository:
 
   📂 [**`./changelog`**](https://github.com/simbo/packages/tree/main/changelog/)
 
-  📦 `packages-changelog` @ `1.8.27`
+  📦 `packages-changelog` @ `1.8.33`
 
   [README.md](https://github.com/simbo/packages/blob/main/changelog/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/changelog/CHANGELOG.md)
@@ -523,7 +555,7 @@ There are currently _**42**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.7`
+  📦 `packages-typedocs` @ `1.0.13`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
