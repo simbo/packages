@@ -38,7 +38,9 @@ cooldown of 7 days.
    described in [Node.js Versions](#nodejs-versions).
 
 2. For every major update, read the release notes and adapt the code and the
-   configurations to the changes.
+   configurations to the changes. After a major update of `typescript`, check
+   that `attw` in `check:pack` still reads the declarations: it runs its own
+   TypeScript 5.6, which may not parse syntax of newer versions.
 3. Run `pnpm install`, then `pnpm update -r` to resolve all dependencies in the
    lockfile, transitive ones included, to the newest versions within their
    ranges. The `ncu` scripts change only the ranges in the `package.json` files,
@@ -220,7 +222,8 @@ configuration without a build from `packages/tsconfig/` or
      output.
    - The scripts of the template, including `check:pack`, and the shared
      configurations as `workspace:*` development dependencies, next to the tools
-     the scripts run, such as `publint` for `check:pack`.
+     the scripts run, such as `publint` and `@arethetypeswrong/cli` for
+     `check:pack`.
 
 4. Structure `README.md` like the other packages:
    1. The title and a line with the npm link.

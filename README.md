@@ -155,8 +155,13 @@ failed tasks and continue after a failure, so one run reports all failures.
 The archive check runs [publint](https://publint.dev) on the archive that
 `pnpm pack` creates, as the release does, and fails on errors and warnings
 (`--strict`), such as a file that `exports`, `main`, `types`, or `bin` names but
-the archive misses. The release verifies separately that the archive has no
-workspace ranges.
+the archive misses. Then
+[Are the Types Wrong?](https://github.com/arethetypeswrong/arethetypeswrong.github.io)
+(`attw`) resolves the types of every entry point in the archive as TypeScript
+users do, with the `node16` and `bundler` module resolution of ESM packages
+(`--profile esm-only`), and fails if an entry point has no types or wrong ones.
+It runs its own TypeScript version, 5.6, independent of the repository. The
+release verifies separately that the archive has no workspace ranges.
 
 Turbo caches the ESLint, type, and archive checks. A package's checks rerun when
 its files, the builds of its workspace dependencies, its locked dependencies, or
