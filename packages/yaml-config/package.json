@@ -1,7 +1,7 @@
 {
   "name": "@simbo/yaml-config",
   "description": "Load a YAML configuration file from fixed places in a directory and validate it with a zod schema.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "yaml",
     "yml",
