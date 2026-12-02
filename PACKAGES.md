@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**44**_ packages managed in this repository:
+There are currently _**45**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -98,6 +98,21 @@ There are currently _**44**_ packages managed in this repository:
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/css-reset-and-normalize/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/css-reset-and-normalize/CHANGELOG.md)
+
+- ### **Exec File**
+
+  > Run executables without a shell and get their output as text or buffer, with
+  > errors that hold exit code, signal, and output.
+
+  📂
+  [**`./packages/exec-file`**](https://github.com/simbo/packages/tree/main/packages/exec-file/)
+
+  📦 [`@simbo/exec-file`](https://www.npmjs.com/package/@simbo/exec-file) @
+  `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/exec-file/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/exec-file/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_exec-file/)
 
 - ### **Find Bin**
 

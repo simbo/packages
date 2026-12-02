@@ -47,6 +47,7 @@
     "@simbo/commitlint-config": "workspace:*",
     "@simbo/cspell-config": "workspace:*",
     "@simbo/eslint-config": "workspace:*",
+    "@simbo/exec-file": "workspace:*",
     "@simbo/find-bin": "workspace:*",
     "@simbo/find-git-repository-root": "workspace:*",
     "@simbo/find-up-package": "workspace:*",
