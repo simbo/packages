@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.22
+
+### Patch Changes
+
+- Updated dependencies [513530c]
+  - @simbo/pnpm-license-check-cli@1.0.2
+
 ## 1.0.21
 
 ### Patch Changes
