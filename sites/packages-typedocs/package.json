@@ -1,7 +1,7 @@
 {
   "name": "packages-typedocs",
   "description": "The TypeDoc pages of the packages in this monorepo.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de)",
   "license": "MIT",
   "homepage": "https://simbo.de/packages/",
@@ -58,6 +58,7 @@
     "@simbo/github-actions-utils": "workspace:*",
     "@simbo/globby-has-matches": "workspace:*",
     "@simbo/graceful-exit": "workspace:*",
+    "@simbo/ico": "workspace:*",
     "@simbo/inject-between-html-comments": "workspace:*",
     "@simbo/is-git-repository-root": "workspace:*",
     "@simbo/monorepo-packages-list": "workspace:*",
