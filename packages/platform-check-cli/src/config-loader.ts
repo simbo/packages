@@ -18,7 +18,12 @@ export function createConfigLoader(
 ): (filePath?: string) => Promise<{ config: ValidatedConfig; path: string | undefined }> {
   const explorer = cosmiconfig('platform-check', {
     searchStrategy: 'none',
-    searchPlaces: ['platform-check.config.ts', 'platform-check.config.js'],
+    searchPlaces: [
+      'platform-check.config.yml',
+      'platform-check.config.yaml',
+      'platform-check.config.ts',
+      'platform-check.config.js',
+    ],
     loaders: {
       '.ts': TypeScriptLoader(),
     },

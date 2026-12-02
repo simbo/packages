@@ -213,9 +213,10 @@ drop: `false` for plain modules, `true` or a list such as `["*.css"]` for
 packages that ship CSS. Files that a workspace does not have are not checked.
 
 The root uses `monorepo-packages-list-cli` (`packages-list.config.ts`,
-`packages-list` script) and `platform-check-cli` (`platform-check.config.ts`,
+`packages-list` script) and `platform-check-cli` (`platform-check.config.yml`,
 `platform-check` script) from their build output without declaring them, so the
-layer rules stay intact; the Turbo root tasks build them first.
+layer rules stay intact; the Turbo root tasks build `monorepo-packages-list-cli`
+first, because its configuration imports it.
 
 #### Docs
 

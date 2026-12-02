@@ -92,7 +92,7 @@ Check the [Node.js release schedule](https://github.com/nodejs/Release) when a
 release line starts or reaches its end of life. `pnpm run platform-check`
 compares `engines`, `@types/node` and `.nvmrc` with the schedule; record a
 release line that is dropped early in `droppedNodeLines` of
-`platform-check.config.ts` with the reason.
+`platform-check.config.yml` with the reason.
 
 - `engines` in every `package.json` lists the release lines that Node.js still
   maintains. Dropping a line is a breaking change for every published package.

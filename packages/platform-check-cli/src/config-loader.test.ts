@@ -31,6 +31,18 @@ describe('createConfigLoader()', () => {
     expect(config).toMatchObject({ nvmrc: false, maxDataAge: 30 });
   });
 
+  it('finds a YAML configuration in the root', async () => {
+    await fixture.write(
+      'platform-check.config.yml',
+      'nvmrc: false\ndroppedNodeLines:\n  - major: 22\n    reason: Early.\n',
+    );
+
+    const { config, path } = await createConfigLoader(fixture.root)();
+
+    expect(path).toBe('./platform-check.config.yml');
+    expect(config).toMatchObject({ nvmrc: false, droppedNodeLines: [{ major: 22, reason: 'Early.' }] });
+  });
+
   it('loads a given configuration file', async () => {
     await fixture.write('config/check.mjs', 'export default { workspaces: false };\n');
 

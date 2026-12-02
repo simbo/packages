@@ -24,8 +24,8 @@ export const CLI_CONFIG: ClirkOptions = {
   examples: 'platform-check [OPTIONS]',
   options: {
     config: [
-      'A custom path to a JavaScript or TypeScript configuration file.',
-      'Defaults to "platform-check.config.(ts|js)".',
+      'A custom path to a YAML, JavaScript or TypeScript configuration file.',
+      'Defaults to "platform-check.config.(yml|yaml|ts|js)".',
     ],
     json: ['Prints the result as JSON instead of a report.'],
   },
