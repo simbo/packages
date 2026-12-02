@@ -1760,6 +1760,9 @@ importers:
       '@simbo/clirk':
         specifier: workspace:*
         version: link:../clirk
+      '@simbo/find-up-package':
+        specifier: workspace:*
+        version: link:../find-up-package
       '@simbo/graceful-exit':
         specifier: workspace:*
         version: link:../graceful-exit

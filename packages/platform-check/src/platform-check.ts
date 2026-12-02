@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
+import { findUpPackage } from '@simbo/find-up-package';
 import { findMonorepoRoot, getWorkspacePaths } from '@simbo/monorepo-utils';
 import semver from 'semver';
 import typescript from 'typescript';
@@ -56,17 +57,21 @@ const TSCONFIG_FILES = ['tsconfig.json', 'tsconfig.build.json'];
  * that the supported environments have: the lowest supported Node.js version
  * and Baseline Widely Available browsers.
  *
+ * It runs from the monorepo root, or from the nearest package at or above the
+ * working directory if there is no monorepo.
+ *
  * @param options - The options of the check.
  * @returns The result with all findings; empty findings mean everything is current.
  * @throws {ValidationError} If the options are invalid.
- * @throws {Error} If data cannot be fetched or a configuration cannot be read.
+ * @throws {Error} If there is no package, data cannot be fetched, or a configuration cannot be read.
  */
 export async function platformCheck(options: Options = {}): Promise<PlatformCheckResult> {
   const { workingDir, date, nvmrc, droppedNodeLines, presets, workspaces, libExceptions, maxDataAge, fetch } =
     validateOptions(options);
 
   const monorepoRoot = await findMonorepoRoot({ workingDir });
-  const root = monorepoRoot ?? workingDir;
+  const root = monorepoRoot ?? (await findUpPackage({ workingDir }))?.path;
+  if (root === undefined) throw new Error(`No package.json found in ${workingDir} or above`);
   const manifests = await readManifests(root, monorepoRoot !== undefined);
 
   const [schedule, compatData, esLibs, data] = await Promise.all([

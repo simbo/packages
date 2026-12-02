@@ -61,6 +61,7 @@
   "dependencies": {
     "@simbo/cli-output": "workspace:*",
     "@simbo/clirk": "workspace:*",
+    "@simbo/find-up-package": "workspace:*",
     "@simbo/graceful-exit": "workspace:*",
     "@simbo/monorepo-utils": "workspace:*",
     "@simbo/platform-check": "workspace:*",
