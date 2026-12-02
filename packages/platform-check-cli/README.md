@@ -40,12 +40,12 @@ the current working directory if there is no monorepo:
 platform-check [--config=<FILE>] [--json]
 ```
 
-| Option            | Description                                                           |
-| ----------------- | --------------------------------------------------------------------- |
-| `--config`, `-c`  | A custom path to a YAML, JavaScript or TypeScript configuration file. |
-| `--json`          | Prints the result of `platformCheck()` as JSON instead of a report.   |
-| `--help`, `-h`    | Shows the help.                                                       |
-| `--version`, `-v` | Shows the version.                                                    |
+| Option            | Description                                                         |
+| ----------------- | ------------------------------------------------------------------- |
+| `--config`, `-c`  | A custom path to a YAML configuration file.                         |
+| `--json`          | Prints the result of `platformCheck()` as JSON instead of a report. |
+| `--help`, `-h`    | Shows the help.                                                     |
+| `--version`, `-v` | Shows the version.                                                  |
 
 The exit code is `0` if everything is current, `1` if there are findings, and
 `2` on errors, such as when data cannot be fetched.
@@ -67,9 +67,8 @@ Data  web-features 3.48.0 · @mdn/browser-compat-data 8.1.11 · caniuse-lite 1.0
 
 ### Configuration File
 
-Create `platform-check.config.yml` (or `.yaml`, `.ts`, `.js`) in the root of the
-repository, or provide a custom one using `--config=<FILE>`. It accepts the
-options of
+Create `platform-check.config.yml` (or `.yaml`) in the root of the repository,
+or provide a custom one using `--config=<FILE>`. It accepts the options of
 [`platformCheck()`](https://simbo.de/packages/functions/_simbo_platform-check.platformCheck/)
 except `workingDir`, `date` and `fetch`:
 
@@ -86,29 +85,6 @@ libExceptions:
   - workspace: sites/app
     libs: [ES2025.Collection]
     reason: Polyfilled with core-js.
-```
-
-In TypeScript, `defineConfig()` adds type checking:
-
-```ts
-import { defineConfig } from '@simbo/platform-check-cli';
-
-export default defineConfig({
-  droppedNodeLines: [
-    { major: 22, reason: 'Dropped a few months before its end of life.' },
-  ],
-  presets: [
-    { config: '@simbo/tsconfig/node', platform: 'node' },
-    { config: '@simbo/tsconfig/browser', platform: 'browser' },
-  ],
-  libExceptions: [
-    {
-      workspace: 'sites/app',
-      libs: ['ES2025.Collection'],
-      reason: 'Polyfilled with core-js.',
-    },
-  ],
-});
 ```
 
 Without a configuration file, the CLI checks the `node`, `browser` and
