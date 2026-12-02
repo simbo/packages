@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.3
+
+### Patch Changes
+
+- Updated dependencies [ab8974c]
+  - @simbo/ico@1.0.0
+
 ## 1.0.2
 
 ### Patch Changes
