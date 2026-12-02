@@ -1,51 +1,45 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('execa', () => ({
-  execa: vi.fn(),
+vi.mock('@simbo/exec-file', () => ({
+  execFile: vi.fn(),
 }));
 
-const { execa } = vi.mocked(await import('execa'));
+const { execFile } = vi.mocked(await import('@simbo/exec-file'));
 const { pnpmLicensesList } = await import('./pnpm-licenses-list.js');
 
 /**
- * Lets the mocked `execa` resolve with the output of a successful command.
+ * Lets the mocked `execFile` resolve with the output of a successful command.
  *
  * @param stdout - The standard output.
  * @param stderr - The standard error output.
  */
 function respond(stdout: string, stderr = ''): void {
-  execa.mockResolvedValue({
-    escapedCommand: 'pnpm licenses list --json --prod',
-    stdout,
-    stderr,
-  } as unknown as Awaited<ReturnType<typeof execa>>);
+  execFile.mockResolvedValue({ command: 'pnpm licenses list --json --prod', stdout, stderr });
 }
 
 describe('pnpmLicensesList() with unexpected output', () => {
   beforeEach(() => {
-    execa.mockReset();
+    execFile.mockReset();
   });
 
-  it('fails with the output of pnpm if it is no JSON', async () => {
+  it('fails with the parse error if the output is no JSON', async () => {
     respond('[WARN] something\n{}\n', ' more \n');
 
     await expect(pnpmLicensesList()).rejects.toMatchObject({
       name: 'PnpmError',
-      message: 'pnpm licenses list --json --prod returned no valid JSON:\n[WARN] something\n{}\nmore',
+      message: expect.stringMatching(
+        /^pnpm licenses list --json --prod returned no valid JSON: .*"\[WARN\] something/s,
+      ) as string,
       stderr: 'more',
     });
-  });
-
-  it('shortens long output in messages', async () => {
-    respond('x'.repeat(600));
-
-    await expect(pnpmLicensesList()).rejects.toThrow(`returned no valid JSON:\n${'x'.repeat(500)}…`);
   });
 
   it('fails without output', async () => {
     respond('');
 
-    await expect(pnpmLicensesList()).rejects.toThrow(/returned no valid JSON$/);
+    await expect(pnpmLicensesList()).rejects.toThrow(
+      'pnpm licenses list --json --prod returned no valid JSON: Unexpected end of JSON input',
+    );
   });
 
   it('fails if the output has an unexpected format', async () => {
