@@ -202,17 +202,23 @@ function getTargetAccess(node: typescript.Node): { object: typescript.Expression
 /**
  * Checks whether an expression refers to a configurations export of
  * `@simbo/eslint-config`: a bound name such as `configs`, or a property such
- * as `simbo.configs` of a bound module.
+ * as `simbo.configs` or `simbo['configs']` of a bound module.
  *
  * @param object - The expression.
  * @param bindings - The bindings of the module.
  * @returns Whether the expression refers to a configurations export.
  */
 function isConfigsReference(object: typescript.Expression, bindings: Bindings): boolean {
-  return typescript.isIdentifier(object)
-    ? bindings.configs.has(object.text)
-    : typescript.isPropertyAccessExpression(object) &&
-        typescript.isIdentifier(object.expression) &&
-        bindings.modules.has(object.expression.text) &&
-        CONFIGS_EXPORT.test(object.name.text);
+  if (typescript.isIdentifier(object)) return bindings.configs.has(object.text);
+  const access = typescript.isPropertyAccessExpression(object)
+    ? { module: object.expression, property: object.name.text }
+    : typescript.isElementAccessExpression(object) && typescript.isStringLiteral(object.argumentExpression)
+      ? { module: object.expression, property: object.argumentExpression.text }
+      : undefined;
+  return (
+    access !== undefined &&
+    typescript.isIdentifier(access.module) &&
+    bindings.modules.has(access.module.text) &&
+    CONFIGS_EXPORT.test(access.property)
+  );
 }

@@ -1,5 +1,6 @@
 import { join, resolve } from 'node:path';
 
+import { findUpPackage } from '@simbo/find-up-package';
 import { findMonorepoRoot, getWorkspacePaths } from '@simbo/monorepo-utils';
 
 import { checkPackage } from './check-package.js';
@@ -13,7 +14,7 @@ import type { Options, TargetConfigCheckResult } from './target-config-check.typ
  * The target follows from each `package.json`: `engines.node` alone is
  * `node`, `browserslist` alone is `browser`, both are `universal`. In a
  * monorepo, the root and all workspaces are checked, private ones included;
- * otherwise the package in the working directory. Only files in the
+ * otherwise the nearest package at or above the working directory. Only files in the
  * repository and the installed presets are read, so the result is the same
  * for the same files.
  *
@@ -25,7 +26,7 @@ import type { Options, TargetConfigCheckResult } from './target-config-check.typ
 export async function targetConfigCheck(options: Options = {}): Promise<TargetConfigCheckResult> {
   const workingDir = resolve(validateOptions(options).workingDir);
   const monorepoRoot = await findMonorepoRoot({ workingDir });
-  const root = monorepoRoot ?? workingDir;
+  const root = monorepoRoot ?? (await findUpPackage({ workingDir }))?.path ?? workingDir;
   const paths = monorepoRoot === undefined ? [] : await getWorkspacePaths({ workingDir: root });
   // The workspace paths are sorted; the root comes first.
   const workspaces = ['.', ...paths.filter(path => path !== '.' && path !== '')];

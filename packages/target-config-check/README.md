@@ -16,8 +16,8 @@ for the corresponding CLI.
 
 - Derives the target of each package from its `package.json`
 
-- Checks the root and all workspaces of a monorepo, private ones included, or a
-  single package
+- Checks the root and all workspaces of a monorepo, private ones included, or
+  the nearest package at or above the working directory
 
 - Follows the `extends` chain of TypeScript configurations as TypeScript
   resolves it, so presets based on a target preset, such as `vite` and `vue`,
@@ -91,7 +91,7 @@ A configuration file that a package does not have is not checked.
 | -------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `tsconfig`     | `tsconfig.json`, `tsconfig.build.json`                   | The `extends` chain contains `@simbo/tsconfig/<target>` and no preset of another target. `browser` packages may extend a preset based on it, such as `vite` or `vue`.  |
 | `eslint`       | `eslint.config.{js,mjs,cjs,ts,mts,cts}`, the first found | It uses the `<target>` configurations of `@simbo/eslint-config` or its sub-paths, such as `configs.node` or `unicornConfigs.node`, and no others.                      |
-| `vitest`       | `vitest.config.{ts,mts,cts,js,mjs,cjs}`, the first found | `node` and `universal` packages set `environment: 'node'` in every `test` object, including inline projects. The environment of `browser` packages is not checked.     |
+| `vitest`       | `vitest.config.*`, else `vite.config.*`, the first found | `node` and `universal` packages set `environment: 'node'` in every `test` object, including inline projects. The environment of `browser` packages is not checked.     |
 | `browserslist` | `package.json`, `.browserslistrc`, `browserslist`        | `browserslist` in `package.json` is an array that starts with `extends @simbo/browserslist-config`, or a sub-path that the package exports. There is no separate file. |
 | `side-effects` | `package.json`                                           | `browser` and `universal` packages declare `sideEffects`: `false`, or `true` or a list such as `["*.css"]` for packages that ship CSS.                                 |
 | `target`       | `package.json`                                           | A public package declares `engines.node`, `browserslist`, or both.                                                                                                     |
@@ -101,8 +101,9 @@ A configuration file that a package does not have is not checked.
 The check throws a `TargetConfigFileError` with the `path` of the file if a
 package has no `package.json`, if a manifest is not a JSON object, if a
 TypeScript configuration is invalid or its `extends` cannot be resolved, or if
-an ESLint or Vitest configuration has syntax errors. Invalid options throw a
-`ValidationError` of [`@simbo/zodpak`](https://npmjs.com/package/@simbo/zodpak).
+an ESLint or Vitest configuration has syntax errors. Invalid options throw an
+error named `ZodValidationError`, created by
+[`@simbo/zodpak`](https://npmjs.com/package/@simbo/zodpak).
 
 ## License
 

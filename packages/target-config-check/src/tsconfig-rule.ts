@@ -31,6 +31,13 @@ const EXTENDS_DIAGNOSTIC_CODES = {
 const EXTENDS_DIAGNOSTICS = new Set(Object.values(EXTENDS_DIAGNOSTIC_CODES));
 
 /**
+ * A host that reads files like TypeScript but lists no directory contents, so
+ * that parsing a configuration resolves its `extends` chain without
+ * collecting the source files of `include`.
+ */
+const PARSE_HOST: typescript.ParseConfigHost = { ...typescript.sys, readDirectory: () => [] };
+
+/**
  * Checks that the TypeScript configurations of a package extend the preset of
  * its target, directly or through other configurations, and no preset of
  * another target. For the `browser` target, presets based on
@@ -88,7 +95,7 @@ async function getExtendedFiles(path: string, text: string): Promise<Set<string>
   const diagnostic =
     error ??
     typescript
-      .parseJsonSourceFileConfigFileContent(sourceFile, typescript.sys, dirname(path), undefined, path)
+      .parseJsonSourceFileConfigFileContent(sourceFile, PARSE_HOST, dirname(path), undefined, path)
       .errors.find(({ code }) => EXTENDS_DIAGNOSTICS.has(code));
   if (diagnostic) {
     throw new TargetConfigFileError(

@@ -7,15 +7,17 @@ repository is configured for the environment it targets.
 
 - Derives the target of each package from its `package.json`: `engines.node`
   alone is `node`, `browserslist` alone is `browser`, both are `universal`.
-- Checks the root and all workspaces of a monorepo, private ones included, or a
-  single package; a private package without a target is skipped.
+- Checks the root and all workspaces of a monorepo, private ones included, or
+  the nearest package at or above the working directory; a private package
+  without a target is skipped.
 - Checks that `tsconfig.json` and `tsconfig.build.json` extend the
   `@simbo/tsconfig` preset of the target, following the `extends` chain as
   TypeScript resolves it, so presets based on `browser`, such as `vite` and
   `vue`, are accepted without a list.
 - Checks that the ESLint configuration uses only the target configurations of
   `@simbo/eslint-config` and that the Vitest configuration of `node` and
-  `universal` packages sets `environment: 'node'`, reading both as syntax trees.
+  `universal` packages sets `environment: 'node'`, reading both as syntax trees;
+  a Vite configuration counts for Vitest if there is no Vitest configuration.
 - Checks that `browserslist` is declared in `package.json` and extends
   `@simbo/browserslist-config`, and that `browser` and `universal` packages
   declare `sideEffects`.

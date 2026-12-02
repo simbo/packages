@@ -64,6 +64,16 @@ describe('targetConfigCheck()', () => {
     });
   });
 
+  it('checks the nearest package above the working directory', async () => {
+    await fixture.write({ 'package.json': { name: 'single', engines }, ...configurations('node'), 'src/index.ts': '' });
+
+    const result = await targetConfigCheck({ workingDir: join(fixture.root, 'src') });
+
+    expect(result.root).toBe(fixture.root);
+    expect(result.workspaces).toEqual([{ path: '.', name: 'single', target: 'node', skipped: false }]);
+    expect(result.findings).toEqual([]);
+  });
+
   it('rejects invalid options', async () => {
     await expect(targetConfigCheck({ workingDir: '' })).rejects.toHaveProperty('name', 'ZodValidationError');
   });

@@ -32,6 +32,10 @@ describe('checkEslintConfig()', () => {
       "import * as simbo from '@simbo/eslint-config';\nexport default simbo.configs.node.recommended;",
     ],
     [
+      'element access on a namespace import',
+      "import * as simbo from '@simbo/eslint-config';\nexport default simbo['configs'].node.recommended;",
+    ],
+    [
       'a sub-path import',
       "import { unicornConfigs } from '@simbo/eslint-config/unicorn';\nexport default unicornConfigs['node'].recommended;",
     ],

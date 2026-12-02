@@ -7,16 +7,12 @@ import type { Problem } from './internal.types.js';
 import type { Target } from './target-config-check.types.js';
 
 /**
- * The names of a Vitest configuration, in the order Vitest looks for them.
+ * The names of a Vitest configuration, in the order Vitest looks for them:
+ * `vitest.config.*` first, then the Vite configuration.
  */
-export const VITEST_CONFIG_FILES = [
-  'vitest.config.ts',
-  'vitest.config.mts',
-  'vitest.config.cts',
-  'vitest.config.js',
-  'vitest.config.mjs',
-  'vitest.config.cjs',
-];
+export const VITEST_CONFIG_FILES = ['vitest.config', 'vite.config'].flatMap(name =>
+  ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs'].map(extension => `${name}.${extension}`),
+);
 
 /**
  * Checks that the Vitest configuration of a `node` or `universal` package sets
@@ -41,18 +37,29 @@ export async function checkVitestConfig(directory: string, target: Target): Prom
 
 /**
  * Finds the values of all `environment` properties inside `test` objects.
+ * Identifiers, including shorthand properties, are resolved to the string
+ * literals of `const` declarations in the module.
  *
  * @param source - The module.
  * @returns The values; `undefined` for a value that is not a string literal.
  */
 function findTestEnvironments(source: typescript.SourceFile): (string | undefined)[] {
+  const constants = findStringConstants(source);
+  const resolveValue = (expression: typescript.Expression): string | undefined =>
+    typescript.isStringLiteralLike(expression)
+      ? expression.text
+      : typescript.isIdentifier(expression)
+        ? constants.get(expression.text)
+        : undefined;
   const environments: (string | undefined)[] = [];
   const visit = (node: typescript.Node, inTest: boolean): void => {
+    if (inTest && typescript.isShorthandPropertyAssignment(node) && node.name.text === 'environment') {
+      environments.push(resolveValue(node.name));
+      return;
+    }
     if (typescript.isPropertyAssignment(node)) {
       const name = getPropertyName(node.name);
-      if (inTest && name === 'environment') {
-        environments.push(typescript.isStringLiteralLike(node.initializer) ? node.initializer.text : undefined);
-      }
+      if (inTest && name === 'environment') environments.push(resolveValue(node.initializer));
       typescript.forEachChild(node, child => {
         visit(child, inTest || name === 'test');
       });
@@ -64,6 +71,29 @@ function findTestEnvironments(source: typescript.SourceFile): (string | undefine
   };
   visit(source, false);
   return environments;
+}
+
+/**
+ * Collects the `const` declarations of a module that are initialized with a
+ * string literal.
+ *
+ * @param source - The module.
+ * @returns The string values by the declared name.
+ */
+function findStringConstants(source: typescript.SourceFile): Map<string, string> {
+  const constants = new Map<string, string>();
+  const visit = (node: typescript.Node): void => {
+    if (typescript.isVariableDeclarationList(node) && (node.flags & typescript.NodeFlags.Const) !== 0) {
+      for (const { name, initializer } of node.declarations) {
+        if (initializer && typescript.isIdentifier(name) && typescript.isStringLiteralLike(initializer)) {
+          constants.set(name.text, initializer.text);
+        }
+      }
+    }
+    typescript.forEachChild(node, visit);
+  };
+  visit(source);
+  return constants;
 }
 
 /**

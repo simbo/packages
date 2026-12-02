@@ -2157,6 +2157,9 @@ importers:
 
   packages/target-config-check:
     dependencies:
+      '@simbo/find-up-package':
+        specifier: workspace:*
+        version: link:../find-up-package
       '@simbo/monorepo-utils':
         specifier: workspace:*
         version: link:../monorepo-utils

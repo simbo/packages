@@ -45,7 +45,35 @@ describe('checkVitestConfig()', () => {
     ).resolves.toEqual([]);
   });
 
+  it('resolves the environment from a constant, also in a shorthand property', async () => {
+    await expect(
+      messages('node', {
+        'vitest.config.ts': [
+          "const environment = 'node';",
+          "const NODE = 'node';",
+          'export default { test: { environment, projects: [{ test: { environment: NODE } }] } };',
+        ].join('\n'),
+      }),
+    ).resolves.toEqual([]);
+  });
+
+  it('checks the Vite configuration if there is no Vitest configuration', async () => {
+    await expect(
+      messages('node', { 'vite.config.ts': "export default { test: { environment: 'jsdom' } };" }),
+    ).resolves.toEqual(["vite.config.ts: must set `environment: 'node'` for the node target"]);
+  });
+
+  it('prefers the Vitest configuration over the Vite configuration', async () => {
+    await expect(
+      messages('node', {
+        'vite.config.js': "export default { test: { environment: 'jsdom' } };",
+        'vitest.config.mjs': "export default { test: { environment: 'node' } };",
+      }),
+    ).resolves.toEqual([]);
+  });
+
   it.each([
+    ['an environment from a variable', "let environment = 'node';\nexport default { test: { environment } };"],
     ['another environment', "export default { test: { environment: 'jsdom' } };"],
     [
       'another environment in a project',

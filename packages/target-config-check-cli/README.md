@@ -35,8 +35,8 @@ npx @simbo/target-config-check-cli
 ## Usage
 
 Run the CLI anywhere in a repository. It checks the root and all workspaces of
-the monorepo, or the package in the current working directory if there is no
-monorepo:
+the monorepo, or the nearest package at or above the current working directory
+if there is no monorepo:
 
 ```bash
 target-config-check [--json]
