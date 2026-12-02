@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { callPrettier } from './call-prettier.js';
 
@@ -14,32 +14,25 @@ vi.mock('@simbo/find-bin', () => ({
   findBin: vi.fn().mockResolvedValue('/cwd/node_modules/.bin/prettier'),
 }));
 
-vi.mock('execa', () => ({
-  execa: vi.fn(),
+vi.mock('@simbo/exec-file', () => ({
+  execFile: vi.fn(),
 }));
 
 const { isExecutableFile } = vi.mocked(await import('@simbo/accessible'));
 const { findBin } = vi.mocked(await import('@simbo/find-bin'));
-const { execa } = vi.mocked(await import('execa'));
+const { execFile } = vi.mocked(await import('@simbo/exec-file'));
 
 describe('callPrettier', () => {
-  let executor: Mock;
-
-  beforeEach(() => {
-    executor = vi.fn();
-    (execa as Mock).mockReturnValue(executor);
-  });
-
   it('should call Prettier with the correct arguments', async () => {
     await callPrettier('*.js');
 
     expect(isExecutableFile).not.toHaveBeenCalled();
     expect(findBin).toHaveBeenCalledTimes(1);
     expect(findBin).toHaveBeenNthCalledWith(1, 'prettier', { workingDir: '/cwd' });
-    expect(execa).toHaveBeenCalledTimes(1);
-    expect(execa).toHaveBeenNthCalledWith(1, { cwd: '/cwd' });
-    expect(executor).toHaveBeenCalledTimes(1);
-    expect(executor).toHaveBeenNthCalledWith(1, '/cwd/node_modules/.bin/prettier', ['--write', '*.js']);
+    expect(execFile).toHaveBeenCalledTimes(1);
+    expect(execFile).toHaveBeenNthCalledWith(1, '/cwd/node_modules/.bin/prettier', ['--write', '*.js'], {
+      cwd: '/cwd',
+    });
   });
 
   it('should disable ignores when specified', async () => {
@@ -48,14 +41,13 @@ describe('callPrettier', () => {
     expect(isExecutableFile).not.toHaveBeenCalled();
     expect(findBin).toHaveBeenCalledTimes(1);
     expect(findBin).toHaveBeenNthCalledWith(1, 'prettier', { workingDir: '/cwd' });
-    expect(execa).toHaveBeenCalledTimes(1);
-    expect(execa).toHaveBeenNthCalledWith(1, { cwd: '/cwd' });
-    expect(executor).toHaveBeenCalledTimes(1);
-    expect(executor).toHaveBeenNthCalledWith(1, '/cwd/node_modules/.bin/prettier', [
-      "--ignore-path ''",
-      '--write',
-      '*.js',
-    ]);
+    expect(execFile).toHaveBeenCalledTimes(1);
+    expect(execFile).toHaveBeenNthCalledWith(
+      1,
+      '/cwd/node_modules/.bin/prettier',
+      ['--ignore-path', '', '--write', '*.js'],
+      { cwd: '/cwd' },
+    );
   });
 
   it('should support setting a custom Prettier binary path', async () => {
@@ -64,10 +56,8 @@ describe('callPrettier', () => {
     expect(isExecutableFile).toHaveBeenCalledTimes(1);
     expect(isExecutableFile).toHaveBeenNthCalledWith(1, '/custom/path/to/prettier');
     expect(findBin).not.toHaveBeenCalled();
-    expect(execa).toHaveBeenCalledTimes(1);
-    expect(execa).toHaveBeenNthCalledWith(1, { cwd: '/cwd' });
-    expect(executor).toHaveBeenCalledTimes(1);
-    expect(executor).toHaveBeenNthCalledWith(1, '/custom/path/to/prettier', ['--write', '*.js']);
+    expect(execFile).toHaveBeenCalledTimes(1);
+    expect(execFile).toHaveBeenNthCalledWith(1, '/custom/path/to/prettier', ['--write', '*.js'], { cwd: '/cwd' });
   });
 
   it('should throw if the Prettier binary is not found', async () => {
@@ -78,8 +68,7 @@ describe('callPrettier', () => {
     expect(isExecutableFile).not.toHaveBeenCalled();
     expect(findBin).toHaveBeenCalledTimes(1);
     expect(findBin).toHaveBeenNthCalledWith(1, 'prettier', { workingDir: '/cwd' });
-    expect(execa).not.toHaveBeenCalled();
-    expect(executor).not.toHaveBeenCalled();
+    expect(execFile).not.toHaveBeenCalled();
   });
 
   it('should throw if the custom binary path does not lead to a executable', async () => {
@@ -92,8 +81,7 @@ describe('callPrettier', () => {
     expect(isExecutableFile).toHaveBeenCalledTimes(1);
     expect(isExecutableFile).toHaveBeenNthCalledWith(1, '/custom/path/to/prettier');
     expect(findBin).not.toHaveBeenCalled();
-    expect(execa).not.toHaveBeenCalled();
-    expect(executor).not.toHaveBeenCalled();
+    expect(execFile).not.toHaveBeenCalled();
   });
 
   it('should throw if mode option is not "write" or "check"', async () => {
@@ -103,8 +91,7 @@ describe('callPrettier', () => {
 
     expect(isExecutableFile).not.toHaveBeenCalled();
     expect(findBin).not.toHaveBeenCalled();
-    expect(execa).not.toHaveBeenCalled();
-    expect(executor).not.toHaveBeenCalled();
+    expect(execFile).not.toHaveBeenCalled();
   });
 
   it('should not throw if Prettier binary is not found and throwIfNotFound is false', async () => {
@@ -115,8 +102,7 @@ describe('callPrettier', () => {
 
     expect(findBin).toHaveBeenCalledTimes(1);
     expect(findBin).toHaveBeenNthCalledWith(1, 'prettier', { workingDir: '/cwd' });
-    expect(execa).not.toHaveBeenCalled();
-    expect(executor).not.toHaveBeenCalled();
+    expect(execFile).not.toHaveBeenCalled();
   });
 
   it('should not throw if custom binary path does not lead to an executable if throwIfNotFound is false', async () => {
@@ -129,7 +115,6 @@ describe('callPrettier', () => {
     expect(isExecutableFile).toHaveBeenCalledTimes(1);
     expect(isExecutableFile).toHaveBeenNthCalledWith(1, '/custom/path/to/prettier');
     expect(findBin).not.toHaveBeenCalled();
-    expect(execa).not.toHaveBeenCalled();
-    expect(executor).not.toHaveBeenCalled();
+    expect(execFile).not.toHaveBeenCalled();
   });
 });

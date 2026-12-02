@@ -1,5 +1,13 @@
 # @simbo/monorepo-packages-list-cli
 
+## 3.0.10
+
+### Patch Changes
+
+- Updated dependencies [dad1eeb]
+- Updated dependencies [dad1eeb]
+  - @simbo/call-prettier@3.1.0
+
 ## 3.0.9
 
 ### Patch Changes

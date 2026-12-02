@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 
+import { ExecFileError } from '@simbo/exec-file';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { git, gitBuffer, GitError, gitSucceeds } from './index.js';
@@ -44,12 +45,35 @@ describe('git-exec', () => {
       const rejection = await git(['rev-parse', '--show-toplevel'], { cwd: dir }).catch((error: unknown) => error);
 
       expect(rejection).toBeInstanceOf(GitError);
-      expect(rejection).toMatchObject({ args: ['rev-parse', '--show-toplevel'], exitCode: 128 });
+      expect(rejection).toBeInstanceOf(ExecFileError);
+      expect(rejection).toMatchObject({
+        name: 'GitError',
+        file: 'git',
+        args: ['rev-parse', '--show-toplevel'],
+        command: 'git rev-parse --show-toplevel',
+        exitCode: 128,
+        signal: undefined,
+        stdout: '',
+      });
       expect((rejection as GitError).stderr).toMatch(/not a git repository/i);
       expect((rejection as GitError).message).toMatch(
-        /^git rev-parse --show-toplevel failed \(exit code 128\): fatal: /,
+        /^git rev-parse --show-toplevel failed \(exit code 128\)\nfatal: /,
       );
-      expect((rejection as GitError).cause).toBeInstanceOf(Error);
+      expect((rejection as GitError).cause).toBeInstanceOf(ExecFileError);
+    });
+
+    it('shortens long standard error output in the message', async () => {
+      await git(['init', '--quiet'], { cwd: dir });
+      const revision = 'x'.repeat(1000);
+
+      const rejection = await git(['log', revision], { cwd: dir }).catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(GitError);
+      expect((rejection as GitError).stderr).toContain(revision);
+      const [command, output] = (rejection as GitError).message.split('\n', 2);
+      expect(command).toBe(`git log ${revision} failed (exit code 128)`);
+      expect(output).toHaveLength(501);
+      expect(output).toMatch(/^fatal: .+…$/);
     });
 
     it('merges env over the process environment and removes undefined variables', async () => {
@@ -82,7 +106,7 @@ describe('git-exec', () => {
 
       expect(debug).toHaveBeenCalledWith(`Running git log "--format=%H %s" in ${dir}`);
       expect(debug).toHaveBeenLastCalledWith(
-        expect.stringMatching(/^git log "--format=%H %s" failed \(exit code 128\)/),
+        expect.stringMatching(/^git log "--format=%H %s" failed \(exit code 128\)\n/),
       );
     });
   });
@@ -124,7 +148,7 @@ describe('git-exec', () => {
 
       await expect(gitSucceeds(['rev-parse', '--is-inside-work-tree'], { cwd: dir, debug })).resolves.toBe(false);
       expect(debug).toHaveBeenLastCalledWith(
-        expect.stringMatching(/^git rev-parse --is-inside-work-tree failed \(exit code 128\): fatal: /),
+        expect.stringMatching(/^git rev-parse --is-inside-work-tree failed \(exit code 128\)\nfatal: /),
       );
     });
 
