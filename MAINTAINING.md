@@ -219,7 +219,8 @@ configuration without a build from `packages/tsconfig/` or
    - `files` with `CHANGELOG.md`, `LICENSE.md`, `README.md` and the build
      output.
    - The scripts of the template, including `check:pack`, and the shared
-     configurations as `workspace:*` development dependencies.
+     configurations as `workspace:*` development dependencies, next to the tools
+     the scripts run, such as `publint` for `check:pack`.
 
 4. Structure `README.md` like the other packages:
    1. The title and a line with the npm link.

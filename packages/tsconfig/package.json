@@ -47,7 +47,7 @@
     "configs"
   ],
   "scripts": {
-    "check:pack": "node ../../scripts/check-pack.js",
+    "check:pack": "publint --pack pnpm --strict",
     "test": "vitest run --coverage",
     "test:ui": "pnpm run test:watch --ui",
     "test:watch": "vitest dev --coverage"
@@ -58,6 +58,7 @@
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
+    "publint": "^0.3.25",
     "vitest": "^5.1.2"
   }
 }

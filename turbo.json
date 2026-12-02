@@ -89,8 +89,7 @@
       "dependsOn": ["^build"]
     },
     "check:pack": {
-      "dependsOn": ["build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/check-pack.js", "$TURBO_ROOT$/scripts/release-package.js"]
+      "dependsOn": ["build"]
     },
     "check:types": {
       "dependsOn": ["build"]

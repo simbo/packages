@@ -152,10 +152,11 @@ runs the tests and the format, spelling, boundaries, and target checks in
 parallel. Last, it updates the packages list. Both runs show only the logs of
 failed tasks and continue after a failure, so one run reports all failures.
 
-The archive check (`scripts/check-pack.js`) packs a package with `pnpm pack`, as
-the release does, and fails if the packed manifest has workspace ranges or if a
-file that `exports`, `main`, `types`, or `bin` names, or the declaration file of
-an exported JavaScript file, is missing from the archive.
+The archive check runs [publint](https://publint.dev) on the archive that
+`pnpm pack` creates, as the release does, and fails on errors and warnings
+(`--strict`), such as a file that `exports`, `main`, `types`, or `bin` names but
+the archive misses. The release verifies separately that the archive has no
+workspace ranges.
 
 Turbo caches the ESLint, type, and archive checks. A package's checks rerun when
 its files, the builds of its workspace dependencies, its locked dependencies, or
