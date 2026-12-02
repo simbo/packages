@@ -1856,9 +1856,6 @@ importers:
 
   packages/pnpm-license-check:
     dependencies:
-      '@simbo/user-facing-error':
-        specifier: workspace:*
-        version: link:../user-facing-error
       '@simbo/zodpak':
         specifier: workspace:*
         version: link:../zodpak

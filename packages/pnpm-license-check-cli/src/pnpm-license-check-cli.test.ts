@@ -69,7 +69,10 @@ describe('pnpmLicenseCheckCli()', () => {
     await fixture.cleanup();
     fixture = await createFixture();
 
-    await expect(pnpmLicenseCheckCli(fixture.root)).rejects.toThrow('No configuration file found.');
+    await expect(pnpmLicenseCheckCli(fixture.root)).rejects.toMatchObject({
+      name: 'UserFacingError',
+      message: 'No configuration file found: pnpm-license-check.config.yml or pnpm-license-check.config.yaml',
+    });
     expect(pnpmLicensesList).not.toHaveBeenCalled();
   });
 
@@ -89,6 +92,15 @@ describe('pnpmLicenseCheckCli()', () => {
     await expect(pnpmLicenseCheckCli(fixture.root)).resolves.toBe(1);
 
     expect(output()).toContain('  b@^1.0.0 (matches no package: Approved.)');
+  });
+
+  it('fails with a user-facing error and its cause for an invalid configuration', async () => {
+    await fixture.write('pnpm-license-check.config.yml', 'allow: []\n');
+
+    await expect(pnpmLicenseCheckCli(fixture.root)).rejects.toMatchObject({
+      name: 'UserFacingError',
+      message: expect.stringContaining('Failed to parse the config file: ./pnpm-license-check.config.yml (') as string,
+    });
   });
 
   it('fails with a user-facing error if pnpm fails', async () => {

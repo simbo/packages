@@ -269,16 +269,16 @@ export interface LicenseCheckConfig extends LicenseCheckOptions {
  */
 export interface LoadConfigOptions {
   /**
-   * The directory to search the configuration file in, and that `file` is
-   * relative to.
+   * The directory to search for a configuration file, and the base of a
+   * relative `file`.
    *
    * @default process.cwd()
    */
   cwd?: string;
 
   /**
-   * The path to a specific YAML configuration file, instead of searching
-   * `pnpm-license-check.config.yml` and `.yaml` in `cwd`.
+   * The path of a YAML configuration file to load instead of searching for
+   * one, relative to `cwd`.
    */
   file?: string;
 }
@@ -297,4 +297,19 @@ export interface LoadedConfig {
    * `./pnpm-license-check.config.yml`.
    */
   path: string;
+}
+
+/**
+ * The details of a configuration error.
+ */
+export interface ConfigErrorDetails {
+  /**
+   * The path of the configuration file relative to the working directory.
+   */
+  path: string;
+
+  /**
+   * The error that caused the configuration error, if any.
+   */
+  cause?: unknown;
 }

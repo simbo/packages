@@ -3,7 +3,7 @@ import { cwd } from 'node:process';
 
 import { clirk } from '@simbo/clirk';
 import { findMonorepoRoot } from '@simbo/monorepo-utils';
-import { checkLicenses, loadConfig, pnpmLicensesList } from '@simbo/pnpm-license-check';
+import { checkLicenses, ConfigError, loadConfig, pnpmLicensesList } from '@simbo/pnpm-license-check';
 import { UserFacingError } from '@simbo/user-facing-error';
 import { dim } from 'yoctocolors';
 
@@ -22,7 +22,9 @@ export async function pnpmLicenseCheckCli(workingDir = cwd()): Promise<number> {
   const { configFile, filters: filtersArg } = validateArgs(args);
 
   const rootPath = (await findMonorepoRoot({ workingDir })) ?? workingDir;
-  const { config, path } = await loadConfig({ cwd: rootPath, file: configFile });
+  const { config, path } = await loadConfig({ cwd: rootPath, file: configFile }).catch((error: unknown) => {
+    throw toUserFacingError(error);
+  });
   const { filters: filtersConfig, ...options } = config;
   const filters = filtersArg ?? filtersConfig;
 
@@ -39,4 +41,17 @@ export async function pnpmLicenseCheckCli(workingDir = cwd()): Promise<number> {
   for (const line of formatReport(result)) log(line);
 
   return result.passed ? 0 : 1;
+}
+
+/**
+ * Turns a configuration error into an error for the user.
+ *
+ * @param error - The error from loading the configuration.
+ * @returns A user-facing error for a configuration error, else the error itself.
+ */
+function toUserFacingError(error: unknown): unknown {
+  if (!(error instanceof ConfigError)) return error;
+  return error.cause === undefined
+    ? new UserFacingError(error.message, { cause: error })
+    : UserFacingError.from(error.cause, error.message);
 }

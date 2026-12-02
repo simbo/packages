@@ -1,4 +1,5 @@
 export { checkLicenses } from './check-licenses.js';
+export { ConfigError } from './config-error.js';
 export { configSchema, validateConfig } from './config-schema.js';
 export { loadConfig } from './load-config.js';
 export { optionsSchema, validateOptions } from './options-schema.js';

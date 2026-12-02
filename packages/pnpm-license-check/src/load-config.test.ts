@@ -2,7 +2,24 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createPnpmProject, type PnpmProject } from '../tests/pnpm-project.js';
 
+import { ConfigError } from './config-error.js';
 import { loadConfig } from './load-config.js';
+
+/**
+ * Returns the configuration error that a promise rejects with.
+ *
+ * @param promise - The promise to settle.
+ * @returns The configuration error.
+ */
+async function rejection(promise: Promise<unknown>): Promise<ConfigError> {
+  try {
+    await promise;
+  } catch (error) {
+    expect(error).toBeInstanceOf(ConfigError);
+    return error as ConfigError;
+  }
+  throw new Error('Expected a rejection.');
+}
 
 describe('loadConfig()', () => {
   let project: PnpmProject;
@@ -55,52 +72,59 @@ describe('loadConfig()', () => {
     await expect(loadConfig({ cwd: project.root })).resolves.toMatchObject({ config: { allow: ['MIT'] } });
   });
 
-  it('loads a given file relative to the working directory', async () => {
-    await project.write('config/licenses.yml', 'allow:\n  - MIT\nfilters:\n  - app\n');
+  it('loads a given file relative to the working directory, whatever the case of its extension', async () => {
+    await project.write('config/licenses.YML', 'allow:\n  - MIT\nfilters:\n  - app\n');
 
-    await expect(loadConfig({ cwd: project.root, file: 'config/licenses.yml' })).resolves.toMatchObject({
+    await expect(loadConfig({ cwd: project.root, file: 'config/licenses.YML' })).resolves.toMatchObject({
       config: { filters: ['app'] },
-      path: './config/licenses.yml',
+      path: './config/licenses.YML',
     });
   });
 
-  it('ignores JavaScript and TypeScript configurations', async () => {
+  it('fails without a configuration file and ignores JavaScript and TypeScript files', async () => {
     await project.write('pnpm-license-check.config.js', "export default { allow: ['MIT'] };\n");
     await project.write('pnpm-license-check.config.ts', "export default { allow: ['MIT'] };\n");
 
-    await expect(loadConfig({ cwd: project.root })).rejects.toMatchObject({
-      name: 'UserFacingError',
-      message: 'No configuration file found.',
-      hint: 'Create pnpm-license-check.config.yml with the allowed licenses.',
-    });
+    const error = await rejection(loadConfig({ cwd: project.root }));
+
+    expect(error.message).toBe(
+      'No configuration file found: pnpm-license-check.config.yml or pnpm-license-check.config.yaml',
+    );
+    expect(error.path).toBe('./pnpm-license-check.config.yml');
   });
 
   it('rejects a given file that is not YAML', async () => {
     await project.write('licenses.mjs', "export default { allow: ['MIT'] };\n");
 
-    await expect(loadConfig({ cwd: project.root, file: 'licenses.mjs' })).rejects.toThrow(
-      'The config file must be a YAML file (.yml or .yaml): licenses.mjs',
-    );
+    const error = await rejection(loadConfig({ cwd: project.root, file: 'licenses.mjs' }));
+
+    expect(error.message).toBe('The config file must be a YAML file (.yml or .yaml): licenses.mjs');
+    expect(error.path).toBe('./licenses.mjs');
   });
 
   it('fails for a given file that does not exist', async () => {
-    await expect(loadConfig({ cwd: project.root, file: 'missing.yml' })).rejects.toThrow('ENOENT');
+    const error = await rejection(loadConfig({ cwd: project.root, file: 'missing.yml' }));
+
+    expect(error.message).toBe('The config file was not found: missing.yml');
   });
 
-  it('fails for an empty file', async () => {
+  it('fails for an empty file, which has no allowed licenses', async () => {
     await project.write('licenses.yml', '');
 
-    await expect(loadConfig({ cwd: project.root, file: 'licenses.yml' })).rejects.toThrow(
-      'The config file is empty: ./licenses.yml',
-    );
+    const error = await rejection(loadConfig({ cwd: project.root, file: 'licenses.yml' }));
+
+    expect(error.message).toBe('Failed to parse the config file: ./licenses.yml');
   });
 
-  it('fails for invalid configurations', async () => {
+  it('fails for invalid YAML and invalid configurations with the cause', async () => {
     await project.write('pnpm-license-check.config.yml', 'allow:\n  - MIT OR ISC\n');
+    await project.write('broken.yml', 'allow: [MIT\n');
 
-    await expect(loadConfig({ cwd: project.root })).rejects.toMatchObject({
-      name: 'UserFacingError',
-      message: expect.stringContaining('Failed to parse the config file: ./pnpm-license-check.config.yml') as string,
-    });
+    const invalid = await rejection(loadConfig({ cwd: project.root }));
+    const broken = await rejection(loadConfig({ cwd: project.root, file: 'broken.yml' }));
+
+    expect(invalid.message).toBe('Failed to parse the config file: ./pnpm-license-check.config.yml');
+    expect(String(invalid.cause)).toContain('Expected an SPDX identifier without AND or OR');
+    expect(broken.cause).toBeInstanceOf(Error);
   });
 });

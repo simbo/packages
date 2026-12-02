@@ -84,9 +84,8 @@ For a complete API reference, see the
 
 [`loadConfig()`](https://simbo.de/packages/functions/_simbo_pnpm-license-check.loadConfig/)
 loads `pnpm-license-check.config.yml` (or `.yaml`) from `cwd`, or a YAML file
-given with `file`, relative to `cwd`. It validates the content with
-`configSchema` and fails if there is no file, or if it is not YAML, empty or
-invalid:
+given with `file`, relative to `cwd`, whatever the case of its extension. It
+validates the content with `configSchema`:
 
 | Option       | Description                                                                |
 | ------------ | -------------------------------------------------------------------------- |
@@ -120,9 +119,10 @@ const { filters, ...options } = config;
 const result = checkLicenses(await pnpmLicensesList({ filters }), options);
 ```
 
-Errors are thrown as
-[`UserFacingError`](https://npmjs.com/package/@simbo/user-facing-error), with
-the path of the file.
+It throws a `ConfigError` with the `path` of the file if there is no
+configuration file, if `file` is not a `.yml` or `.yaml` file or does not exist,
+or if the file cannot be parsed or validated; the error of the parser or the
+validation is its `cause`.
 
 ### Listing the Licenses
 
