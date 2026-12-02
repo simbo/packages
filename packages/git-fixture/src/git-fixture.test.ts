@@ -146,7 +146,7 @@ describe('git-fixture', () => {
       await using repo = await createGitFixture({ debug });
 
       expect(debug).toHaveBeenCalledWith(
-        `Running git -c commit.gpgsign=false -c tag.gpgsign=false init --quiet --initial-branch=main in ${repo.dir}`,
+        `Running git -c 'commit.gpgsign=false' -c 'tag.gpgsign=false' init --quiet '--initial-branch=main' in ${repo.dir}`,
       );
     });
 

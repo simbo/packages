@@ -5,8 +5,8 @@
 Run Git commands asynchronously and get their output as text, buffer, or success
 flag.
 
-Built on `execFile` from `node:child_process`, without a shell, for GitHub
-Actions, command line tools, and libraries.
+Built on [execa](https://github.com/sindresorhus/execa), without a shell, for
+GitHub Actions, command line tools, and libraries.
 
 ## Features
 
@@ -21,8 +21,6 @@ Actions, command line tools, and libraries.
 
 - A `debug` callback receives the commands, for example `core.debug` from
   `@actions/core`
-
-- Zero dependencies
 
 ## Requirements
 
@@ -78,7 +76,8 @@ try {
 
 `git()` and `gitBuffer()` reject with a `GitError` if Git cannot be started,
 exits with a non-zero code, is terminated, or exceeds `maxBuffer`. The message
-contains the command, the reason, and the standard error output.
+contains the reason and the command from execa, followed by the standard error
+output, shortened to 500 characters. `stderr` holds the full output.
 
 `exitCode` holds the exit code when Git exited on its own. It is `undefined`
 when Git could not be started, was terminated by a signal, or was stopped for
@@ -111,8 +110,8 @@ const head = await git(['rev-parse', 'HEAD'], { debug });
 
 ## Security
 
-Git runs through `execFile` without a shell, so no shell interprets the
-arguments. Git itself, however, runs commands that some options name, such as
+Git runs through execa without a shell, so no shell interprets the arguments.
+Git itself, however, runs commands that some options name, such as
 `--upload-pack` for `clone`, `fetch`, and `ls-remote`, or `-c` with
 `core.sshCommand`. `@simbo/git-exec` passes all arguments to Git as given and
 does not filter them.

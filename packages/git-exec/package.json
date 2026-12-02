@@ -5,7 +5,7 @@
   "keywords": [
     "git",
     "exec",
-    "execfile",
+    "execa",
     "child-process",
     "command",
     "async",
@@ -51,6 +51,9 @@
     "test": "vitest run --coverage",
     "test:ui": "pnpm run test:watch --ui",
     "test:watch": "vitest dev --coverage"
+  },
+  "dependencies": {
+    "execa": "^10.2.1"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

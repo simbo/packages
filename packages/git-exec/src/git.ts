@@ -1,16 +1,19 @@
-import { execFile } from 'node:child_process';
-import { cwd as processCwd, env as processEnv } from 'node:process';
-import { promisify } from 'node:util';
+import { cwd as processCwd } from 'node:process';
+
+import { execa, ExecaError, type VerboseObject } from 'execa';
 
 import { GitError } from './git-error.js';
 import type { GitOptions } from './git-exec.types.js';
-
-const execFileAsync = promisify(execFile);
 
 /**
  * The default for `maxBuffer`: 1 GiB, enough for large diffs and blobs.
  */
 const DEFAULT_MAX_BUFFER = 1_073_741_824;
+
+/**
+ * The maximum length of the standard error output in messages.
+ */
+const MAX_OUTPUT_LENGTH = 500;
 
 /**
  * Runs a Git command and returns its raw standard output, for binary data.
@@ -27,18 +30,33 @@ const DEFAULT_MAX_BUFFER = 1_073_741_824;
 export async function gitBuffer(args: readonly string[], options: GitOptions = {}): Promise<Buffer> {
   const { cwd = processCwd(), env, maxBuffer = DEFAULT_MAX_BUFFER, debug } = options;
 
-  debug?.(`Running ${formatCommand(args)} in ${cwd}`);
-
   try {
-    const { stdout } = await execFileAsync('git', args, {
+    const { stdout } = await execa('git', args, {
       cwd,
-      env: env ? { ...processEnv, ...env } : processEnv,
+      env,
+      extendEnv: true,
       encoding: 'buffer',
       maxBuffer,
+      stripFinalNewline: false,
+      verbose: debug
+        ? (_line: string, { type, escapedCommand }: Pick<VerboseObject, 'escapedCommand' | 'type'>) => {
+            if (type === 'command') debug(`Running ${escapedCommand} in ${cwd}`);
+          }
+        : 'none',
     });
-    return stdout;
+    return Buffer.from(stdout.buffer, stdout.byteOffset, stdout.byteLength);
   } catch (error) {
-    throw toGitError(args, error);
+    if (!(error instanceof ExecaError)) throw error;
+    const { exitCode, isMaxBuffer, shortMessage, stderr: stderrBuffer } = error as ExecaError<{ encoding: 'buffer' }>;
+    const stderr = Buffer.from(stderrBuffer).toString('utf8').trim();
+    const output = stderr.length > MAX_OUTPUT_LENGTH ? `${stderr.slice(0, MAX_OUTPUT_LENGTH)}…` : stderr;
+    throw new GitError(output ? `${shortMessage}\n${output}` : shortMessage, {
+      args,
+      // execa keeps the exit code of a Git that finished before exceeding `maxBuffer`.
+      exitCode: isMaxBuffer ? undefined : exitCode,
+      stderr,
+      cause: error,
+    });
   }
 }
 
@@ -75,46 +93,4 @@ export async function gitSucceeds(args: readonly string[], options: GitOptions =
     }
     throw error;
   }
-}
-
-/**
- * Formats a Git command for messages, quoting arguments that contain special characters.
- *
- * @param args - The Git arguments.
- * @returns The command line.
- */
-function formatCommand(args: readonly string[]): string {
-  return ['git', ...args].map(arg => (/^[\w%+,./:=@^~-]+$/.test(arg) ? arg : JSON.stringify(arg))).join(' ');
-}
-
-/**
- * Converts an error of `execFile` into a `GitError`.
- *
- * @param args - The Git arguments.
- * @param error - The error of `execFile`.
- * @returns The Git error.
- */
-function toGitError(args: readonly string[], error: unknown): GitError {
-  const { code, signal, stderr } = (error ?? {}) as { code?: unknown; signal?: unknown; stderr?: unknown };
-
-  const exitCode = typeof code === 'number' ? code : undefined;
-  const stderrText = (
-    Buffer.isBuffer(stderr) ? stderr.toString('utf8') : typeof stderr === 'string' ? stderr : ''
-  ).trim();
-
-  let reason: string;
-  if (exitCode !== undefined) {
-    reason = `exit code ${exitCode}`;
-  } else if (typeof code !== 'string' && typeof signal === 'string') {
-    reason = `terminated by ${signal}`;
-  } else {
-    reason = error instanceof Error ? error.message : String(error);
-  }
-
-  return new GitError(`${formatCommand(args)} failed (${reason})${stderrText ? `: ${stderrText}` : ''}`, {
-    args,
-    exitCode,
-    stderr: stderrText,
-    cause: error,
-  });
 }
