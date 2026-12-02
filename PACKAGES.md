@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**42**_ packages managed in this repository:
+There are currently _**44**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -386,6 +386,38 @@ There are currently _**42**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/path-slashes/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/path-slashes/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/path-slashes/)
+
+- ### **Platform Check**
+
+  > A utility library that checks whether a repository's Node.js and ECMAScript
+  > platform targets are still current.
+
+  📂
+  [**`./packages/platform-check`**](https://github.com/simbo/packages/tree/main/packages/platform-check/)
+
+  📦
+  [`@simbo/platform-check`](https://www.npmjs.com/package/@simbo/platform-check)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/platform-check/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/platform-check/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_platform-check/)
+
+- ### **Platform Check CLI**
+
+  > A CLI that checks whether a repository's Node.js and ECMAScript platform
+  > targets are still current.
+
+  📂
+  [**`./packages/platform-check-cli`**](https://github.com/simbo/packages/tree/main/packages/platform-check-cli/)
+
+  📦
+  [`@simbo/platform-check-cli`](https://www.npmjs.com/package/@simbo/platform-check-cli)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/platform-check-cli/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/platform-check-cli/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_platform-check-cli/)
 
 - ### **Plural**
 

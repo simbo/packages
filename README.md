@@ -6,7 +6,7 @@
 
 <!-- PACKAGES -->
 
-There are currently _**42**_ packages managed in this repository.
+There are currently _**44**_ packages managed in this repository.
 
 <!-- /PACKAGES -->
 
@@ -139,6 +139,9 @@ pnpm run check:boundaries
 
 # workspace targets (after building @simbo/monorepo-utils)
 pnpm run check:targets
+
+# platform targets against current data (fetches data, not part of preflight)
+pnpm run platform-check
 ```
 
 `preflight` runs in two Turbo runs after the install. The first
@@ -209,9 +212,11 @@ workspaces must declare `sideEffects`, so bundlers know which modules they may
 drop: `false` for plain modules, `true` or a list such as `["*.css"]` for
 packages that ship CSS. Files that a workspace does not have are not checked.
 
-The root uses `monorepo-packages-list-cli` from its build output
-(`packages-list.config.ts`, `packages-list` script) without declaring it, so the
-layer rules stay intact; the Turbo root tasks build it first.
+The root uses `monorepo-packages-list-cli` (`packages-list.config.ts`,
+`packages-list` script) and `platform-check-cli` (`platform-check.config.yml`,
+`platform-check` script) from their build output without declaring them, so the
+layer rules stay intact; the Turbo root tasks build `monorepo-packages-list-cli`
+first, because its configuration imports it.
 
 #### Docs
 

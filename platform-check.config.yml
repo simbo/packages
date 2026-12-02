@@ -1,0 +1,3 @@
+droppedNodeLines:
+  - major: 22
+    reason: Dropped a few months before its end of life on 2027-04-30 (simbo/packages#16).

@@ -92,7 +92,10 @@ section and the same reason on GitHub.
 ## Node.js Versions
 
 Check the [Node.js release schedule](https://github.com/nodejs/Release) when a
-release line starts or reaches its end of life.
+release line starts or reaches its end of life. `pnpm run platform-check`
+compares `engines`, `@types/node` and `.nvmrc` with the schedule; record a
+release line that is dropped early in `droppedNodeLines` of
+`platform-check.config.yml` with the reason.
 
 - `engines` in every `package.json` lists the release lines that Node.js still
   maintains. Dropping a line is a breaking change for every published package.
@@ -106,7 +109,9 @@ release line starts or reaches its end of life.
 The `@simbo/tsconfig` presets follow the environments the packages support:
 Node.js as in [Node.js Versions](#nodejs-versions), browsers as in
 `@simbo/browserslist-config` (Baseline Widely Available). Check them when a
-Node.js release line reaches its end of life and at least once a year.
+Node.js release line reaches its end of life and at least once a year:
+`pnpm run platform-check` compares them with the current data and reports what
+to raise or lower.
 
 - `lib` of `node` contains the APIs of the lowest supported Node.js version.
   `lib` of `browser` contains the TypeScript sub-libs, such as `ES2024.Promise`,
