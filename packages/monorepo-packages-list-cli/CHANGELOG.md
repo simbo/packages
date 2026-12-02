@@ -1,5 +1,13 @@
 # @simbo/monorepo-packages-list-cli
 
+## 3.0.9
+
+### Patch Changes
+
+- @simbo/monorepo-utils@4.0.5
+  - @simbo/clirk@3.0.5
+  - @simbo/monorepo-packages-list@3.0.7
+
 ## 3.0.8
 
 ### Patch Changes

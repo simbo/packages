@@ -11,12 +11,10 @@ minimumReleaseAge: 2880
 
 minimumReleaseAgeExclude:
   - '@simbo/*'
+  - write-package@8.0.0
 
 trustPolicy: no-downgrade
 
 allowBuilds:
   '@parcel/watcher': false
   esbuild: true
-
-overrides:
-  write-package>deepmerge-ts: ^8.0.2

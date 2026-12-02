@@ -1,5 +1,29 @@
 # packages-changelog
 
+## 1.8.28
+
+### Patch Changes
+
+- bbca737: Accept the `minimatch` 10 `escape()` advisory until the existing
+  `minimatch` exception expires.
+
+  - Extend the `minimatch` 10 exception in "Security Alerts" with
+    GHSA-c859-jr93-m5j4, which affects only `minimatch.escape()`.
+  - Neither `typedoc` nor `typescript-eslint` calls `escape()`, and minimatch 10
+    has no fixed release.
+
+## 1.8.27
+
+### Patch Changes
+
+- 88627da: Remove the `deepmerge-ts` override, since `write-package` 8 requires
+  version 8.
+
+  - Remove `write-package>deepmerge-ts` from the overrides in
+    `pnpm-workspace.yaml`.
+  - Remove the `deepmerge-ts` exception from "Security Alerts" in
+    `MAINTAINING.md`.
+
 ## 1.8.26
 
 ### Patch Changes

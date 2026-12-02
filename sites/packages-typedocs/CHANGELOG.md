@@ -1,5 +1,17 @@
 # packages-typedocs
 
+## 1.0.7
+
+### Patch Changes
+
+- Updated dependencies [88627da]
+  - @simbo/package-json@2.2.1
+  - @simbo/find-up-package@3.0.4
+  - @simbo/monorepo-utils@4.0.5
+  - @simbo/clirk@3.0.5
+  - @simbo/monorepo-packages-list@3.0.7
+  - @simbo/monorepo-packages-list-cli@3.0.9
+
 ## 1.0.6
 
 ### Patch Changes

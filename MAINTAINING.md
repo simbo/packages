@@ -63,15 +63,12 @@ GitHub with the same reason.
   accepted until 2026-12-31. `typedoc` 0.28.20 requires `^10.2.5` and uses
   `matchOne()`, which minimatch 11 removes, so an override would break the docs.
   Here it only runs in linting and the docs build, with glob patterns from this
-  repository's configuration. Remove the exception when `typedoc` supports
-  minimatch 11 and `typescript-eslint` is updated to 8.73.0 or newer.
-- `deepmerge-ts` 7
-  ([advisory](https://github.com/advisories/GHSA-ggr8-5vv4-36mx)) is overridden
-  with `^8.0.2` for `write-package` in `pnpm-workspace.yaml` until 2027-02-28.
-  `write-package` 7.2.0 requires `^7.1.0` but only calls `deepmerge()`, whose
-  behavior version 8 keeps. The override does not reach users of
-  `@simbo/package-json`. Remove it when `write-package` requires deepmerge-ts 8,
-  and update `write-package` with it.
+  repository's configuration. The same holds for
+  [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4),
+  which affects only `minimatch.escape()`; neither `typedoc` nor
+  `typescript-eslint` calls it, and minimatch 10 has no fixed release. Remove
+  the exception when `typedoc` supports minimatch 11 and `typescript-eslint` is
+  updated to 8.73.0 or newer.
 
 CodeQL code scanning reports findings in the code itself, test code included.
 The workflow `codeql.yml` runs the scans; keep the default setup of code
