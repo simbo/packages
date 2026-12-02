@@ -1,5 +1,13 @@
 # packages-changelog
 
+## 1.8.35
+
+### Patch Changes
+
+- 3ae5e70: Extend the CodeQL exception for
+  `js/second-order-command-line-injection` in `MAINTAINING.md` to
+  `@simbo/exec-file`.
+
 ## 1.8.34
 
 ### Patch Changes

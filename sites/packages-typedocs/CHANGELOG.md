@@ -1,5 +1,33 @@
 # packages-typedocs
 
+## 1.0.15
+
+### Patch Changes
+
+- Updated dependencies [dad1eeb]
+- Updated dependencies [dad1eeb]
+- Updated dependencies [dad1eeb]
+- Updated dependencies [dad1eeb]
+  - @simbo/call-prettier@3.1.0
+  - @simbo/exec-file@1.0.1
+  - @simbo/git-exec@1.1.0
+  - @simbo/monorepo-packages-list-cli@3.0.10
+  - @simbo/changesets-utils@1.0.3
+  - @simbo/find-git-repository-root@4.0.3
+  - @simbo/git-changes@4.1.5
+  - @simbo/git-fixture@1.0.4
+  - @simbo/is-git-repository-root@4.0.3
+
+## 1.0.14
+
+### Patch Changes
+
+- Updated dependencies [3ae5e70]
+- Updated dependencies [3ae5e70]
+  - @simbo/exec-file@1.0.0
+  - @simbo/github-actions-utils@1.1.1
+  - @simbo/cspell-config@3.1.2
+
 ## 1.0.13
 
 ### Patch Changes

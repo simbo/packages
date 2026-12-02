@@ -1,11 +1,10 @@
 {
   "name": "@simbo/git-exec",
   "description": "Run Git commands asynchronously and get their output as text, buffer, or success flag.",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "keywords": [
     "git",
     "exec",
-    "execfile",
     "child-process",
     "command",
     "async",
@@ -51,6 +50,9 @@
     "test": "vitest run --coverage",
     "test:ui": "pnpm run test:watch --ui",
     "test:watch": "vitest dev --coverage"
+  },
+  "dependencies": {
+    "@simbo/exec-file": "workspace:*"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

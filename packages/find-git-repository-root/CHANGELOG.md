@@ -1,5 +1,12 @@
 # @simbo/find-git-repository-root
 
+## 4.0.3
+
+### Patch Changes
+
+- Updated dependencies [dad1eeb]
+  - @simbo/git-exec@1.1.0
+
 ## 4.0.2
 
 ### Patch Changes
