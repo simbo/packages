@@ -1,7 +1,7 @@
 {
   "name": "@simbo/graceful-exit",
   "description": "Gracefully terminate a Node.js process with predictable exit codes, clear console output, and optional teardown steps.",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "keywords": [
     "graceful",
     "exit",
@@ -29,6 +29,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js",
     "./teardown": "./dist/teardown/index.js"

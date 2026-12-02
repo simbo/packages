@@ -1,5 +1,16 @@
 # packages-changelog
 
+## 1.8.38
+
+### Patch Changes
+
+- 90d5b2a: Declare `sideEffects` in every public package, not only in packages
+  that run in browsers.
+
+  - The steps for a new package in `MAINTAINING.md` ask for `sideEffects` in
+    every package: `false`, the CSS files a package ships, or
+    `["./dist/cli.js"]` for a CLI.
+
 ## 1.8.37
 
 ### Patch Changes

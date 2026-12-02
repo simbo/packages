@@ -1,7 +1,7 @@
 {
   "name": "@simbo/exec-file",
   "description": "Run executables without a shell and get their output as text or buffer, with errors that hold exit code, signal, and output.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "keywords": [
     "exec",
     "execfile",
@@ -27,6 +27,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js"
   },

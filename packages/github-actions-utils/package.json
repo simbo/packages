@@ -1,7 +1,7 @@
 {
   "name": "@simbo/github-actions-utils",
   "description": "Run a GitHub Action and parse its inputs strictly: booleans, options, and repositories.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "keywords": [
     "github-actions",
     "actions",
@@ -26,6 +26,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js"
   },

@@ -1,7 +1,7 @@
 {
   "name": "@simbo/browserslist-config",
   "description": "Simbo's shared Browserslist configuration.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "keywords": [
     "browserslist",
     "browserslist-config",
@@ -25,6 +25,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./browserslist-config.json"
   },

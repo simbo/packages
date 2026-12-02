@@ -1,7 +1,7 @@
 {
   "name": "@simbo/globby-has-matches",
   "description": "A utility to glob using globby and exit early if there are any findings.",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "keywords": [
     "globby",
     "glob",
@@ -29,6 +29,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/globby-has-matches.js"
   },

@@ -1,7 +1,7 @@
 {
   "name": "@simbo/find-bin",
   "description": "A lightweight utility to locate the executable path of a command.",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "keywords": [
     "find",
     "bin",
@@ -29,6 +29,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/find-bin.js"
   },

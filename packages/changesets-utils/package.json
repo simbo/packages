@@ -1,7 +1,7 @@
 {
   "name": "@simbo/changesets-utils",
   "description": "Read changesets, their release plan, and the packages that require changesets, with the rules of Changesets.",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "keywords": [
     "changesets",
     "changeset",
@@ -27,6 +27,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js"
   },

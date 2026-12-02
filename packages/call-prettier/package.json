@@ -1,7 +1,7 @@
 {
   "name": "@simbo/call-prettier",
   "description": "A utility for finding and calling Prettier on files using their contextual settings.",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "keywords": [
     "prettier",
     "call",
@@ -29,6 +29,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js"
   },

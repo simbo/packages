@@ -1,7 +1,7 @@
 {
   "name": "@simbo/monorepo-utils",
   "description": "A set of utilities for inspecting and working with monorepo workspaces.",
-  "version": "4.0.5",
+  "version": "4.0.6",
   "keywords": [
     "monorepo",
     "workspace",
@@ -29,6 +29,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js"
   },

@@ -1,7 +1,7 @@
 {
   "name": "@simbo/tsconfig",
   "description": "Simbo's shared TypeScript configurations.",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "keywords": [
     "typescript",
     "tsconfig",
@@ -32,6 +32,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     "./base": "./configs/tsconfig.base.json",
     "./node": "./configs/tsconfig.node.json",

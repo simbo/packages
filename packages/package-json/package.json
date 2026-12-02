@@ -1,7 +1,7 @@
 {
   "name": "@simbo/package-json",
   "description": "A set of utilities for working with package.json files.",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "keywords": [
     "package.json",
     "npm",
@@ -27,6 +27,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js"
   },

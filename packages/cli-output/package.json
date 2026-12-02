@@ -1,7 +1,7 @@
 {
   "name": "@simbo/cli-output",
   "description": "A collection of utilities for common CLI messages and output.",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "keywords": [
     "cli",
     "console",
@@ -32,6 +32,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js"
   },

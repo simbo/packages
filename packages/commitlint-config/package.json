@@ -1,7 +1,7 @@
 {
   "name": "@simbo/commitlint-config",
   "description": "Simbo's shared commitlint configuration based on the conventional commits standard.",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "keywords": [
     "commitlint",
     "config",
@@ -27,6 +27,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js"
   },
