@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**41**_ packages managed in this repository:
+There are currently _**42**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -400,6 +400,20 @@ There are currently _**41**_ packages managed in this repository:
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/plural/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_plural/)
 
+- ### **PNG Utils**
+
+  > Read, write, and strip the chunks of PNG files in Node.js and browsers.
+
+  📂
+  [**`./packages/png-utils`**](https://github.com/simbo/packages/tree/main/packages/png-utils/)
+
+  📦 [`@simbo/png-utils`](https://www.npmjs.com/package/@simbo/png-utils) @
+  `1.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/png-utils/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/png-utils/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_png-utils/)
+
 - ### **Rollup GitHub Actions Config**
 
   > A rollup configuration for building GitHub Actions written in
@@ -455,7 +469,7 @@ There are currently _**41**_ packages managed in this repository:
 
   📦
   [`@simbo/cspell-config`](https://www.npmjs.com/package/@simbo/cspell-config) @
-  `3.1.0`
+  `3.1.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/CHANGELOG.md)  • 
@@ -470,7 +484,7 @@ There are currently _**41**_ packages managed in this repository:
 
   📦
   [`@simbo/cspell-dictionaries`](https://www.npmjs.com/package/@simbo/cspell-dictionaries)
-  @ `1.0.2`
+  @ `1.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-dictionaries/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-dictionaries/CHANGELOG.md)
@@ -509,7 +523,7 @@ There are currently _**41**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.3`
+  📦 `packages-typedocs` @ `1.0.4`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)

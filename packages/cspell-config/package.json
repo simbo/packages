@@ -1,7 +1,7 @@
 {
   "name": "@simbo/cspell-config",
   "description": "Simbo's shared CSpell configuration.",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "keywords": [
     "cspell",
     "config",

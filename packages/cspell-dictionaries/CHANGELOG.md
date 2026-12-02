@@ -1,5 +1,12 @@
 # @simbo/cspell-dictionaries
 
+## 1.1.0
+
+### Minor Changes
+
+- ec9697a: Add `EXIF`, the metadata format of images, to the dictionary of
+  abbreviations.
+
 ## 1.0.2
 
 ### Patch Changes
