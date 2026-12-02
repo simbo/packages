@@ -1,7 +1,7 @@
 {
   "name": "@simbo/ico",
   "description": "Pack PNG images into ICO files and read the frames of any ICO file in Node.js and browsers.",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "keywords": [
     "ico",
     "icon",

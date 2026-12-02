@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**40**_ packages managed in this repository:
+There are currently _**41**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -268,6 +268,20 @@ There are currently _**40**_ packages managed in this repository:
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/graceful-exit/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_graceful-exit/)
 
+- ### **ICO**
+
+  > Pack PNG images into ICO files and read the frames of any ICO file in
+  > Node.js and browsers.
+
+  📂
+  [**`./packages/ico`**](https://github.com/simbo/packages/tree/main/packages/ico/)
+
+  📦 [`@simbo/ico`](https://www.npmjs.com/package/@simbo/ico) @ `1.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/ico/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/ico/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_ico/)
+
 - ### **Inject Between HTML Comments**
 
   > Inject content between HTML comment markers inside a string.
@@ -495,7 +509,7 @@ There are currently _**40**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.2`
+  📦 `packages-typedocs` @ `1.0.3`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
