@@ -3,12 +3,12 @@ import { cwd } from 'node:process';
 
 import { clirk } from '@simbo/clirk';
 import { findMonorepoRoot } from '@simbo/monorepo-utils';
-import { platformCheck } from '@simbo/platform-check';
+import { ConfigError, loadConfig, platformCheck } from '@simbo/platform-check';
+import { UserFacingError } from '@simbo/user-facing-error';
 import { dim } from 'yoctocolors';
 
 import { validateArgs } from './args-schema.js';
 import { CLI_CONFIG } from './cli-config.js';
-import { createConfigLoader } from './config-loader.js';
 import { formatReport } from './report.js';
 
 /**
@@ -22,7 +22,9 @@ export async function platformCheckCli(workingDir = cwd()): Promise<number> {
   const { configFile, json } = validateArgs(args);
 
   const rootPath = (await findMonorepoRoot({ workingDir })) ?? workingDir;
-  const { config, path } = await createConfigLoader(rootPath)(configFile);
+  const { config, path } = await loadConfig({ cwd: rootPath, file: configFile }).catch((error: unknown) => {
+    throw toUserFacingError(error);
+  });
 
   const result = await platformCheck({ ...config, workingDir: rootPath });
 
@@ -37,4 +39,17 @@ export async function platformCheckCli(workingDir = cwd()): Promise<number> {
   }
 
   return result.findings.length > 0 ? 1 : 0;
+}
+
+/**
+ * Turns a configuration error into an error for the user.
+ *
+ * @param error - The error from loading the configuration.
+ * @returns A user-facing error for a configuration error, else the error itself.
+ */
+function toUserFacingError(error: unknown): unknown {
+  if (!(error instanceof ConfigError)) return error;
+  return error.cause === undefined
+    ? new UserFacingError(error.message, { cause: error })
+    : UserFacingError.from(error.cause, error.message);
 }

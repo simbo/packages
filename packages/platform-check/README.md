@@ -117,10 +117,12 @@ outside that range is reported for the dependent, such as this package for
 
 Besides
 [`platformCheck()`](https://simbo.de/packages/functions/_simbo_platform-check.platformCheck/),
-the package exports `optionsSchema`, `validateOptions()` and `DEFAULT_PRESETS`
-for configuration loaders, `formatLibs()` and `formatTarget()` for reports, and
-the types. The result contains the installed TypeScript version and the
-ECMAScript sub-libs it knows, so reports need nothing else.
+the package exports `loadConfig()`, `configSchema` and `validateConfig()` for
+configuration files (see below), `optionsSchema`, `validateOptions()` and
+`DEFAULT_PRESETS` for other configuration sources, `formatLibs()` and
+`formatTarget()` for reports, and the types. The result contains the installed
+TypeScript version and the ECMAScript sub-libs it knows, so reports need nothing
+else.
 
 ### Options
 
@@ -135,6 +137,32 @@ ECMAScript sub-libs it knows, so reports need nothing else.
 | `libExceptions`    | `[]`                                                | Libs that a workspace may provide beyond its environment, such as for polyfills.   |
 | `maxDataAge`       | `60`                                                | Days after which an outdated data package is a finding.                            |
 | `fetch`            | `globalThis.fetch`                                  | The function to fetch the release schedule and registry data.                      |
+
+### Loading the Configuration
+
+[`loadConfig()`](https://simbo.de/packages/functions/_simbo_platform-check.loadConfig/)
+loads the YAML configuration file that
+[`@simbo/platform-check-cli`](https://npmjs.com/package/@simbo/platform-check-cli)
+uses, so that other tools, such as a GitHub Action, can read the same file:
+
+```ts
+import { loadConfig, platformCheck } from '@simbo/platform-check';
+
+const { config, path } = await loadConfig({ cwd: rootPath });
+const result = await platformCheck({ ...config, workingDir: rootPath });
+```
+
+It searches `platform-check.config.yml` and then `platform-check.config.yaml` in
+`cwd` (default: `process.cwd()`), or loads `file` relative to `cwd`. The file
+may contain all options except `workingDir`, `date` and `fetch`
+(`configSchema`). It returns the validated configuration with defaults and the
+path of the file relative to `cwd`, such as `./platform-check.config.yml`.
+Without a configuration file, it returns the defaults and `path` is `undefined`;
+an empty file also yields the defaults.
+
+It throws a `ConfigError` with the `path` of the file if `file` is not a `.yml`
+or `.yaml` file or does not exist, or if the file cannot be parsed or validated;
+the error from parsing or validation is the `cause`.
 
 ### Mapping
 
