@@ -52,7 +52,7 @@
     "test:watch": "vitest dev --coverage"
   },
   "dependencies": {
-    "execa": "^10.2.1"
+    "@simbo/exec-file": "workspace:*"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

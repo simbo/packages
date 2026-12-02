@@ -5,8 +5,8 @@
 Run Git commands asynchronously and get their output as text, buffer, or success
 flag.
 
-Built on [execa](https://github.com/sindresorhus/execa), without a shell, for
-GitHub Actions, command line tools, and libraries.
+Built on [`@simbo/exec-file`](https://npmjs.com/package/@simbo/exec-file),
+without a shell, for GitHub Actions, command line tools, and libraries.
 
 ## Features
 
@@ -16,8 +16,8 @@ GitHub Actions, command line tools, and libraries.
 
 - `gitSucceeds()` reports whether a command exited with code 0
 
-- Failures reject with a `GitError` that holds the arguments, the exit code, and
-  the standard error output
+- Failures reject with a `GitError` that holds the arguments, the exit code, the
+  signal, and the output
 
 - A `debug` callback receives the commands, for example `core.debug` from
   `@actions/core`
@@ -76,8 +76,14 @@ try {
 
 `git()` and `gitBuffer()` reject with a `GitError` if Git cannot be started,
 exits with a non-zero code, is terminated, or exceeds `maxBuffer`. The message
-contains the reason and the command from execa, followed by the standard error
-output, shortened to 500 characters. `stderr` holds the full output.
+starts with the command and the reason, such as
+`git status failed (exit code 128)`, followed by the trimmed standard error
+output, shortened to 500 characters.
+
+`GitError` extends `ExecFileError<string>` from `@simbo/exec-file`. It holds
+`file`, `args`, `command`, `exitCode`, `signal`, the standard output as text in
+`stdout`, the full trimmed standard error output in `stderr`, and the original
+`ExecFileError` in `cause`.
 
 `exitCode` holds the exit code when Git exited on its own. It is `undefined`
 when Git could not be started, was terminated by a signal, or was stopped for
@@ -110,8 +116,8 @@ const head = await git(['rev-parse', 'HEAD'], { debug });
 
 ## Security
 
-Git runs through execa without a shell, so no shell interprets the arguments.
-Git itself, however, runs commands that some options name, such as
+Git runs through `@simbo/exec-file` without a shell, so no shell interprets the
+arguments. Git itself, however, runs commands that some options name, such as
 `--upload-pack` for `clone`, `fetch`, and `ls-remote`, or `-c` with
 `core.sshCommand`. `@simbo/git-exec` passes all arguments to Git as given and
 does not filter them.

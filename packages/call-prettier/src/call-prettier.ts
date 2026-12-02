@@ -1,8 +1,8 @@
 import { cwd } from 'node:process';
 
 import { isExecutableFile } from '@simbo/accessible';
+import { execFile } from '@simbo/exec-file';
 import { findBin } from '@simbo/find-bin';
-import { execa } from 'execa';
 import type { SetRequired } from 'type-fest';
 
 import type { Options } from './call-prettier.types.js';
@@ -12,7 +12,8 @@ import type { Options } from './call-prettier.types.js';
  *
  * @param glob - The prettier file glob pattern to match the target files.
  * @param options - The options for calling Prettier.
- * @throws {Error} If the Prettier binary cannot be found or executed.
+ * @throws {Error} If the Prettier binary cannot be found.
+ * @throws {ExecFileError} If Prettier cannot be started or fails, for example on unformatted files in 'check' mode.
  * @throws {TypeError} If the provided mode is not 'write' or 'check'.
  */
 export async function callPrettier(glob: string, options: Options = {}): Promise<void> {
@@ -26,9 +27,9 @@ export async function callPrettier(glob: string, options: Options = {}): Promise
   // If this is undefined, we can just return, as exceptions have been handled.
   if (!binPath) return;
 
-  const args = [...(disableIgnores ? ["--ignore-path ''"] : []), `--${mode}`, glob];
+  const args = [...(disableIgnores ? ['--ignore-path', ''] : []), `--${mode}`, glob];
 
-  await execa({ cwd: workingDir })(binPath, args);
+  await execFile(binPath, args, { cwd: workingDir });
 }
 
 /**
