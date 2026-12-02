@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 
 import { PnpmError } from '@simbo/pnpm-license-check';
@@ -55,6 +56,16 @@ describe('pnpmLicenseCheckCli()', () => {
     expect(pnpmLicensesList).toHaveBeenCalledWith({ cwd: fixture.root, filters: ['./packages/*'], prod: true });
     expect(output()[0]).toBe('Using configuration from ./pnpm-license-check.config.yml');
     expect(output().at(-1)).toBe('✔ All 2 package versions have allowed licenses (1 by exception).');
+  });
+
+  it('runs from the nearest package above the working directory outside a monorepo', async () => {
+    await fixture.write('package.json', '{ "name": "single" }');
+    await fixture.write('src/index.ts', '');
+
+    await expect(pnpmLicenseCheckCli(join(fixture.root, 'src'))).resolves.toBe(0);
+
+    expect(pnpmLicensesList).toHaveBeenCalledWith(expect.objectContaining({ cwd: fixture.root }));
+    expect(output()[0]).toBe('Using configuration from ./pnpm-license-check.config.yml');
   });
 
   it('replaces the filters of the configuration with the arguments', async () => {

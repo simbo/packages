@@ -126,17 +126,17 @@ else.
 
 ### Options
 
-| Option             | Default                                             | Description                                                                        |
-| ------------------ | --------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `workingDir`       | `process.cwd()`                                     | A directory inside the repository; the check runs from the monorepo root.          |
-| `date`             | `new Date()`                                        | The date to check against.                                                         |
-| `nvmrc`            | `'.nvmrc'`                                          | The `.nvmrc` path relative to the root, or `false`; a missing file is not checked. |
-| `droppedNodeLines` | `[]`                                                | Maintained release lines that are deliberately not supported, with a reason.       |
-| `presets`          | `node`, `browser`, `universal` of `@simbo/tsconfig` | Shared configurations with their environment, as paths or package specifiers.      |
-| `workspaces`       | `true`                                              | Whether to check `tsconfig.json` and `tsconfig.build.json` of every workspace.     |
-| `libExceptions`    | `[]`                                                | Libs that a workspace may provide beyond its environment, such as for polyfills.   |
-| `maxDataAge`       | `60`                                                | Days after which an outdated data package is a finding.                            |
-| `fetch`            | `globalThis.fetch`                                  | The function to fetch the release schedule and registry data.                      |
+| Option             | Default                                             | Description                                                                                                               |
+| ------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `workingDir`       | `process.cwd()`                                     | A directory inside the repository; the check runs from the monorepo root, or from the nearest package without a monorepo. |
+| `date`             | `new Date()`                                        | The date to check against.                                                                                                |
+| `nvmrc`            | `'.nvmrc'`                                          | The `.nvmrc` path relative to the root, or `false`; a missing file is not checked.                                        |
+| `droppedNodeLines` | `[]`                                                | Maintained release lines that are deliberately not supported, with a reason.                                              |
+| `presets`          | `node`, `browser`, `universal` of `@simbo/tsconfig` | Shared configurations with their environment, as paths or package specifiers.                                             |
+| `workspaces`       | `true`                                              | Whether to check `tsconfig.json` and `tsconfig.build.json` of every workspace.                                            |
+| `libExceptions`    | `[]`                                                | Libs that a workspace may provide beyond its environment, such as for polyfills.                                          |
+| `maxDataAge`       | `60`                                                | Days after which an outdated data package is a finding.                                                                   |
+| `fetch`            | `globalThis.fetch`                                  | The function to fetch the release schedule and registry data.                                                             |
 
 ### Loading the Configuration
 
