@@ -471,7 +471,7 @@ There are currently _**48**_ packages managed in this repository:
 
   📦
   [`@simbo/pnpm-license-check`](https://www.npmjs.com/package/@simbo/pnpm-license-check)
-  @ `0.0.0`
+  @ `1.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check/CHANGELOG.md)  • 
@@ -487,7 +487,7 @@ There are currently _**48**_ packages managed in this repository:
 
   📦
   [`@simbo/pnpm-license-check-cli`](https://www.npmjs.com/package/@simbo/pnpm-license-check-cli)
-  @ `0.0.0`
+  @ `1.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check-cli/CHANGELOG.md)  • 
@@ -590,7 +590,7 @@ There are currently _**48**_ packages managed in this repository:
 
   📂 [**`./changelog`**](https://github.com/simbo/packages/tree/main/changelog/)
 
-  📦 `packages-changelog` @ `1.8.35`
+  📦 `packages-changelog` @ `1.8.36`
 
   [README.md](https://github.com/simbo/packages/blob/main/changelog/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/changelog/CHANGELOG.md)
@@ -602,7 +602,7 @@ There are currently _**48**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.18`
+  📦 `packages-typedocs` @ `1.0.19`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
