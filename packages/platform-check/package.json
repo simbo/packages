@@ -1,7 +1,7 @@
 {
   "name": "@simbo/platform-check",
   "description": "A utility library that checks whether a repository's Node.js and ECMAScript platform targets are still current.",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "keywords": [
     "platform",
     "node",

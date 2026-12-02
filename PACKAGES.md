@@ -397,7 +397,7 @@ There are currently _**44**_ packages managed in this repository:
 
   📦
   [`@simbo/platform-check`](https://www.npmjs.com/package/@simbo/platform-check)
-  @ `0.0.0`
+  @ `1.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/platform-check/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/platform-check/CHANGELOG.md)  • 
@@ -413,7 +413,7 @@ There are currently _**44**_ packages managed in this repository:
 
   📦
   [`@simbo/platform-check-cli`](https://www.npmjs.com/package/@simbo/platform-check-cli)
-  @ `0.0.0`
+  @ `1.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/platform-check-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/platform-check-cli/CHANGELOG.md)  • 
@@ -543,7 +543,7 @@ There are currently _**44**_ packages managed in this repository:
 
   📂 [**`./changelog`**](https://github.com/simbo/packages/tree/main/changelog/)
 
-  📦 `packages-changelog` @ `1.8.28`
+  📦 `packages-changelog` @ `1.8.29`
 
   [README.md](https://github.com/simbo/packages/blob/main/changelog/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/changelog/CHANGELOG.md)
@@ -555,7 +555,7 @@ There are currently _**44**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.7`
+  📦 `packages-typedocs` @ `1.0.8`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
