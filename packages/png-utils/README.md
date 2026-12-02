@@ -11,7 +11,7 @@ and strips their metadata, in Node.js and browsers.
   types, and the CRC of every chunk.
 
 - Read width, height, bit depth, color type, and interlacing without reading the
-  image data.
+  image data, with named constants for the color types.
 
 - Strip text, time, EXIF, color information, and any other metadata, keeping the
   image data byte for byte.
@@ -69,13 +69,16 @@ as well. Some cropping tools left the rest of the original image there.
 ### Header and Color Profile
 
 ```ts
-import { colorProfile, readHeader } from '@simbo/png-utils';
+import { colorProfile, PNG_COLOR_TYPE, readHeader } from '@simbo/png-utils';
 
 readHeader(png); // -> { width: 512, height: 512, bitDepth: 8, colorType: 6, interlace: 0 }
+readHeader(png).colorType === PNG_COLOR_TYPE.trueColorAlpha; // -> true
 colorProfile(png); // -> 'sRGB', 'Display P3', or undefined
 ```
 
 `readHeader()` reads only the first chunk, which must be a valid `IHDR`.
+`PNG_COLOR_TYPE` names the color types: `grayscale` (0), `trueColor` (2, RGB),
+`indexedColor` (3), `grayscaleAlpha` (4), and `trueColorAlpha` (6, RGBA).
 `colorProfile()` returns `sRGB` for an `sRGB` chunk and the profile name of an
 `iCCP` chunk.
 
