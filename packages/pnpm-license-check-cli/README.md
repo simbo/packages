@@ -33,7 +33,8 @@ npx @simbo/pnpm-license-check-cli
 ## Usage
 
 Run the CLI anywhere in a repository. It checks from the monorepo root, or from
-the current working directory if there is no monorepo:
+the nearest package at or above the current working directory if there is no
+monorepo:
 
 ```bash
 pnpm-license-check [--config=<FILE>] [--filter=<FILTER>…]
