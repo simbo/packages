@@ -22,7 +22,7 @@ describe('targetConfigCheck()', () => {
       'package.json': { name: 'root', private: true, engines },
       'pnpm-workspace.yaml': 'packages:\n  - packages/*\n',
       ...configurations('node'),
-      'packages/a/package.json': { name: '@scope/a', version: '1.0.0', engines },
+      'packages/a/package.json': { name: '@scope/a', version: '1.0.0', engines, sideEffects: false },
       'packages/b/package.json': { name: '@scope/b', version: '1.0.0', browserslist: ['defaults'], sideEffects: false },
       'packages/meta/package.json': { name: 'meta', version: '1.0.0', private: true },
       'packages/site/package.json': { name: 'site', version: '1.0.0', private: true, engines },
@@ -65,7 +65,11 @@ describe('targetConfigCheck()', () => {
   });
 
   it('checks the nearest package above the working directory', async () => {
-    await fixture.write({ 'package.json': { name: 'single', engines }, ...configurations('node'), 'src/index.ts': '' });
+    await fixture.write({
+      'package.json': { name: 'single', engines, sideEffects: false },
+      ...configurations('node'),
+      'src/index.ts': '',
+    });
 
     const result = await targetConfigCheck({ workingDir: join(fixture.root, 'src') });
 

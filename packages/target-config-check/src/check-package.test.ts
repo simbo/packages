@@ -21,7 +21,7 @@ describe('checkPackage()', () => {
   };
 
   it.each([
-    ['node', { engines }],
+    ['node', { engines, sideEffects: false }],
     ['universal', { engines, browserslist, sideEffects: false }],
     ['browser', { browserslist, sideEffects: false }],
   ] as const)('accepts a %s package with matching configurations', async (target, manifest) => {
@@ -40,7 +40,7 @@ describe('checkPackage()', () => {
   });
 
   it('skips configuration files that a package does not have', async () => {
-    const { findings } = await check({ 'package.json': { engines } });
+    const { findings } = await check({ 'package.json': { engines, sideEffects: false } });
     expect(findings).toEqual([]);
   });
 
@@ -81,7 +81,7 @@ describe('checkPackage()', () => {
 
   it('reports mixed and missing configurations', async () => {
     const { findings } = await check({
-      'package.json': { engines },
+      'package.json': { engines, sideEffects: false },
       'tsconfig.json': { extends: '@simbo/tsconfig/base' },
       'eslint.config.ts': [
         "import { configs, unicornConfigs } from '@simbo/eslint-config';",
@@ -97,16 +97,17 @@ describe('checkPackage()', () => {
   });
 
   it.each([
+    ['node', { engines }],
     ['universal', { engines, browserslist }],
     ['browser', { browserslist }],
-  ])('reports a %s package without sideEffects', async (target, manifest) => {
+  ])('reports a public %s package without sideEffects', async (_, manifest) => {
     const { findings } = await check({ 'package.json': manifest });
     expect(findings).toEqual([
       {
         workspace: '.',
         file: 'package.json',
         rule: 'side-effects',
-        message: `\`sideEffects\` must be declared for the ${target} target`,
+        message: '`sideEffects` must be declared for a public package',
       },
     ]);
   });
@@ -116,8 +117,8 @@ describe('checkPackage()', () => {
     expect(findings).toEqual([]);
   });
 
-  it('does not require sideEffects for a node package', async () => {
-    const { findings } = await check({ 'package.json': { engines } });
+  it('does not require sideEffects for a private package', async () => {
+    const { findings } = await check({ 'package.json': { private: true, engines } });
     expect(findings).toEqual([]);
   });
 

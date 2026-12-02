@@ -13,7 +13,7 @@ describe('formatReport()', () => {
     expect(format()).toEqual([
       'packages/a',
       '  tsconfig.json · must extend @simbo/tsconfig/universal (found @simbo/tsconfig/node)',
-      '  package.json · `sideEffects` must be declared for the universal target',
+      '  package.json · `sideEffects` must be declared for a public package',
       'packages/b',
       '  eslint.config.ts · must use only the browser configurations of @simbo/eslint-config (found node)',
       '',

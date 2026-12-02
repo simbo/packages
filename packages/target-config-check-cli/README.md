@@ -57,7 +57,7 @@ The report lists the findings grouped by package, followed by a summary:
 ```text
 packages/app
   tsconfig.json · must extend @simbo/tsconfig/universal (found @simbo/tsconfig/browser)
-  package.json · `sideEffects` must be declared for the universal target
+  package.json · `sideEffects` must be declared for a public package
 
 ✖ 2 findings in 1 package of 12 checked.
 ```

@@ -19,8 +19,8 @@ repository is configured for the environment it targets.
   `universal` packages sets `environment: 'node'`, reading both as syntax trees;
   a Vite configuration counts for Vitest if there is no Vitest configuration.
 - Checks that `browserslist` is declared in `package.json` and extends
-  `@simbo/browserslist-config`, and that `browser` and `universal` packages
-  declare `sideEffects`.
+  `@simbo/browserslist-config`, and that every public package declares
+  `sideEffects`, because bundlers also process packages that run in Node.js.
 - Reads only files of the repository and the installed presets, so the result
   does not change over time; throws `TargetConfigFileError` for files that
   cannot be parsed.

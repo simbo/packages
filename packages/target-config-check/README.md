@@ -87,14 +87,14 @@ declares neither is skipped.
 
 A configuration file that a package does not have is not checked.
 
-| Rule           | File                                                     | Expected                                                                                                                                                               |
-| -------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tsconfig`     | `tsconfig.json`, `tsconfig.build.json`                   | The `extends` chain contains `@simbo/tsconfig/<target>` and no preset of another target. `browser` packages may extend a preset based on it, such as `vite` or `vue`.  |
-| `eslint`       | `eslint.config.{js,mjs,cjs,ts,mts,cts}`, the first found | It uses the `<target>` configurations of `@simbo/eslint-config` or its sub-paths, such as `configs.node` or `unicornConfigs.node`, and no others.                      |
-| `vitest`       | `vitest.config.*`, else `vite.config.*`, the first found | `node` and `universal` packages set `environment: 'node'` in every `test` object, including inline projects. The environment of `browser` packages is not checked.     |
-| `browserslist` | `package.json`, `.browserslistrc`, `browserslist`        | `browserslist` in `package.json` is an array that starts with `extends @simbo/browserslist-config`, or a sub-path that the package exports. There is no separate file. |
-| `side-effects` | `package.json`                                           | `browser` and `universal` packages declare `sideEffects`: `false`, or `true` or a list such as `["*.css"]` for packages that ship CSS.                                 |
-| `target`       | `package.json`                                           | A public package declares `engines.node`, `browserslist`, or both.                                                                                                     |
+| Rule           | File                                                     | Expected                                                                                                                                                                                                   |
+| -------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tsconfig`     | `tsconfig.json`, `tsconfig.build.json`                   | The `extends` chain contains `@simbo/tsconfig/<target>` and no preset of another target. `browser` packages may extend a preset based on it, such as `vite` or `vue`.                                      |
+| `eslint`       | `eslint.config.{js,mjs,cjs,ts,mts,cts}`, the first found | It uses the `<target>` configurations of `@simbo/eslint-config` or its sub-paths, such as `configs.node` or `unicornConfigs.node`, and no others.                                                          |
+| `vitest`       | `vitest.config.*`, else `vite.config.*`, the first found | `node` and `universal` packages set `environment: 'node'` in every `test` object, including inline projects. The environment of `browser` packages is not checked.                                         |
+| `browserslist` | `package.json`, `.browserslistrc`, `browserslist`        | `browserslist` in `package.json` is an array that starts with `extends @simbo/browserslist-config`, or a sub-path that the package exports. There is no separate file.                                     |
+| `side-effects` | `package.json`                                           | Every public package declares `sideEffects`, as bundlers also process packages that run in Node.js: `false`, or a list such as `["*.css"]` or `["./dist/cli.js"]` for the files that run code when loaded. |
+| `target`       | `package.json`                                           | A public package declares `engines.node`, `browserslist`, or both.                                                                                                                                         |
 
 ### Errors
 

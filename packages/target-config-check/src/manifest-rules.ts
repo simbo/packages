@@ -2,7 +2,6 @@ import { join } from 'node:path';
 
 import { readOptional, resolveFrom } from './files.js';
 import type { Problem } from './internal.types.js';
-import type { Target } from './target-config-check.types.js';
 
 const BROWSERSLIST_CONFIG = '@simbo/browserslist-config';
 
@@ -60,22 +59,23 @@ async function extendsSharedConfig(browserslist: unknown, directory: string): Pr
 }
 
 /**
- * Checks that a `browser` or `universal` package tells bundlers whether its
- * modules have side effects. Any value is accepted, because a package that
- * ships CSS must list it as a side effect.
+ * Checks that a public package tells bundlers whether its modules have side
+ * effects. Bundlers also process packages that run in Node.js, so this applies
+ * to every target. Any value is accepted, because a package that ships CSS or
+ * a CLI must list those files as side effects. Private packages are not
+ * bundled by others and are not checked.
  *
  * @param manifest - The parsed `package.json`.
- * @param target - The target of the package.
  * @returns The problems found.
  */
-export function checkSideEffects(manifest: Record<string, unknown>, target: Target): Problem[] {
-  return target === 'node' || manifest.sideEffects !== undefined
+export function checkSideEffects(manifest: Record<string, unknown>): Problem[] {
+  return manifest.private === true || manifest.sideEffects !== undefined
     ? []
     : [
         {
           file: 'package.json',
           rule: 'side-effects',
-          message: `\`sideEffects\` must be declared for the ${target} target`,
+          message: '`sideEffects` must be declared for a public package',
         },
       ];
 }

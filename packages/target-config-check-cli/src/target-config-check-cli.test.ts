@@ -46,7 +46,7 @@ describe('targetConfigCheckCli()', () => {
   });
 
   it('returns 0 if every package matches its target', async () => {
-    await fixture.write({ 'package.json': { name: 'a', engines } });
+    await fixture.write({ 'package.json': { name: 'a', engines, sideEffects: false } });
 
     await expect(targetConfigCheckCli(fixture.root)).resolves.toBe(0);
 
@@ -61,7 +61,7 @@ describe('targetConfigCheckCli()', () => {
     expect(output()).toEqual([
       '.',
       '  package.json · `browserslist` must be an array that starts with `extends @simbo/browserslist-config`',
-      '  package.json · `sideEffects` must be declared for the browser target',
+      '  package.json · `sideEffects` must be declared for a public package',
       '',
       '✖ 2 findings in 1 package of 1 checked.',
     ]);
@@ -69,7 +69,7 @@ describe('targetConfigCheckCli()', () => {
 
   it('prints the result as JSON', async () => {
     setArgs({ json: true });
-    await fixture.write({ 'package.json': { name: 'a', engines } });
+    await fixture.write({ 'package.json': { name: 'a', engines, sideEffects: false } });
 
     await targetConfigCheckCli(fixture.root);
 

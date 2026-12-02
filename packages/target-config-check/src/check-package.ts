@@ -33,7 +33,7 @@ export async function checkPackage(
       checkEslintConfig(directory, target, name),
       checkVitestConfig(directory, target),
     ]);
-    problems = [...browserslist, ...checkSideEffects(manifest, target), ...configs.flat()];
+    problems = [...browserslist, ...checkSideEffects(manifest), ...configs.flat()];
   } else if (manifest.private === true) {
     return { workspace: { path: workspace, name, skipped: true }, findings: [] };
   } else {

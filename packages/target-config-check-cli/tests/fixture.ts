@@ -67,7 +67,7 @@ export const RESULT: TargetConfigCheckResult = {
       workspace: 'packages/a',
       file: 'package.json',
       rule: 'side-effects',
-      message: '`sideEffects` must be declared for the universal target',
+      message: '`sideEffects` must be declared for a public package',
     },
     {
       workspace: 'packages/b',

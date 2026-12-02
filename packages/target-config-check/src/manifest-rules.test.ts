@@ -54,12 +54,13 @@ describe('checkBrowserslist()', () => {
 
 describe('checkSideEffects()', () => {
   it.each([
-    ['node', {}, false],
-    ['browser', { sideEffects: false }, false],
-    ['universal', { sideEffects: ['*.css'] }, false],
-    ['browser', {}, true],
-    ['universal', {}, true],
-  ] as const)('checks a %s package with %j', (target, manifest, reported) => {
-    expect(checkSideEffects(manifest, target)).toHaveLength(reported ? 1 : 0);
+    [{ sideEffects: false }, false],
+    [{ sideEffects: ['*.css'] }, false],
+    [{ sideEffects: ['./dist/cli.js'] }, false],
+    [{ private: true }, false],
+    [{}, true],
+    [{ private: false }, true],
+  ] as const)('checks a package with %j', (manifest, reported) => {
+    expect(checkSideEffects(manifest)).toHaveLength(reported ? 1 : 0);
   });
 });
