@@ -56,6 +56,10 @@
     "//#check:format": {
       "cache": false
     },
+    "//#check:licenses": {
+      "dependsOn": ["@simbo/pnpm-license-check-cli#build"],
+      "cache": false
+    },
     "//#check:spelling": {
       "cache": false
     },
