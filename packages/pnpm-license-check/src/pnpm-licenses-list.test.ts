@@ -117,14 +117,17 @@ describe('pnpmLicensesList()', () => {
 
     const promise = pnpmLicensesList({ cwd: broken.root });
 
-    await expect(promise).rejects.toThrow(
-      /^pnpm licenses list --json --prod failed \(exit code 1\)\n.*Failed to parse/s,
-    );
     await expect(promise).rejects.toMatchObject({
+      name: 'PnpmError',
       exitCode: 1,
       args: ['licenses', 'list', '--json', '--prod'],
     });
+    const { message } = (await promise.catch((error: unknown) => error)) as PnpmError;
     await broken.cleanup();
+
+    expect(message).toMatch(/^pnpm licenses list --json --prod failed \(exit code 1\)\n/);
+    // pnpm wraps its message to the terminal width with frame characters.
+    expect(message.replaceAll(/[\s│]+/g, ' ')).toContain('EOF while parsing');
   });
 
   it('fails if pnpm cannot be started in the working directory', async () => {
