@@ -6,6 +6,7 @@ import { expect, test } from 'vitest';
  * out. Every other public package must be a dependency of this site.
  */
 const UNDOCUMENTED_PACKAGES = [
+  '@simbo/brand',
   '@simbo/browserslist-config',
   '@simbo/cspell-dictionaries',
   '@simbo/tsconfig',
