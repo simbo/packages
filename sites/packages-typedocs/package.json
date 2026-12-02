@@ -72,6 +72,8 @@
     "@simbo/prettier-config": "workspace:*",
     "@simbo/rollup-github-actions-config": "workspace:*",
     "@simbo/stringify-error": "workspace:*",
+    "@simbo/target-config-check": "workspace:*",
+    "@simbo/target-config-check-cli": "workspace:*",
     "@simbo/user-facing-error": "workspace:*",
     "@simbo/vite-plugin-html-minifier": "workspace:*",
     "@simbo/vite-plugin-nunjucks": "workspace:*",
