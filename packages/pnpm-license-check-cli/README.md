@@ -41,7 +41,7 @@ pnpm-license-check [--config=<FILE>] [--filter=<FILTER>…]
 
 | Option            | Description                                                                     |
 | ----------------- | ------------------------------------------------------------------------------- |
-| `--config`, `-c`  | A custom path to a YAML, JavaScript or TypeScript configuration file.           |
+| `--config`, `-c`  | A custom path to a YAML configuration file.                                     |
 | `--filter`, `-f`  | A pnpm filter that selects the workspaces; can be repeated. Replaces `filters`. |
 | `--help`, `-h`    | Shows the help.                                                                 |
 | `--version`, `-v` | Shows the version.                                                              |
@@ -72,9 +72,9 @@ license:
 
 ### Configuration File
 
-Create `pnpm-license-check.config.yml` (or `.yaml`, `.ts`, `.js`) in the root of
-the repository, or provide a custom one using `--config=<FILE>`. A configuration
-is required:
+Create `pnpm-license-check.config.yml` (or `.yaml`) in the root of the
+repository, or provide a custom YAML file using `--config=<FILE>`. A
+configuration is required:
 
 | Option       | Description                                                                |
 | ------------ | -------------------------------------------------------------------------- |
@@ -93,24 +93,6 @@ exceptions:
   - name: some-package
     range: ^2.0.0
     reason: Licensed under MIT in its README.
-```
-
-In TypeScript, `defineConfig()` adds type checking:
-
-```ts
-import { defineConfig } from '@simbo/pnpm-license-check-cli';
-
-export default defineConfig({
-  filters: ['./packages/*'],
-  allow: ['Apache-2.0', 'ISC', 'MIT'],
-  exceptions: [
-    {
-      name: 'some-package',
-      range: '^2.0.0',
-      reason: 'Licensed under MIT in its README.',
-    },
-  ],
-});
 ```
 
 Without filters, pnpm runs without `--filter` in the root.

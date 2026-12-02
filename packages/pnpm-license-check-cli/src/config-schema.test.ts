@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { defineConfig, validateConfig } from './config-schema.js';
+import { validateConfig } from './config-schema.js';
 
 describe('validateConfig()', () => {
   it('applies the defaults', () => {
@@ -21,13 +21,5 @@ describe('validateConfig()', () => {
     expect(() => validateConfig({})).toThrow();
     expect(() => validateConfig({ allow: ['MIT'], filters: [''] })).toThrow();
     expect(() => validateConfig({ allow: ['MIT'], dev: true })).toThrow();
-  });
-});
-
-describe('defineConfig()', () => {
-  it('returns the configuration', () => {
-    const config = { allow: ['MIT'] };
-
-    expect(defineConfig(config)).toBe(config);
   });
 });

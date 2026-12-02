@@ -1938,9 +1938,6 @@ importers:
       cosmiconfig:
         specifier: ^10.0.1
         version: 10.0.1
-      cosmiconfig-typescript-loader:
-        specifier: ^6.3.0
-        version: 6.3.0(@types/node@24.19.4)(cosmiconfig@10.0.1)(typescript@6.0.3)
       yoctocolors:
         specifier: ^2.2.0
         version: 2.2.0

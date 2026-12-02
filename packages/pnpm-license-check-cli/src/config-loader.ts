@@ -1,8 +1,7 @@
-import { relative, resolve } from 'node:path';
+import { extname, relative, resolve } from 'node:path';
 
 import { UserFacingError } from '@simbo/user-facing-error';
 import { cosmiconfig } from 'cosmiconfig';
-import { TypeScriptLoader } from 'cosmiconfig-typescript-loader';
 
 import { validateConfig } from './config-schema.js';
 import type { Config, ValidatedConfig } from './pnpm-license-check-cli.types.js';
@@ -10,12 +9,12 @@ import type { Config, ValidatedConfig } from './pnpm-license-check-cli.types.js'
 /**
  * The file names that are searched in the root, in this order.
  */
-const SEARCH_PLACES = [
-  'pnpm-license-check.config.yml',
-  'pnpm-license-check.config.yaml',
-  'pnpm-license-check.config.ts',
-  'pnpm-license-check.config.js',
-];
+const SEARCH_PLACES = ['pnpm-license-check.config.yml', 'pnpm-license-check.config.yaml'];
+
+/**
+ * The extensions of YAML files.
+ */
+const YAML_EXTENSIONS = new Set(['.yml', '.yaml']);
 
 /**
  * Creates a config loader function for the license check.
@@ -29,9 +28,6 @@ export function createConfigLoader(
   const explorer = cosmiconfig('pnpm-license-check', {
     searchStrategy: 'none',
     searchPlaces: SEARCH_PLACES,
-    loaders: {
-      '.ts': TypeScriptLoader(),
-    },
     // Loaded configs are transformed by zod schema validation
     transform: result => {
       if (result?.config) {
@@ -51,11 +47,14 @@ export function createConfigLoader(
   /**
    * Loads the license check configuration.
    *
-   * @param filePath - The path to a specific configuration file. Defaults to a list of fallbacks.
+   * @param filePath - The path to a specific YAML configuration file. Defaults to a list of fallbacks.
    * @returns The configuration and its path relative to the root.
-   * @throws {UserFacingError} If no configuration file is found or it is invalid.
+   * @throws {UserFacingError} If no configuration file is found, or it is not YAML or invalid.
    */
   return async (filePath?: string) => {
+    if (filePath && !YAML_EXTENSIONS.has(extname(filePath))) {
+      throw new UserFacingError(`The config file must be a YAML file (.yml or .yaml): ${filePath}`);
+    }
     const result = filePath ? await explorer.load(resolve(rootPath, filePath)) : await explorer.search(rootPath);
     if (!result?.config) {
       throw new UserFacingError(

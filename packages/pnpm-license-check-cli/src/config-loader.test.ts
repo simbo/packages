@@ -24,22 +24,37 @@ describe('createConfigLoader()', () => {
     expect(config).toEqual({ allow: ['MIT'], filters: ['./packages/*'], exceptions: [] });
   });
 
-  it('finds a TypeScript configuration in the root', async () => {
-    await fixture.write('pnpm-license-check.config.ts', "export default { allow: ['ISC' as const] };\n");
+  it('finds a configuration with the .yaml extension in the root', async () => {
+    await fixture.write('pnpm-license-check.config.yaml', 'allow:\n  - ISC\n');
 
     const { config, path } = await createConfigLoader(fixture.root)();
 
-    expect(path).toBe('./pnpm-license-check.config.ts');
+    expect(path).toBe('./pnpm-license-check.config.yaml');
     expect(config.allow).toEqual(['ISC']);
   });
 
+  it('ignores JavaScript and TypeScript configurations', async () => {
+    await fixture.write('pnpm-license-check.config.js', "export default { allow: ['MIT'] };\n");
+    await fixture.write('pnpm-license-check.config.ts', "export default { allow: ['MIT'] };\n");
+
+    await expect(createConfigLoader(fixture.root)()).rejects.toThrow('No configuration file found.');
+  });
+
   it('loads a given configuration file', async () => {
-    await fixture.write('config/licenses.mjs', "export default { allow: ['MIT'], filters: ['app'] };\n");
+    await fixture.write('config/licenses.yml', 'allow:\n  - MIT\nfilters:\n  - app\n');
 
-    const { config, path } = await createConfigLoader(fixture.root)('config/licenses.mjs');
+    const { config, path } = await createConfigLoader(fixture.root)('config/licenses.yml');
 
-    expect(path).toBe('./config/licenses.mjs');
+    expect(path).toBe('./config/licenses.yml');
     expect(config.filters).toEqual(['app']);
+  });
+
+  it('rejects a given configuration file that is not YAML', async () => {
+    await fixture.write('licenses.mjs', "export default { allow: ['MIT'] };\n");
+
+    await expect(createConfigLoader(fixture.root)('licenses.mjs')).rejects.toThrow(
+      'The config file must be a YAML file (.yml or .yaml): licenses.mjs',
+    );
   });
 
   it('fails without a configuration file', async () => {

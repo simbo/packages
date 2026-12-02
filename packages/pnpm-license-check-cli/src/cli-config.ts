@@ -22,10 +22,7 @@ export const CLI_CONFIG: ClirkOptions = {
   ],
   examples: 'pnpm-license-check [OPTIONS]',
   options: {
-    config: [
-      'A custom path to a YAML, JavaScript or TypeScript configuration file.',
-      'Defaults to "pnpm-license-check.config.(yml|yaml|ts|js)".',
-    ],
+    config: ['A custom path to a YAML configuration file.', 'Defaults to "pnpm-license-check.config.(yml|yaml)".'],
     filter: [
       'A pnpm filter that selects the workspaces to check; can be repeated.',
       'Replaces the filters of the configuration file.',
