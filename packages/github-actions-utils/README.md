@@ -77,6 +77,14 @@ await runAction(async () => {
 `runAction()` never rejects and does not end the process, so pending output and
 handles complete as usual.
 
+`runAction()` does not redact anything. The messages of the error and its
+causes, and the stack trace, are logged as they are, and the errors of the
+`parse*()` functions contain the input value. The runner masks registered
+secrets in all log output, so register every secret that an action reads or
+creates itself, such as an installation token, an exchanged token, a token from
+a file or a non-secret input, or credentials in a URL, with `core.setSecret()`
+before it can reach an error, a command, or a URL.
+
 ### Parsing Inputs
 
 All parsers read the input with `core.getInput`, which ignores surrounding
