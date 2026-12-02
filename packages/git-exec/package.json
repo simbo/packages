@@ -5,7 +5,6 @@
   "keywords": [
     "git",
     "exec",
-    "execa",
     "child-process",
     "command",
     "async",
