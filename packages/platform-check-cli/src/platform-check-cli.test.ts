@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 
 import { UserFacingError } from '@simbo/user-facing-error';
@@ -47,6 +48,16 @@ describe('platformCheckCli()', () => {
     expect(platformCheck).toHaveBeenCalledWith(expect.objectContaining({ nvmrc: false, workingDir: fixture.root }));
     expect(output()[0]).toBe('Using configuration from ./platform-check.config.yml');
     expect(output().at(-1)).toBe('✔ Everything is current.');
+  });
+
+  it('runs from the nearest package above the working directory outside a monorepo', async () => {
+    await fixture.write('package.json', '{ "name": "single" }');
+    await fixture.write('platform-check.config.yml', 'nvmrc: false\n');
+    await fixture.write('src/index.ts', '');
+
+    await expect(platformCheckCli(join(fixture.root, 'src'))).resolves.toBe(0);
+
+    expect(platformCheck).toHaveBeenCalledWith(expect.objectContaining({ nvmrc: false, workingDir: fixture.root }));
   });
 
   it('returns 1 if there are findings', async () => {
