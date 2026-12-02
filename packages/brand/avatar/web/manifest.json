@@ -1,0 +1,82 @@
+{
+  "web/simbo-avatar-1024.avif": {
+    "source": "source/exports/simbo-avatar-1024.png",
+    "sha256": "d654a3479813449a6be5975b16af519de4767462af6beb21327798bbcd4af4a0",
+    "settings": "quality=70 effort=9"
+  },
+  "web/simbo-avatar-1024.webp": {
+    "source": "source/exports/simbo-avatar-1024.png",
+    "sha256": "d654a3479813449a6be5975b16af519de4767462af6beb21327798bbcd4af4a0",
+    "settings": "quality=90 effort=6"
+  },
+  "web/simbo-avatar-128.avif": {
+    "source": "source/exports/simbo-avatar-128.png",
+    "sha256": "500bbe1d6d28522f2264bbbd12c459f97a5ae50359375091bbcd417944d18381",
+    "settings": "quality=70 effort=9"
+  },
+  "web/simbo-avatar-128.webp": {
+    "source": "source/exports/simbo-avatar-128.png",
+    "sha256": "500bbe1d6d28522f2264bbbd12c459f97a5ae50359375091bbcd417944d18381",
+    "settings": "quality=90 effort=6"
+  },
+  "web/simbo-avatar-256.avif": {
+    "source": "source/exports/simbo-avatar-256.png",
+    "sha256": "cc0d9118da61cc368d104a672aa2e1d2c94bd7d11a8eb99e91061a51200807d2",
+    "settings": "quality=70 effort=9"
+  },
+  "web/simbo-avatar-256.webp": {
+    "source": "source/exports/simbo-avatar-256.png",
+    "sha256": "cc0d9118da61cc368d104a672aa2e1d2c94bd7d11a8eb99e91061a51200807d2",
+    "settings": "quality=90 effort=6"
+  },
+  "web/simbo-avatar-512.avif": {
+    "source": "source/exports/simbo-avatar-512.png",
+    "sha256": "194eb58c28a5be0856a5649d37db07dc5acadad4351b26583f883d42ce3fe34d",
+    "settings": "quality=70 effort=9"
+  },
+  "web/simbo-avatar-512.webp": {
+    "source": "source/exports/simbo-avatar-512.png",
+    "sha256": "194eb58c28a5be0856a5649d37db07dc5acadad4351b26583f883d42ce3fe34d",
+    "settings": "quality=90 effort=6"
+  },
+  "web/simbo-avatar-round-1024.avif": {
+    "source": "source/exports/simbo-avatar-round-1024.png",
+    "sha256": "e65666883ee215710210af3660de5b07d820d857bc207e2a6b2d8fd8e9fe28c8",
+    "settings": "quality=70 effort=9"
+  },
+  "web/simbo-avatar-round-1024.webp": {
+    "source": "source/exports/simbo-avatar-round-1024.png",
+    "sha256": "e65666883ee215710210af3660de5b07d820d857bc207e2a6b2d8fd8e9fe28c8",
+    "settings": "quality=90 effort=6"
+  },
+  "web/simbo-avatar-round-128.avif": {
+    "source": "source/exports/simbo-avatar-round-128.png",
+    "sha256": "12e3c768c720ee56da209de931f64e1bda5f2430d2c8e382822a7b2308967a05",
+    "settings": "quality=70 effort=9"
+  },
+  "web/simbo-avatar-round-128.webp": {
+    "source": "source/exports/simbo-avatar-round-128.png",
+    "sha256": "12e3c768c720ee56da209de931f64e1bda5f2430d2c8e382822a7b2308967a05",
+    "settings": "quality=90 effort=6"
+  },
+  "web/simbo-avatar-round-256.avif": {
+    "source": "source/exports/simbo-avatar-round-256.png",
+    "sha256": "1e9dcf05417cff3d8f0ca538169839f17757e8521b0ef8cece662010fa3de374",
+    "settings": "quality=70 effort=9"
+  },
+  "web/simbo-avatar-round-256.webp": {
+    "source": "source/exports/simbo-avatar-round-256.png",
+    "sha256": "1e9dcf05417cff3d8f0ca538169839f17757e8521b0ef8cece662010fa3de374",
+    "settings": "quality=90 effort=6"
+  },
+  "web/simbo-avatar-round-512.avif": {
+    "source": "source/exports/simbo-avatar-round-512.png",
+    "sha256": "51c9c27493c4ea7638367ade70975dea82476ab2e00c6d7a30ef625ee721b4ec",
+    "settings": "quality=70 effort=9"
+  },
+  "web/simbo-avatar-round-512.webp": {
+    "source": "source/exports/simbo-avatar-round-512.png",
+    "sha256": "51c9c27493c4ea7638367ade70975dea82476ab2e00c6d7a30ef625ee721b4ec",
+    "settings": "quality=90 effort=6"
+  }
+}

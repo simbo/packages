@@ -131,6 +131,9 @@ pnpm run check:spelling
 # types
 pnpm run [--filter=<PNPM_SELECTOR>] check:types
 
+# generated files of packages that have them
+pnpm run [--filter=<PNPM_SELECTOR>] check:generated
+
 # package archives (after the build)
 pnpm run [--filter=<PNPM_SELECTOR>] check:pack
 
@@ -146,11 +149,12 @@ pnpm run platform-check
 
 `preflight` runs in two Turbo runs after the install. The first
 (`preflight:checks`) builds all packages and runs the ESLint, type, and archive
-checks of the packages and the ESLint and type checks of the root; the build of
-the site `packages-typedocs` runs TypeDoc. The second (`preflight:repository`)
-runs the tests and the format, spelling, boundaries, and target checks in
-parallel. Last, it updates the packages list. Both runs show only the logs of
-failed tasks and continue after a failure, so one run reports all failures.
+checks of the packages, the check of generated files in packages that have one,
+and the ESLint and type checks of the root; the build of the site
+`packages-typedocs` runs TypeDoc. The second (`preflight:repository`) runs the
+tests and the format, spelling, boundaries, and target checks in parallel. Last,
+it updates the packages list. Both runs show only the logs of failed tasks and
+continue after a failure, so one run reports all failures.
 
 The archive check (`scripts/check-pack.js`) packs a package with `pnpm pack`, as
 the release does, and fails if the packed manifest has workspace ranges or if a
@@ -160,20 +164,20 @@ an exported JavaScript file, is missing from the archive.
 Turbo caches the ESLint, type, and archive checks. A package's checks rerun when
 its files, the builds of its workspace dependencies, its locked dependencies, or
 a global input (`.npmrc`, `.nvmrc`, `pnpm-workspace.yaml`, the root
-dependencies) change; the root checks rerun when the root files change. Tests
-and the format, spelling, boundaries, and target checks always run. To skip the
-cache, add `--force` to a `turbo run` command.
+dependencies) change; the root checks rerun when the root files change. Tests,
+the check of generated files, and the format, spelling, boundaries, and target
+checks always run. To skip the cache, add `--force` to a `turbo run` command.
 
 The Checks workflow builds all packages and runs both Turbo runs. In pull
 requests that change only files in workspaces and `.changeset/`, it runs the
-ESLint, type, and archive checks only for the affected packages and their
-dependents (`--affected`); all other runs check everything. Pull requests
-restore the Turbo cache of the latest run on `main`, so unchanged checks come
-from the cache. Merges to `main` start without a cache, check everything, and
-save a fresh cache. Release commits reuse the cache of the merge they release,
-since they change only versions, changelogs, and changesets. Drafts skip the
-sites, such as TypeDoc, and the check "Base Must Be Released" (see "Releases"),
-which run once the pull request is ready for review.
+ESLint, type, and archive checks and the check of generated files only for the
+affected packages and their dependents (`--affected`); all other runs check
+everything. Pull requests restore the Turbo cache of the latest run on `main`,
+so unchanged checks come from the cache. Merges to `main` start without a cache,
+check everything, and save a fresh cache. Release commits reuse the cache of the
+merge they release, since they change only versions, changelogs, and changesets.
+Drafts skip the sites, such as TypeDoc, and the check "Base Must Be Released"
+(see "Releases"), which run once the pull request is ready for review.
 
 The boundaries check also enforces package layers. Each package declares one tag
 in its `turbo.json`, and the root `turbo.json` defines which tags may depend on
@@ -183,8 +187,9 @@ each other, including transitive and development dependencies:
 | -------- | --------------------------------------------------- | --------------------------------- |
 | `config` | shared configurations, like `eslint-config`         | `config`                          |
 | `core`   | utilities without internal dependencies             | `config`                          |
-| `lib`    | libraries and plugins                               | `config`, `core`, `lib`           |
-| `cli`    | command line tools                                  | `config`, `core`, `lib`           |
+| `assets` | brand files and design tokens, like `brand`         | `config`, `core`                  |
+| `lib`    | libraries and plugins                               | `config`, `core`, `assets`, `lib` |
+| `cli`    | command line tools                                  | `config`, `core`, `assets`, `lib` |
 | `meta`   | the private `packages-changelog` package            | nothing depends on it             |
 | `site`   | private sites in `sites/`, like `packages-typedocs` | everything; nothing depends on it |
 
@@ -439,4 +444,6 @@ flowchart LR
 
 ## License
 
-[MIT © Simon Lepel](https://simbo.mit-license.org/2025/)
+Every package states its license in its `package.json`, its README, and its own
+`LICENSE.md`. Everything else in this repository is
+[MIT © Simon Lepel](https://simbo.mit-license.org/2025/).

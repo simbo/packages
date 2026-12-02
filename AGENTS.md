@@ -14,7 +14,8 @@ this file only when the owner asks for it; keep it to about one screen.
   without an explicit request.
 - Never read, write, or output secrets, not even in part. Refer to them by name.
 - This repository is public. No internal details about other repositories,
-  accounts, or their state.
+  accounts, or their state, and no biography, employer, career, or other private
+  background of the owner, even if it was discussed.
 - Change only this repository. Report changes needed elsewhere as a list.
 - No new tooling, platforms, or dependencies without a request.
 - Write handoffs to `.handoffs/`, not `docs/handoffs/`.

@@ -1,0 +1,41 @@
+import: '@simbo/cspell-config'
+ignorePaths:
+  # Third-party fonts stay as published.
+  - fonts/
+words:
+  - APCA
+  - PSO
+  - sRGB
+  - GPOS
+  - harfbuzzjs
+  - Aicher
+  - Antonini
+  - Brion
+  - Crouwel
+  - Fraunces
+  - Geismar
+  - Gugelot
+  - Jost
+  - Kamon
+  - Lamy
+  - Lubs
+  - Mies
+  - Muji
+  - OHTO
+  - Opinel
+  - Oskar
+  - Rohe
+  - Scarpa
+  - taegeuk
+  - Stankowski
+  - Toblerone
+  - USPTO
+  - EUIPO
+  - DPMA
+  - ASSA
+  - ABLOY
+  - Oechsler
+  - Ferrexpo
+  - SYMBO
+  - Wim
+  - Rechner

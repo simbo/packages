@@ -1,0 +1,47 @@
+{
+  "$description": "The design tokens of the brand of Simon Lepel (Simbo): the brand color, the colors of the artwork, and the minimum sizes of the symbol, the lockup, the branded titles, and the avatar. Values only, in the W3C DTCG format. Rules: https://github.com/simbo/packages/tree/main/packages/brand",
+  "color": {
+    "$type": "color",
+    "brand": {
+      "c44": {
+        "$value": { "colorSpace": "srgb", "components": [0.8, 0.2667, 0.2667], "hex": "#CC4444" },
+        "$description": "C44, the only brand color: the artwork, the grounds of the avatar and the bot avatars, and brand graphics. Never an interface color, never a text color, used sparingly."
+      }
+    },
+    "artwork": {
+      "ink": {
+        "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" },
+        "$description": "The artwork on light grounds."
+      },
+      "light": {
+        "$value": { "colorSpace": "srgb", "components": [0.9216, 0.9216, 0.9216], "hex": "#EBEBEB" },
+        "$description": "The artwork on dark grounds."
+      },
+      "white": {
+        "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#FFFFFF" },
+        "$description": "The artwork on C44, on pictures, and on dark print grounds. The symbol and the lockup on C44 are always white."
+      }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "minimum": {
+      "symbol": {
+        "$value": { "value": 16, "unit": "px" },
+        "$description": "Minimum height of the symbol file."
+      },
+      "lockup": {
+        "$value": { "value": 20, "unit": "px" },
+        "$description": "Minimum height of the lockup file. Below it, the symbol stands alone."
+      },
+      "branded-title": {
+        "$value": { "value": 20, "unit": "px" },
+        "$description": "Minimum height of a branded title, ascender to baseline of the name. Below it, the symbol stands alone."
+      },
+      "avatar": {
+        "$value": { "value": 64, "unit": "px" },
+        "$description": "Minimum size of the avatar and the bot avatars. Below it, the symbol takes its place; favicons and account pictures that a platform scales down are the exceptions."
+      }
+    }
+  }
+}
