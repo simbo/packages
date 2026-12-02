@@ -1,5 +1,46 @@
 # packages-changelog
 
+## 1.8.32
+
+### Patch Changes
+
+- 1666a0e: Pack each package once for the archive check.
+
+  - `check:pack` packs with `pnpm pack` into `node_modules/.cache/check-pack/`
+    and runs publint and `attw` on that archive.
+  - `attw` checks the archive that the release publishes instead of packing its
+    own with `npm pack`.
+
+- 1666a0e: Check in the Checks workflow that the packages list is current.
+
+  - The job `packages` regenerates the package count in `README.md` and
+    `PACKAGES.md` and fails if either file changes.
+
+- 1666a0e: Run the Checks workflow in three parallel jobs without the preflight
+  scripts.
+
+  - The job `eslint` runs the ESLint checks, the job `packages` the type and
+    archive checks, and the job `tests` the tests and the repository checks;
+    each builds what it needs.
+  - The job `checks` passes only when all three jobs pass and stays the required
+    status check; the release and CodeQL dispatches wait for it.
+  - Each Turbo run starts a task only once; later runs pass `--only` instead of
+    cleaning and restoring the builds again.
+  - Each job restores and saves its own Turbo cache.
+  - `preflight:repository` runs with the builds of `preflight:checks`
+    (`--only`).
+
+- 1666a0e: Build the Prettier and CSpell configurations through Turbo and on
+  install.
+
+  - `//#check:format` and `//#check:spelling` depend on the builds of
+    `@simbo/prettier-config` and `@simbo/cspell-config` in `turbo.json`.
+  - `check:format`, `fix:format`, and `check:spelling` call Prettier and CSpell
+    directly; the `x:prettier` and `x:cspell` scripts are removed.
+  - `prepare` builds both configurations, so the scripts and the editor
+    integrations work right after `pnpm install`.
+  - `check` runs all repository checks in one Turbo run.
+
 ## 1.8.31
 
 ### Patch Changes
