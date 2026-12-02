@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**44**_ packages managed in this repository:
+There are currently _**45**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -651,6 +651,21 @@ There are currently _**44**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/vite-plugin-nunjucks/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/vite-plugin-nunjucks/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_vite-plugin-nunjucks/)
+
+- ### **YAML Config**
+
+  > Load a YAML configuration file from fixed places in a directory and validate
+  > it with a zod schema.
+
+  📂
+  [**`./packages/yaml-config`**](https://github.com/simbo/packages/tree/main/packages/yaml-config/)
+
+  📦 [`@simbo/yaml-config`](https://www.npmjs.com/package/@simbo/yaml-config) @
+  `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/yaml-config/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/yaml-config/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_yaml-config/)
 
 - ### **Zodpak**
 

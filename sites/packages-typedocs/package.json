@@ -75,6 +75,7 @@
     "@simbo/user-facing-error": "workspace:*",
     "@simbo/vite-plugin-html-minifier": "workspace:*",
     "@simbo/vite-plugin-nunjucks": "workspace:*",
+    "@simbo/yaml-config": "workspace:*",
     "@simbo/zodpak": "workspace:*",
     "path-slashes": "workspace:*"
   },
