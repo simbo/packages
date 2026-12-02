@@ -66,6 +66,7 @@
     "@simbo/monorepo-utils": "workspace:*",
     "@simbo/package-json": "workspace:*",
     "@simbo/plural": "workspace:*",
+    "@simbo/png-utils": "workspace:*",
     "@simbo/prettier-config": "workspace:*",
     "@simbo/rollup-github-actions-config": "workspace:*",
     "@simbo/stringify-error": "workspace:*",
