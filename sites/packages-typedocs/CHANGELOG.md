@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.17
+
+### Patch Changes
+
+- Updated dependencies [3dc19d7]
+  - @simbo/yaml-config@1.0.1
+
 ## 1.0.16
 
 ### Patch Changes
