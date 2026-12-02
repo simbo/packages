@@ -130,7 +130,8 @@ validation is its `cause`.
 `--filter` per filter. Set `prod: false` to include development dependencies.
 
 pnpm silently lists nothing for a filter without matches, so each filter must
-match at least one workspace. pnpm does not list workspace packages
+match at least one workspace; for an exclusion such as `!./packages/a`, the
+excluded workspaces must exist. pnpm does not list workspace packages
 (`workspace:*`).
 
 `parseLicensesReport()` validates output that was read elsewhere, such as from a

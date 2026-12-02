@@ -14,10 +14,16 @@ const execFileAsync = promisify(execFile);
 const MAX_BUFFER = 268_435_456;
 
 /**
+ * The maximum length of pnpm output in messages.
+ */
+const MAX_OUTPUT_LENGTH = 500;
+
+/**
  * Lists the licenses of the dependencies with `pnpm licenses list --json`.
  *
  * Each filter must match at least one workspace, because pnpm silently lists
- * nothing for a filter without matches. pnpm does not list workspace packages
+ * nothing for a filter without matches. For an exclusion such as
+ * `!./packages/a`, the excluded selector must match. pnpm does not list workspace packages
  * (`workspace:*`) and reports `Unknown` for packages that are not installed.
  *
  * @param options - Where to run pnpm and what to list.
@@ -28,11 +34,8 @@ export async function pnpmLicensesList(options: PnpmLicensesListOptions = {}): P
   const { cwd = processCwd(), filters = [], prod = true } = options;
   const filterArgs = filters.map(filter => `--filter=${filter}`);
 
-  const unmatched: string[] = [];
-  for (const filter of filters) {
-    const workspaces = await pnpmJson(['ls', '--json', '--depth=-1', `--filter=${filter}`], cwd);
-    if (Array.isArray(workspaces) && workspaces.length === 0) unmatched.push(filter);
-  }
+  const matches = await Promise.all(filters.map(async filter => matchesWorkspace(filter, cwd)));
+  const unmatched = filters.filter((_, index) => !matches[index]);
   if (unmatched.length > 0) {
     throw new PnpmError(`No workspace matches the filters: ${unmatched.join(', ')}`, { args: filterArgs });
   }
@@ -47,6 +50,21 @@ export async function pnpmLicensesList(options: PnpmLicensesListOptions = {}): P
 }
 
 /**
+ * Whether a pnpm filter matches at least one workspace. An exclusion such as
+ * `!./packages/a` matches if the excluded selector does.
+ *
+ * @param filter - The pnpm filter.
+ * @param cwd - The directory to run pnpm in.
+ * @returns `true` if a workspace matches.
+ * @throws {PnpmError} If pnpm fails or the output is not JSON.
+ */
+async function matchesWorkspace(filter: string, cwd: string): Promise<boolean> {
+  const selector = filter.startsWith('!') ? filter.slice(1) : filter;
+  const workspaces = await pnpmJson(['ls', '--json', '--depth=-1', `--filter=${selector}`], cwd);
+  return !Array.isArray(workspaces) || workspaces.length > 0;
+}
+
+/**
  * Runs a pnpm command and parses its standard output as JSON.
  *
  * @param args - The pnpm arguments.
@@ -56,16 +74,35 @@ export async function pnpmLicensesList(options: PnpmLicensesListOptions = {}): P
  */
 async function pnpmJson(args: readonly string[], cwd: string): Promise<unknown> {
   let stdout: string;
+  let stderr: string;
   try {
-    ({ stdout } = await execFileAsync('pnpm', args, { cwd, encoding: 'utf8', maxBuffer: MAX_BUFFER }));
+    ({ stdout, stderr } = await execFileAsync('pnpm', args, { cwd, encoding: 'utf8', maxBuffer: MAX_BUFFER }));
   } catch (error) {
     throw toPnpmError(args, error);
   }
   try {
     return JSON.parse(stdout) as unknown;
   } catch (error) {
-    throw new PnpmError(`${formatCommand(args)} returned no valid JSON`, { args, cause: error });
+    const output = [stdout, stderr]
+      .map(text => text.trim())
+      .filter(text => text.length > 0)
+      .join('\n');
+    throw new PnpmError(`${formatCommand(args)} returned no valid JSON${output ? `:\n${truncate(output)}` : ''}`, {
+      args,
+      stderr: stderr.trim(),
+      cause: error,
+    });
   }
+}
+
+/**
+ * Shortens a text for messages.
+ *
+ * @param text - The text.
+ * @returns The text, cut after `MAX_OUTPUT_LENGTH` characters.
+ */
+function truncate(text: string): string {
+  return text.length > MAX_OUTPUT_LENGTH ? `${text.slice(0, MAX_OUTPUT_LENGTH)}…` : text;
 }
 
 /**

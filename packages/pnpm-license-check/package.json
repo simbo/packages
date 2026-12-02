@@ -52,6 +52,7 @@
     "test:watch": "vitest dev --coverage"
   },
   "dependencies": {
+    "@simbo/accessible": "workspace:*",
     "@simbo/zodpak": "workspace:*",
     "cosmiconfig": "^10.0.1",
     "semver": "^7.8.6",

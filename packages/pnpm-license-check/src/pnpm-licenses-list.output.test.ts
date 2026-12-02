@@ -12,11 +12,12 @@ const { pnpmLicensesList } = await import('./pnpm-licenses-list.js');
  *
  * @param error - The error, if any.
  * @param stdout - The standard output.
+ * @param stderr - The standard error output.
  */
-function respond(error: unknown, stdout = ''): void {
+function respond(error: unknown, stdout = '', stderr = ''): void {
   execFile.mockImplementation(((...args: unknown[]) => {
     const callback = args.at(-1) as (error: unknown, result: { stdout: string; stderr: string }) => void;
-    callback(error, { stdout, stderr: '' });
+    callback(error, { stdout, stderr });
   }) as unknown as typeof execFile);
 }
 
@@ -25,10 +26,26 @@ describe('pnpmLicensesList() with unexpected output', () => {
     execFile.mockReset();
   });
 
-  it('fails if the output is no JSON', async () => {
-    respond(null, 'WARN something\n{}');
+  it('fails with the output of pnpm if it is no JSON', async () => {
+    respond(null, '[WARN] something\n{}\n', ' more \n');
 
-    await expect(pnpmLicensesList()).rejects.toThrow('pnpm licenses list --json --prod returned no valid JSON');
+    await expect(pnpmLicensesList()).rejects.toMatchObject({
+      name: 'PnpmError',
+      message: 'pnpm licenses list --json --prod returned no valid JSON:\n[WARN] something\n{}\nmore',
+      stderr: 'more',
+    });
+  });
+
+  it('shortens long output in messages', async () => {
+    respond(null, 'x'.repeat(600));
+
+    await expect(pnpmLicensesList()).rejects.toThrow(`returned no valid JSON:\n${'x'.repeat(500)}…`);
+  });
+
+  it('fails without output', async () => {
+    respond(null);
+
+    await expect(pnpmLicensesList()).rejects.toThrow(/returned no valid JSON$/);
   });
 
   it('fails if the output has an unexpected format', async () => {

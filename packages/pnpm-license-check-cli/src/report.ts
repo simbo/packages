@@ -1,5 +1,12 @@
 import { failure, success } from '@simbo/cli-output';
-import type { LicenseCheckResult, StaleExceptionReason, ViolationReason } from '@simbo/pnpm-license-check';
+import type {
+  CheckedPackage,
+  LicenseCheckResult,
+  StaleException,
+  StaleExceptionReason,
+  Violation,
+  ViolationReason,
+} from '@simbo/pnpm-license-check';
 import { bold, dim, yellow } from 'yoctocolors';
 
 /**
@@ -37,7 +44,19 @@ function formatCount(count: number, noun: string): string {
  * @returns The report lines.
  */
 export function formatReport(result: LicenseCheckResult): string[] {
-  const { packages, violations, staleExceptions, summary, unknown } = result;
+  const { passed, packages, violations, staleExceptions, summary } = result;
+  return passed ? formatSummary(packages, summary) : formatProblems(violations, staleExceptions);
+}
+
+/**
+ * Formats the violations, the stale exceptions and, for violations without a
+ * license, a hint to install the modules.
+ *
+ * @param violations - The violations.
+ * @param staleExceptions - The stale exceptions.
+ * @returns The report lines.
+ */
+function formatProblems(violations: Violation[], staleExceptions: StaleException[]): string[] {
   const lines: string[] = [];
 
   if (violations.length > 0) {
@@ -56,6 +75,7 @@ export function formatReport(result: LicenseCheckResult): string[] {
     }
   }
 
+  const unknown = violations.filter(({ reason }) => reason === 'unknown').length;
   if (unknown > 0) {
     lines.push(
       yellow(
@@ -63,9 +83,18 @@ export function formatReport(result: LicenseCheckResult): string[] {
       ),
     );
   }
+  return lines;
+}
 
-  if (lines.length > 0) return lines;
-
+/**
+ * Formats the number of package versions per license and the success message.
+ *
+ * @param packages - The checked package versions.
+ * @param summary - The number of package versions per license.
+ * @returns The report lines.
+ */
+function formatSummary(packages: CheckedPackage[], summary: Record<string, number>): string[] {
+  const lines: string[] = [];
   const width = Math.max(0, ...Object.values(summary).map(count => String(count).length));
   for (const [license, count] of Object.entries(summary)) {
     lines.push(`  ${String(count).padStart(width)}  ${license}`);

@@ -38,6 +38,19 @@ describe('formatReport()', () => {
     expect(lines.at(-1)).toBe('✔ All 3 package versions have allowed licenses (1 by exception).');
   });
 
+  it('summarizes the licenses if packages without a license are allowed by exception', () => {
+    const lines = report(
+      { ...MIT, Unknown: [{ name: 'd', versions: ['0.1.0'], license: 'Unknown' }] },
+      { allow: ['MIT'], exceptions: [{ name: 'd', range: '*', reason: 'Licensed in its README.' }] },
+    );
+
+    expect(lines).toEqual([
+      '  2  MIT',
+      '  1  Unknown',
+      '✔ All 3 package versions have allowed licenses (1 by exception).',
+    ]);
+  });
+
   it('lists all violations, stale exceptions and a hint for unknown licenses', () => {
     const lines = report(REPORT, {
       allow: ['MIT'],

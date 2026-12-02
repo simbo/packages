@@ -102,6 +102,15 @@ describe('pnpmLicensesList()', () => {
     await expect(promise).rejects.toThrow('No workspace matches the filters: ./nope, missing');
   });
 
+  it('accepts exclusions of existing workspaces and fails for exclusions that match none', async () => {
+    const report = await pnpmLicensesList({ cwd: project.root, filters: ['./packages/*', '!lib'] });
+
+    expect(lines(report)).not.toContain('custom@file:deps/custom SEE LICENSE IN LICENSE.md');
+    await expect(
+      pnpmLicensesList({ cwd: project.root, filters: ['./packages/*', '!./packages/libs'] }),
+    ).rejects.toThrow('No workspace matches the filters: !./packages/libs');
+  });
+
   it('fails if pnpm fails', async () => {
     const broken = await createPnpmProject();
     await broken.write('package.json', '{');

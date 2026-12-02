@@ -1,7 +1,7 @@
-import { stat } from 'node:fs/promises';
 import { extname, join, relative, resolve } from 'node:path';
 import { cwd as processCwd } from 'node:process';
 
+import { isFile } from '@simbo/accessible';
 import { cosmiconfig, defaultLoaders } from 'cosmiconfig';
 
 import { ConfigError } from './config-error.js';
@@ -74,18 +74,4 @@ async function findConfigFile(directory: string): Promise<string | undefined> {
     if (await isFile(filePath)) return filePath;
   }
   return undefined;
-}
-
-/**
- * Checks whether a path is a file.
- *
- * @param filePath - The path to check.
- * @returns Whether the path exists and is a file.
- */
-async function isFile(filePath: string): Promise<boolean> {
-  try {
-    return (await stat(filePath)).isFile();
-  } catch {
-    return false;
-  }
 }
