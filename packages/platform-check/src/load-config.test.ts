@@ -90,6 +90,7 @@ describe('loadConfig()', () => {
   it.each([
     ['comments', '# No options yet.\n\n  # maxDataAge: 30\n'],
     ['a document marker and comments', '---\n# No options yet.\n...\n'],
+    ['Windows line endings and indented comments', '# No options yet.\r\n\r\n  # maxDataAge: 30\r\n'],
   ])('uses the defaults for a configuration file with only %s', async (_, content) => {
     await fixture.write('platform-check.config.yml', content);
 

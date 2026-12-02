@@ -19,10 +19,21 @@ const SEARCH_PLACES = ['platform-check.config.yml', 'platform-check.config.yaml'
 const YAML_EXTENSIONS = new Set(['.yml', '.yaml']);
 
 /**
- * Matches YAML without content: only blank lines, comments and document
- * markers.
+ * Matches a trimmed YAML line without content: a blank line, a comment or a
+ * document marker.
  */
-const NO_CONTENT_PATTERN = /^(?:\s*(?:#.*|---|\.\.\.)?\s*(?:\n|$))*$/u;
+const NO_CONTENT_LINE_PATTERN = /^(?:#.*|---|\.\.\.)?$/u;
+
+/**
+ * Checks whether YAML has no content: only blank lines, comments and document
+ * markers.
+ *
+ * @param content - The YAML content.
+ * @returns Whether there is nothing to parse.
+ */
+function hasNoContent(content: string): boolean {
+  return content.split('\n').every(line => NO_CONTENT_LINE_PATTERN.test(line.trim()));
+}
 
 /**
  * Loads a YAML file; a file without content is empty instead of an error.
@@ -32,7 +43,7 @@ const NO_CONTENT_PATTERN = /^(?:\s*(?:#.*|---|\.\.\.)?\s*(?:\n|$))*$/u;
  * @returns The parsed content, or `undefined` for a file without content.
  */
 function loadYaml(filepath: string, content: string): unknown {
-  return NO_CONTENT_PATTERN.test(content) ? undefined : defaultLoaders['.yaml'](filepath, content);
+  return hasNoContent(content) ? undefined : defaultLoaders['.yaml'](filepath, content);
 }
 
 /**
