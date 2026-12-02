@@ -1,5 +1,13 @@
 # @simbo/github-actions-utils
 
+## 1.1.1
+
+### Patch Changes
+
+- 3ae5e70: Document in the README that `runAction()` logs error messages
+  unredacted, so actions must register their own secrets with
+  `core.setSecret()`.
+
 ## 1.1.0
 
 ### Minor Changes

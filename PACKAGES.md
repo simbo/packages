@@ -99,6 +99,21 @@ There are currently _**45**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/css-reset-and-normalize/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/css-reset-and-normalize/CHANGELOG.md)
 
+- ### **Exec File**
+
+  > Run executables without a shell and get their output as text or buffer, with
+  > errors that hold exit code, signal, and output.
+
+  📂
+  [**`./packages/exec-file`**](https://github.com/simbo/packages/tree/main/packages/exec-file/)
+
+  📦 [`@simbo/exec-file`](https://www.npmjs.com/package/@simbo/exec-file) @
+  `1.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/exec-file/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/exec-file/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_exec-file/)
+
 - ### **Find Bin**
 
   > A lightweight utility to locate the executable path of a command.
@@ -231,7 +246,7 @@ There are currently _**45**_ packages managed in this repository:
 
   📦
   [`@simbo/github-actions-utils`](https://www.npmjs.com/package/@simbo/github-actions-utils)
-  @ `1.1.0`
+  @ `1.1.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/CHANGELOG.md)  • 
@@ -501,7 +516,7 @@ There are currently _**45**_ packages managed in this repository:
 
   📦
   [`@simbo/cspell-config`](https://www.npmjs.com/package/@simbo/cspell-config) @
-  `3.1.1`
+  `3.1.2`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/CHANGELOG.md)  • 
@@ -516,7 +531,7 @@ There are currently _**45**_ packages managed in this repository:
 
   📦
   [`@simbo/cspell-dictionaries`](https://www.npmjs.com/package/@simbo/cspell-dictionaries)
-  @ `1.1.0`
+  @ `1.2.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-dictionaries/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-dictionaries/CHANGELOG.md)
@@ -543,7 +558,7 @@ There are currently _**45**_ packages managed in this repository:
 
   📂 [**`./changelog`**](https://github.com/simbo/packages/tree/main/changelog/)
 
-  📦 `packages-changelog` @ `1.8.34`
+  📦 `packages-changelog` @ `1.8.35`
 
   [README.md](https://github.com/simbo/packages/blob/main/changelog/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/changelog/CHANGELOG.md)
@@ -555,7 +570,7 @@ There are currently _**45**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.13`
+  📦 `packages-typedocs` @ `1.0.14`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
