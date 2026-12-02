@@ -479,3 +479,65 @@ export interface Options {
    */
   fetch?: FetchFn;
 }
+
+/**
+ * The options that a configuration file may contain: the options of the
+ * platform check without the working directory, the date and the fetch
+ * function.
+ */
+export type Config = Omit<Options, 'workingDir' | 'date' | 'fetch'>;
+
+/**
+ * The parsed and validated configuration with defaults.
+ */
+export type ValidatedConfig = Required<Config>;
+
+/**
+ * Options for loading the configuration.
+ */
+export interface LoadConfigOptions {
+  /**
+   * The directory to search for a configuration file, and the base of a
+   * relative `file`.
+   *
+   * @default process.cwd()
+   */
+  cwd?: string;
+
+  /**
+   * The path of a YAML configuration file to load instead of searching for
+   * one, relative to `cwd`.
+   */
+  file?: string;
+}
+
+/**
+ * A loaded configuration.
+ */
+export interface LoadedConfig {
+  /**
+   * The validated configuration, or the defaults without a configuration file.
+   */
+  config: ValidatedConfig;
+
+  /**
+   * The path of the configuration file relative to `cwd`, such as
+   * `./platform-check.config.yml`, or `undefined` without a configuration file.
+   */
+  path: string | undefined;
+}
+
+/**
+ * The details of a configuration error.
+ */
+export interface ConfigErrorDetails {
+  /**
+   * The path of the configuration file relative to the working directory.
+   */
+  path: string;
+
+  /**
+   * The error that caused the configuration error, if any.
+   */
+  cause?: unknown;
+}

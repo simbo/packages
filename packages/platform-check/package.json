@@ -59,6 +59,7 @@
     "@simbo/find-up-package": "workspace:*",
     "@simbo/monorepo-utils": "workspace:*",
     "@simbo/zodpak": "workspace:*",
+    "cosmiconfig": "^10.0.1",
     "semver": "^7.8.6",
     "web-features": "^3.48.0",
     "zod": "^4.6.7"

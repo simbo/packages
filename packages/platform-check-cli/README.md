@@ -87,6 +87,10 @@ libExceptions:
     reason: Polyfilled with core-js.
 ```
 
+The CLI loads the file with
+[`loadConfig()`](https://github.com/simbo/packages/tree/main/packages/platform-check#loading-the-configuration)
+of `@simbo/platform-check`, so other tools can read the same file.
+
 Without a configuration file, the CLI checks the `node`, `browser` and
 `universal` presets of
 [`@simbo/tsconfig`](https://npmjs.com/package/@simbo/tsconfig), all workspaces
