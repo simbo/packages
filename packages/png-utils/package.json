@@ -1,7 +1,7 @@
 {
   "name": "@simbo/png-utils",
   "description": "Read, write, and strip the chunks of PNG files in Node.js and browsers.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "png",
     "chunks",

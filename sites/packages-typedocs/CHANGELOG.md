@@ -1,5 +1,14 @@
 # packages-typedocs
 
+## 1.0.5
+
+### Patch Changes
+
+- Updated dependencies [dc5f2af]
+- Updated dependencies [dc5f2af]
+  - @simbo/ico@1.0.1
+  - @simbo/png-utils@1.0.1
+
 ## 1.0.4
 
 ### Patch Changes
