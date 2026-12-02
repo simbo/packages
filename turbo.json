@@ -54,9 +54,11 @@
       "inputs": ["*.ts", "scripts/**", "tsconfig.json", "package.json"]
     },
     "//#check:format": {
+      "dependsOn": ["@simbo/prettier-config#build"],
       "cache": false
     },
     "//#check:spelling": {
+      "dependsOn": ["@simbo/cspell-config#build"],
       "cache": false
     },
     "//#check:targets": {
