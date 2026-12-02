@@ -178,20 +178,20 @@ and the format, spelling, boundaries, and target checks always run. To skip the
 cache, add `--force` to a `turbo run` command.
 
 The Checks workflow runs the same tasks as `preflight` without its scripts, in
-two parallel jobs: one runs the ESLint checks, the other builds all packages and
-runs the type and archive checks, the tests, the repository checks, and a check
-that the packages list is current. Each Turbo run starts a task only once; later
-runs pass `--only` instead of building again. The job `checks` passes when both
-jobs pass; it is the required status check. In pull requests that change only
-files in workspaces and `.changeset/`, the workflow runs the ESLint, type, and
-archive checks only for the affected packages and their dependents
-(`--affected`); all other runs check everything. Pull requests restore the Turbo
-cache of each job's latest run on `main`, so unchanged checks come from the
-cache. Merges to `main` start without a cache, check everything, and save a
-fresh cache. Release commits reuse the cache of the merge they release, since
-they change only versions, changelogs, and changesets. Drafts skip the sites,
-such as TypeDoc, and the check "Base Must Be Released" (see "Releases"), which
-run once the pull request is ready for review.
+three parallel jobs that each build what they need: `eslint` runs the ESLint
+checks; `packages` runs the type and archive checks and checks that the packages
+list is current; `tests` runs the tests and the repository checks. Each Turbo
+run starts a task only once; later runs pass `--only` instead of building again.
+The job `checks` passes when all three jobs pass; it is the required status
+check. In pull requests that change only files in workspaces and `.changeset/`,
+the workflow runs the ESLint, type, and archive checks only for the affected
+packages and their dependents (`--affected`); all other runs check everything.
+Pull requests restore the Turbo cache of each job's latest run on `main`, so
+unchanged checks come from the cache. Merges to `main` start without a cache,
+check everything, and save a fresh cache. Release commits reuse the cache of the
+merge they release, since they change only versions, changelogs, and changesets.
+Drafts skip the sites, such as TypeDoc, and the check "Base Must Be Released"
+(see "Releases"), which run once the pull request is ready for review.
 
 The boundaries check also enforces package layers. Each package declares one tag
 in its `turbo.json`, and the root `turbo.json` defines which tags may depend on
@@ -361,9 +361,10 @@ flowchart LR
     direction TB
     PushToMain --> RunESLint
     PushToMain --> BuildPackages
+    PushToMain --> RunTests
     BuildPackages --> RunChecks
-    RunChecks --> RunTests
     RunESLint --> ChecksPassed
+    RunChecks --> ChecksPassed
     RunTests --> ChecksPassed
     ChecksPassed --"YES"--> Changesets
     Changesets --"YES"--> ReleaseEventDispatch

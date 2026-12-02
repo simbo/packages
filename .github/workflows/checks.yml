@@ -45,10 +45,11 @@ concurrency:
 
 permissions: {}
 
-# The work runs in two parallel jobs, each on its own runner: ESLint takes about
-# as long as all other checks together. The job "checks" collects their results
-# for the required status check and the dispatches.
-# Both jobs install and build on their own. Each Turbo run starts tasks only
+# The work runs in three parallel jobs, each on its own runner: ESLint, the
+# package checks, and the tests with the repository checks. The job "checks"
+# collects their results for the required status check and the dispatches.
+# Each job installs and builds on its own, which is faster than waiting for a
+# shared build job. Each Turbo run starts tasks only
 # once: later runs pass --only, because a build reruns clean:dist and restores
 # dist from the cache, also while other tasks read it.
 jobs:
@@ -166,7 +167,7 @@ jobs:
 
       - *scope
 
-      # Tests and the packages list need the builds of all packages.
+      # The packages list needs the build of its CLI; drafts skip the sites.
       - name: 👷 Build
         env:
           SITES: ${{ steps.scope.outputs.sites }}
@@ -181,11 +182,6 @@ jobs:
           TURBO_SCM_HEAD: HEAD
         run: >
           pnpm exec turbo run check:types check:pack ${AFFECTED:+"$AFFECTED"} ${SITES:+"$SITES"}
-          --only --output-logs=errors-only --continue
-
-      - name: 👨‍🔬 Tests and Repository Checks
-        run: >
-          pnpm exec turbo run //#test //#check:format //#check:spelling //#check:boundaries //#check:targets
           --only --output-logs=errors-only --continue
 
       - name: 📋 Packages List Must Be Current
@@ -233,12 +229,33 @@ jobs:
           echo "::error title=Missing Changeset::Pull requests must add changesets."
           exit 1
 
+  tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *setup
+      - *restore-turbo-cache
+
+      # Tests need the builds of all packages, not the sites.
+      - name: 👷 Build
+        run: pnpm exec turbo run build --filter='!./sites/*'
+
+      - name: 👨‍🔬 Tests and Repository Checks
+        run: >
+          pnpm exec turbo run //#test //#check:format //#check:spelling //#check:boundaries //#check:targets
+          --only --output-logs=errors-only --continue
+
+      - *save-turbo-cache
+
   # The required status check. A skipped job counts as passed, so it runs
   # after failures too and fails unless all jobs passed.
   checks:
     needs:
       - eslint
       - packages
+      - tests
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions: {}
@@ -247,10 +264,11 @@ jobs:
         env:
           ESLINT: ${{ needs.eslint.result }}
           PACKAGES: ${{ needs.packages.result }}
+          TESTS: ${{ needs.tests.result }}
         run: |
           set -euo pipefail
-          echo "eslint: ${ESLINT}, packages: ${PACKAGES}"
-          [[ "$ESLINT" == 'success' && "$PACKAGES" == 'success' ]]
+          echo "eslint: ${ESLINT}, packages: ${PACKAGES}, tests: ${TESTS}"
+          [[ "$ESLINT" == 'success' && "$PACKAGES" == 'success' && "$TESTS" == 'success' ]]
 
   # Commits with unreleased changesets are scanned through their release
   # commit, which is the next commit on main.
