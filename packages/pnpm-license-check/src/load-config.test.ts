@@ -116,6 +116,22 @@ describe('loadConfig()', () => {
     expect(error.message).toBe('Failed to parse the config file: ./licenses.yml');
   });
 
+  it('reports the missing allowed licenses for a file with only comments', async () => {
+    await project.write('pnpm-license-check.config.yml', '# allow:\r\n#   - MIT\r\n---\r\n');
+
+    const error = await rejection(loadConfig({ cwd: project.root }));
+
+    expect(error.message).toBe('Failed to parse the config file: ./pnpm-license-check.config.yml');
+    expect(String(error.cause)).toContain('allow');
+    expect(String(error.cause)).not.toContain('YAML');
+  });
+
+  it('loads options after comments', async () => {
+    await project.write('pnpm-license-check.config.yml', '# Allowed licenses\nallow:\n  - MIT\n');
+
+    await expect(loadConfig({ cwd: project.root })).resolves.toMatchObject({ config: { allow: ['MIT'] } });
+  });
+
   it('fails for invalid YAML and invalid configurations with the cause', async () => {
     await project.write('pnpm-license-check.config.yml', 'allow:\n  - MIT OR ISC\n');
     await project.write('broken.yml', 'allow: [MIT\n');
