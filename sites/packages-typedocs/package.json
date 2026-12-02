@@ -58,6 +58,7 @@
     "@simbo/github-actions-utils": "workspace:*",
     "@simbo/globby-has-matches": "workspace:*",
     "@simbo/graceful-exit": "workspace:*",
+    "@simbo/ico": "workspace:*",
     "@simbo/inject-between-html-comments": "workspace:*",
     "@simbo/is-git-repository-root": "workspace:*",
     "@simbo/monorepo-packages-list": "workspace:*",
