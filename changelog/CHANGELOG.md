@@ -1,5 +1,14 @@
 # packages-changelog
 
+## 1.8.40
+
+### Patch Changes
+
+- 4cea0dd: Update GitHub Actions.
+
+  - `simbo-actions/signed-commit` to v2.0.5
+  - `simbo-actions/staged-release` to v1.0.7
+
 ## 1.8.39
 
 ### Patch Changes
