@@ -1,5 +1,12 @@
 # packages-changelog
 
+## 1.8.34
+
+### Patch Changes
+
+- 6e96114: Remove the temporary `minimumReleaseAge` exclusion for
+  `write-package@8.0.0`, which is now two days old.
+
 ## 1.8.33
 
 ### Patch Changes
