@@ -245,7 +245,7 @@ jobs:
       - name: 👨‍🔬 Tests and Repository Checks
         run: >
           pnpm exec turbo run //#test //#check:format //#check:spelling //#check:boundaries //#check:targets
-          --only --output-logs=errors-only --continue
+          //#check:licenses --only --output-logs=errors-only --continue
 
       - *save-turbo-cache
 

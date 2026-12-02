@@ -92,6 +92,21 @@ section and the same reason on GitHub.
   `--`. Review the exception by its date, and dismiss each alert as "Won't fix"
   with this reason.
 
+## Dependency Licenses
+
+`pnpm run check:licenses` checks the licenses of the production dependencies of
+all packages in `packages/` against `allow` in `pnpm-license-check.config.yml`.
+It runs in `preflight` and in the Checks workflow. When it fails:
+
+1. If it reports packages without a license, run `pnpm install`: pnpm reports
+   `Unknown` for modules that are not installed.
+2. Check the license of each reported package in its repository.
+3. Replace the dependency, add its license to `allow`, or add an exception to
+   `exceptions` with the package name, a semver range and the reason, as
+   described in [Exceptions](#exceptions). A new license or exception needs the
+   approval of the owner.
+4. Remove the exceptions that the check reports as stale.
+
 ## Node.js Versions
 
 Check the [Node.js release schedule](https://github.com/nodejs/Release) when a

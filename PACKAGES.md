@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**46**_ packages managed in this repository:
+There are currently _**48**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -460,6 +460,38 @@ There are currently _**46**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/png-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/png-utils/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_png-utils/)
+
+- ### **pnpm License Check**
+
+  > A utility library that checks the licenses of the production dependencies in
+  > pnpm workspaces against allowed SPDX licenses.
+
+  📂
+  [**`./packages/pnpm-license-check`**](https://github.com/simbo/packages/tree/main/packages/pnpm-license-check/)
+
+  📦
+  [`@simbo/pnpm-license-check`](https://www.npmjs.com/package/@simbo/pnpm-license-check)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_pnpm-license-check/)
+
+- ### **pnpm License Check CLI**
+
+  > A CLI that checks the licenses of the production dependencies in pnpm
+  > workspaces against allowed SPDX licenses.
+
+  📂
+  [**`./packages/pnpm-license-check-cli`**](https://github.com/simbo/packages/tree/main/packages/pnpm-license-check-cli/)
+
+  📦
+  [`@simbo/pnpm-license-check-cli`](https://www.npmjs.com/package/@simbo/pnpm-license-check-cli)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check-cli/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check-cli/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_pnpm-license-check-cli/)
 
 - ### **Rollup GitHub Actions Config**
 

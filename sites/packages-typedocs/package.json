@@ -70,6 +70,8 @@
     "@simbo/platform-check-cli": "workspace:*",
     "@simbo/plural": "workspace:*",
     "@simbo/png-utils": "workspace:*",
+    "@simbo/pnpm-license-check": "workspace:*",
+    "@simbo/pnpm-license-check-cli": "workspace:*",
     "@simbo/prettier-config": "workspace:*",
     "@simbo/rollup-github-actions-config": "workspace:*",
     "@simbo/stringify-error": "workspace:*",
