@@ -1,5 +1,13 @@
 # packages-typedocs
 
+## 1.0.25
+
+### Patch Changes
+
+- Updated dependencies [54c259d]
+  - @simbo/target-config-check@1.0.1
+  - @simbo/target-config-check-cli@1.0.1
+
 ## 1.0.24
 
 ### Patch Changes
