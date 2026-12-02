@@ -16,8 +16,8 @@ Built on `@actions/core`, for JavaScript and TypeScript actions.
 - `parseBoolean()` accepts only the boolean values of the YAML 1.2 core schema,
   like `core.getBooleanInput`, and falls back to a default for an empty input
 
-- `parseOption()` accepts only one of the given options, case-sensitive, with a
-  typed result
+- `parseOption()` accepts only one of the given options, case-insensitive, and
+  returns it as listed, with a typed result
 
 - `parseRepository()` splits an `owner/repo` input and falls back to the
   repository the workflow runs in
@@ -85,14 +85,18 @@ whitespace. An empty input counts as not set.
 | Function                                   | Empty input         | Accepted values                                      |
 | ------------------------------------------ | ------------------- | ---------------------------------------------------- |
 | `parseBoolean(name, defaultValue)`         | `defaultValue`      | `true`, `True`, `TRUE`, `false`, `False`, `FALSE`    |
-| `parseOption(name, options, defaultValue)` | `defaultValue`      | exactly one of `options`                             |
+| `parseOption(name, options, defaultValue)` | `defaultValue`      | one of `options`, in any case                        |
 | `parseRepository(name = 'repository')`     | `GITHUB_REPOSITORY` | `owner/repo` with letters, digits, `_`, `.`, and `-` |
+
+`parseOption()` returns the option as listed in `options`. An exact match wins
+over a match in a different case; a value that matches several options only in a
+different case is invalid.
 
 Invalid values throw an error that names the input:
 
 ```text
 Invalid input "dry-run": "yes" (expected one of: true, True, TRUE, false, False, FALSE).
-Invalid input "if-no-changes": "Error" (expected one of: error, warn, ignore).
+Invalid input "if-no-changes": "skip" (expected one of: error, warn, ignore; case-insensitive).
 Invalid input "repository": "my-repo" (expected "owner/repo").
 Input required: "repository" (GITHUB_REPOSITORY is not set either).
 ```
