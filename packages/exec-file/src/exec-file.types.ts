@@ -18,6 +18,8 @@ export interface ExecFileOptions {
   /**
    * The largest amount of data in bytes allowed on standard output or
    * standard error. The command is terminated and fails if it is exceeded.
+   * For text output, it must not exceed the maximum string length of V8
+   * (`buffer.constants.MAX_STRING_LENGTH`).
    *
    * @default 268435456 (256 MiB)
    */
@@ -30,7 +32,9 @@ export interface ExecFileOptions {
   timeout?: number;
 
   /**
-   * A signal that terminates the command and makes it fail when aborted.
+   * An `AbortSignal` that terminates the command and makes it fail when
+   * aborted. Not to be confused with `ExecFileError.signal`, the name of the
+   * signal that terminated a command; both follow `node:child_process`.
    */
   signal?: AbortSignal;
 
@@ -62,9 +66,9 @@ export interface ExecFileResult<T extends Buffer | string> {
 }
 
 /**
- * Details of a failed command.
+ * Details of a failed command, with the output as text or buffer.
  */
-export interface ExecFileErrorDetails {
+export interface ExecFileErrorDetails<T extends Buffer | string = Buffer | string> {
   /**
    * The executable.
    */
@@ -83,25 +87,25 @@ export interface ExecFileErrorDetails {
   /**
    * The exit code, or `undefined` if the command did not exit on its own, for
    * example because it could not be started, was terminated by a signal, or
-   * exceeded `maxBuffer`.
+   * exceeded `maxBuffer` or the timeout.
    */
   exitCode: number | undefined;
 
   /**
-   * The signal that terminated the command, or `undefined`.
+   * The name of the signal that terminated the command, such as `SIGTERM`, or
+   * `undefined`.
    */
   signal: string | undefined;
 
   /**
-   * The standard output up to the failure: text for `execFile()`, a buffer
-   * for `execFileBuffer()`.
+   * The standard output up to the failure, unchanged.
    */
-  stdout: Buffer | string;
+  stdout: T;
 
   /**
-   * The standard error output up to the failure.
+   * The standard error output up to the failure, unchanged.
    */
-  stderr: string;
+  stderr: T;
 
   /**
    * The original error.

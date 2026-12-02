@@ -1,3 +1,4 @@
+import { constants } from 'node:buffer';
 import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -14,10 +15,10 @@ import { execFile, execFileBuffer, ExecFileError, formatCommand } from './index.
  * @param options - Options for `execFile()`.
  * @returns The rejection reason.
  */
-async function failure(script: string, options: Parameters<typeof execFile>[2] = {}): Promise<ExecFileError> {
+async function failure(script: string, options: Parameters<typeof execFile>[2] = {}): Promise<ExecFileError<string>> {
   const rejection = await execFile(execPath, ['-e', script], options).catch((error: unknown) => error);
   expect(rejection).toBeInstanceOf(ExecFileError);
-  return rejection as ExecFileError;
+  return rejection as ExecFileError<string>;
 }
 
 /**
@@ -84,6 +85,21 @@ describe('exec-file', () => {
       expect(debug).toHaveBeenCalledTimes(1);
       expect(debug).toHaveBeenCalledWith(`Running ${formatCommand(execPath, ['-e', ''])} in ${dir}`);
     });
+
+    it('closes standard input, so a command that reads it does not wait', async () => {
+      const script = 'process.stdin.resume(); process.stdin.on("end", () => process.stdout.write("end of input"))';
+
+      await expect(execFile(execPath, ['-e', script])).resolves.toMatchObject({ stdout: 'end of input' });
+    });
+
+    it('rejects a maxBuffer above the maximum string length before running', async () => {
+      const debug = vi.fn<(message: string) => void>();
+
+      await expect(
+        execFile(execPath, ['-e', ''], { maxBuffer: constants.MAX_STRING_LENGTH + 1, debug }),
+      ).rejects.toBeInstanceOf(RangeError);
+      expect(debug).not.toHaveBeenCalled();
+    });
   });
 
   describe('execFileBuffer()', () => {
@@ -97,14 +113,20 @@ describe('exec-file', () => {
       expect(stderr).toEqual(Buffer.alloc(0));
     });
 
-    it('keeps the standard output as buffer and out of the message on failure', async () => {
+    it('accepts a maxBuffer above the maximum string length', async () => {
+      await expect(
+        execFileBuffer(execPath, ['-e', 'process.stdout.write("ok")'], { maxBuffer: constants.MAX_STRING_LENGTH + 1 }),
+      ).resolves.toMatchObject({ stdout: Buffer.from('ok') });
+    });
+
+    it('keeps the output as buffers and the standard output out of the message on failure', async () => {
       const rejection = await execFileBuffer(execPath, [
         '-e',
         'process.stdout.write("secret-output"); process.stderr.write("boom"); process.exitCode = 2',
       ]).catch((error: unknown) => error);
 
       expect(rejection).toBeInstanceOf(ExecFileError);
-      expect((rejection as ExecFileError).stdout).toEqual(Buffer.from('secret-output'));
+      expect(rejection).toMatchObject({ stdout: Buffer.from('secret-output'), stderr: Buffer.from('boom') });
       expect((rejection as ExecFileError).message).toMatch(/ failed \(exit code 2\)\nboom$/);
     });
   });
@@ -149,6 +171,16 @@ describe('exec-file', () => {
 
       expect(error).toMatchObject({ exitCode: undefined, signal: 'SIGTERM' });
       expect(error.message).toMatch(/ failed \(timed out after 100 ms\)$/);
+    });
+
+    it('reports a timeout even if the command exits with a code on SIGTERM', async () => {
+      const error = await failure(
+        'process.on("SIGTERM", () => { process.exitCode = 1; process.exit(); }); setTimeout(() => {}, 10_000)',
+        { timeout: 1000 },
+      );
+
+      expect(error).toMatchObject({ exitCode: undefined, signal: undefined });
+      expect(error.message).toMatch(/ failed \(timed out after 1000 ms\)$/);
     });
 
     it('reports a command that is aborted', async () => {

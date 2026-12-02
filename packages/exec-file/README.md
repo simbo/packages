@@ -67,7 +67,8 @@ try {
 }
 ```
 
-The output is returned unchanged; trim it where needed.
+The output is returned unchanged; trim it where needed. Standard input is
+closed, so a command that reads it gets the end of input instead of waiting.
 
 ### Options
 
@@ -80,6 +81,13 @@ The output is returned unchanged; trim it where needed.
 | `signal`    | An `AbortSignal` that terminates the command.                        | none            |
 | `debug`     | A callback for the command and the working directory before it runs. | none            |
 
+For text, `maxBuffer` must not exceed the maximum string length of V8
+(`buffer.constants.MAX_STRING_LENGTH`); `execFile()` rejects with a `RangeError`
+otherwise. Use `execFileBuffer()` for larger output.
+
+The option `signal` is an `AbortSignal`, while `ExecFileError.signal` is the
+name of the signal that terminated a command, as in `node:child_process`.
+
 ### Errors
 
 `execFile()` and `execFileBuffer()` reject with an `ExecFileError` if the
@@ -91,16 +99,20 @@ The message starts with the command and the reason, such as
 output and, for `execFile()`, the standard output, shortened to 500 characters.
 The properties hold the full details:
 
-| Property   | Description                                                                      |
-| ---------- | -------------------------------------------------------------------------------- |
-| `file`     | The executable.                                                                  |
-| `args`     | The arguments.                                                                   |
-| `command`  | The command line, for messages.                                                  |
-| `exitCode` | The exit code, or `undefined` if the command did not exit on its own.            |
-| `signal`   | The signal that terminated the command, or `undefined`.                          |
-| `stdout`   | The standard output up to the failure: text, or a buffer for `execFileBuffer()`. |
-| `stderr`   | The standard error output up to the failure.                                     |
-| `cause`    | The original error of `node:child_process`.                                      |
+| Property   | Description                                                           |
+| ---------- | --------------------------------------------------------------------- |
+| `file`     | The executable.                                                       |
+| `args`     | The arguments.                                                        |
+| `command`  | The command line, for messages.                                       |
+| `exitCode` | The exit code, or `undefined` if the command did not exit on its own. |
+| `signal`   | The name of the signal that terminated the command, or `undefined`.   |
+| `stdout`   | The standard output up to the failure.                                |
+| `stderr`   | The standard error output up to the failure.                          |
+| `cause`    | The original error of `node:child_process`.                           |
+
+The output is text for `execFile()` and buffers for `execFileBuffer()`, typed as
+`ExecFileError<string>` and `ExecFileError<Buffer>`. `exitCode` is `undefined`
+for a timeout, even if the command exited with a code after `SIGTERM`.
 
 Check `exitCode` to tell a command that reported a failure from one that could
 not run to completion:
@@ -129,6 +141,24 @@ some of its options name, such as `--upload-pack` for `git clone`.
 Never pass untrusted values, such as user input or data from a pull request, as
 options. Place them where the executable cannot read them as options, for
 example after `--end-of-options` or `--` for Git.
+
+### Secrets and Logs
+
+`@simbo/exec-file` does not redact or escape anything. The `debug` message, the
+`command`, and the message of an `ExecFileError` contain all arguments; the
+error message also contains the start of the output, and `stdout` and `stderr`
+hold it in full.
+
+- Do not pass secrets as arguments. Pass them through `env` or a file instead,
+  for example a token for Git through `GIT_CONFIG_*` variables or a credential
+  helper.
+- In GitHub Actions, the runner masks registered secrets in all log output.
+  Register every secret that an action reads or creates itself, such as an
+  installation token, with `core.setSecret()` before it can reach a command.
+- The output of a command may contain lines that look like workflow commands,
+  such as `::stop-commands::`. Log messages and output only through functions
+  that escape them, such as `core.setFailed()`, `core.error()`, or
+  `core.warning()`, never raw through `console.log()` or `core.info()`.
 
 ## License
 
