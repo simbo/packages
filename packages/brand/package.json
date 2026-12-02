@@ -60,19 +60,19 @@
   },
   "devDependencies": {
     "@primer/primitives": "^11.10.0",
-    "@simbo/accessible": "workspace:^",
+    "@simbo/accessible": "workspace:*",
     "@simbo/eslint-config": "workspace:*",
     "@simbo/ico": "workspace:*",
     "@simbo/png-utils": "workspace:*",
     "@simbo/tsconfig": "workspace:*",
-    "@types/node": "^24.19.2",
-    "@vitest/coverage-v8": "^5.1.1",
-    "@vitest/ui": "^5.1.1",
-    "eslint": "^10.15.0",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
+    "eslint": "^10.16.0",
     "harfbuzzjs": "^1.6.4",
     "jiti": "^2.7.0",
     "sharp": "^0.35.5",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }
