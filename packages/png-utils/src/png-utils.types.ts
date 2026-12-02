@@ -1,3 +1,5 @@
+import type { PNG_COLOR_TYPE } from './color-type.js';
+
 /**
  * A chunk of a PNG file.
  */
@@ -35,7 +37,7 @@ export interface PngHeader {
 
   /**
    * The color type: 0 grayscale, 2 true color, 3 indexed color, 4 grayscale
-   * with alpha, 6 true color with alpha.
+   * with alpha, 6 true color with alpha; see {@link PNG_COLOR_TYPE}.
    */
   colorType: number;
 
@@ -57,3 +59,8 @@ export interface StripMetadataOptions {
    */
   keep?: readonly string[];
 }
+
+/**
+ * A color type of PNG, one of the values of {@link PNG_COLOR_TYPE}.
+ */
+export type PngColorType = (typeof PNG_COLOR_TYPE)[keyof typeof PNG_COLOR_TYPE];

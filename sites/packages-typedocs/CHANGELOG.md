@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.6
+
+### Patch Changes
+
+- Updated dependencies [264ff28]
+  - @simbo/png-utils@1.1.0
+
 ## 1.0.5
 
 ### Patch Changes
