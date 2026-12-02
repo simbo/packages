@@ -1,6 +1,6 @@
-import { crc32, deflateSync, inflateSync } from 'node:zlib';
+import { crc32 } from 'node:zlib';
 
-import type { PngChunk, PngImage } from './png.types.ts';
+import type { PngChunk, PngHeader } from './png.types.ts';
 
 /**
  * The signature at the start of every PNG file.
@@ -93,14 +93,13 @@ export function stripMetadata(png: Buffer): Buffer {
 }
 
 /**
- * Reads the header and the inflated image data of a PNG.
+ * Reads the header of a PNG without decoding the image.
  *
  * @param png - The PNG file.
- * @returns The image.
+ * @returns The header.
  */
-export function readPng(png: Buffer): PngImage {
-  const chunks = readChunks(png);
-  const header = chunks.find(({ type }) => type === 'IHDR')?.data;
+export function readHeader(png: Buffer): PngHeader {
+  const header = readChunks(png).find(({ type }) => type === 'IHDR')?.data;
   if (header === undefined) throw new Error('The PNG has no header');
   return {
     width: header.readUInt32BE(0),
@@ -108,133 +107,7 @@ export function readPng(png: Buffer): PngImage {
     depth: header.readUInt8(8),
     colorType: header.readUInt8(9),
     interlace: header.readUInt8(12),
-    // eslint-disable-next-line n/no-sync -- The codec is pure computation on small files; async zlib would make every caller async.
-    data: inflateSync(Buffer.concat(chunks.filter(({ type }) => type === 'IDAT').map(({ data }) => data))),
   };
-}
-
-/**
- * Predicts a byte from its neighbors with a PNG filter.
- *
- * @param filter - The filter type, 0 to 4.
- * @param a - The byte to the left.
- * @param b - The byte above.
- * @param c - The byte above left.
- * @returns The predicted byte.
- */
-function predict(filter: number, a: number, b: number, c: number): number {
-  switch (filter) {
-    case 1: {
-      return a;
-    }
-    case 2: {
-      return b;
-    }
-    case 3: {
-      return (a + b) >> 1;
-    }
-    case 4: {
-      const p = a + b - c;
-      const pa = Math.abs(p - a);
-      const pb = Math.abs(p - b);
-      const pc = Math.abs(p - c);
-      if (pa <= pb && pa <= pc) return a;
-      return pb <= pc ? b : c;
-    }
-    default: {
-      return 0;
-    }
-  }
-}
-
-/**
- * Reverses the PNG filters of image data.
- *
- * @param data - The inflated image data, each row led by its filter type.
- * @param stride - The bytes per row.
- * @param bytesPerPixel - The bytes per pixel.
- * @returns The raw pixels.
- */
-export function unfilter(data: Buffer, stride: number, bytesPerPixel: number): Buffer {
-  const height = data.length / (stride + 1);
-  const pixels = Buffer.alloc(height * stride);
-  for (let y = 0; y < height; y++) {
-    const filter = data.readUInt8(y * (stride + 1));
-    for (let x = 0; x < stride; x++) {
-      const a = x >= bytesPerPixel ? pixels.readUInt8(y * stride + x - bytesPerPixel) : 0;
-      const b = y > 0 ? pixels.readUInt8((y - 1) * stride + x) : 0;
-      const c = x >= bytesPerPixel && y > 0 ? pixels.readUInt8((y - 1) * stride + x - bytesPerPixel) : 0;
-      pixels.writeUInt8((data.readUInt8(y * (stride + 1) + 1 + x) + predict(filter, a, b, c)) & 255, y * stride + x);
-    }
-  }
-  return pixels;
-}
-
-/**
- * Decodes an 8-bit true color PNG without interlacing into RGBA pixels.
- *
- * @param png - The PNG file.
- * @returns The width, the height, and the pixels, four bytes each.
- */
-export function decodeRgba(png: Buffer): { width: number; height: number; pixels: Buffer } {
-  const { width, height, depth, colorType, interlace, data } = readPng(png);
-  if (depth !== 8 || interlace !== 0 || (colorType !== RGB && colorType !== RGBA)) {
-    throw new Error('Expected an 8-bit true color PNG without interlacing');
-  }
-  const channels = colorType === RGBA ? 4 : 3;
-  const raw = unfilter(data, width * channels, channels);
-  if (channels === 4) return { width, height, pixels: raw };
-  const pixels = Buffer.alloc(width * height * 4, 255);
-  for (let pixel = 0; pixel < width * height; pixel++) raw.copy(pixels, pixel * 4, pixel * 3, pixel * 3 + 3);
-  return { width, height, pixels };
-}
-
-/**
- * Encodes RGBA pixels as an 8-bit true color PNG without filters.
- *
- * @param width - The width in pixels.
- * @param height - The height in pixels.
- * @param rgba - The pixels, four bytes each.
- * @param colorType - {@link RGB} drops the alpha channel, {@link RGBA} keeps it.
- * @returns The PNG file.
- */
-export function encodePng(
-  width: number,
-  height: number,
-  rgba: Buffer,
-  colorType: typeof RGB | typeof RGBA = RGB,
-): Buffer {
-  const channels = colorType === RGBA ? 4 : 3;
-  // Each row starts with filter type 0, none.
-  const rows = Buffer.alloc(height * (width * channels + 1));
-  for (let pixel = 0; pixel < width * height; pixel++) {
-    const y = Math.floor(pixel / width);
-    rgba.copy(rows, y * (width * channels + 1) + 1 + (pixel % width) * channels, pixel * 4, pixel * 4 + channels);
-  }
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header.writeUInt8(8, 8);
-  header.writeUInt8(colorType, 9);
-  return writeChunks([
-    { type: 'IHDR', data: header },
-    // eslint-disable-next-line n/no-sync -- The codec is pure computation on small files; async zlib would make every caller async.
-    { type: 'IDAT', data: deflateSync(rows, { level: 9 }) },
-    { type: 'IEND', data: Buffer.alloc(0) },
-  ]);
-}
-
-/**
- * Converts an 8-bit RGBA PNG without interlacing to an 8-bit RGB PNG.
- *
- * @param png - The RGBA PNG.
- * @returns The RGB PNG, without any other chunks.
- */
-export function toRgb(png: Buffer): Buffer {
-  const { colorType } = readPng(png);
-  if (colorType !== RGBA) throw new Error('Expected an 8-bit RGBA PNG without interlacing');
-  const { width, height, pixels } = decodeRgba(png);
-  return encodePng(width, height, pixels);
 }
 
 /**

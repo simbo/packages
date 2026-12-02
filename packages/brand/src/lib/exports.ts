@@ -1,8 +1,11 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import type { CheckedExports, ExportRules, ExportShape, Pixels, Rgba } from './exports.types.ts';
-import { colorProfile, decodeRgba, readPng, RGBA, stripMetadata } from './png.ts';
+import type { CheckedExports, ExportRules, ExportShape, Rgba } from './exports.types.ts';
+import { decodeRgba } from './pixels.ts';
+import type { Pixels } from './pixels.types.ts';
+import { colorProfile, readHeader, RGB, RGBA, stripMetadata } from './png.ts';
+import type { PngHeader } from './png.types.ts';
 import { rgb } from './tokens.ts';
 
 /**
@@ -128,20 +131,23 @@ function checkEdge(image: Pixels, shape: ExportShape, rules: ExportRules, colorT
  * @param rules - How the exports are named and checked.
  * @returns The problems found, empty when the export is fine.
  */
-export function checkExportFile(name: string, png: Buffer, rules: ExportRules): string[] {
+export async function checkExportFile(name: string, png: Buffer, rules: ExportRules): Promise<string[]> {
   const expected = parseExportFileName(rules.prefix, name);
   if (expected === undefined) return [`${name}: not an export of ${rules.prefix}`];
+  const notTrueColor = [`${name}: not an 8-bit true color PNG`];
   let profile: string | undefined;
-  let image: Pixels;
+  let header: PngHeader;
   try {
     profile = colorProfile(png);
-    image = decodeRgba(png);
+    header = readHeader(png);
   } catch {
-    return [`${name}: not an 8-bit true color PNG`];
+    return notTrueColor;
   }
+  if (header.depth !== 8 || (header.colorType !== RGB && header.colorType !== RGBA)) return notTrueColor;
   if (profile !== undefined && !profile.includes('sRGB')) return [`${name}: color profile "${profile}" is not sRGB`];
+  const image = await decodeRgba(png);
   return image.width === expected.size && image.height === expected.size
-    ? checkEdge(image, expected, rules, readPng(png).colorType).map(problem => `${name}: ${problem}`)
+    ? checkEdge(image, expected, rules, header.colorType).map(problem => `${name}: ${problem}`)
     : [`${name}: ${image.width}×${image.height} instead of ${expected.size}`];
 }
 
@@ -174,7 +180,7 @@ export async function cleanAndCheckExports(
     exports.map(async ({ name, rule }) => {
       const path = join(directory, name);
       const original = await readFile(path);
-      const found = checkExportFile(name, original, rule);
+      const found = await checkExportFile(name, original, rule);
       let cleaned: Buffer;
       try {
         cleaned = stripMetadata(original);

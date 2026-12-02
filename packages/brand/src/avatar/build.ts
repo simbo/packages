@@ -17,7 +17,8 @@ import {
   writeFiles,
 } from '../lib/exports.ts';
 import type { ExportRules, ExportShape } from '../lib/exports.types.ts';
-import { packIco, readPng, RGBA, toRgb } from '../lib/png.ts';
+import { toRgb } from '../lib/pixels.ts';
+import { packIco, readHeader, RGBA } from '../lib/png.ts';
 
 import { encodeWeb, sourceHash, staleTargets, WEB_SIZES, webTargets, writeManifest } from './web.ts';
 import type { WebManifest } from './web.types.ts';
@@ -110,7 +111,7 @@ export function parseExportName(name: string): ExportShape | undefined {
  * @param png - The PNG file.
  * @returns The problems found, empty when the export is fine.
  */
-export function checkExport(name: string, png: Buffer): string[] {
+export async function checkExport(name: string, png: Buffer): Promise<string[]> {
   return checkExportFile(name, png, AVATAR_EXPORTS);
 }
 
@@ -120,13 +121,14 @@ export function checkExport(name: string, png: Buffer): string[] {
  * @param read - Reads a cleaned export by its file name.
  * @returns The files by path relative to `avatar/`.
  */
-export function buildAvatar(read: (name: string) => Buffer): Record<string, Buffer> {
+export async function buildAvatar(read: (name: string) => Buffer): Promise<Record<string, Buffer>> {
   const files: Record<string, Buffer> = {};
   for (const [path, { size, round }] of Object.entries(OUTPUTS)) {
     const png = read(exportName(size, round));
     if (path.endsWith('.ico')) files[path] = packIco([[size, png]]);
-    else if (path === 'icons/apple-touch-icon.png' && readPng(png).colorType === RGBA) files[path] = toRgb(png);
-    else files[path] = png;
+    else if (path === 'icons/apple-touch-icon.png' && readHeader(png).colorType === RGBA) {
+      files[path] = await toRgb(png);
+    } else files[path] = png;
   }
   return files;
 }
@@ -184,7 +186,7 @@ if (process.argv[1] === import.meta.filename) {
     process.exitCode = 1;
   } else {
     const read = readerOf(files);
-    await writeFiles(AVATAR_DIRECTORY, buildAvatar(read));
+    await writeFiles(AVATAR_DIRECTORY, await buildAvatar(read));
     const made = await buildWeb(read);
     for (const path of made) process.stdout.write(`made ${path}\n`);
   }

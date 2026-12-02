@@ -2,18 +2,14 @@ import { deflateSync } from 'node:zlib';
 
 import {
   colorProfile,
-  decodeRgba,
-  encodePng,
   packIco,
   PNG_SIGNATURE,
   pngChunk,
   readChunks,
-  readPng,
+  readHeader,
   RGB,
   RGBA,
   stripMetadata,
-  toRgb,
-  unfilter,
   writeChunks,
 } from './png.ts';
 
@@ -32,7 +28,7 @@ function png(width: number, colorType: number, rows: number[], extra: Buffer[] =
   header.writeUInt32BE(1, 4);
   header.writeUInt8(8, 8);
   header.writeUInt8(colorType, 9);
-  // eslint-disable-next-line n/no-sync -- Builds a fixture for the synchronous codec under test.
+  // eslint-disable-next-line n/no-sync -- Builds a small fixture in a synchronous helper.
   const image = deflateSync(Buffer.from(rows));
   return Buffer.concat([
     PNG_SIGNATURE,
@@ -74,7 +70,8 @@ describe('chunks', () => {
     );
     const stripped = stripMetadata(file);
     expect(readChunks(stripped).map(({ type }) => type)).toEqual(['IHDR', 'IDAT', 'IEND']);
-    expect(decodeRgba(stripped).pixels.equals(decodeRgba(file).pixels)).toBe(true);
+    const image = (data: Buffer): Buffer | undefined => readChunks(data).find(({ type }) => type === 'IDAT')?.data;
+    expect(image(stripped)?.equals(image(file) ?? Buffer.alloc(0))).toBe(true);
   });
 
   it('names the color profile', () => {
@@ -86,39 +83,19 @@ describe('chunks', () => {
   });
 });
 
-describe('unfilter', () => {
-  it('reverses the filters none, sub, up, average, and Paeth', () => {
-    // One byte per pixel, two pixels per row; every row decodes to 10, 20.
-    const data = Buffer.from([0, 10, 20, 1, 10, 10, 2, 0, 0, 3, 5, 5, 4, 0, 0]);
-    expect([...unfilter(data, 2, 1)]).toEqual([10, 20, 10, 20, 10, 20, 10, 20, 10, 20]);
-  });
-});
-
-describe('decodeRgba and encodePng', () => {
-  it('decodes RGB with an opaque alpha channel', () => {
-    expect([...decodeRgba(png(2, RGB, [0, 1, 2, 3, 4, 5, 6])).pixels]).toEqual([1, 2, 3, 255, 4, 5, 6, 255]);
+describe('readHeader', () => {
+  it('reads size, depth, color type, and interlacing', () => {
+    expect(readHeader(png(2, RGBA, [0, 1, 2, 3, 4, 5, 6, 7, 8]))).toEqual({
+      width: 2,
+      height: 1,
+      depth: 8,
+      colorType: RGBA,
+      interlace: 0,
+    });
   });
 
-  it('accepts only 8-bit true color', () => {
-    expect(() => decodeRgba(png(1, 3, [0, 0]))).toThrow('Expected an 8-bit true color PNG without interlacing');
-  });
-
-  it('round-trips pixels with and without alpha', () => {
-    const pixels = Buffer.from([1, 2, 3, 128, 4, 5, 6, 255]);
-    expect(decodeRgba(encodePng(2, 1, pixels, RGBA)).pixels.equals(pixels)).toBe(true);
-    expect([...decodeRgba(encodePng(2, 1, pixels)).pixels]).toEqual([1, 2, 3, 255, 4, 5, 6, 255]);
-  });
-});
-
-describe('toRgb', () => {
-  it('drops the alpha channel and keeps the colors', () => {
-    const rgb = readPng(toRgb(png(2, RGBA, [0, 1, 2, 3, 255, 4, 5, 6, 128])));
-    expect(rgb).toMatchObject({ width: 2, height: 1, depth: 8, colorType: RGB, interlace: 0 });
-    expect([...rgb.data]).toEqual([0, 1, 2, 3, 4, 5, 6]);
-  });
-
-  it('accepts only RGBA', () => {
-    expect(() => toRgb(png(1, RGB, [0, 1, 2, 3]))).toThrow('Expected an 8-bit RGBA PNG without interlacing');
+  it('rejects a PNG without a header', () => {
+    expect(() => readHeader(writeChunks([{ type: 'IEND', data: Buffer.alloc(0) }]))).toThrow('The PNG has no header');
   });
 });
 

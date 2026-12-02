@@ -2,7 +2,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import process from 'node:process';
 
-import { encodePng, pngChunk, readChunks, readPng, RGB, RGBA, writeChunks } from '../lib/png.ts';
+import { encodePng } from '../lib/pixels.ts';
+import { pngChunk, readChunks, readHeader, RGB, writeChunks } from '../lib/png.ts';
 import { runAsScript } from '../lib/script.ts';
 
 import { AVATAR_DIRECTORY, buildAvatar, checkExport, exportName, OUTPUTS, parseExportName } from './build.ts';
@@ -16,7 +17,7 @@ import { webTargets } from './web.ts';
  * @param edge - The color of the top row of a square export.
  * @returns The PNG file.
  */
-function paint(size: number, round: boolean, edge: readonly number[] = [204, 68, 68, 255]): Buffer {
+async function paint(size: number, round: boolean, edge: readonly number[] = [204, 68, 68, 255]): Promise<Buffer> {
   const pixels = Buffer.alloc(size * size * 4);
   const radius = size / 2 - 1;
   for (let y = 0; y < size; y++) {
@@ -26,11 +27,11 @@ function paint(size: number, round: boolean, edge: readonly number[] = [204, 68,
       pixels.set(color, (y * size + x) * 4);
     }
   }
-  return encodePng(size, size, pixels, round ? RGBA : RGB);
+  return encodePng({ width: size, height: size, pixels }, { alpha: round });
 }
 
 describe('export names', () => {
-  it('names and parses square and round exports', () => {
+  it('names and parses square and round exports', async () => {
     expect(exportName(512, false)).toBe('simbo-avatar-512.png');
     expect(exportName(64, true)).toBe('simbo-avatar-round-64.png');
     expect(parseExportName('simbo-avatar-round-2048.png')).toEqual({ size: 2048, round: true });
@@ -40,65 +41,76 @@ describe('export names', () => {
 });
 
 describe('checkExport', () => {
-  it('accepts clean square and round exports', () => {
-    expect(checkExport('simbo-avatar-32.png', paint(32, false))).toEqual([]);
-    expect(checkExport('simbo-avatar-round-32.png', paint(32, true))).toEqual([]);
+  it('accepts clean square and round exports', async () => {
+    expect(await checkExport('simbo-avatar-32.png', await paint(32, false))).toEqual([]);
+    expect(await checkExport('simbo-avatar-round-32.png', await paint(32, true))).toEqual([]);
   });
 
-  it('allows a difference of 1 per channel at the top edge', () => {
-    expect(checkExport('simbo-avatar-32.png', paint(32, false, [205, 67, 68, 255]))).toEqual([]);
+  it('allows a difference of 1 per channel at the top edge', async () => {
+    expect(await checkExport('simbo-avatar-32.png', await paint(32, false, [205, 67, 68, 255]))).toEqual([]);
   });
 
-  it('finds a fringe or transparency at the top edge of a square export', () => {
-    expect(checkExport('simbo-avatar-32.png', paint(32, false, [215, 64, 61, 255]))).toEqual([
+  it('finds a fringe or transparency at the top edge of a square export', async () => {
+    expect(await checkExport('simbo-avatar-32.png', await paint(32, false, [215, 64, 61, 255]))).toEqual([
       'simbo-avatar-32.png: the top edge is not C44',
     ]);
-    const transparent = encodePng(32, 32, Buffer.alloc(32 * 32 * 4), RGBA);
-    expect(checkExport('simbo-avatar-32.png', transparent)).toContain(
+    const transparent = await encodePng({ width: 32, height: 32, pixels: Buffer.alloc(32 * 32 * 4) }, { alpha: true });
+    expect(await checkExport('simbo-avatar-32.png', transparent)).toContain(
       'simbo-avatar-32.png: a square export must be opaque',
     );
   });
 
-  it('lets the circle of the 32 px export fill the canvas', () => {
-    const filled = encodePng(32, 32, Buffer.alloc(32 * 32 * 4, 255), RGBA);
-    expect(checkExport('simbo-avatar-round-32.png', filled)).toEqual([]);
-    const filled64 = encodePng(64, 64, Buffer.alloc(64 * 64 * 4, 255), RGBA);
-    expect(checkExport('simbo-avatar-round-64.png', filled64)).toEqual([
+  it('lets the circle of the 32 px export fill the canvas', async () => {
+    const filled = await encodePng({ width: 32, height: 32, pixels: Buffer.alloc(32 * 32 * 4, 255) }, { alpha: true });
+    expect(await checkExport('simbo-avatar-round-32.png', filled)).toEqual([]);
+    const filled64 = await encodePng(
+      { width: 64, height: 64, pixels: Buffer.alloc(64 * 64 * 4, 255) },
+      { alpha: true },
+    );
+    expect(await checkExport('simbo-avatar-round-64.png', filled64)).toEqual([
       'simbo-avatar-round-64.png: the circle touches the edge',
     ]);
   });
 
-  it('finds a round export without transparency that touches the edge', () => {
-    expect(checkExport('simbo-avatar-round-64.png', paint(64, false))).toEqual([
+  it('finds a round export without transparency that touches the edge', async () => {
+    expect(await checkExport('simbo-avatar-round-64.png', await paint(64, false))).toEqual([
       'simbo-avatar-round-64.png: a round export needs transparency',
       'simbo-avatar-round-64.png: the circle touches the edge',
     ]);
   });
 
-  it('finds a wrong size, a palette image, and a foreign color profile', () => {
-    expect(checkExport('simbo-avatar-64.png', paint(32, false))).toEqual(['simbo-avatar-64.png: 32×32 instead of 64']);
-    const palette = Buffer.from(paint(4, false));
+  it('finds a wrong size, a palette image, and a foreign color profile', async () => {
+    expect(await checkExport('simbo-avatar-64.png', await paint(32, false))).toEqual([
+      'simbo-avatar-64.png: 32×32 instead of 64',
+    ]);
+    const palette = Buffer.from(await paint(4, false));
     palette.writeUInt8(3, 8 + 8 + 9);
     const paletteFile = writeChunks(readChunks(palette));
-    expect(checkExport('simbo-avatar-4.png', paletteFile)).toEqual(['simbo-avatar-4.png: not an 8-bit true color PNG']);
-    const chunks = readChunks(paint(4, false));
+    expect(await checkExport('simbo-avatar-4.png', paletteFile)).toEqual([
+      'simbo-avatar-4.png: not an 8-bit true color PNG',
+    ]);
+    const chunks = readChunks(await paint(4, false));
     chunks.splice(1, 0, { type: 'iCCP', data: Buffer.from('Display P3\0\0x') });
-    expect(checkExport('simbo-avatar-4.png', writeChunks(chunks))).toEqual([
+    expect(await checkExport('simbo-avatar-4.png', writeChunks(chunks))).toEqual([
       'simbo-avatar-4.png: color profile "Display P3" is not sRGB',
     ]);
-    expect(checkExport('other.png', paint(4, false))).toEqual(['other.png: not an export of simbo-avatar']);
+    expect(await checkExport('other.png', await paint(4, false))).toEqual(['other.png: not an export of simbo-avatar']);
     expect(pngChunk('IEND', Buffer.alloc(0))).toHaveLength(12);
   });
 });
 
 describe('buildAvatar', () => {
   const exports = new Map<string, Buffer>();
-  for (const { size, round } of Object.values(OUTPUTS)) {
-    exports.set(exportName(size, round), paint(size, round));
-  }
-  const files = buildAvatar(name => exports.get(name) ?? Buffer.alloc(0));
+  let files: Record<string, Buffer> = {};
 
-  it('builds the four avatar files, the three icons, and the PNG fallbacks of the web versions', () => {
+  beforeAll(async () => {
+    for (const { size, round } of Object.values(OUTPUTS)) {
+      exports.set(exportName(size, round), await paint(size, round));
+    }
+    files = await buildAvatar(name => exports.get(name) ?? Buffer.alloc(0));
+  });
+
+  it('builds the four avatar files, the three icons, and the PNG fallbacks of the web versions', async () => {
     const paths = Object.keys(files);
     expect(paths.filter(path => !path.startsWith('web/')).toSorted((a, b) => a.localeCompare(b))).toEqual([
       'icons/apple-touch-icon.png',
@@ -113,7 +125,7 @@ describe('buildAvatar', () => {
     expect(files['web/simbo-avatar-round-256.png']).toEqual(exports.get('simbo-avatar-round-256.png'));
   });
 
-  it('copies the exports unchanged', () => {
+  it('copies the exports unchanged', async () => {
     for (const [path, source] of [
       ['simbo-avatar.png', 'simbo-avatar-512.png'],
       ['simbo-avatar-large-round.png', 'simbo-avatar-round-2048.png'],
@@ -123,19 +135,22 @@ describe('buildAvatar', () => {
     }
   });
 
-  it('wraps the 32 px export in an ICO and keeps the touch icon in RGB', () => {
+  it('wraps the 32 px export in an ICO and keeps the touch icon in RGB', async () => {
     const ico = files['icons/favicon.ico'] ?? Buffer.alloc(0);
     expect(ico.readUInt16LE(4)).toBe(1);
     expect(ico.readUInt8(6)).toBe(32);
-    expect(readPng(files['icons/apple-touch-icon.png'] ?? Buffer.alloc(0)).colorType).toBe(RGB);
+    expect(readHeader(files['icons/apple-touch-icon.png'] ?? Buffer.alloc(0)).colorType).toBe(RGB);
   });
 
-  it('converts an RGBA touch icon to RGB', () => {
-    const rgba = encodePng(180, 180, Buffer.alloc(180 * 180 * 4, 255), RGBA);
-    const built = buildAvatar(name =>
+  it('converts an RGBA touch icon to RGB', async () => {
+    const rgba = await encodePng(
+      { width: 180, height: 180, pixels: Buffer.alloc(180 * 180 * 4, 255) },
+      { alpha: true },
+    );
+    const built = await buildAvatar(name =>
       name === 'simbo-avatar-180.png' ? rgba : (exports.get(name) ?? Buffer.alloc(0)),
     );
-    expect(readPng(built['icons/apple-touch-icon.png'] ?? Buffer.alloc(0)).colorType).toBe(RGB);
+    expect(readHeader(built['icons/apple-touch-icon.png'] ?? Buffer.alloc(0)).colorType).toBe(RGB);
   });
 });
 

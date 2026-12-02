@@ -43,7 +43,7 @@ describe('buildArtworkFiles', () => {
   });
 
   it('leaves no file in artwork/ that no build makes', async () => {
-    const icons = buildIcons(await readBitmaps());
+    const icons = await buildIcons(await readBitmaps());
     const made = [...Object.keys(files), ...Object.keys(icons)];
     const found = (await readdir(ARTWORK_DIRECTORY, { recursive: true, withFileTypes: true }))
       .filter(entry => entry.isFile() && !entry.name.startsWith('.'))

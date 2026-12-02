@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 
-import { encodePng, RGBA } from '../lib/png.ts';
+import { encodePng } from '../lib/pixels.ts';
 
 import { exportName } from './build.ts';
 import { encodeWeb, sourceHash, staleTargets, WEB_SIZES, webSettings, webTargets, writeManifest } from './web.ts';
@@ -62,9 +62,8 @@ describe('staleTargets and writeManifest', () => {
 });
 
 describe('encodeWeb', () => {
-  const png = encodePng(8, 8, Buffer.alloc(8 * 8 * 4, 128), RGBA);
-
   it('encodes AVIF and WebP at the size of the export, with transparency', async () => {
+    const png = await encodePng({ width: 8, height: 8, pixels: Buffer.alloc(8 * 8 * 4, 128) }, { alpha: true });
     for (const format of ['avif', 'webp'] as const) {
       const image = await encodeWeb(png, format);
       const metadata = await sharp(image).metadata();

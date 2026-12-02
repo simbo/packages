@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { cleanAndCheckExports, exportFileName, parseExportFileName, readerOf, writeFiles } from './exports.ts';
-import { encodePng, pngChunk, readChunks, RGB, writeChunks } from './png.ts';
+import { encodePng } from './pixels.ts';
+import { pngChunk, readChunks, writeChunks } from './png.ts';
 
 describe('export file names', () => {
   it('names and parses exports by prefix', async () => {
@@ -31,10 +32,10 @@ describe('cleanAndCheckExports and writeFiles', () => {
   it('removes metadata from the exports of the given prefixes and checks them', async () => {
     const square = Buffer.alloc(4 * 4 * 4);
     for (let pixel = 0; pixel < 16; pixel++) square.set([204, 68, 68, 255], pixel * 4);
-    const chunks = readChunks(encodePng(4, 4, square, RGB));
+    const chunks = readChunks(await encodePng({ width: 4, height: 4, pixels: square }));
     chunks.splice(1, 0, { type: 'tEXt', data: Buffer.from('Software\0Pixelmator') });
     await writeFile(join(directory, 'simbo-bot-4.png'), writeChunks(chunks));
-    await writeFile(join(directory, 'simbo-bot-8.png'), encodePng(4, 4, square, RGB));
+    await writeFile(join(directory, 'simbo-bot-8.png'), await encodePng({ width: 4, height: 4, pixels: square }));
     await writeFile(join(directory, 'notes.txt'), 'kept as it is');
 
     const { problems, files } = await cleanAndCheckExports(directory, [{ prefix: 'simbo-bot' }]);
@@ -50,7 +51,7 @@ describe('cleanAndCheckExports and writeFiles', () => {
   it('reports metadata instead of removing it when it may not write', async () => {
     const square = Buffer.alloc(4 * 4 * 4);
     for (let pixel = 0; pixel < 16; pixel++) square.set([204, 68, 68, 255], pixel * 4);
-    const chunks = readChunks(encodePng(4, 4, square, RGB));
+    const chunks = readChunks(await encodePng({ width: 4, height: 4, pixels: square }));
     chunks.splice(1, 0, { type: 'tEXt', data: Buffer.from('Software\0Pixelmator') });
     const original = writeChunks(chunks);
     await writeFile(join(directory, 'simbo-bot-4.png'), original);
@@ -64,7 +65,7 @@ describe('cleanAndCheckExports and writeFiles', () => {
   it('checks the color profile before it removes the metadata', async () => {
     const square = Buffer.alloc(4 * 4 * 4);
     for (let pixel = 0; pixel < 16; pixel++) square.set([204, 68, 68, 255], pixel * 4);
-    const chunks = readChunks(encodePng(4, 4, square, RGB));
+    const chunks = readChunks(await encodePng({ width: 4, height: 4, pixels: square }));
     chunks.splice(1, 0, { type: 'iCCP', data: Buffer.from('Display P3\0\0') });
     await writeFile(join(directory, 'simbo-bot-4.png'), writeChunks(chunks));
 

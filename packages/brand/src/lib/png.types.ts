@@ -7,13 +7,12 @@ export interface PngChunk {
 }
 
 /**
- * The header and the inflated image data of a PNG.
+ * The header of a PNG.
  */
-export interface PngImage {
+export interface PngHeader {
   width: number;
   height: number;
   depth: number;
   colorType: number;
   interlace: number;
-  data: Buffer;
 }

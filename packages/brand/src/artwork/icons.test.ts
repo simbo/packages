@@ -11,7 +11,7 @@ const read = await readBitmaps();
 describe('buildIcons', () => {
   it('reproduces the bitmap files of the artwork from their bitmaps', async () => {
     const same = await Promise.all(
-      Object.entries(buildIcons(read)).map(
+      Object.entries(await buildIcons(read)).map(
         async ([path, content]) =>
           [path, content.equals(await readFile(new URL(`../../artwork/${path}`, import.meta.url)))] as const,
       ),
@@ -19,8 +19,8 @@ describe('buildIcons', () => {
     for (const [path, equal] of same) expect(equal, path).toBe(true);
   });
 
-  it('rejects a favicon bitmap of another size', () => {
-    expect(() => buildIcons(name => read(name === 'favicon-48.png' ? 'favicon-32.png' : name))).toThrow(
+  it('rejects a favicon bitmap of another size', async () => {
+    await expect(buildIcons(name => read(name === 'favicon-48.png' ? 'favicon-32.png' : name))).rejects.toThrow(
       'favicon-48.png: 32×32 instead of 48',
     );
   });

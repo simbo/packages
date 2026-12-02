@@ -45,12 +45,3 @@ export interface CheckedExports {
    */
   files: ReadonlyMap<string, Buffer>;
 }
-
-/**
- * The decoded pixels of an export.
- */
-export interface Pixels {
-  width: number;
-  height: number;
-  pixels: Buffer;
-}

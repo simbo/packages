@@ -6,7 +6,8 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { readerOf, writeFiles } from '../lib/exports.ts';
-import { packIco, readPng, stripMetadata, toRgb } from '../lib/png.ts';
+import { toRgb } from '../lib/pixels.ts';
+import { packIco, readHeader, stripMetadata } from '../lib/png.ts';
 
 /**
  * The sizes of the favicon bitmaps.
@@ -28,7 +29,7 @@ export const PNG_SIZES = [512, 1024] as const;
 function faviconFrame(read: (name: string) => Buffer, size: number): Buffer {
   const name = `favicon-${size}.png`;
   const png = read(name);
-  const { width, height } = readPng(png);
+  const { width, height } = readHeader(png);
   if (width !== size || height !== size) throw new Error(`${name}: ${width}×${height} instead of ${size}`);
   return stripMetadata(png);
 }
@@ -39,11 +40,11 @@ function faviconFrame(read: (name: string) => Buffer, size: number): Buffer {
  * @param read - Reads a bitmap from `artwork/source/bitmaps/`.
  * @returns The files by path in `artwork/`.
  */
-export function buildIcons(read: (name: string) => Buffer): Record<string, Buffer> {
+export async function buildIcons(read: (name: string) => Buffer): Promise<Record<string, Buffer>> {
   const frames: [number, Buffer][] = Array.from(FAVICON_SIZES, size => [size, faviconFrame(read, size)]);
   return {
     'icons/favicon.ico': packIco(frames),
-    'icons/apple-touch-icon.png': toRgb(read('apple-touch-icon.png')),
+    'icons/apple-touch-icon.png': await toRgb(read('apple-touch-icon.png')),
     ...Object.fromEntries(
       PNG_SIZES.flatMap(size => [
         [`icons/app-icon-${size}.png`, stripMetadata(read(`app-icon-${size}.png`))],
@@ -66,5 +67,5 @@ export async function readBitmaps(): Promise<(name: string) => Buffer> {
 }
 
 if (process.argv[1] === import.meta.filename) {
-  await writeFiles(fileURLToPath(new URL('../../artwork/', import.meta.url)), buildIcons(await readBitmaps()));
+  await writeFiles(fileURLToPath(new URL('../../artwork/', import.meta.url)), await buildIcons(await readBitmaps()));
 }
