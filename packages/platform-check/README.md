@@ -161,9 +161,11 @@ Without a configuration file, it returns the defaults and `path` is `undefined`;
 a file without options, such as one with only comments, also yields the
 defaults.
 
-It throws a `ConfigError` with the `path` of the file if `file` is not a `.yml`
-or `.yaml` file or does not exist, or if the file cannot be parsed or validated;
-the error from parsing or validation is the `cause`.
+It throws a `ConfigError` from
+[`@simbo/yaml-config`](https://npmjs.com/package/@simbo/yaml-config) with the
+`path` of the file if `file` is not a `.yml` or `.yaml` file or does not exist,
+or if the file cannot be read, parsed or validated; the error from reading,
+parsing or validation is the `cause`.
 
 ### Mapping
 
