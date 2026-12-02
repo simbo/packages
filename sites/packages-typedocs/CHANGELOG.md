@@ -1,5 +1,13 @@
 # packages-typedocs
 
+## 1.0.20
+
+### Patch Changes
+
+- Updated dependencies [15fbb7f]
+  - @simbo/pnpm-license-check@1.0.1
+  - @simbo/pnpm-license-check-cli@1.0.1
+
 ## 1.0.19
 
 ### Patch Changes

@@ -1,5 +1,17 @@
 # @simbo/pnpm-license-check-cli
 
+## 1.0.1
+
+### Patch Changes
+
+- 15fbb7f: Publish from CI with npm trusted publishing.
+
+  - This release is the first one published by the release workflow, with
+    provenance, instead of by hand; the packages themselves are unchanged.
+
+- Updated dependencies [15fbb7f]
+  - @simbo/pnpm-license-check@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
