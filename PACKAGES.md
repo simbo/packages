@@ -602,7 +602,7 @@ There are currently _**50**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.23`
+  📦 `packages-typedocs` @ `1.0.24`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
@@ -661,7 +661,7 @@ There are currently _**50**_ packages managed in this repository:
 
   📦
   [`@simbo/target-config-check`](https://www.npmjs.com/package/@simbo/target-config-check)
-  @ `0.0.0`
+  @ `1.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/target-config-check/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/target-config-check/CHANGELOG.md)  • 
@@ -677,7 +677,7 @@ There are currently _**50**_ packages managed in this repository:
 
   📦
   [`@simbo/target-config-check-cli`](https://www.npmjs.com/package/@simbo/target-config-check-cli)
-  @ `0.0.0`
+  @ `1.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/target-config-check-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/target-config-check-cli/CHANGELOG.md)  • 
