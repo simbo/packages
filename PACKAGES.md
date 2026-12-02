@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**48**_ packages managed in this repository:
+There are currently _**50**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -650,6 +650,38 @@ There are currently _**48**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/stringify-error/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/stringify-error/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_stringify-error/)
+
+- ### **Target Config Check**
+
+  > A utility library that checks whether every package of a repository is
+  > configured for the environment it targets.
+
+  📂
+  [**`./packages/target-config-check`**](https://github.com/simbo/packages/tree/main/packages/target-config-check/)
+
+  📦
+  [`@simbo/target-config-check`](https://www.npmjs.com/package/@simbo/target-config-check)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/target-config-check/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/target-config-check/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_target-config-check/)
+
+- ### **Target Config Check CLI**
+
+  > A CLI that checks whether every package of a repository is configured for
+  > the environment it targets.
+
+  📂
+  [**`./packages/target-config-check-cli`**](https://github.com/simbo/packages/tree/main/packages/target-config-check-cli/)
+
+  📦
+  [`@simbo/target-config-check-cli`](https://www.npmjs.com/package/@simbo/target-config-check-cli)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/target-config-check-cli/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/target-config-check-cli/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_target-config-check-cli/)
 
 - ### **User Facing Error**
 
