@@ -118,7 +118,7 @@ describe('pnpmLicensesList()', () => {
     const promise = pnpmLicensesList({ cwd: broken.root });
 
     await expect(promise).rejects.toThrow(
-      /^pnpm licenses list --json --prod failed \(exit code 1\)\n.*EOF\s+while\s+parsing/s,
+      /^pnpm licenses list --json --prod failed \(exit code 1\)\n.*Failed to parse/s,
     );
     await expect(promise).rejects.toMatchObject({
       exitCode: 1,
