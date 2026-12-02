@@ -1,5 +1,11 @@
 # @simbo/clirk
 
+## 3.0.5
+
+### Patch Changes
+
+- @simbo/find-up-package@3.0.4
+
 ## 3.0.4
 
 ### Patch Changes
