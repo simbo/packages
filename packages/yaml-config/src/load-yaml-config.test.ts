@@ -1,8 +1,9 @@
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import process from 'node:process';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { ConfigError } from './config-error.js';
@@ -101,6 +102,14 @@ describe('loadYamlConfig()', () => {
     expect(result?.path).toBe('./tool.config.yaml');
   });
 
+  it('accepts absolute search places', async () => {
+    await write('config/tool.yml', 'name: absolute\n');
+
+    const result = await loadYamlConfig({ schema, cwd: root, searchPlaces: [join(root, 'config/tool.yml')] });
+
+    expect(result).toEqual({ config: { name: 'absolute', tags: [] }, path: './config/tool.yml' });
+  });
+
   it('loads a given file relative to the directory instead of searching', async () => {
     await write('tool.config.yml', 'name: searched\n');
     await write('config/tool.YML', 'name: given\n');
@@ -166,6 +175,54 @@ describe('loadYamlConfig()', () => {
     expect(result?.config).toEqual({ name: 'windows', tags: ['a'] });
   });
 
+  it('reads a file with a byte order mark', async () => {
+    await write('tool.config.yml', '\u{FEFF}name: bom\n');
+
+    const result = await loadYamlConfig({ schema, cwd: root, searchPlaces: SEARCH_PLACES });
+
+    expect(result?.config).toEqual({ name: 'bom', tags: [] });
+  });
+
+  it('resolves merge keys', async () => {
+    await write('tool.config.yml', 'base: &base\n  name: merged\ntool:\n  <<: *base\n  tags:\n    - a\n');
+
+    const result = await loadYamlConfig({
+      schema: z.object({ tool: schema }),
+      cwd: root,
+      searchPlaces: SEARCH_PLACES,
+    });
+
+    expect(result?.config).toEqual({ tool: { name: 'merged', tags: ['a'] } });
+  });
+
+  it('does not emit parser warnings', async () => {
+    const emitWarning = vi.spyOn(process, 'emitWarning').mockImplementation(() => {});
+    await write('tool.config.yml', 'name: !custom tagged\n');
+
+    try {
+      const result = await loadYamlConfig({ schema, cwd: root, searchPlaces: SEARCH_PLACES });
+
+      expect(result?.config).toEqual({ name: 'tagged', tags: [] });
+      expect(emitWarning).not.toHaveBeenCalled();
+    } finally {
+      emitWarning.mockRestore();
+    }
+  });
+
+  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
+    'fails for a file that cannot be read with the read error as cause',
+    async () => {
+      await write('tool.config.yml', 'name: secret\n');
+      await chmod(join(root, 'tool.config.yml'), 0o000);
+
+      const error = await rejection(loadYamlConfig({ schema, cwd: root, searchPlaces: SEARCH_PLACES }));
+
+      expect(error.message).toBe('Failed to read the config file: ./tool.config.yml');
+      expect(error.path).toBe('./tool.config.yml');
+      expect(error.cause).toHaveProperty('code', 'EACCES');
+    },
+  );
+
   it('fails for invalid YAML with the parse error as cause', async () => {
     await write('tool.config.yml', 'name: [unclosed\n');
 
@@ -213,6 +270,16 @@ describe('loadYamlConfig()', () => {
   });
 
   it('searches the current working directory by default', async () => {
-    await expect(loadYamlConfig({ schema, searchPlaces: ['missing.config.yml'] })).resolves.toBeUndefined();
+    const previous = process.cwd();
+    await write('tool.config.yml', 'name: cwd\n');
+    process.chdir(root);
+
+    try {
+      const result = await loadYamlConfig({ schema, searchPlaces: SEARCH_PLACES });
+
+      expect(result).toEqual({ config: { name: 'cwd', tags: [] }, path: './tool.config.yml' });
+    } finally {
+      process.chdir(previous);
+    }
   });
 });

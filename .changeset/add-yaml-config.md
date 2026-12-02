@@ -12,7 +12,9 @@ it with a zod schema.
   and must exist.
 - Files are parsed with `yaml`; a file without content, such as one with only
   comments or a document marker, is validated as an empty object.
+- Merge keys (`<<`) are resolved, and parser warnings are not printed.
 - The configuration is validated with a zod schema and returned with its path
   relative to `cwd`.
-- Failures throw a `ConfigError` with the path and the parse or validation error
-  as `cause`.
+- Failures throw a `ConfigError` with the path and the read, parse, or
+  validation error as `cause`.
+- `zod` is a peer dependency.

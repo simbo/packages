@@ -20,6 +20,8 @@ tree or a configuration written in JavaScript or TypeScript.
   content, such as one with only comments, is an empty configuration and the
   schema applies its defaults
 
+- Resolves merge keys (`<<`) and never prints parser warnings
+
 - Validates with a zod schema and returns the typed result
 
 - Fails with a `ConfigError` that holds the path of the file and the parse or
@@ -72,7 +74,7 @@ search places exists.
 | `schema`       | The zod schema that validates the parsed configuration.                             | required        |
 | `cwd`          | The directory to search, and the base of a relative `file`.                         | `process.cwd()` |
 | `file`         | A file to load instead of searching; it must be a `.yml` or `.yaml` file and exist. | none            |
-| `searchPlaces` | The file names searched in `cwd`, in this order, without a `file`.                  | `[]`            |
+| `searchPlaces` | The paths searched relative to `cwd`, in this order, without a `file`.              | `[]`            |
 
 ### Errors
 
@@ -80,10 +82,11 @@ search places exists.
 file or does not exist, or if the file cannot be read, parsed, or validated. The
 message contains the path, and `path` holds it relative to `cwd`.
 
-For a file that cannot be read or parsed, `cause` holds the original error, such
-as a `YAMLParseError` with the position of the problem. For an invalid
-configuration, `cause` holds a `ValidationError` from `zod-validation-error`
-with a readable message.
+A file that cannot be read fails with "Failed to read the config file", one that
+cannot be parsed or validated with "Failed to parse the config file". `cause`
+holds the original error, such as a `YAMLParseError` with the position of the
+problem. For an invalid configuration, `cause` holds a `ValidationError` from
+`zod-validation-error` with a readable message.
 
 ```ts
 try {

@@ -26,8 +26,8 @@ export interface LoadYamlConfigOptions<S extends z.ZodType> {
   file?: string;
 
   /**
-   * The file names, relative to `cwd`, that are searched in this order without
-   * a `file`. The first existing file is loaded.
+   * The paths, relative to `cwd` or absolute, that are searched in this order
+   * without a `file`. The first existing file is loaded.
    *
    * @default []
    */

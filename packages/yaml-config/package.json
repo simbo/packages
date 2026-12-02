@@ -55,8 +55,7 @@
   "dependencies": {
     "@simbo/accessible": "workspace:*",
     "@simbo/zodpak": "workspace:*",
-    "yaml": "^2.9.1",
-    "zod": "^4.6.7"
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
@@ -69,6 +68,10 @@
     "jiti": "^2.7.0",
     "publint": "^0.3.25",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "zod": "^4"
   }
 }
