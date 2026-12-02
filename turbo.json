@@ -66,7 +66,7 @@
       "cache": false
     },
     "//#check:targets": {
-      "dependsOn": ["@simbo/monorepo-utils#build"],
+      "dependsOn": ["@simbo/target-config-check-cli#build"],
       "cache": false
     },
     "//#check:types": {

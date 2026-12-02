@@ -25,7 +25,7 @@
     "check:format": "prettier --check .",
     "check:licenses": "./packages/pnpm-license-check-cli/dist/cli.js",
     "check:spelling": "cspell",
-    "check:targets": "node scripts/check-targets.js",
+    "check:targets": "./packages/target-config-check-cli/dist/cli.js",
     "check:types": "tsc --noEmit",
     "clean": "pnpm run clean:coverage && pnpm run clean:turbo && pnpm run clean:node_modules",
     "clean:coverage": "rm -rf coverage",

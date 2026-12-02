@@ -138,7 +138,7 @@ pnpm run [--filter=<PNPM_SELECTOR>] check:pack
 # workspace boundaries
 pnpm run check:boundaries
 
-# workspace targets (after building @simbo/monorepo-utils)
+# workspace targets (after building @simbo/target-config-check-cli)
 pnpm run check:targets
 
 # dependency licenses (after building @simbo/pnpm-license-check-cli)
@@ -213,25 +213,29 @@ No package may depend on `cli`, `meta`, or `site` packages. Every workspace
 implicitly depends on the repository root, so the root must only add `config`
 packages as development dependencies.
 
-The target check (`scripts/check-targets.js`) makes sure that every public
-workspace is configured for the environment it runs in. The target follows from
-its `package.json`:
+The target check (`target-config-check-cli`) makes sure that the root and every
+workspace, private ones included, are configured for the environment they run
+in. The target follows from each `package.json`:
 
 | Declares                       | Target      | Presets and configurations             |
 | ------------------------------ | ----------- | -------------------------------------- |
 | `engines.node`                 | `node`      | `node`, Vitest environment `node`      |
-| `browserslist`                 | `browser`   | `browser`, `vite` or `vue`             |
+| `browserslist`                 | `browser`   | `browser` or a preset based on it      |
 | `engines.node`, `browserslist` | `universal` | `universal`, Vitest environment `node` |
 
-The `tsconfig.json` and `tsconfig.build.json` of a workspace must extend the
-`@simbo/tsconfig` preset of its target; `browser` workspaces may extend `vite`
-or `vue` instead. Its `eslint.config.ts` must use only the configurations of
-`@simbo/eslint-config` for its target. A `browserslist` must start with
-`extends @simbo/browserslist-config`, optionally with a sub-path, and must be
-declared in `package.json`, not in `.browserslistrc`. `browser` and `universal`
-workspaces must declare `sideEffects`, so bundlers know which modules they may
-drop: `false` for plain modules, `true` or a list such as `["*.css"]` for
-packages that ship CSS. Files that a workspace does not have are not checked.
+The `extends` chain of `tsconfig.json` and `tsconfig.build.json` must contain
+the `@simbo/tsconfig` preset of the target and no preset of another target;
+`browser` workspaces may extend a preset based on `browser`, such as `vite` or
+`vue`. The ESLint configuration must use only the configurations of
+`@simbo/eslint-config` for the target. A `browserslist` must start with
+`extends @simbo/browserslist-config` and must be declared in `package.json`, not
+in a `.browserslistrc` or `browserslist` file. Every public workspace must
+declare `sideEffects`, so bundlers know which modules they may drop, also for
+packages that run in Node.js: `false` for plain modules, a list such as
+`["*.css"]` for packages that ship CSS, or `["./dist/cli.js"]` for CLIs. Files
+that a workspace does not have are not checked; private workspaces without a
+target are skipped. See the README of `@simbo/target-config-check` for the
+details.
 
 The license check (`pnpm-license-check.config.yml`) checks the licenses of the
 production dependencies of all packages in `packages/` against a list of allowed
@@ -239,11 +243,11 @@ SPDX licenses, using the installed modules.
 
 The root uses `monorepo-packages-list-cli` (`packages-list.config.ts`,
 `packages-list` script), `platform-check-cli` (`platform-check.config.yml`,
-`platform-check` script) and `pnpm-license-check-cli`
-(`pnpm-license-check.config.yml`, `check:licenses` script) from their build
-output without declaring them, so the layer rules stay intact; the Turbo root
-tasks build `monorepo-packages-list-cli` first, because its configuration
-imports it.
+`platform-check` script), `pnpm-license-check-cli`
+(`pnpm-license-check.config.yml`, `check:licenses` script) and
+`target-config-check-cli` (`check:targets` script) from their build output
+without declaring them, so the layer rules stay intact; the Turbo root tasks
+build `monorepo-packages-list-cli` first, because its configuration imports it.
 
 #### Docs
 
