@@ -487,7 +487,7 @@ There are currently _**50**_ packages managed in this repository:
 
   📦
   [`@simbo/pnpm-license-check-cli`](https://www.npmjs.com/package/@simbo/pnpm-license-check-cli)
-  @ `1.0.1`
+  @ `1.0.2`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check-cli/CHANGELOG.md)  • 
@@ -602,7 +602,7 @@ There are currently _**50**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.21`
+  📦 `packages-typedocs` @ `1.0.22`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
