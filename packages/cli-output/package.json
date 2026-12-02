@@ -45,7 +45,7 @@
     "build": "tsc --project tsconfig.build.json",
     "check": "pnpm run check:eslint && pnpm run check:types",
     "check:eslint": "eslint --config ./eslint.config.ts --max-warnings 0",
-    "check:pack": "publint --pack pnpm --strict",
+    "check:pack": "publint --pack pnpm --strict && attw --pack . --profile esm-only",
     "check:types": "tsc --noEmit",
     "clean": "pnpm run clean:dist && pnpm run clean:coverage && pnpm run clean:turbo && pnpm run clean:node_modules",
     "clean:dist": "rm -rf dist",
@@ -61,6 +61,7 @@
     "yoctocolors": "^2.2.0"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@simbo/eslint-config": "workspace:*",
     "@simbo/tsconfig": "workspace:*",
     "@types/node": "^24.19.4",
