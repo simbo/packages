@@ -57,6 +57,10 @@
       "dependsOn": ["@simbo/prettier-config#build"],
       "cache": false
     },
+    "//#check:licenses": {
+      "dependsOn": ["@simbo/pnpm-license-check-cli#build"],
+      "cache": false
+    },
     "//#check:spelling": {
       "dependsOn": ["@simbo/cspell-config#build"],
       "cache": false

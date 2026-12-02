@@ -1,0 +1,82 @@
+{
+  "name": "@simbo/pnpm-license-check-cli",
+  "description": "A CLI that checks the licenses of the production dependencies in pnpm workspaces against allowed SPDX licenses.",
+  "version": "1.0.1",
+  "keywords": [
+    "pnpm",
+    "license",
+    "licenses",
+    "spdx",
+    "dependencies",
+    "compliance",
+    "monorepo",
+    "workspace",
+    "check",
+    "cli"
+  ],
+  "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de/)",
+  "license": "MIT",
+  "homepage": "https://github.com/simbo/packages/tree/main/packages/pnpm-license-check-cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simbo/packages.git",
+    "directory": "packages/pnpm-license-check-cli"
+  },
+  "bugs": "https://github.com/simbo/packages/issues",
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "bin": {
+    "pnpm-license-check": "dist/cli.js"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist",
+    "LICENSE.md",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json && chmod +x dist/cli.js",
+    "check": "pnpm run check:eslint && pnpm run check:types",
+    "check:eslint": "eslint --config ./eslint.config.ts --max-warnings 0",
+    "check:pack": "pnpm pack --out node_modules/.cache/check-pack/package.tgz && publint node_modules/.cache/check-pack/package.tgz --strict && attw node_modules/.cache/check-pack/package.tgz --profile esm-only",
+    "check:types": "tsc --noEmit",
+    "clean": "pnpm run clean:dist && pnpm run clean:coverage && pnpm run clean:turbo && pnpm run clean:node_modules",
+    "clean:dist": "rm -rf dist",
+    "clean:node_modules": "rm -rf node_modules",
+    "clean:turbo": "rm -rf .turbo",
+    "clean:coverage": "rm -rf coverage",
+    "fix:eslint": "pnpm run check:eslint --fix",
+    "test": "vitest run --coverage",
+    "test:ui": "pnpm run test:watch --ui",
+    "test:watch": "vitest dev --coverage"
+  },
+  "dependencies": {
+    "@simbo/cli-output": "workspace:*",
+    "@simbo/clirk": "workspace:*",
+    "@simbo/graceful-exit": "workspace:*",
+    "@simbo/monorepo-utils": "workspace:*",
+    "@simbo/pnpm-license-check": "workspace:*",
+    "@simbo/user-facing-error": "workspace:*",
+    "@simbo/zodpak": "workspace:*",
+    "yoctocolors": "^2.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@simbo/eslint-config": "workspace:*",
+    "@simbo/tsconfig": "workspace:*",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
+    "eslint": "^10.16.0",
+    "jiti": "^2.7.0",
+    "publint": "^0.3.25",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

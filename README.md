@@ -6,7 +6,7 @@
 
 <!-- PACKAGES -->
 
-There are currently _**48**_ packages managed in this repository.
+There are currently _**50**_ packages managed in this repository.
 
 <!-- /PACKAGES -->
 
@@ -141,6 +141,9 @@ pnpm run check:boundaries
 # workspace targets (after building @simbo/monorepo-utils)
 pnpm run check:targets
 
+# dependency licenses (after building @simbo/pnpm-license-check-cli)
+pnpm run check:licenses
+
 # platform targets against current data (fetches data, not part of preflight)
 pnpm run platform-check
 ```
@@ -149,8 +152,8 @@ pnpm run platform-check
 (`preflight:checks`) builds all packages and runs the ESLint, type, and archive
 checks of the packages and the ESLint and type checks of the root; the build of
 the site `packages-typedocs` runs TypeDoc. The second (`preflight:repository`)
-runs the tests and the format, spelling, boundaries, and target checks in
-parallel, with the builds of the first run (`--only`). Last, it updates the
+runs the tests and the format, spelling, boundaries, target, and license checks
+in parallel, with the builds of the first run (`--only`). Last, it updates the
 packages list. Both runs show only the logs of failed tasks and continue after a
 failure, so one run reports all failures.
 
@@ -174,8 +177,8 @@ Turbo caches the ESLint, type, and archive checks. A package's checks rerun when
 its files, the builds of its workspace dependencies, its locked dependencies, or
 a global input (`.npmrc`, `.nvmrc`, `pnpm-workspace.yaml`, the root
 dependencies) change; the root checks rerun when the root files change. Tests
-and the format, spelling, boundaries, and target checks always run. To skip the
-cache, add `--force` to a `turbo run` command.
+and the format, spelling, boundaries, target, and license checks always run. To
+skip the cache, add `--force` to a `turbo run` command.
 
 The Checks workflow runs the same tasks as `preflight` without its scripts, in
 three parallel jobs that each build what they need: `eslint` runs the ESLint
@@ -230,11 +233,17 @@ workspaces must declare `sideEffects`, so bundlers know which modules they may
 drop: `false` for plain modules, `true` or a list such as `["*.css"]` for
 packages that ship CSS. Files that a workspace does not have are not checked.
 
+The license check (`pnpm-license-check.config.yml`) checks the licenses of the
+production dependencies of all packages in `packages/` against a list of allowed
+SPDX licenses, using the installed modules.
+
 The root uses `monorepo-packages-list-cli` (`packages-list.config.ts`,
-`packages-list` script) and `platform-check-cli` (`platform-check.config.yml`,
-`platform-check` script) from their build output without declaring them, so the
-layer rules stay intact; the Turbo root tasks build `monorepo-packages-list-cli`
-first, because its configuration imports it.
+`packages-list` script), `platform-check-cli` (`platform-check.config.yml`,
+`platform-check` script) and `pnpm-license-check-cli`
+(`pnpm-license-check.config.yml`, `check:licenses` script) from their build
+output without declaring them, so the layer rules stay intact; the Turbo root
+tasks build `monorepo-packages-list-cli` first, because its configuration
+imports it.
 
 #### Docs
 

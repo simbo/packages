@@ -1,0 +1,124 @@
+{
+  "(MIT OR CC0-1.0)": [
+    {
+      "name": "type-fest",
+      "versions": ["4.41.0", "5.10.0", "6.0.3"],
+      "paths": [
+        "/repo/node_modules/.pnpm/type-fest@4.41.0/node_modules/type-fest",
+        "/repo/node_modules/.pnpm/type-fest@5.10.0/node_modules/type-fest",
+        "/repo/node_modules/.pnpm/type-fest@6.0.3/node_modules/type-fest"
+      ],
+      "license": "(MIT OR CC0-1.0)",
+      "author": "Sindre Sorhus",
+      "homepage": "https://github.com/sindresorhus/type-fest#readme",
+      "description": "A collection of essential TypeScript types"
+    }
+  ],
+  "(MIT AND CC-BY-3.0)": [
+    {
+      "name": "spdx-ranges",
+      "versions": ["2.1.1"],
+      "paths": ["/repo/node_modules/.pnpm/spdx-ranges@2.1.1/node_modules/spdx-ranges"],
+      "license": "(MIT AND CC-BY-3.0)",
+      "author": "The Linux Foundation",
+      "homepage": "https://github.com/kemitchell/spdx-ranges.js#readme",
+      "description": "list of SPDX standard license ranges"
+    }
+  ],
+  "ISC": [
+    {
+      "name": "semver",
+      "versions": ["7.8.6"],
+      "paths": ["/repo/node_modules/.pnpm/semver@7.8.6/node_modules/semver"],
+      "license": "ISC",
+      "author": "GitHub Inc.",
+      "homepage": "https://github.com/npm/node-semver#readme",
+      "description": "The semantic version parser used by npm."
+    }
+  ],
+  "MIT": [
+    {
+      "name": "zod",
+      "versions": ["4.6.7"],
+      "paths": ["/repo/node_modules/.pnpm/zod@4.6.7/node_modules/zod"],
+      "license": "MIT",
+      "author": "Colin McDonnell",
+      "homepage": "https://zod.dev",
+      "description": "TypeScript-first schema declaration and validation library with static type inference"
+    }
+  ],
+  "Python-2.0": [
+    {
+      "name": "argparse",
+      "versions": ["2.0.1"],
+      "paths": ["/repo/node_modules/.pnpm/argparse@2.0.1/node_modules/argparse"],
+      "license": "Python-2.0",
+      "homepage": "https://github.com/nodeca/argparse#readme",
+      "description": "CLI arguments parser. Native port of python's argparse."
+    }
+  ],
+  "PSF-2.0": [
+    {
+      "name": "argparse",
+      "versions": ["3.0.4"],
+      "paths": ["/repo/node_modules/.pnpm/argparse@3.0.4/node_modules/argparse"],
+      "license": "PSF-2.0",
+      "homepage": "https://github.com/nodeca/argparse#readme",
+      "description": "CLI arguments parser. Native port of python's argparse."
+    }
+  ],
+  "GPL-2.0-only WITH Classpath-exception-2.0": [
+    {
+      "name": "classpath-lib",
+      "versions": ["2.1.0"],
+      "paths": ["/repo/node_modules/.pnpm/classpath-lib@2.1.0/node_modules/classpath-lib"],
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "description": "A package with a license exception"
+    }
+  ],
+  "GPL-3.0-only": [
+    {
+      "name": "copyleft-lib",
+      "versions": ["3.0.0"],
+      "paths": ["/repo/node_modules/.pnpm/copyleft-lib@3.0.0/node_modules/copyleft-lib"],
+      "license": "GPL-3.0-only",
+      "description": "A package with a copyleft license"
+    }
+  ],
+  "SEE LICENSE IN LICENSE.md": [
+    {
+      "name": "custom-license",
+      "versions": ["1.4.2"],
+      "paths": ["/repo/node_modules/.pnpm/custom-license@1.4.2/node_modules/custom-license"],
+      "license": "SEE LICENSE IN LICENSE.md",
+      "description": "A package with a custom license"
+    }
+  ],
+  "UNLICENSED": [
+    {
+      "name": "proprietary-lib",
+      "versions": ["0.9.0"],
+      "paths": ["/repo/node_modules/.pnpm/proprietary-lib@0.9.0/node_modules/proprietary-lib"],
+      "license": "UNLICENSED",
+      "description": "A package without a license grant"
+    }
+  ],
+  "mit": [
+    {
+      "name": "lowercase-license",
+      "versions": ["1.0.0"],
+      "paths": ["/repo/node_modules/.pnpm/lowercase-license@1.0.0/node_modules/lowercase-license"],
+      "license": "mit",
+      "description": "A package with a lowercase license"
+    }
+  ],
+  "Unknown": [
+    {
+      "name": "missing-license",
+      "versions": ["5.2.1"],
+      "paths": ["/repo/node_modules/.pnpm/missing-license@5.2.1/node_modules/missing-license"],
+      "license": "Unknown",
+      "description": "A package without license information"
+    }
+  ]
+}
