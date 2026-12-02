@@ -1,5 +1,12 @@
 # @simbo/cspell-config
 
+## 3.1.1
+
+### Patch Changes
+
+- Updated dependencies [ec9697a]
+  - @simbo/cspell-dictionaries@1.1.0
+
 ## 3.1.0
 
 ### Minor Changes

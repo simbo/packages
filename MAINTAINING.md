@@ -39,11 +39,17 @@ cooldown of 7 days.
 
 2. For every major update, read the release notes and adapt the code and the
    configurations to the changes.
-3. Run `pnpm install` and `pnpm run preflight`.
-4. Write changesets as described in "Writing Changesets" in
+3. Run `pnpm install`, then `pnpm update -r` to resolve all dependencies in the
+   lockfile, transitive ones included, to the newest versions within their
+   ranges. The `ncu` scripts change only the ranges in the `package.json` files,
+   and `pnpm install` keeps every locked version that still satisfies its range.
+4. Run `pnpm audit`. Fix what an update can fix; assess the rest as described in
+   [Security Alerts](#security-alerts).
+5. Run `pnpm run preflight`.
+6. Write changesets as described in "Writing Changesets" in
    [README.md](README.md): a package changeset for runtime dependencies of a
    published package, a `packages-changelog` changeset for development
-   dependencies.
+   dependencies and for updates that change only the lockfile.
 
 ## Security Alerts
 

@@ -1,5 +1,55 @@
 # packages-changelog
 
+## 1.8.26
+
+### Patch Changes
+
+- 567f779: Resolve dependencies within their ranges and audit them in the npm
+  dependency update runbook.
+
+  - Run `pnpm update -r` after the `ncu` updates, so that transitive
+    dependencies in the lockfile are updated too.
+  - Run `pnpm audit` and assess remaining findings as security alerts.
+  - Record updates that change only the lockfile in a `packages-changelog`
+    changeset.
+
+- 567f779: Update the locked dependencies to the newest versions within their
+  ranges.
+
+  - `cross-spawn` to 7.1.2, which fixes command injection on Windows (advisories
+    [1](https://github.com/advisories/GHSA-w3gc-668g-rf8f) and
+    [2](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)).
+  - Other transitive dependencies to their latest patch and minor versions, such
+    as `@octokit/request`, `brace-expansion`, `postcss` and `tinyexec`.
+
+## 1.8.25
+
+### Patch Changes
+
+- 83007c8: Hold `type-fest` at ^5 in the dependency updates until 2027-02-28.
+
+  - Version 6 requires `exactOptionalPropertyTypes` and removes types, and the
+    published packages expose its types to their users, so it needs its own
+    major releases.
+
+- 83007c8: Update development dependencies.
+
+  - `@changesets/cli` to ^3.1.0
+  - `@commitlint/cli`, `@commitlint/lint`, `@commitlint/load` and
+    `@commitlint/types` to ^21.3.0
+  - `@cspell/cspell-types` and `cspell` to ^10.6.0
+  - `@types/node` to ^24.19.4
+  - `@vitest/coverage-v8`, `@vitest/ui` and `vitest` to ^5.1.2
+  - `eslint` to ^10.16.0
+  - `rollup` to ^4.69.0
+  - `vite` to ^8.4.0
+  - Adapt the tests to the reworded parse errors of `@changesets/read`.
+
+- 83007c8: Update GitHub Actions.
+
+  - `simbo-actions/signed-commit` to v2.0.1
+  - `simbo-actions/staged-release` to v1.0.4
+
 ## 1.8.24
 
 ### Patch Changes
