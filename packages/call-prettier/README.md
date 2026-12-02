@@ -18,12 +18,13 @@ locally or globally.
 
 - Supports custom working directories
 
-- Respects or ignores `.prettierignore` depending on options
+- Respects or ignores `.gitignore` and `.prettierignore` depending on options
 
 - Fully typed with TypeScript
 
-- Built on top of [`execa`](https://npmjs.com/package/execa) for reliable
-  process execution
+- Runs Prettier through
+  [`@simbo/exec-file`](https://npmjs.com/package/@simbo/exec-file), without a
+  shell
 
 ## Requirements
 
