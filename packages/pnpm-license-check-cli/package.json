@@ -27,6 +27,9 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "type": "module",
+  "sideEffects": [
+    "./dist/cli.js"
+  ],
   "exports": {
     ".": "./dist/index.js"
   },
