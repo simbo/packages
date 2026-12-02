@@ -9,7 +9,6 @@ export default defineConfig([
       parserOptions: {
         project: ['./tsconfig.json'],
         tsconfigRootDir: import.meta.dirname,
-        allowDefaultProject: ['*.js', '.*.js'],
       },
     },
     extends: [configs.node.recommended],
