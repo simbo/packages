@@ -45,6 +45,5 @@ not justified.
 ## Consequences
 
 Every repository of the brand needs the app installed and the environment
-`release` with its key. The key is rotated every year. The workflows split
-building and releasing into separate jobs, so that the key never meets installed
-code.
+`release` with its key. The workflows split building and releasing into separate
+jobs, so that the key never meets installed code.
