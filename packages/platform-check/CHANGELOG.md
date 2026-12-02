@@ -1,5 +1,15 @@
 # @simbo/platform-check
 
+## 1.1.1
+
+### Patch Changes
+
+- 67c7be1: Use the defaults for a configuration file with only comments instead
+  of failing to parse it.
+
+  - A file with only blank lines, comments and the document markers `---` and
+    `...` is a configuration with the defaults, like an empty file.
+
 ## 1.1.0
 
 ### Minor Changes
