@@ -1,5 +1,27 @@
 # @simbo/pnpm-license-check-cli
 
+## 1.0.3
+
+### Patch Changes
+
+- 90d5b2a: Declare `sideEffects`, so that bundlers can drop the modules of the
+  package that are not used, also for packages that run in Node.js.
+
+  - Libraries and configurations declare `sideEffects: false`; none of their
+    modules changes global state when it is imported.
+  - CLIs list their executable, `./dist/cli.js`, which runs the CLI when it is
+    loaded.
+
+- Updated dependencies [90d5b2a]
+  - @simbo/cli-output@3.0.1
+  - @simbo/clirk@3.0.6
+  - @simbo/find-up-package@3.0.5
+  - @simbo/graceful-exit@3.0.2
+  - @simbo/monorepo-utils@4.0.6
+  - @simbo/pnpm-license-check@1.0.2
+  - @simbo/user-facing-error@3.1.0
+  - @simbo/zodpak@2.1.0
+
 ## 1.0.2
 
 ### Patch Changes
