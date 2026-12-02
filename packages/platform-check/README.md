@@ -158,7 +158,8 @@ may contain all options except `workingDir`, `date` and `fetch`
 (`configSchema`). It returns the validated configuration with defaults and the
 path of the file relative to `cwd`, such as `./platform-check.config.yml`.
 Without a configuration file, it returns the defaults and `path` is `undefined`;
-an empty file also yields the defaults.
+a file without options, such as one with only comments, also yields the
+defaults.
 
 It throws a `ConfigError` with the `path` of the file if `file` is not a `.yml`
 or `.yaml` file or does not exist, or if the file cannot be parsed or validated;

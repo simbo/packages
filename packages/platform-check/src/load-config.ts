@@ -19,12 +19,29 @@ const SEARCH_PLACES = ['platform-check.config.yml', 'platform-check.config.yaml'
 const YAML_EXTENSIONS = new Set(['.yml', '.yaml']);
 
 /**
+ * Matches YAML without content: only blank lines, comments and document
+ * markers.
+ */
+const NO_CONTENT_PATTERN = /^(?:\s*(?:#.*|---|\.\.\.)?\s*(?:\n|$))*$/u;
+
+/**
+ * Loads a YAML file; a file without content is empty instead of an error.
+ *
+ * @param filepath - The path of the file.
+ * @param content - The content of the file.
+ * @returns The parsed content, or `undefined` for a file without content.
+ */
+function loadYaml(filepath: string, content: string): unknown {
+  return NO_CONTENT_PATTERN.test(content) ? undefined : defaultLoaders['.yaml'](filepath, content);
+}
+
+/**
  * Loads configuration files as YAML, whatever the case of their extension.
  */
 const explorer = cosmiconfig('platform-check', {
   searchStrategy: 'none',
   searchPlaces: SEARCH_PLACES,
-  loaders: { default: defaultLoaders['.yaml'] },
+  loaders: { '.yml': loadYaml, '.yaml': loadYaml, default: loadYaml },
   cache: false,
 });
 
@@ -33,7 +50,8 @@ const explorer = cosmiconfig('platform-check', {
  *
  * Without a `file`, it searches `platform-check.config.yml` and
  * `platform-check.config.yaml` in `cwd`. Without a configuration file, it
- * returns the defaults. An empty file is a configuration with the defaults.
+ * returns the defaults. A file without content, such as one with only
+ * comments, is a configuration with the defaults.
  *
  * @param options - The directory and an optional file to load.
  * @returns The validated configuration and its path relative to `cwd`.

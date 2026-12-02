@@ -87,6 +87,24 @@ describe('loadConfig()', () => {
     await expect(loadConfig({ cwd: `${fixture.root}/sub` })).resolves.toMatchObject({ path: undefined });
   });
 
+  it.each([
+    ['comments', '# No options yet.\n\n  # maxDataAge: 30\n'],
+    ['a document marker and comments', '---\n# No options yet.\n...\n'],
+  ])('uses the defaults for a configuration file with only %s', async (_, content) => {
+    await fixture.write('platform-check.config.yml', content);
+
+    const { config, path } = await loadConfig({ cwd: fixture.root });
+
+    expect(path).toBe('./platform-check.config.yml');
+    expect(config).toMatchObject({ nvmrc: '.nvmrc', maxDataAge: 60 });
+  });
+
+  it('loads options after comments', async () => {
+    await fixture.write('platform-check.config.yml', '# Options\n---\nmaxDataAge: 30 # days\n');
+
+    await expect(loadConfig({ cwd: fixture.root })).resolves.toMatchObject({ config: { maxDataAge: 30 } });
+  });
+
   it('uses the defaults for an empty configuration file', async () => {
     await fixture.write('platform-check.config.yml', '\n  \n');
 
