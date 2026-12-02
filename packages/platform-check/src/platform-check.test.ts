@@ -1,3 +1,5 @@
+import { join } from 'node:path';
+
 import semver from 'semver';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -244,6 +246,33 @@ describe('platformCheck()', () => {
       expect(summarize(findings)).toEqual([['target', 'tsconfig.json', 'lower']]);
     } finally {
       await single.cleanup();
+    }
+  });
+
+  it('checks the nearest package above the working directory outside a monorepo', async () => {
+    const single = await createFixture();
+    await single.write('package.json', { name: 'single', version: '1.0.0', engines: ENGINES });
+    await single.write('tsconfig.json', { compilerOptions: { target: 'ESNext', lib: ['ES2025'] } });
+    await single.write('src/index.ts', '');
+
+    try {
+      const { findings } = await check({ workingDir: join(single.root, 'src'), presets: [] });
+
+      expect(summarize(findings)).toEqual([['target', 'tsconfig.json', 'lower']]);
+    } finally {
+      await single.cleanup();
+    }
+  });
+
+  it('rejects a working directory without a package', async () => {
+    const empty = await createFixture();
+
+    try {
+      await expect(check({ workingDir: empty.root, presets: [] })).rejects.toThrow(
+        `No package.json found in ${empty.root} or above`,
+      );
+    } finally {
+      await empty.cleanup();
     }
   });
 
