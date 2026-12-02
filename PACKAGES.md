@@ -570,7 +570,7 @@ There are currently _**46**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.15`
+  📦 `packages-typedocs` @ `1.0.16`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
@@ -676,7 +676,7 @@ There are currently _**46**_ packages managed in this repository:
   [**`./packages/yaml-config`**](https://github.com/simbo/packages/tree/main/packages/yaml-config/)
 
   📦 [`@simbo/yaml-config`](https://www.npmjs.com/package/@simbo/yaml-config) @
-  `0.0.0`
+  `1.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/yaml-config/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/yaml-config/CHANGELOG.md)  • 
