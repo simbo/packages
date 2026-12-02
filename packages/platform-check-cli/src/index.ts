@@ -1,4 +1,4 @@
-export { configSchema, defineConfig } from './config-schema.js';
+export { configSchema } from './config-schema.js';
 export type { Config } from './platform-check-cli.types.js';
 export * from './platform-check-cli.js';
 

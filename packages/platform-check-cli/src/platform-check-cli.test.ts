@@ -39,12 +39,12 @@ describe('platformCheckCli()', () => {
   });
 
   it('runs the check with the configuration from the root', async () => {
-    await fixture.write('platform-check.config.js', 'export default { nvmrc: false };\n');
+    await fixture.write('platform-check.config.yml', 'nvmrc: false\n');
 
     await expect(platformCheckCli(fixture.root)).resolves.toBe(0);
 
     expect(platformCheck).toHaveBeenCalledWith(expect.objectContaining({ nvmrc: false, workingDir: fixture.root }));
-    expect(output()[0]).toBe('Using configuration from ./platform-check.config.js');
+    expect(output()[0]).toBe('Using configuration from ./platform-check.config.yml');
     expect(output().at(-1)).toBe('✔ Everything is current.');
   });
 
