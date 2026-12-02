@@ -1,5 +1,13 @@
 # packages-typedocs
 
+## 1.0.4
+
+### Patch Changes
+
+- Updated dependencies [ec9697a]
+  - @simbo/png-utils@1.0.0
+  - @simbo/cspell-config@3.1.1
+
 ## 1.0.3
 
 ### Patch Changes
