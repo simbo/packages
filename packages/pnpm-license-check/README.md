@@ -31,6 +31,9 @@ for the corresponding CLI.
 
 - Reports all violations at once
 
+- Loads the allowed licenses, filters and exceptions from a YAML configuration
+  file, the same that the CLI reads
+
 ## Requirements
 
 Requires Node.js `^24.15.0 || >=26.0.0` and pnpm 12 or later on the `PATH`.
@@ -76,6 +79,50 @@ for (const { name, version, license, reason } of violations) {
 
 For a complete API reference, see the
 [documentation](https://simbo.de/packages/modules/_simbo_pnpm-license-check/).
+
+### Configuration File
+
+[`loadConfig()`](https://simbo.de/packages/functions/_simbo_pnpm-license-check.loadConfig/)
+loads `pnpm-license-check.config.yml` (or `.yaml`) from `cwd`, or a YAML file
+given with `file`, relative to `cwd`. It validates the content with
+`configSchema` and fails if there is no file, or if it is not YAML, empty or
+invalid:
+
+| Option       | Description                                                                |
+| ------------ | -------------------------------------------------------------------------- |
+| `allow`      | The allowed SPDX identifiers; required.                                    |
+| `filters`    | The pnpm filters that select the workspaces; each must match one at least. |
+| `exceptions` | Packages that are allowed regardless of their license.                     |
+
+```yaml
+filters:
+  - ./packages/*
+allow:
+  - Apache-2.0
+  - ISC
+  - MIT
+exceptions:
+  - name: some-package
+    range: ^2.0.0
+    reason: Licensed under MIT in its README.
+```
+
+```ts
+import {
+  checkLicenses,
+  loadConfig,
+  pnpmLicensesList,
+} from '@simbo/pnpm-license-check';
+
+const { config } = await loadConfig();
+const { filters, ...options } = config;
+
+const result = checkLicenses(await pnpmLicensesList({ filters }), options);
+```
+
+Errors are thrown as
+[`UserFacingError`](https://npmjs.com/package/@simbo/user-facing-error), with
+the path of the file.
 
 ### Listing the Licenses
 

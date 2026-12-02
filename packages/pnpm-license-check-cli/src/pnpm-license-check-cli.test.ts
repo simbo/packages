@@ -65,6 +65,14 @@ describe('pnpmLicenseCheckCli()', () => {
     expect(pnpmLicensesList).toHaveBeenCalledWith(expect.objectContaining({ filters: ['app', 'lib'] }));
   });
 
+  it('fails without a configuration file', async () => {
+    await fixture.cleanup();
+    fixture = await createFixture();
+
+    await expect(pnpmLicenseCheckCli(fixture.root)).rejects.toThrow('No configuration file found.');
+    expect(pnpmLicensesList).not.toHaveBeenCalled();
+  });
+
   it('loads a given configuration file', async () => {
     await fixture.write('licenses.yml', 'allow:\n  - GPL-3.0-only\n');
     clirk.mockResolvedValue(args({ config: 'licenses.yml' }));

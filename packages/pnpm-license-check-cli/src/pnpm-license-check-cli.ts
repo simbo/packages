@@ -3,13 +3,12 @@ import { cwd } from 'node:process';
 
 import { clirk } from '@simbo/clirk';
 import { findMonorepoRoot } from '@simbo/monorepo-utils';
-import { checkLicenses, pnpmLicensesList } from '@simbo/pnpm-license-check';
+import { checkLicenses, loadConfig, pnpmLicensesList } from '@simbo/pnpm-license-check';
 import { UserFacingError } from '@simbo/user-facing-error';
 import { dim } from 'yoctocolors';
 
 import { validateArgs } from './args-schema.js';
 import { CLI_CONFIG } from './cli-config.js';
-import { createConfigLoader } from './config-loader.js';
 import { formatReport } from './report.js';
 
 /**
@@ -23,7 +22,7 @@ export async function pnpmLicenseCheckCli(workingDir = cwd()): Promise<number> {
   const { configFile, filters: filtersArg } = validateArgs(args);
 
   const rootPath = (await findMonorepoRoot({ workingDir })) ?? workingDir;
-  const { config, path } = await createConfigLoader(rootPath)(configFile);
+  const { config, path } = await loadConfig({ cwd: rootPath, file: configFile });
   const { filters: filtersConfig, ...options } = config;
   const filters = filtersArg ?? filtersConfig;
 

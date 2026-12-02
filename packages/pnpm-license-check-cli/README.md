@@ -74,7 +74,8 @@ license:
 
 Create `pnpm-license-check.config.yml` (or `.yaml`) in the root of the
 repository, or provide a custom YAML file using `--config=<FILE>`. A
-configuration is required:
+configuration is required. The CLI loads it with `loadConfig()` of the library,
+so other tools based on the library read the same file:
 
 | Option       | Description                                                                |
 | ------------ | -------------------------------------------------------------------------- |

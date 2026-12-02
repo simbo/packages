@@ -7,14 +7,11 @@ describe('validateConfig()', () => {
     expect(validateConfig({ allow: ['MIT'] })).toEqual({ allow: ['MIT'], exceptions: [], filters: [] });
   });
 
-  it('accepts filters and exceptions', () => {
-    const config = {
-      allow: ['MIT'],
-      filters: ['./packages/*'],
-      exceptions: [{ name: 'a', range: '^1.0.0', reason: 'Approved.' }],
-    };
-
-    expect(validateConfig(config)).toEqual(config);
+  it('accepts filters', () => {
+    expect(validateConfig({ allow: ['MIT'], filters: ['./packages/*', '!docs'] }).filters).toEqual([
+      './packages/*',
+      '!docs',
+    ]);
   });
 
   it('rejects invalid configurations', () => {

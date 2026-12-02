@@ -1856,9 +1856,15 @@ importers:
 
   packages/pnpm-license-check:
     dependencies:
+      '@simbo/user-facing-error':
+        specifier: workspace:*
+        version: link:../user-facing-error
       '@simbo/zodpak':
         specifier: workspace:*
         version: link:../zodpak
+      cosmiconfig:
+        specifier: ^10.0.1
+        version: 10.0.1
       semver:
         specifier: ^7.8.6
         version: 7.8.6
@@ -1932,9 +1938,6 @@ importers:
       '@simbo/zodpak':
         specifier: workspace:*
         version: link:../zodpak
-      cosmiconfig:
-        specifier: ^10.0.1
-        version: 10.0.1
       yoctocolors:
         specifier: ^2.2.0
         version: 2.2.0

@@ -17,3 +17,6 @@ dependencies in pnpm workspaces against a list of allowed SPDX licenses.
   that match no package or only packages with allowed licenses.
 - Returns all violations at once, with the number of package versions per
   license and those without a license.
+- Loads the allowed licenses, filters and exceptions from
+  `pnpm-license-check.config.yml` or `.yaml`, or from a given YAML file, with
+  `loadConfig()`, so the CLI and other tools read the same configuration.

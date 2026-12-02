@@ -5,9 +5,9 @@
 Add package `@simbo/pnpm-license-check-cli` with the CLI `pnpm-license-check`
 for `@simbo/pnpm-license-check`.
 
-- Reads the allowed licenses, filters and exceptions from
-  `pnpm-license-check.config.yml` or `.yaml` in the repository root, or from a
-  YAML file given with `--config`.
+- Reads the allowed licenses, filters and exceptions with `loadConfig()` of the
+  library from `pnpm-license-check.config.yml` or `.yaml` in the repository
+  root, or from a YAML file given with `--config`.
 - Replaces the configured filters with those given with `--filter`.
 - Prints all violations and stale exceptions, a hint to install the modules if
   pnpm found no license, or the number of package versions per license.

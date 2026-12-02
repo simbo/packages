@@ -249,3 +249,52 @@ export interface LicenseCheckResult {
    */
   unknown: number;
 }
+
+/**
+ * The content of a configuration file: the options of the license check and
+ * the pnpm filters that select the workspaces.
+ */
+export interface LicenseCheckConfig extends LicenseCheckOptions {
+  /**
+   * The pnpm filters that select the workspaces, as for
+   * `pnpmLicensesList()`.
+   *
+   * @default []
+   */
+  filters?: readonly string[];
+}
+
+/**
+ * The options for loading a configuration file.
+ */
+export interface LoadConfigOptions {
+  /**
+   * The directory to search the configuration file in, and that `file` is
+   * relative to.
+   *
+   * @default process.cwd()
+   */
+  cwd?: string;
+
+  /**
+   * The path to a specific YAML configuration file, instead of searching
+   * `pnpm-license-check.config.yml` and `.yaml` in `cwd`.
+   */
+  file?: string;
+}
+
+/**
+ * A loaded configuration file.
+ */
+export interface LoadedConfig {
+  /**
+   * The validated configuration with defaults.
+   */
+  config: Required<LicenseCheckConfig>;
+
+  /**
+   * The path of the configuration file relative to `cwd`, such as
+   * `./pnpm-license-check.config.yml`.
+   */
+  path: string;
+}
