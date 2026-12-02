@@ -42,9 +42,23 @@ export interface GitErrorDetails {
 
   /**
    * The exit code, or `undefined` if Git did not exit on its own, for example
-   * because it could not be started or was terminated by a signal.
+   * because it could not be started, was terminated by a signal, or exceeded
+   * `maxBuffer`.
    */
   exitCode: number | undefined;
+
+  /**
+   * The name of the signal that terminated Git, such as `SIGTERM`, or
+   * `undefined`.
+   */
+  signal?: string;
+
+  /**
+   * The standard output up to the failure, as text.
+   *
+   * @default ''
+   */
+  stdout?: string;
 
   /**
    * The trimmed standard error output.

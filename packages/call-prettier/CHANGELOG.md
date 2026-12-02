@@ -1,5 +1,28 @@
 # @simbo/call-prettier
 
+## 3.1.0
+
+### Minor Changes
+
+- dad1eeb: Run Prettier through `@simbo/exec-file` instead of execa.
+
+  - Prettier still runs without a shell in the working directory.
+  - A failing Prettier, for example on unformatted files in `check` mode,
+    rejects with an `ExecFileError` instead of an `ExecaError`; the message
+    names the command and the exit code, followed by the output of Prettier.
+  - The package depends on `@simbo/exec-file` instead of `execa`.
+
+### Patch Changes
+
+- dad1eeb: Make `disableIgnores` work.
+
+  - `--ignore-path` and its empty value are passed as two arguments; Prettier
+    ignored the single argument `--ignore-path ''` as an unknown option, so
+    `.gitignore` and `.prettierignore` were still respected.
+
+- Updated dependencies [dad1eeb]
+  - @simbo/exec-file@1.0.1
+
 ## 3.0.2
 
 ### Patch Changes

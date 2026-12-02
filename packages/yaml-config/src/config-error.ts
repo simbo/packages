@@ -1,4 +1,4 @@
-import type { ConfigErrorDetails } from './platform-check.types.js';
+import type { ConfigErrorDetails } from './yaml-config.types.js';
 
 /**
  * An error thrown when a configuration file cannot be loaded.

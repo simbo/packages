@@ -1,7 +1,7 @@
 {
   "name": "packages-typedocs",
   "description": "The TypeDoc pages of the packages in this monorepo.",
-  "version": "1.0.13",
+  "version": "1.0.18",
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de)",
   "license": "MIT",
   "homepage": "https://simbo.de/packages/",
@@ -47,6 +47,7 @@
     "@simbo/commitlint-config": "workspace:*",
     "@simbo/cspell-config": "workspace:*",
     "@simbo/eslint-config": "workspace:*",
+    "@simbo/exec-file": "workspace:*",
     "@simbo/find-bin": "workspace:*",
     "@simbo/find-git-repository-root": "workspace:*",
     "@simbo/find-up-package": "workspace:*",
@@ -77,6 +78,7 @@
     "@simbo/user-facing-error": "workspace:*",
     "@simbo/vite-plugin-html-minifier": "workspace:*",
     "@simbo/vite-plugin-nunjucks": "workspace:*",
+    "@simbo/yaml-config": "workspace:*",
     "@simbo/zodpak": "workspace:*",
     "path-slashes": "workspace:*"
   },

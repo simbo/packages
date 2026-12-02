@@ -201,7 +201,7 @@ describe('getGitChanges() with a real Git repository', () => {
 
     expect(rejection).toBeInstanceOf(Error);
     expect((rejection as Error).message).toMatch(
-      /^Failed to get Git changes: git status --porcelain --null --untracked-files=all failed \(exit code 128\): fatal: /,
+      /^Failed to get Git changes: git status --porcelain --null --untracked-files=all failed \(exit code 128\)\nfatal: /,
     );
     expect((rejection as Error).cause).toBeInstanceOf(GitError);
   });
