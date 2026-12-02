@@ -1,5 +1,13 @@
 # packages-typedocs
 
+## 1.0.18
+
+### Patch Changes
+
+- Updated dependencies [8ff3f08]
+  - @simbo/platform-check@1.1.2
+  - @simbo/platform-check-cli@1.1.3
+
 ## 1.0.17
 
 ### Patch Changes

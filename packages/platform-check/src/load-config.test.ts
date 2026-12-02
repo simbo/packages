@@ -1,8 +1,8 @@
+import { ConfigError } from '@simbo/yaml-config';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createFixture, type Fixture } from '../tests/fixture.js';
 
-import { ConfigError } from './config-error.js';
 import { loadConfig } from './load-config.js';
 
 /**
@@ -176,7 +176,7 @@ describe('loadConfig()', () => {
     const error = await rejection(loadConfig({ cwd: fixture.root }));
 
     expect(error.message).toBe('Failed to parse the config file: ./platform-check.config.yml');
-    expect(error.cause).toHaveProperty('name', 'YAMLException');
+    expect(error.cause).toHaveProperty('name', 'YAMLParseError');
   });
 
   it('searches the current working directory by default', async () => {

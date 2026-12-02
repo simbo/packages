@@ -1,7 +1,7 @@
 {
   "name": "@simbo/platform-check",
   "description": "A utility library that checks whether a repository's Node.js and ECMAScript platform targets are still current.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "keywords": [
     "platform",
     "node",
@@ -58,8 +58,8 @@
     "@mdn/browser-compat-data": "^8.1.11",
     "@simbo/find-up-package": "workspace:*",
     "@simbo/monorepo-utils": "workspace:*",
+    "@simbo/yaml-config": "workspace:*",
     "@simbo/zodpak": "workspace:*",
-    "cosmiconfig": "^10.0.1",
     "semver": "^7.8.6",
     "web-features": "^3.48.0",
     "zod": "^4.6.7"
