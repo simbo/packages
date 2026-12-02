@@ -1,5 +1,11 @@
 # @simbo/cspell-dictionaries
 
+## 1.2.0
+
+### Minor Changes
+
+- 3ae5e70: Add `unredacted` to the terms.
+
 ## 1.1.0
 
 ### Minor Changes
