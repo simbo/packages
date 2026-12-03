@@ -1,6 +1,6 @@
 import type typescript from 'typescript';
 
-import type { PlatformTargets } from './platform-check.types.js';
+import type { Platform, PlatformTargets, PresetOption } from './platform-check.types.js';
 
 /**
  * A lib file of TypeScript.
@@ -105,9 +105,9 @@ export interface ResolvedDependency {
  */
 export interface DataDependencies {
   /**
-   * The `web-features` package.
+   * The `web-features` package, if a browser environment is checked.
    */
-  webFeatures: ResolvedDependency;
+  webFeatures?: ResolvedDependency;
 
   /**
    * The `@mdn/browser-compat-data` package.
@@ -156,4 +156,59 @@ export interface TypeScriptLibs {
    * Reads a configuration file with its settings and project references.
    */
   readTsconfig: (path: string) => Promise<TsconfigFile>;
+}
+
+/**
+ * A preset that resolves, with the directory that resolves it.
+ */
+export interface CheckedPreset {
+  /**
+   * The preset.
+   */
+  preset: PresetOption;
+
+  /**
+   * The directory that resolves the preset.
+   */
+  base: string;
+}
+
+/**
+ * A workspace with an environment to check.
+ */
+export interface CheckedWorkspace {
+  /**
+   * The workspace manifest.
+   */
+  manifest: Manifest;
+
+  /**
+   * The environment of the workspace.
+   */
+  platform: Platform;
+}
+
+/**
+ * The environments that the check compares TypeScript settings with.
+ */
+export interface Environments {
+  /**
+   * The presets that resolve.
+   */
+  presets: CheckedPreset[];
+
+  /**
+   * The default presets that nothing resolves.
+   */
+  skippedPresets: PresetOption[];
+
+  /**
+   * The workspaces with an environment, if workspaces are checked.
+   */
+  workspaces: CheckedWorkspace[];
+
+  /**
+   * All environments of the presets and workspaces.
+   */
+  platforms: Set<Platform>;
 }

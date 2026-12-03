@@ -58,7 +58,6 @@
     "@simbo/accessible": "workspace:*",
     "@simbo/package-json": "workspace:*",
     "find-up": "^8.0.0",
-    "normalize-package-data": "^9.0.0",
     "type-fest": "^5.10.0"
   },
   "devDependencies": {
@@ -66,7 +65,6 @@
     "@simbo/eslint-config": "workspace:*",
     "@simbo/tsconfig": "workspace:*",
     "@types/node": "^24.19.4",
-    "@types/normalize-package-data": "^2.4.4",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
     "eslint": "^10.16.0",

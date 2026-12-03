@@ -25,7 +25,8 @@ export async function platformCheckCli(workingDir = cwd()): Promise<number> {
     throw toUserFacingError(error);
   });
 
-  const result = await platformCheck({ ...config, workingDir: rootPath });
+  // The repository keeps TypeScript and the data packages current, so the check loads them from there.
+  const result = await platformCheck({ ...config, workingDir: rootPath, dependencies: 'repository' });
 
   if (json) {
     log(JSON.stringify(result, undefined, 2));

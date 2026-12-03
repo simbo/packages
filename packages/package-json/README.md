@@ -48,14 +48,13 @@ await updatePackageJson(
 );
 ```
 
-- `readPackageJson()` reads with
-  [`read-pkg`](https://github.com/sindresorhus/read-pkg) and returns the content
-  without normalization.
+- `readPackageJson()` parses the file and returns the content without
+  normalization.
 - `writePackageJson()` writes with
-  [`write-package`](https://github.com/sindresorhus/write-package): atomically,
-  creating missing directories, keeping the indentation and trailing newline of
-  an existing file, and with two spaces for new files unless `indent` is set.
-  Empty dependency objects are removed and dependencies are sorted.
+  [`write-json-file`](https://github.com/sindresorhus/write-json-file):
+  atomically, creating missing directories, keeping the indentation and trailing
+  newline of an existing file, and with two spaces for new files unless `indent`
+  is set. Empty dependency objects are removed and dependencies are sorted.
 - `updatePackageJson()` reads an existing file, lets the updater change the
   object in place or return a new one, and writes it like `writePackageJson()`.
 - `sortPackageJson()` returns a sorted copy with

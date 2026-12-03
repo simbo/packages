@@ -61,6 +61,7 @@
     "@changesets/cli": "^3.1.0",
     "@commitlint/cli": "^21.3.0",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "@mdn/browser-compat-data": "^8.1.11",
     "@simbo/commitlint-config": "workspace:*",
     "@simbo/cspell-config": "workspace:*",
     "@simbo/eslint-config": "workspace:*",
@@ -77,6 +78,7 @@
     "prettier": "^3.10.1",
     "turbo": "^2.11.13",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "web-features": "^3.48.0"
   }
 }

@@ -83,4 +83,19 @@ describe('getConfig build', () => {
     expect(fileNames).toEqual(['index.js']);
     expect(warnings).toEqual([]);
   });
+
+  it('keeps the with keyword of import attributes, since Node.js 22 and later reject assert', async () => {
+    // An ES module, as in an action, keeps the dynamic import for Rollup.
+    await writeFile(join(directory, 'package.json'), JSON.stringify({ type: 'module' }));
+    await writeFile(
+      join(directory, 'src', 'index.ts'),
+      "export const load = async (url: string): Promise<unknown> => import(url, { with: { type: 'json' } });\n",
+    );
+
+    const { code, warnings } = await buildFixture();
+
+    expect(code).toMatch(/import\(url, \{ with: \{ type: ["']json["'] \} \}\)/);
+    expect(code).not.toContain('assert');
+    expect(warnings).toEqual([]);
+  });
 });

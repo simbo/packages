@@ -1,4 +1,4 @@
-import type { PackageNormalized } from '@simbo/find-up-package';
+import type { Package } from '@simbo/find-up-package';
 import type { ParsedArgs } from 'minimist';
 
 import type { ParsedMinimistOptions } from './parsed-minimist-options.interface.js';
@@ -41,7 +41,7 @@ export interface ClirkContext {
    * The package information of the CLI.
    * This is derived from the package.json file in the CLI's directory.
    */
-  package: PackageNormalized;
+  package: ClirkPackage;
 
   /**
    * The actual command name extracted from `process.argv`.
@@ -117,6 +117,24 @@ export interface ClirkContext {
    */
   getVersionMessage: () => string;
 }
+
+/**
+ * The package of the CLI, with the fields that clirk requires.
+ */
+export interface ClirkPackage extends Package {
+  /**
+   * The parsed package.json file, with a validated name and version.
+   */
+  packageJson: ClirkPackageJson;
+}
+
+/**
+ * A package.json file with a validated name and version.
+ */
+export type ClirkPackageJson = Package['packageJson'] & {
+  name: string;
+  version: string;
+};
 
 /**
  * The Clirk context before handlers for help and version messages are added.

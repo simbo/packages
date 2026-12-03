@@ -19,9 +19,6 @@ Features
 
 - Returns the found directory path and the parsed `package.json`
 
-- Optionally normalize the `package.json` using npm's
-  [`normalize-package-data`](https://github.com/npm/normalize-package-data)
-
 - Async, Promise-based API
 
 - Fully typed with TypeScript

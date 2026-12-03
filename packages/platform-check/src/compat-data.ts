@@ -44,17 +44,23 @@ function isWidelyAvailableOn(status: BaselineStatus, date: Date): boolean {
 }
 
 /**
- * Creates the compatibility checks from browser-compat-data and web-features.
+ * Creates the compatibility checks from browser-compat-data and, for browser
+ * environments, web-features.
  *
  * @param browserCompatData - The data of `@mdn/browser-compat-data`.
- * @param features - The `features` of `web-features`.
+ * @param features - The `features` of `web-features`, or `undefined` without browser environments.
  * @param date - The date to check Baseline Widely Available against.
  * @returns The compatibility checks.
  */
-export function createCompatData(browserCompatData: BrowserCompatData, features: WebFeatures, date: Date): CompatData {
+export function createCompatData(
+  browserCompatData: BrowserCompatData,
+  features: WebFeatures | undefined,
+  date: Date,
+): CompatData {
   // web-features states the Baseline status of each browser-compat-data key.
   const statusByKey = new Map<string, BaselineStatus>();
-  for (const feature of Object.values(features)) {
+  const featureList = Object.values(features ?? {});
+  for (const feature of featureList) {
     if (feature.kind !== 'feature') continue;
     const statuses = Object.entries(feature.status?.by_compat_key ?? {});
     for (const [key, status] of statuses) {
@@ -71,8 +77,10 @@ export function createCompatData(browserCompatData: BrowserCompatData, features:
   };
 
   return {
-    isKnown: (key: string): boolean => statusByKey.has(key) && getCompatStatement(key)?.support.nodejs !== undefined,
+    isKnown: (key: string): boolean =>
+      (features === undefined || statusByKey.has(key)) && getCompatStatement(key)?.support.nodejs !== undefined,
     isWidelyAvailable: (key: string): boolean => {
+      if (features === undefined) throw new Error('Cannot check Baseline availability without web-features');
       const status = statusByKey.get(key);
       return status !== undefined && isWidelyAvailableOn(status, date);
     },
@@ -110,7 +118,7 @@ function isSupportedBy(statement: SimpleSupportStatement, version: string): bool
 
 /**
  * Loads the compatibility checks from the resolved `@mdn/browser-compat-data`
- * and `web-features`.
+ * and, if resolved, `web-features`.
  *
  * @param date - The date to check Baseline Widely Available against.
  * @param dependencies - The data packages; those of this library by default.
@@ -121,7 +129,7 @@ export async function loadCompatData(date: Date, dependencies?: DataDependencies
   const resolved = dependencies ?? (await resolveDataDependencies());
   const [browserCompatData, webFeatures] = await Promise.all([
     importDependency<{ default: BrowserCompatData }>(resolved.browserCompatData, true),
-    importDependency<{ features: WebFeatures }>(resolved.webFeatures),
+    resolved.webFeatures === undefined ? undefined : importDependency<{ features: WebFeatures }>(resolved.webFeatures),
   ]);
-  return createCompatData(browserCompatData.default, webFeatures.features, date);
+  return createCompatData(browserCompatData.default, webFeatures?.features, date);
 }

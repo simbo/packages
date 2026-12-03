@@ -94,6 +94,17 @@ describe('createCompatData()', () => {
     }
   });
 
+  it('knows keys with Node.js data and checks Node.js support without web-features', () => {
+    const nodeOnly = createCompatData(BROWSER_COMPAT_DATA, undefined, new Date('2026-12-01'));
+
+    expect(nodeOnly.isKnown('javascript.builtins.Removed')).toBe(true);
+    expect(nodeOnly.isKnown('javascript.builtins.Unknown')).toBe(false);
+    expect(nodeOnly.isSupportedByNode('javascript.builtins.Plain', '20.0.0')).toBe(true);
+    expect(() => nodeOnly.isWidelyAvailable('javascript.builtins.Plain')).toThrow(
+      'Cannot check Baseline availability without web-features',
+    );
+  });
+
   it('uses any statement that supports the version', () => {
     expect(compatData.isSupportedByNode('javascript.builtins.Readded', '20.1.0')).toBe(true);
     expect(compatData.isSupportedByNode('javascript.builtins.Readded', '18.20.0')).toBe(false);

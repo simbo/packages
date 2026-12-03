@@ -45,7 +45,9 @@ describe('platformCheckCli()', () => {
 
     await expect(platformCheckCli(fixture.root)).resolves.toBe(0);
 
-    expect(platformCheck).toHaveBeenCalledWith(expect.objectContaining({ nvmrc: false, workingDir: fixture.root }));
+    expect(platformCheck).toHaveBeenCalledWith(
+      expect.objectContaining({ nvmrc: false, workingDir: fixture.root, dependencies: 'repository' }),
+    );
     expect(output()[0]).toBe('Using configuration from ./platform-check.config.yml');
     expect(output().at(-1)).toBe('✔ Everything is current.');
   });

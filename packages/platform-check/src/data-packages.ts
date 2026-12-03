@@ -27,15 +27,15 @@ async function readManifestOf(file: string): Promise<Record<string, unknown> | u
 }
 
 /**
- * Reads the range of a dependency from the dependencies or development
- * dependencies of a manifest.
+ * Reads the range of a dependency from the dependencies, peer dependencies or
+ * development dependencies of a manifest.
  *
  * @param manifest - The manifest of the dependent.
  * @param name - The dependency name.
  * @returns The range, or `*` if the manifest does not declare it.
  */
 function getRange(manifest: Record<string, unknown> | undefined, name: string): string {
-  for (const field of ['dependencies', 'devDependencies']) {
+  for (const field of ['dependencies', 'peerDependencies', 'devDependencies']) {
     const range = (manifest?.[field] as Partial<Record<string, unknown>> | undefined)?.[name];
     if (typeof range === 'string') return range;
   }
@@ -71,7 +71,7 @@ export async function readOwnManifest(): Promise<Record<string, unknown> | undef
 
 /**
  * Describes the data packages that the check loads, `web-features` and
- * `@mdn/browser-compat-data`, with the ranges of their dependent: this
+ * `@mdn/browser-compat-data` as far as resolved, with the ranges of their dependent: this
  * library, or the repository root if the check loads them from there.
  *
  * @param dependencies - The resolved data packages.
@@ -83,7 +83,10 @@ export function describeCheckDataPackages(
   dependent: Record<string, unknown> | undefined,
 ): InstalledPackage[] {
   const dependentName = typeof dependent?.name === 'string' ? dependent.name : 'unknown';
-  return [dependencies.webFeatures, dependencies.browserCompatData].map(({ name, version }) => ({
+  const loaded = [dependencies.webFeatures, dependencies.browserCompatData].filter(
+    dependency => dependency !== undefined,
+  );
+  return loaded.map(({ name, version }) => ({
     name,
     version,
     range: getRange(dependent, name),
