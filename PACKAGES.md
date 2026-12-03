@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**51**_ packages managed in this repository:
+There are currently _**49**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -127,22 +127,6 @@ There are currently _**51**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/find-bin/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/find-bin/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_find-bin/)
-
-- ### **Find Git Repository Root**
-
-  > Deprecated: A lightweight utility for locating the root directory of a Git
-  > working tree, including linked worktrees and submodules.
-
-  📂
-  [**`./packages/find-git-repository-root`**](https://github.com/simbo/packages/tree/main/packages/find-git-repository-root/)
-
-  📦
-  [`@simbo/find-git-repository-root`](https://www.npmjs.com/package/@simbo/find-git-repository-root)
-  @ `4.0.5`
-
-  [README.md](https://github.com/simbo/packages/blob/main/packages/find-git-repository-root/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/find-git-repository-root/CHANGELOG.md)  • 
-  [Documentation](https://simbo.de/packages/modules/_simbo_find-git-repository-root/)
 
 - ### **Find Up Package**
 
@@ -327,22 +311,6 @@ There are currently _**51**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/inject-between-html-comments/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/inject-between-html-comments/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_inject-between-html-comments/)
-
-- ### **Is Git Repository Root**
-
-  > Deprecated: A lightweight utility for checking whether a directory is the
-  > root of a Git working tree, including linked worktrees and submodules.
-
-  📂
-  [**`./packages/is-git-repository-root`**](https://github.com/simbo/packages/tree/main/packages/is-git-repository-root/)
-
-  📦
-  [`@simbo/is-git-repository-root`](https://www.npmjs.com/package/@simbo/is-git-repository-root)
-  @ `4.0.5`
-
-  [README.md](https://github.com/simbo/packages/blob/main/packages/is-git-repository-root/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/is-git-repository-root/CHANGELOG.md)  • 
-  [Documentation](https://simbo.de/packages/modules/_simbo_is-git-repository-root/)
 
 - ### **Monorepo Packages List**
 
