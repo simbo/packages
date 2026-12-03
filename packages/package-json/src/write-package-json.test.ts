@@ -62,6 +62,13 @@ describe('writePackageJson()', () => {
     expect(await readFile(file, 'utf8')).toBe('{\n  "name": "pkg"\n}');
   });
 
+  it('writes with the given indentation over an existing empty object', async () => {
+    await writeFile(file, '{}\n');
+    await writePackageJson(dir, { name: 'pkg' });
+
+    expect(await readFile(file, 'utf8')).toBe('{\n  "name": "pkg"\n}\n');
+  });
+
   it('removes empty dependency objects and sorts dependencies', async () => {
     await writePackageJson(dir, { name: 'pkg', dependencies: { b: '1', a: '1' }, devDependencies: {} });
 

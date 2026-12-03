@@ -55,10 +55,9 @@
   },
   "dependencies": {
     "@simbo/stringify-error": "workspace:*",
-    "read-pkg": "^10.1.0",
     "sort-package-json": "^4.1.0",
     "type-fest": "^5.10.0",
-    "write-package": "^8.0.0"
+    "write-json-file": "^7.0.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

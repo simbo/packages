@@ -1,8 +1,8 @@
-import { basename, dirname } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 import { cwd } from 'node:process';
 
 import { stringifyError } from '@simbo/stringify-error';
-import { readPackage } from 'read-pkg';
 import type { PackageJson } from 'type-fest';
 
 const NAME = 'package.json';
@@ -16,8 +16,8 @@ const NAME = 'package.json';
  */
 export async function readPackageJson(path = cwd()): Promise<PackageJson> {
   try {
-    const directory = basename(path) === NAME ? dirname(path) : path;
-    return await readPackage({ cwd: directory, normalize: false });
+    const file = basename(path) === NAME ? path : join(path, NAME);
+    return JSON.parse(await readFile(file, 'utf8')) as PackageJson;
   } catch (error) {
     throw new Error(`Failed to read ${NAME}: ${stringifyError(error)}`, { cause: error });
   }
