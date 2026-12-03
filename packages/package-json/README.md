@@ -71,6 +71,34 @@ All functions reject with an `Error` whose message starts with
 `Failed to read package.json:` or `Failed to write package.json:` and whose
 `cause` is the original error. Errors of the updater are passed through.
 
+### Archive Name
+
+`getPackageArchiveName()` returns the file name that `pnpm pack` gives the
+archive of a package version: a scope loses its `@` and its `/` becomes `-`, and
+the version follows without build metadata.
+
+The name follows pnpm, not npm. Both name archives alike, except for versions
+with build metadata: `pnpm pack` drops it, from the file name and from the
+version in the archive; `npm pack` keeps it.
+
+| Package       | Version       | `pnpm pack`, `getPackageArchiveName()` | `npm pack`             |
+| ------------- | ------------- | -------------------------------------- | ---------------------- |
+| `@scope/name` | `1.2.3`       | `scope-name-1.2.3.tgz`                 | `scope-name-1.2.3.tgz` |
+| `name`        | `1.2.3-rc.1`  | `name-1.2.3-rc.1.tgz`                  | `name-1.2.3-rc.1.tgz`  |
+| `name`        | `1.2.3+sha.5` | `name-1.2.3.tgz`                       | `name-1.2.3+sha.5.tgz` |
+
+```ts
+import { getPackageArchiveName, readPackageJson } from '@simbo/package-json';
+
+getPackageArchiveName({ name: '@scope/name', version: '1.2.3' });
+// 'scope-name-1.2.3.tgz'
+
+getPackageArchiveName(await readPackageJson());
+```
+
+It throws a `TypeError` if `name` or `version` is not a non-empty string, and
+checks neither npm name rules nor SemVer.
+
 ## License
 
 [MIT © Simon Lepel](https://simbo.mit-license.org/2025/)
