@@ -6,8 +6,8 @@ Load TypeScript and the data packages from the checked repository.
 
 - The CLI runs the check with `dependencies: 'repository'`, so the repository's
   own dependency updates keep the data current.
-- `web-features` and `@mdn/browser-compat-data` are optional peer dependencies;
-  `typescript` stays a peer dependency.
+- `typescript`, `web-features` and `@mdn/browser-compat-data` are optional peer
+  dependencies, so that package managers do not install them for the CLI.
 - Data findings name the repository as the dependent instead of
   `@simbo/platform-check`.
 
