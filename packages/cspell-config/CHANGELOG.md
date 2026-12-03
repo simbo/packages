@@ -1,5 +1,12 @@
 # @simbo/cspell-config
 
+## 3.1.4
+
+### Patch Changes
+
+- Updated dependencies [4e9a630]
+  - @simbo/cspell-dictionaries@1.3.0
+
 ## 3.1.3
 
 ### Patch Changes

@@ -1,5 +1,35 @@
 # packages-typedocs
 
+## 1.0.31
+
+### Patch Changes
+
+- Updated dependencies [4e9a630]
+- Updated dependencies [4e9a630]
+- Updated dependencies [4e9a630]
+- Updated dependencies [4e9a630]
+- Updated dependencies [4e9a630]
+- Updated dependencies [4e9a630]
+- Updated dependencies [4e9a630]
+  - @simbo/changelog-utils@1.0.0
+  - @simbo/git-refs@1.0.0
+  - @simbo/github-repository@1.0.0
+  - @simbo/package-archive-cli@1.0.0
+  - @simbo/package-archive@1.0.0
+  - @simbo/release-tag@1.0.0
+  - @simbo/package-json@2.3.0
+  - @simbo/cspell-config@3.1.4
+  - @simbo/find-up-package@3.0.6
+  - @simbo/monorepo-utils@4.0.7
+  - @simbo/clirk@3.0.7
+  - @simbo/platform-check@1.2.1
+  - @simbo/pnpm-license-check-cli@1.0.4
+  - @simbo/target-config-check@1.0.2
+  - @simbo/monorepo-packages-list@3.0.9
+  - @simbo/monorepo-packages-list-cli@3.0.12
+  - @simbo/platform-check-cli@1.1.7
+  - @simbo/target-config-check-cli@1.0.2
+
 ## 1.0.30
 
 ### Patch Changes
