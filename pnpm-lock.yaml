@@ -955,12 +955,12 @@ importers:
 
   packages/git-changes:
     dependencies:
-      '@simbo/find-git-repository-root':
-        specifier: workspace:*
-        version: link:../find-git-repository-root
       '@simbo/git-exec':
         specifier: workspace:*
         version: link:../git-exec
+      '@simbo/git-repository':
+        specifier: workspace:*
+        version: link:../git-repository
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
