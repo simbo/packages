@@ -29,15 +29,15 @@ export async function packageArchiveCli(runtime: Partial<CliRuntime> = {}): Prom
   };
   const { args } = await clirk(CLI_CONFIG);
   const { command, tag, repo, tagFormat, registry } = validateArgs(args);
-
-  const template = toUserFacing(() => parseTemplate(tagFormat));
-  // Fails on an invalid tag before anything is downloaded.
-  const parsed = toUserFacing(() => parseTag(template, tag));
   if (command === 'publish' && !isInteractive) {
     throw new UserFacingError('Publishing needs an interactive terminal.', {
       hint: 'Use "check" to verify without publishing.',
     });
   }
+
+  const template = toUserFacing(() => parseTemplate(tagFormat));
+  // Fails on an invalid tag before anything is downloaded.
+  const parsed = toUserFacing(() => parseTag(template, tag));
   const repository = repo === undefined ? await getOriginRepository(workingDir) : parseRepositoryOption(repo);
 
   const directory = await createDirectory();
