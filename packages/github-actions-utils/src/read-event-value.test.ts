@@ -55,6 +55,18 @@ describe('readEventValue', () => {
     expect(readEventValue(payload, '__proto__')).toBeUndefined();
     expect(readEventValue(payload, 'pull_request', 'labels', 'map')).toBeUndefined();
   });
+
+  it('reads only entries of arrays', () => {
+    expect(readEventValue(payload, 'pull_request', 'labels', 'length')).toBeUndefined();
+    expect(readEventValue(payload, 'pull_request', 'labels', -1)).toBeUndefined();
+    expect(readEventValue(payload, 'pull_request', 'labels', 0.5)).toBeUndefined();
+  });
+
+  it('reads an own __proto__ key of parsed JSON as a value', () => {
+    const parsed: unknown = JSON.parse('{"__proto__":{"polluted":true}}');
+    expect(readEventValue(parsed, '__proto__', 'polluted')).toBe(true);
+    expect(readEventValue({}, 'polluted')).toBeUndefined();
+  });
 });
 
 describe('readEventString', () => {

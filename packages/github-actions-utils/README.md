@@ -124,8 +124,10 @@ the payload; read it from `GITHUB_EVENT_NAME`.
 
 `readEventValue(payload, ...path)` follows a path of object keys and array
 indexes and returns the value, or `undefined` if the path leads through `null`,
-a primitive, or a key that does not exist. It reads only own properties, so
-`constructor` or `__proto__` return `undefined`.
+a primitive, or a key that does not exist. It reads only own keys of objects and
+only entries of arrays, so inherited properties such as `constructor` and array
+properties such as `length` return `undefined`. A `__proto__` key in the JSON is
+an own key and is read as a value, never as the prototype.
 `readEventString(payload, ...path)` returns the value if it is a string, and an
 empty string otherwise. Both accept any value, such as the entries of an array
 in the payload:
@@ -133,6 +135,7 @@ in the payload:
 ```ts
 import { env } from 'node:process';
 
+import { info } from '@actions/core';
 import {
   readEventPayload,
   readEventString,
@@ -147,12 +150,13 @@ if (env.GITHUB_EVENT_NAME === 'pull_request') {
   const labelNames = Array.isArray(labels)
     ? labels.map(label => readEventString(label, 'name')).filter(Boolean)
     : [];
+  info(`Pull request into ${baseRef} with labels: ${labelNames.join(', ')}.`);
 }
 ```
 
 The types of the payload are not checked beyond JSON. A file that cannot be
-read, is not valid JSON, or does not contain a JSON object throws an error that
-names the path:
+read, or does not contain a valid JSON object, throws an error that names the
+path:
 
 ```text
 Cannot read the event payload from "/home/runner/work/_temp/_github_workflow/event.json".

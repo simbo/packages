@@ -59,7 +59,7 @@ describe('readEventPayload', () => {
     const path = await writeEventFile('{"action":');
     const rejection: unknown = await readEventPayload({ GITHUB_EVENT_PATH: path }).catch((error: unknown) => error);
     expect(rejection).toBeInstanceOf(Error);
-    expect(rejection).toHaveProperty('message', `Cannot read the event payload from "${path}".`);
+    expect(rejection).toHaveProperty('message', `Invalid event payload in "${path}" (expected a JSON object).`);
     expect((rejection as Error).cause).toBeInstanceOf(SyntaxError);
   });
 

@@ -29,8 +29,3 @@ export type EventPayload = Record<string, unknown>;
  * an array.
  */
 export type EventPathSegment = number | string;
-
-/**
- * Environment variables, such as `process.env`.
- */
-export type Environment = Readonly<Record<string, string | undefined>>;
