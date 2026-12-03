@@ -38,27 +38,31 @@ publishing is configured.
 Authenticate once:
 
 ```bash
-gh auth login
+gh auth login --hostname github.com
 pnpm login --registry https://registry.npmjs.org/
 ```
 
 Replace `<name>/v<version>` with the release tag:
 
 ```bash
-pnpm run publish-initial -- '<name>/v<version>'
+pnpm run publish-initial '<name>/v<version>'
 ```
 
-The helper downloads the published release, verifies SHA-256 and that the packed
-manifest matches the tag, refuses private packages, and shows the package,
-version, registry and file. Confirm with `y` to publish that exact archive
-through pnpm. Login and 2FA stay interactive. No checkout, build, repack, or
-repository dispatch is needed. Downloaded files remain in a temporary directory
-for inspection or recovery.
+The script builds
+[`@simbo/package-archive-cli`](packages/package-archive-cli/README.md) and runs
+`package-archive publish`. It downloads the published stable release with the
+GitHub CLI from the repository of the `origin` remote, on its host, and verifies
+the archive against `SHA256SUMS` and the tag: name, version, and no `workspace:`
+ranges. Private packages are verified, not published. A dry run of
+`pnpm publish` shows the package, version and registry; confirm with `y` to
+publish that exact archive. Login and 2FA stay interactive. No checkout,
+rebuild, repack, or repository dispatch is needed. Downloaded files remain in a
+temporary directory for inspection or recovery.
 
 Check and download without publishing:
 
 ```bash
-pnpm run publish-initial -- --check '<name>/v<version>'
+pnpm run publish-initial:check '<name>/v<version>'
 ```
 
 Do not upload the version again while npm processes an accepted publish.
