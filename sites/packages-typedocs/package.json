@@ -52,7 +52,6 @@
     "@simbo/find-bin": "workspace:*",
     "@simbo/find-up-package": "workspace:*",
     "@simbo/git-changes": "workspace:*",
-    "@simbo/git-constants": "workspace:*",
     "@simbo/git-exec": "workspace:*",
     "@simbo/git-fixture": "workspace:*",
     "@simbo/git-refs": "workspace:*",

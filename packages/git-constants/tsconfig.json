@@ -1,9 +1,0 @@
-{
-  "$schema": "https://json.schemastore.org/tsconfig",
-  "extends": "@simbo/tsconfig/universal",
-  "include": ["**/*.ts"],
-  "compilerOptions": {
-    "rootDir": ".",
-    "noEmit": true
-  }
-}
