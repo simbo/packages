@@ -51,7 +51,7 @@
     "test:watch": "vitest dev --coverage"
   },
   "peerDependencies": {
-    "rollup": "^4"
+    "rollup": "^4.15.0"
   },
   "dependencies": {
     "@rollup/plugin-commonjs": "^29.0.3",

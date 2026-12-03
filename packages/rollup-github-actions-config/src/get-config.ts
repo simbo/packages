@@ -49,6 +49,8 @@ export function getConfig(userOptions: Partial<RollupGithubActionsConfigOptions>
       esModule: true,
       dir: 'dist',
       format: 'es',
+      // Rollup writes `assert` by default, which Node.js 22 and later reject.
+      importAttributesKey: 'with',
       sourcemap: false,
     },
 
