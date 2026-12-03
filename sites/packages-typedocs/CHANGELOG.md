@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.28
+
+### Patch Changes
+
+- Updated dependencies [ef863df]
+  - @simbo/git-repository@1.0.1
+
 ## 1.0.27
 
 ### Patch Changes
