@@ -27,15 +27,15 @@ async function readManifestOf(file: string): Promise<Record<string, unknown> | u
 }
 
 /**
- * Reads the range of a dependency from the dependencies or development
- * dependencies of a manifest.
+ * Reads the range of a dependency from the dependencies, peer dependencies or
+ * development dependencies of a manifest.
  *
  * @param manifest - The manifest of the dependent.
  * @param name - The dependency name.
  * @returns The range, or `*` if the manifest does not declare it.
  */
 function getRange(manifest: Record<string, unknown> | undefined, name: string): string {
-  for (const field of ['dependencies', 'devDependencies']) {
+  for (const field of ['dependencies', 'peerDependencies', 'devDependencies']) {
     const range = (manifest?.[field] as Partial<Record<string, unknown>> | undefined)?.[name];
     if (typeof range === 'string') return range;
   }

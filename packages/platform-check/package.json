@@ -56,17 +56,16 @@
     "test:watch": "vitest dev --coverage"
   },
   "dependencies": {
-    "@mdn/browser-compat-data": "^8.1.11",
     "@simbo/find-up-package": "workspace:*",
     "@simbo/monorepo-utils": "workspace:*",
     "@simbo/yaml-config": "workspace:*",
     "@simbo/zodpak": "workspace:*",
     "semver": "^7.8.6",
-    "web-features": "^3.48.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
+    "@mdn/browser-compat-data": "^8.1.11",
     "@simbo/eslint-config": "workspace:*",
     "@simbo/rollup-github-actions-config": "workspace:*",
     "@simbo/tsconfig": "workspace:*",
@@ -79,9 +78,20 @@
     "publint": "^0.3.25",
     "rollup": "^4.69.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "web-features": "^3.48.0"
   },
   "peerDependencies": {
-    "typescript": "^6"
+    "@mdn/browser-compat-data": "^8.1.11",
+    "typescript": "^6",
+    "web-features": "^3.48.0"
+  },
+  "peerDependenciesMeta": {
+    "@mdn/browser-compat-data": {
+      "optional": true
+    },
+    "web-features": {
+      "optional": true
+    }
   }
 }

@@ -34,6 +34,11 @@ for the corresponding CLI.
 ## Requirements
 
 Requires Node.js `^24.15.0 || >=26.0.0` and TypeScript 6 as a peer dependency.
+`web-features` 3 and `@mdn/browser-compat-data` 8 are optional peer
+dependencies: the check needs them, but they belong to the repository that keeps
+them current. Install them alongside the library, or load all three from the
+checked repository with `dependencies: 'repository'` (see
+[Bundling](#bundling)).
 
 The check fetches data from GitHub and the npm registry. Run it on demand or on
 a schedule, not as part of builds or pull request checks: the data changes over
@@ -44,7 +49,7 @@ time.
 Install `@simbo/platform-check` from the npm registry:
 
 ```bash
-npm i [-D] @simbo/platform-check
+npm i [-D] @simbo/platform-check typescript@6 web-features@3 @mdn/browser-compat-data@8
 ```
 
 ## Usage
