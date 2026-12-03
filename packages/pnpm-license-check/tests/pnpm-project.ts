@@ -1,10 +1,8 @@
-import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { promisify } from 'node:util';
 
-const execFileAsync = promisify(execFile);
+import { execFile } from '@simbo/exec-file';
 
 /**
  * A temporary pnpm project.
@@ -49,7 +47,7 @@ export async function createPnpmProject(): Promise<PnpmProject> {
     root,
     write,
     install: async () => {
-      await execFileAsync('pnpm', ['install', '--offline', '--reporter=silent'], { cwd: root });
+      await execFile('pnpm', ['install', '--offline', '--reporter=silent'], { cwd: root });
     },
     cleanup: async () => rm(root, { recursive: true, force: true }),
   };
