@@ -1,5 +1,17 @@
 # @simbo/cspell-dictionaries
 
+## 1.3.0
+
+### Minor Changes
+
+- 4e9a630: Add words that projects using `@simbo/cspell-config` need.
+
+  - `ATX`, the Markdown heading style with `#`, `SARIF`, the Static Analysis
+    Results Interchange Format, and `SCP`, the Secure Copy Protocol of SCP-like
+    Git URLs, to the dictionary of abbreviations.
+  - `OpenSSF`, the Open Source Security Foundation, and `rhysd`, the author of
+    actionlint, to the dictionary of names.
+
 ## 1.2.1
 
 ### Patch Changes

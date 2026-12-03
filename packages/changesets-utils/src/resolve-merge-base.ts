@@ -1,11 +1,7 @@
 import { git, GitError } from '@simbo/git-exec';
+import { GitRepositoryError, isShallowRepository, resolveCommit } from '@simbo/git-repository';
 
 import { MissingHistoryError } from './errors.js';
-
-/**
- * The suffix that resolves a ref to the commit it points to.
- */
-const PEEL_TO_COMMIT = '^{commit}';
 
 /**
  * Finds the merge base of `HEAD` and a ref.
@@ -20,14 +16,13 @@ const PEEL_TO_COMMIT = '^{commit}';
  * @returns The full SHA of the merge base.
  * @throws {MissingHistoryError} if the clone is shallow and the ref or the merge base is missing.
  * @throws {Error} if the ref is unknown or has no history in common with `HEAD`.
+ * @throws {GitRepositoryError} if Git cannot open a repository from `rootDir`.
  * @throws {GitError} if Git cannot run.
  */
 export async function resolveMergeBase(rootDir: string, ref: string): Promise<string> {
   let commit: string;
   try {
-    commit = await git(['rev-parse', '--verify', '--quiet', '--end-of-options', `${ref}${PEEL_TO_COMMIT}`], {
-      cwd: rootDir,
-    });
+    commit = await resolveCommit(ref, { cwd: rootDir });
   } catch (error) {
     throw await toHistoryError(rootDir, ref, error, `Unknown Git ref "${ref}".`);
   }
@@ -49,8 +44,13 @@ export async function resolveMergeBase(rootDir: string, ref: string): Promise<st
  * @returns The error to throw.
  */
 async function toHistoryError(rootDir: string, ref: string, error: unknown, message: string): Promise<Error> {
-  // Git exited with an error code; an error without one means that Git did not run.
-  if (!(error instanceof GitError) || error.exitCode === undefined) return error as Error;
-  const shallow = await git(['rev-parse', '--is-shallow-repository'], { cwd: rootDir });
-  return shallow === 'true' ? new MissingHistoryError(ref) : new Error(message, { cause: error });
+  // Only an unknown ref or a Git command that exited with an error code can mean a missing history.
+  const missingHistory =
+    error instanceof GitRepositoryError
+      ? error.reason === 'unknown-ref'
+      : error instanceof GitError && error.exitCode !== undefined;
+  if (!missingHistory) return error as Error;
+  return (await isShallowRepository({ cwd: rootDir }))
+    ? new MissingHistoryError(ref)
+    : new Error(message, { cause: error });
 }

@@ -1,5 +1,42 @@
 # packages-changelog
 
+## 1.8.43
+
+### Patch Changes
+
+- 1ab56dc: Publish new packages by hand with `@simbo/package-archive-cli`
+  instead of the repository script.
+
+  - `pnpm run publish-initial '<tag>'` builds the CLI and runs
+    `package-archive publish`; `pnpm run publish-initial:check '<tag>'` verifies
+    without publishing.
+  - The GitHub CLI gets the host of the `origin` remote, so `GH_HOST` is no
+    longer needed when the default host of the GitHub CLI is another one.
+  - `scripts/publish-release.js` and its test are removed.
+
+## 1.8.42
+
+### Patch Changes
+
+- 6baea26: Remove the deprecated packages `@simbo/find-git-repository-root` and
+  `@simbo/is-git-repository-root` from the monorepo.
+
+  - Their final releases 4.0.5 point to `@simbo/git-repository`, which provides
+    both functions unchanged.
+  - Remove them from the documented packages of `packages-typedocs`.
+  - Keep their tags `@simbo/<name>/v*` and their GitHub releases.
+
+## 1.8.41
+
+### Patch Changes
+
+- 82b6520: Run commands in the tests of `@simbo/pnpm-license-check` with
+  `@simbo/exec-file`.
+
+  - The temporary pnpm project helper installs with `execFile()` from
+    `@simbo/exec-file` instead of `promisify(execFile)` from
+    `node:child_process`.
+
 ## 1.8.40
 
 ### Patch Changes

@@ -1,7 +1,7 @@
 {
   "name": "@simbo/pnpm-license-check-cli",
   "description": "A CLI that checks the licenses of the production dependencies in pnpm workspaces against allowed SPDX licenses.",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "keywords": [
     "pnpm",
     "license",

@@ -1,5 +1,15 @@
 # @simbo/git-changes
 
+## 4.1.7
+
+### Patch Changes
+
+- 64fc3b0: Find the repository root with `@simbo/git-repository` instead of the
+  deprecated `@simbo/find-git-repository-root`.
+
+  - The behavior is unchanged; `findGitRepositoryRoot()` of both packages is the
+    same.
+
 ## 4.1.6
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @simbo/monorepo-utils
 
+## 4.0.7
+
+### Patch Changes
+
+- Updated dependencies [4e9a630]
+  - @simbo/package-json@2.3.0
+
 ## 4.0.6
 
 ### Patch Changes

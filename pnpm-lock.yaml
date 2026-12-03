@@ -353,6 +353,42 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/changelog-utils:
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      '@vitest/ui':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
   packages/changesets-utils:
     dependencies:
       '@changesets/assemble-release-plan':
@@ -382,6 +418,9 @@ importers:
       '@simbo/git-exec':
         specifier: workspace:*
         version: link:../git-exec
+      '@simbo/git-repository':
+        specifier: workspace:*
+        version: link:../git-repository
       '@simbo/stringify-error':
         specifier: workspace:*
         version: link:../stringify-error
@@ -852,52 +891,6 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/find-git-repository-root:
-    dependencies:
-      '@simbo/accessible':
-        specifier: workspace:*
-        version: link:../accessible
-      '@simbo/git-exec':
-        specifier: workspace:*
-        version: link:../git-exec
-    devDependencies:
-      '@arethetypeswrong/cli':
-        specifier: ^0.18.5
-        version: 0.18.5
-      '@simbo/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@simbo/git-fixture':
-        specifier: workspace:*
-        version: link:../git-fixture
-      '@simbo/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: ^24.19.4
-        version: 24.19.4
-      '@vitest/coverage-v8':
-        specifier: ^5.1.2
-        version: 5.1.2(vitest@5.1.2)
-      '@vitest/ui':
-        specifier: ^5.1.2
-        version: 5.1.2(vitest@5.1.2)
-      eslint:
-        specifier: ^10.16.0
-        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
-      jiti:
-        specifier: ^2.7.0
-        version: 2.7.0
-      publint:
-        specifier: ^0.3.25
-        version: 0.3.25
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
-
   packages/find-up-package:
     dependencies:
       '@simbo/accessible':
@@ -955,12 +948,12 @@ importers:
 
   packages/git-changes:
     dependencies:
-      '@simbo/find-git-repository-root':
-        specifier: workspace:*
-        version: link:../find-git-repository-root
       '@simbo/git-exec':
         specifier: workspace:*
         version: link:../git-exec
+      '@simbo/git-repository':
+        specifier: workspace:*
+        version: link:../git-repository
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
@@ -1079,6 +1072,88 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/git-refs:
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      '@vitest/ui':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
+  packages/git-repository:
+    dependencies:
+      '@simbo/accessible':
+        specifier: workspace:*
+        version: link:../accessible
+      '@simbo/git-exec':
+        specifier: workspace:*
+        version: link:../git-exec
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@simbo/git-fixture':
+        specifier: workspace:*
+        version: link:../git-fixture
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      '@vitest/ui':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
   packages/github-actions-octokit:
     dependencies:
       '@actions/core':
@@ -1140,6 +1215,49 @@ importers:
       '@simbo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      '@vitest/ui':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
+  packages/github-repository:
+    dependencies:
+      '@simbo/git-repository':
+        specifier: workspace:*
+        version: link:../git-repository
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@simbo/git-fixture':
+        specifier: workspace:*
+        version: link:../git-fixture
       '@simbo/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -1310,52 +1428,6 @@ importers:
       '@simbo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@simbo/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: ^24.19.4
-        version: 24.19.4
-      '@vitest/coverage-v8':
-        specifier: ^5.1.2
-        version: 5.1.2(vitest@5.1.2)
-      '@vitest/ui':
-        specifier: ^5.1.2
-        version: 5.1.2(vitest@5.1.2)
-      eslint:
-        specifier: ^10.16.0
-        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
-      jiti:
-        specifier: ^2.7.0
-        version: 2.7.0
-      publint:
-        specifier: ^0.3.25
-        version: 0.3.25
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
-
-  packages/is-git-repository-root:
-    dependencies:
-      '@simbo/accessible':
-        specifier: workspace:*
-        version: link:../accessible
-      '@simbo/git-exec':
-        specifier: workspace:*
-        version: link:../git-exec
-    devDependencies:
-      '@arethetypeswrong/cli':
-        specifier: ^0.18.5
-        version: 0.18.5
-      '@simbo/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@simbo/git-fixture':
-        specifier: workspace:*
-        version: link:../git-fixture
       '@simbo/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -1558,6 +1630,131 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/package-archive:
+    dependencies:
+      '@simbo/exec-file':
+        specifier: workspace:*
+        version: link:../exec-file
+      '@simbo/monorepo-utils':
+        specifier: workspace:*
+        version: link:../monorepo-utils
+      '@simbo/package-json':
+        specifier: workspace:*
+        version: link:../package-json
+      type-fest:
+        specifier: ^5.10.0
+        version: 5.10.0
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      '@vitest/ui':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
+  packages/package-archive-cli:
+    dependencies:
+      '@simbo/cli-output':
+        specifier: workspace:*
+        version: link:../cli-output
+      '@simbo/clirk':
+        specifier: workspace:*
+        version: link:../clirk
+      '@simbo/exec-file':
+        specifier: workspace:*
+        version: link:../exec-file
+      '@simbo/github-repository':
+        specifier: workspace:*
+        version: link:../github-repository
+      '@simbo/graceful-exit':
+        specifier: workspace:*
+        version: link:../graceful-exit
+      '@simbo/package-archive':
+        specifier: workspace:*
+        version: link:../package-archive
+      '@simbo/package-json':
+        specifier: workspace:*
+        version: link:../package-json
+      '@simbo/release-tag':
+        specifier: workspace:*
+        version: link:../release-tag
+      '@simbo/user-facing-error':
+        specifier: workspace:*
+        version: link:../user-facing-error
+      '@simbo/zodpak':
+        specifier: workspace:*
+        version: link:../zodpak
+      yoctocolors:
+        specifier: ^2.2.0
+        version: 2.2.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@simbo/git-fixture':
+        specifier: workspace:*
+        version: link:../git-fixture
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      '@vitest/ui':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
   packages/package-json:
     dependencies:
       '@simbo/stringify-error':
@@ -1582,6 +1779,9 @@ importers:
       '@simbo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
+      '@simbo/exec-file':
+        specifier: workspace:*
+        version: link:../exec-file
       '@simbo/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -2015,6 +2215,46 @@ importers:
       prettier:
         specifier: ^3.10.1
         version: 3.10.1
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
+  packages/release-tag:
+    dependencies:
+      '@simbo/git-refs':
+        specifier: workspace:*
+        version: link:../git-refs
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      '@vitest/ui':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
       publint:
         specifier: ^0.3.25
         version: 0.3.25
@@ -2494,6 +2734,9 @@ importers:
       '@simbo/call-prettier':
         specifier: workspace:*
         version: link:../../packages/call-prettier
+      '@simbo/changelog-utils':
+        specifier: workspace:*
+        version: link:../../packages/changelog-utils
       '@simbo/changesets-utils':
         specifier: workspace:*
         version: link:../../packages/changesets-utils
@@ -2518,9 +2761,6 @@ importers:
       '@simbo/find-bin':
         specifier: workspace:*
         version: link:../../packages/find-bin
-      '@simbo/find-git-repository-root':
-        specifier: workspace:*
-        version: link:../../packages/find-git-repository-root
       '@simbo/find-up-package':
         specifier: workspace:*
         version: link:../../packages/find-up-package
@@ -2533,12 +2773,21 @@ importers:
       '@simbo/git-fixture':
         specifier: workspace:*
         version: link:../../packages/git-fixture
+      '@simbo/git-refs':
+        specifier: workspace:*
+        version: link:../../packages/git-refs
+      '@simbo/git-repository':
+        specifier: workspace:*
+        version: link:../../packages/git-repository
       '@simbo/github-actions-octokit':
         specifier: workspace:*
         version: link:../../packages/github-actions-octokit
       '@simbo/github-actions-utils':
         specifier: workspace:*
         version: link:../../packages/github-actions-utils
+      '@simbo/github-repository':
+        specifier: workspace:*
+        version: link:../../packages/github-repository
       '@simbo/globby-has-matches':
         specifier: workspace:*
         version: link:../../packages/globby-has-matches
@@ -2551,9 +2800,6 @@ importers:
       '@simbo/inject-between-html-comments':
         specifier: workspace:*
         version: link:../../packages/inject-between-html-comments
-      '@simbo/is-git-repository-root':
-        specifier: workspace:*
-        version: link:../../packages/is-git-repository-root
       '@simbo/monorepo-packages-list':
         specifier: workspace:*
         version: link:../../packages/monorepo-packages-list
@@ -2563,6 +2809,12 @@ importers:
       '@simbo/monorepo-utils':
         specifier: workspace:*
         version: link:../../packages/monorepo-utils
+      '@simbo/package-archive':
+        specifier: workspace:*
+        version: link:../../packages/package-archive
+      '@simbo/package-archive-cli':
+        specifier: workspace:*
+        version: link:../../packages/package-archive-cli
       '@simbo/package-json':
         specifier: workspace:*
         version: link:../../packages/package-json
@@ -2587,6 +2839,9 @@ importers:
       '@simbo/prettier-config':
         specifier: workspace:*
         version: link:../../packages/prettier-config
+      '@simbo/release-tag':
+        specifier: workspace:*
+        version: link:../../packages/release-tag
       '@simbo/rollup-github-actions-config':
         specifier: workspace:*
         version: link:../../packages/rollup-github-actions-config
