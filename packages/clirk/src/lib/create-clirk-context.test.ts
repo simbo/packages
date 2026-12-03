@@ -52,10 +52,7 @@ describe('createClirkContext', () => {
 
     expect(ctx).toBeDefined();
     expect(findUpPackage).toHaveBeenCalledTimes(1);
-    expect(findUpPackage).toHaveBeenCalledWith({
-      workingDir: '/test/path/to/pkg/src',
-      normalize: true,
-    });
+    expect(findUpPackage).toHaveBeenCalledWith({ workingDir: '/test/path/to/pkg/src' });
     expect(minimist).toHaveBeenCalledTimes(1);
     expect(minimist).toHaveBeenCalledWith(['--option', 'value', 'foo'], {
       alias: {},
@@ -72,6 +69,39 @@ describe('createClirkContext', () => {
     await expect(createClirkContext(mockOptions())).rejects.toThrow(
       /^Could not find package for path: \/test\/path\/to\/pkg\/src$/,
     );
+  });
+
+  it('throws if the package.json has no name', async () => {
+    findUpPackage.mockResolvedValueOnce({
+      packageJson: { version: '0.1.0' },
+      path: '/test/path/to/pkg',
+    });
+    await expect(createClirkContext(mockOptions())).rejects.toThrow(
+      /^Invalid package\.json in \/test\/path\/to\/pkg: .*"name"/,
+    );
+  });
+
+  it('throws if the package.json has an empty version', async () => {
+    findUpPackage.mockResolvedValueOnce({
+      packageJson: { name: '@scope/test-cli', version: '' },
+      path: '/test/path/to/pkg',
+    });
+    await expect(createClirkContext(mockOptions())).rejects.toThrow(
+      /^Invalid package\.json in \/test\/path\/to\/pkg: .*"version"/,
+    );
+  });
+
+  it('keeps the raw fields of the package.json', async () => {
+    const packageJson = {
+      name: '@scope/test-cli',
+      version: '0.1.0',
+      homepage: 'https://example.com',
+      bin: { 'test-cli': 'dist/cli.js' },
+    };
+    findUpPackage.mockResolvedValueOnce({ packageJson, path: '/test/path/to/pkg' });
+    const ctx = await createClirkContext(mockOptions());
+    expect(ctx.package).toEqual({ path: '/test/path/to/pkg', packageJson });
+    expect(ctx.name).toBe('test-cli');
   });
 
   it('takes the description from package.json if none is provided', async () => {

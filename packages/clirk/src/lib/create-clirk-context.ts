@@ -4,7 +4,13 @@ import { argv } from 'node:process';
 import { findUpPackage } from '@simbo/find-up-package';
 import minimist from 'minimist';
 
-import type { CliOption, CliParameter, ClirkContextWithoutMessages } from '../types/clirk-context.interface.js';
+import { validatePackageJson } from '../schemas/validate-package-json.js';
+import type {
+  CliOption,
+  CliParameter,
+  ClirkContextWithoutMessages,
+  ClirkPackageJson,
+} from '../types/clirk-context.interface.js';
 import type { ParsedMinimistOptions } from '../types/parsed-minimist-options.interface.js';
 import type { ParsedOptions } from '../types/parsed-options.interface.js';
 
@@ -19,7 +25,7 @@ import type { ParsedOptions } from '../types/parsed-options.interface.js';
  *
  * @param parsedOptions - The parsed options for the CLI.
  * @returns A promise that resolves to a ClirkContextWithoutMessages object.
- * @throws {Error} If `importMetaDirname` is not provided.
+ * @throws {Error} If the CLI's package.json cannot be found or has no valid name or version.
  */
 export async function createClirkContext(parsedOptions: ParsedOptions): Promise<ClirkContextWithoutMessages> {
   const {
@@ -40,17 +46,22 @@ export async function createClirkContext(parsedOptions: ParsedOptions): Promise<
     sigintMessage,
   } = parsedOptions;
 
-  const pkg = await findUpPackage({
-    workingDir: importPath,
-    normalize: true,
-  });
+  const pkg = await findUpPackage({ workingDir: importPath });
 
   if (pkg === undefined) {
     throw new Error(`Could not find package for path: ${importPath}`);
   }
 
-  if (description.length === 0 && pkg.packageJson.description) {
-    description.push(pkg.packageJson.description);
+  let packageJson: ClirkPackageJson;
+  try {
+    const { name: packageName, version } = validatePackageJson(pkg.packageJson);
+    packageJson = Object.assign(pkg.packageJson, { name: packageName, version });
+  } catch (error) {
+    throw new Error(`Invalid package.json in ${pkg.path}: ${(error as Error).message}`, { cause: error });
+  }
+
+  if (description.length === 0 && packageJson.description) {
+    description.push(packageJson.description);
   }
 
   const commandName = basename(argv[1]);
@@ -58,7 +69,7 @@ export async function createClirkContext(parsedOptions: ParsedOptions): Promise<
   const parameters = getParametersMap(parametersArray);
   const options = getOptionsMap(argsOptions, optionsArray);
 
-  const name = binName ?? (typeof pkg.packageJson.bin === 'object' ? Object.keys(pkg.packageJson.bin)[0] : commandName);
+  const name = binName ?? (typeof packageJson.bin === 'object' ? Object.keys(packageJson.bin)[0] : commandName);
 
   if (examples.length === 0) {
     examples.push(`${name} [OPTIONS]${parameters.size > 0 ? ` <${[...parameters.keys()].join('> <')}>` : ''}`);
@@ -73,7 +84,7 @@ export async function createClirkContext(parsedOptions: ParsedOptions): Promise<
     title,
     name,
     commandName,
-    package: pkg,
+    package: { path: pkg.path, packageJson },
     description,
     examples,
     usage,
