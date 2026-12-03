@@ -1,7 +1,6 @@
 import { join, resolve } from 'node:path';
 
-import { findUpPackage } from '@simbo/find-up-package';
-import { findMonorepoRoot, getWorkspacePaths } from '@simbo/monorepo-utils';
+import { findPackageRoot, getWorkspacePaths } from '@simbo/monorepo-utils';
 
 import { checkPackage } from './check-package.js';
 import { validateOptions } from './options-schema.js';
@@ -25,9 +24,9 @@ import type { Options, TargetConfigCheckResult } from './target-config-check.typ
  */
 export async function targetConfigCheck(options: Options = {}): Promise<TargetConfigCheckResult> {
   const workingDir = resolve(validateOptions(options).workingDir);
-  const monorepoRoot = await findMonorepoRoot({ workingDir });
-  const root = monorepoRoot ?? (await findUpPackage({ workingDir }))?.path ?? workingDir;
-  const paths = monorepoRoot === undefined ? [] : await getWorkspacePaths({ workingDir: root });
+  const packageRoot = await findPackageRoot({ workingDir });
+  const root = packageRoot?.path ?? workingDir;
+  const paths = packageRoot?.monorepo === true ? await getWorkspacePaths({ workingDir: root }) : [];
   // The workspace paths are sorted; the root comes first.
   const workspaces = ['.', ...paths.filter(path => path !== '.' && path !== '')];
   const results = await Promise.all(workspaces.map(async path => checkPackage(join(root, path), path)));

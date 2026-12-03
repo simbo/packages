@@ -55,7 +55,6 @@
     "test:watch": "vitest dev --coverage"
   },
   "dependencies": {
-    "@simbo/find-up-package": "workspace:*",
     "@simbo/monorepo-utils": "workspace:*",
     "@simbo/zodpak": "workspace:*",
     "zod": "^4.6.7"

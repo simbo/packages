@@ -1,3 +1,5 @@
+import type { FindPackageRootOptions, PackageRoot } from '@simbo/monorepo-utils';
+
 /**
  * An environment that code runs in.
  *
@@ -572,31 +574,16 @@ export interface FindingGroup extends Omit<Finding, 'subject'> {
 }
 
 /**
- * Options for resolving the repository root.
+ * Options for resolving the repository root, as for `findPackageRoot()` from
+ * `@simbo/monorepo-utils`.
  */
-export interface ResolveRootOptions {
-  /**
-   * A directory inside the repository.
-   *
-   * @default process.cwd()
-   */
-  workingDir?: string;
-}
+export type ResolveRootOptions = FindPackageRootOptions;
 
 /**
- * The root of the repository that the check runs from.
+ * The root of the repository that the check runs from, as returned by
+ * `findPackageRoot()` from `@simbo/monorepo-utils`.
  */
-export interface RepositoryRoot {
-  /**
-   * The absolute directory.
-   */
-  path: string;
-
-  /**
-   * Whether the directory is a monorepo root.
-   */
-  monorepo: boolean;
-}
+export type RepositoryRoot = PackageRoot;
 
 /**
  * Details of a dependency that the repository does not provide as required.
