@@ -75,7 +75,7 @@ export interface ChangesetFile {
  */
 export interface ChangesetProblem {
   /**
-   * The file with the problem, relative to the root (`rootDir`), such as
+   * The file with the problem, relative to the root with `.changeset/`, such as
    * `.changeset/brave-cats-dance.md` or `.changeset/config.json`. It is
    * missing when the problem belongs to no single file.
    */

@@ -55,6 +55,7 @@ describe('getReleasePlan()', () => {
     const rejection = await getReleasePlan({ cwd: repo.dir }).catch((error: unknown) => error);
 
     expect(rejection).toBeInstanceOf(InvalidChangesetsError);
+    expect(rejection).toMatchObject({ rootDir: repo.dir });
     expect((rejection as InvalidChangesetsError).problems.map(({ file }) => file)).toEqual([
       '.changeset/empty-file.md',
       '.changeset/unknown-package.md',

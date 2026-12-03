@@ -15,6 +15,6 @@ import { getChangesetStatus } from './get-changeset-status.js';
  */
 export async function getReleasePlan(options: ChangesetsOptions = {}): Promise<ReleasePlan> {
   const { rootDir, problems, releases, pending } = await getChangesetStatus({ cwd: options.cwd });
-  if (problems.length > 0) throw new InvalidChangesetsError(problems);
+  if (problems.length > 0) throw new InvalidChangesetsError(problems, rootDir);
   return { rootDir, releases, pending };
 }

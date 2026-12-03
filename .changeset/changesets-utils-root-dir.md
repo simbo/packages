@@ -11,4 +11,7 @@ finding the root again.
   to it.
 - The status sets `rootDir` also when the configuration is invalid and nothing
   is planned.
+- `InvalidChangesetsError` has `rootDir` as well, set by `getReleasePlan()` and
+  `getPackagesRequiringChangesets()`; it is an optional second argument of the
+  constructor.
 - `readChangesetFiles()` and `getPackagesRequiringChangesets()` are unchanged.

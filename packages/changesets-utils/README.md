@@ -142,7 +142,7 @@ try {
 
 `getReleasePlan()` plans all changesets like `getChangesetStatus()` without
 `since` and returns `rootDir`, `releases`, and `pending`, but throws an
-`InvalidChangesetsError` with all problems if there are any.
+`InvalidChangesetsError` with all problems and `rootDir` if there are any.
 
 ### Packages Requiring Changesets
 

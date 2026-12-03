@@ -36,7 +36,7 @@ export async function getPackagesRequiringChangesets(
   const { cwd = processCwd(), base } = options;
   const { packages, config, problems } = await loadWorkspace(cwd);
   const configProblems = problems.filter(problem => problem.file === '.changeset/config.json');
-  if (!config || configProblems.length > 0) throw new InvalidChangesetsError(configProblems);
+  if (!config || configProblems.length > 0) throw new InvalidChangesetsError(configProblems, packages.rootDir);
 
   const rootDir = packages.rootDir;
   const mergeBase = await resolveMergeBase(rootDir, base);
