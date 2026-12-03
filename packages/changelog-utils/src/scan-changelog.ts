@@ -3,6 +3,10 @@ import type { ChangelogHeading, ChangelogLine, Groups } from './internal.types.j
 
 const FENCE_OPEN = /^ {0,3}(?<fence>`{3,}|~{3,})(?<info>.*)$/u;
 
+const COMMENT_OPEN = /^ {0,3}<!--/u;
+
+const COMMENT_CLOSE = /-->/u;
+
 const HEADING = /^ {0,3}(?<marks>#{1,6})(?:[ \t]+(?<text>.*?))?[ \t]*$/u;
 
 const CLOSING_MARKS = /(?:^|[ \t]+)#+$/u;
@@ -35,12 +39,17 @@ export function normalizeVersion(version: string): string {
 }
 
 /**
- * Splits a changelog into lines and marks fenced code blocks and headings.
+ * Splits a changelog into lines and marks fenced code blocks, HTML comments
+ * and headings.
  *
  * The text is normalized first: a byte order mark is removed and CRLF and CR
  * become LF. Fences follow CommonMark: up to three spaces of indentation, at
  * least three backticks or tildes, closed by a fence of the same character and
- * at least the same length; an unclosed fence runs to the end.
+ * at least the same length; an unclosed fence runs to the end. HTML comments
+ * follow CommonMark HTML blocks of type 2: up to three spaces of indentation
+ * and `<!--`, closed by the first line that contains `-->`, which may be the
+ * opening line; an unclosed comment runs to the end. Whichever opens first
+ * wins, so `<!--` in a fence is code and a fence in a comment is comment.
  *
  * @param changelog - The changelog text.
  * @returns The lines.
@@ -54,12 +63,16 @@ export function scanChangelog(changelog: string): ChangelogLine[] {
   return texts.map(text => {
     if (closing !== undefined) {
       if (closing.test(text)) closing = undefined;
-      return { text, fenced: true };
+      return { text, verbatim: true };
     }
     closing = openFence(text);
-    if (closing !== undefined) return { text, fenced: true };
+    if (closing !== undefined) return { text, verbatim: true };
+    if (COMMENT_OPEN.test(text)) {
+      if (!text.includes('-->')) closing = COMMENT_CLOSE;
+      return { text, verbatim: true };
+    }
     const heading = parseHeading(text);
-    return heading === undefined ? { text, fenced: false } : { text, fenced: false, heading };
+    return heading === undefined ? { text, verbatim: false } : { text, verbatim: false, heading };
   });
 }
 

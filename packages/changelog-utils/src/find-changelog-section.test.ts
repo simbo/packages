@@ -305,6 +305,79 @@ describe('findChangelogSection()', () => {
     });
   });
 
+  describe('HTML comments', () => {
+    it('ignores headings in a single line comment', () => {
+      const changelog = md('## 1.2.3', '<!-- ## 1.2.2 -->', '## 1.2.2', 'old');
+
+      expect(findChangelogSection(changelog, '1.2.3')?.body).toBe('<!-- ## 1.2.2 -->');
+      expect(findChangelogSection(changelog, '1.2.2')?.line).toBe(3);
+    });
+
+    it.each([0, 1, 2, 3].map(count => ' '.repeat(count)))(
+      'ignores headings in a multi-line comment indented by %j',
+      indent => {
+        const changelog = md('## 1.2.3', `${indent}<!--`, '## 1.2.2', '# Title', '-->', 'after', '## 1.2.2', 'old');
+
+        expect(findChangelogSection(changelog, '1.2.3')?.body).toBe(
+          md(`${indent}<!--`, '## 1.2.2', '# Title', '-->', 'after'),
+        );
+        expect(findChangelogSection(changelog, '1.2.2')?.line).toBe(7);
+      },
+    );
+
+    it('closes a comment at the first line containing -->', () => {
+      const changelog = md('## 1.2.3', '<!-- a', 'b --> c', '## 1.2.2', 'old');
+
+      expect(findChangelogSection(changelog, '1.2.2')?.body).toBe('old');
+    });
+
+    it('does not open a comment indented by four spaces', () => {
+      const changelog = md('## 1.2.3', '    <!--', '## 1.2.2', '-->');
+
+      expect(findChangelogSection(changelog, '1.2.3')?.body).toBe('    <!--');
+      expect(findChangelogSection(changelog, '1.2.2')?.body).toBe('-->');
+    });
+
+    it('treats an unclosed comment as running to the end', () => {
+      const changelog = md('## 1.2.3', '<!--', '## 1.2.2', '[a]: https://a', '');
+
+      expect(findChangelogSection(changelog, '1.2.3')?.body).toBe(md('<!--', '## 1.2.2', '[a]: https://a'));
+      expect(findChangelogSection(changelog, '1.2.2')).toBeUndefined();
+    });
+
+    it('does not open a comment in a fenced code block', () => {
+      const changelog = md('## 1.2.3', '```', '<!--', '```', '## 1.2.2', 'old', '-->');
+
+      expect(findChangelogSection(changelog, '1.2.3')?.body).toBe(md('```', '<!--', '```'));
+      expect(findChangelogSection(changelog, '1.2.2')?.body).toBe(md('old', '-->'));
+    });
+
+    it('does not open a fenced code block in a comment', () => {
+      const changelog = md('## 1.2.3', '<!--', '```', '-->', '## 1.2.2', 'old', '```');
+
+      expect(findChangelogSection(changelog, '1.2.3')?.body).toBe(md('<!--', '```', '-->'));
+      expect(findChangelogSection(changelog, '1.2.2')?.body).toBe(md('old', '```'));
+    });
+
+    it('finds a version next to a commented out section of the same version', () => {
+      const changelog = md('<!--', '## 1.2.3', '- Draft', '-->', '', '## 1.2.3', '- Real', '', '## 1.2.2', 'old');
+
+      expect(findChangelogSection(changelog, '1.2.3')).toMatchObject({ line: 6, body: '- Real' });
+    });
+
+    it('keeps comments in the body', () => {
+      const changelog = md('## 1.2.3', '', '<!-- note -->', '- a', '<!--', '- b', '-->', '', '## 1.2.2');
+
+      expect(findChangelogSection(changelog, '1.2.3')?.body).toBe(md('<!-- note -->', '- a', '<!--', '- b', '-->'));
+    });
+
+    it('counts a section of only comments as not empty', () => {
+      expect(findChangelogSection(md('## 1.2.3', '<!-- nothing yet -->', '## 1.2.2'), '1.2.3')?.body).toBe(
+        '<!-- nothing yet -->',
+      );
+    });
+  });
+
   describe('body', () => {
     it('removes blank lines at both ends and keeps inner ones and indentation', () => {
       const changelog = md('## 1.2.3', '', '  \t', '- a  ', '', '', '  - b', ' ', '', '## 1.2.2');
