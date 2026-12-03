@@ -1,25 +1,25 @@
-import { readFile } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { access, readFile } from 'node:fs/promises';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 
-import { findUpPackage } from '@simbo/find-up-package';
-import { findMonorepoRoot, getWorkspacePaths } from '@simbo/monorepo-utils';
+import { getWorkspacePaths } from '@simbo/monorepo-utils';
 import semver from 'semver';
-import typescript from 'typescript';
 
 import { compareTargets } from './compare-targets.js';
 import { loadCompatData } from './compat-data.js';
 import {
   checkDataPackage,
+  describeCheckDataPackages,
   describeDataPackage,
   fetchRegistryPackage,
   findBrowserslistDataPackages,
-  findOwnDataPackages,
+  readOwnManifest,
 } from './data-packages.js';
+import { findPackageDirectory, resolveDataDependencies } from './dependencies.js';
 import { getExpectedTargets, getUnknownKeys, getUnmapped } from './expected-targets.js';
-import type { Manifest } from './internal.types.js';
-import { checkEngines, checkNvmrc, checkTypesNode } from './node-checks.js';
+import type { DependencyContext, Manifest, TypeScriptLibs } from './internal.types.js';
+import { checkEngines, checkNvmrc, checkTypesNode, getNvmrcLine } from './node-checks.js';
 import { fetchNodeSchedule, getNodeSupport, toIsoDate } from './node-schedule.js';
-import { validateOptions } from './options-schema.js';
+import { DEFAULT_PRESETS, validateOptions } from './options-schema.js';
 import type {
   CompatData,
   DataPackage,
@@ -34,16 +34,11 @@ import type {
   Platform,
   PlatformCheckResult,
   PlatformTargets,
+  PresetOption,
   RegistryPackage,
 } from './platform-check.types.js';
-import {
-  expandEsLibs,
-  formatTarget,
-  getTypeScriptEsLibs,
-  getTypeScriptTargets,
-  readConfiguredTargets,
-  readTsconfig,
-} from './typescript-libs.js';
+import { resolveRoot } from './resolve-root.js';
+import { formatTarget, loadTypeScriptLibs } from './typescript-libs.js';
 
 const TSCONFIG_FILES = ['tsconfig.json', 'tsconfig.build.json'];
 
@@ -63,23 +58,46 @@ const TSCONFIG_FILES = ['tsconfig.json', 'tsconfig.build.json'];
  * @param options - The options of the check.
  * @returns The result with all findings; empty findings mean everything is current.
  * @throws {ValidationError} If the options are invalid.
+ * @throws {MissingDependencyError} If TypeScript or a data package cannot be found.
+ * @throws {UnsupportedDependencyError} If the repository provides an unsupported version of them.
  * @throws {Error} If there is no package, data cannot be fetched, or a configuration cannot be read.
  */
 export async function platformCheck(options: Options = {}): Promise<PlatformCheckResult> {
-  const { workingDir, date, nvmrc, droppedNodeLines, presets, workspaces, libExceptions, maxDataAge, fetch } =
-    validateOptions(options);
+  const {
+    workingDir,
+    date,
+    nvmrc,
+    droppedNodeLines,
+    presets,
+    workspaces,
+    libExceptions,
+    maxDataAge,
+    fetch,
+    dependencies,
+  } = validateOptions(options);
+  // Compared by value, as configurations such as from `loadConfig` carry the defaults.
+  const defaultPresets = isDefaultPresets(presets);
 
-  const monorepoRoot = await findMonorepoRoot({ workingDir });
-  const root = monorepoRoot ?? (await findUpPackage({ workingDir }))?.path;
-  if (root === undefined) throw new Error(`No package.json found in ${workingDir} or above`);
-  const manifests = await readManifests(root, monorepoRoot !== undefined);
+  const repositoryRoot = await resolveRoot({ workingDir });
+  if (repositoryRoot === undefined) throw new Error(`No package.json found in ${workingDir} or above`);
+  const root = repositoryRoot.path;
+  const context: DependencyContext = dependencies === 'repository' ? { source: 'repository', root } : { source: 'own' };
+  const manifests = await readManifests(root, repositoryRoot.monorepo);
 
-  const [schedule, compatData, esLibs, data] = await Promise.all([
+  const dataDependencies = resolveDataDependencies(context);
+  const [schedule, compatData, typescript, data] = await Promise.all([
     fetchNodeSchedule(fetch),
-    loadCompatData(date),
-    getTypeScriptEsLibs(),
-    readDataPackages(manifests, fetch),
+    dataDependencies.then(async resolved => loadCompatData(date, resolved)),
+    loadTypeScriptLibs(context),
+    dataDependencies.then(async resolved => {
+      const dependent =
+        context.source === 'repository'
+          ? manifests.find(manifest => manifest.path === '.')?.packageJson
+          : await readOwnManifest();
+      return readDataPackages(manifests, fetch, describeCheckDataPackages(resolved, dependent));
+    }),
   ]);
+  const esLibs = await typescript.getEsLibs();
   const support = getNodeSupport(schedule, date);
   const dropped = droppedNodeLines.map(line => line.major).filter(major => support.maintained.includes(major));
 
@@ -88,18 +106,28 @@ export async function platformCheck(options: Options = {}): Promise<PlatformChec
   const findings = [...node.findings];
   if (nvmrc !== false) {
     const content = await readOptional(join(root, nvmrc));
-    if (content !== undefined) findings.push(...checkNvmrc(nvmrc, content, support));
+    if (content !== undefined) {
+      findings.push(...checkNvmrc(nvmrc, content, support, getNvmrcLine(schedule, date, support, dropped)));
+    }
   }
   const lowestVersion = [...node.minVersions.values()].toSorted(semver.compare).at(0);
 
   // TypeScript settings
   const getExpected = createExpectedTargets(compatData, esLibs);
   const expected: PlatformCheckResult['expected'] = {};
+  const skippedPresets: PresetOption[] = [];
   const presetFindings = await Promise.all(
-    presets.map(async ({ config, platform }) => {
+    presets.map(async preset => {
+      const { config, platform } = preset;
       const targets = getExpected(platform, lowestVersion);
       expected[platform] = targets;
-      return compareTargets(config, targets, await readConfiguredTargets(config, root), { reportBehind: true });
+      const configured = await readPresetTargets(typescript, config, root, manifests);
+      if (configured !== undefined) return compareTargets(config, targets, configured, { reportBehind: true });
+      if (!defaultPresets) {
+        throw new Error(`Cannot find the TypeScript configuration ${config} from the repository root or a workspace`);
+      }
+      skippedPresets.push(preset);
+      return [];
     }),
   );
   findings.push(...presetFindings.flat());
@@ -111,14 +139,14 @@ export async function platformCheck(options: Options = {}): Promise<PlatformChec
         if (platform === undefined || (platform !== 'browser' && !node.minVersions.has(manifest.path))) return [];
         const getTargets = (configPlatform: Platform): PlatformTargets =>
           getExpected(configPlatform, node.minVersions.get(manifest.path) ?? lowestVersion);
-        return checkWorkspaceTargets(manifest, platform, getTargets, libExceptions);
+        return checkWorkspaceTargets(typescript, manifest, platform, getTargets, libExceptions);
       }),
     );
     findings.push(...workspaceFindings.flat());
   }
 
   findings.push(
-    ...checkMapping(esLibs, compatData),
+    ...checkMapping(esLibs, typescript.getTargets(), compatData),
     ...checkConfiguration(droppedNodeLines, support, libExceptions, manifests),
     ...data.flatMap(entry => checkDataPackage(entry, date, maxDataAge)),
   );
@@ -126,11 +154,87 @@ export async function platformCheck(options: Options = {}): Promise<PlatformChec
   return {
     date: toIsoDate(date),
     node: { ...support, dropped, lowestVersion },
-    typescript: { version: typescript.version, esLibs },
+    typescript: { version: typescript.version, path: typescript.path, esLibs },
     expected,
+    skippedPresets: presets.filter(preset => skippedPresets.includes(preset)),
     data,
     findings,
   };
+}
+
+/**
+ * Checks whether presets are the default presets.
+ *
+ * @param presets - The validated presets.
+ * @returns Whether they equal {@link DEFAULT_PRESETS}.
+ */
+function isDefaultPresets(presets: PresetOption[]): boolean {
+  return (
+    presets.length === DEFAULT_PRESETS.length &&
+    presets.every(
+      ({ config, platform }, index) =>
+        config === DEFAULT_PRESETS[index]?.config && platform === DEFAULT_PRESETS[index].platform,
+    )
+  );
+}
+
+/**
+ * Checks whether a configuration is a path rather than a package specifier,
+ * as `extends` distinguishes them.
+ *
+ * @param config - A path or a package specifier.
+ * @returns Whether it is a path.
+ */
+function isConfigPath(config: string): boolean {
+  return config.startsWith('.') || isAbsolute(config);
+}
+
+/**
+ * Checks whether a directory resolves a TypeScript configuration as
+ * `extends` does: a path with or without `.json`, or the package of a package
+ * specifier. A package that lacks the configuration still fails when it is
+ * read.
+ *
+ * @param config - A path or a package specifier.
+ * @param base - An absolute directory.
+ * @returns Whether the configuration exists.
+ */
+async function hasConfig(config: string, base: string): Promise<boolean> {
+  if (isConfigPath(config)) {
+    const file = resolve(base, config);
+    const results = await Promise.allSettled([access(file), access(`${file}.json`)]);
+    return results.some(result => result.status === 'fulfilled');
+  }
+  const segments = config.split('/');
+  const name = segments.slice(0, config.startsWith('@') ? 2 : 1).join('/');
+  return (await findPackageDirectory(name, base)) !== undefined;
+}
+
+/**
+ * Reads the effective settings of a preset. A package specifier resolves
+ * from the repository root, else from the first workspace that resolves it,
+ * such as when only the workspaces depend on the package.
+ *
+ * @param typescript - Reads the configurations.
+ * @param config - A path relative to the repository root or a package specifier.
+ * @param root - The repository root.
+ * @param manifests - The manifests.
+ * @returns The effective settings, or `undefined` if nothing resolves the preset.
+ * @throws {Error} If the preset cannot be read.
+ */
+async function readPresetTargets(
+  typescript: TypeScriptLibs,
+  config: string,
+  root: string,
+  manifests: Manifest[],
+): Promise<PlatformTargets | undefined> {
+  const bases = isConfigPath(config)
+    ? [root]
+    : [root, ...manifests.filter(manifest => manifest.path !== '.').map(manifest => manifest.absolutePath)];
+  for (const base of bases) {
+    if (await hasConfig(config, base)) return typescript.readConfiguredTargets(config, base);
+  }
+  return undefined;
 }
 
 /**
@@ -139,11 +243,16 @@ export async function platformCheck(options: Options = {}): Promise<PlatformChec
  *
  * @param manifests - The manifests, whose directories resolve `browserslist`.
  * @param fetchFn - The function to fetch the registry data with.
+ * @param checkDataPackages - The data packages that the check loads.
  * @returns The version information of the data packages.
  */
-async function readDataPackages(manifests: Manifest[], fetchFn: FetchFn): Promise<DataPackage[]> {
+async function readDataPackages(
+  manifests: Manifest[],
+  fetchFn: FetchFn,
+  checkDataPackages: InstalledPackage[],
+): Promise<DataPackage[]> {
   const installed: InstalledPackage[] = [
-    ...(await findOwnDataPackages()),
+    ...checkDataPackages,
     ...(await findBrowserslistDataPackages(manifests.map(manifest => manifest.absolutePath))),
   ];
   const registry = new Map<string, Promise<RegistryPackage>>();
@@ -200,6 +309,7 @@ function checkNodeVersions(
  * compared themselves, and configurations with `node` in `types` are compared
  * with Node.js, such as the configuration for `vite.config.ts`.
  *
+ * @param typescript - Reads the configurations.
  * @param manifest - The workspace manifest.
  * @param platform - The environment of the workspace.
  * @param getTargets - Returns the expected settings of an environment.
@@ -207,13 +317,14 @@ function checkNodeVersions(
  * @returns The findings.
  */
 async function checkWorkspaceTargets(
+  typescript: TypeScriptLibs,
   manifest: Manifest,
   platform: Platform,
   getTargets: (platform: Platform) => PlatformTargets,
   libExceptions: LibException[],
 ): Promise<Finding[]> {
   const { path, absolutePath } = manifest;
-  const allowedLibs = await expandEsLibs(
+  const allowedLibs = await typescript.expandEsLibs(
     libExceptions.filter(exception => exception.workspace === path).flatMap(exception => exception.libs),
   );
   const existing = await Promise.all(
@@ -229,7 +340,7 @@ async function checkWorkspaceTargets(
     const file = pending.shift() as string;
     if (visited.has(file)) continue;
     visited.add(file);
-    const tsconfig = await readTsconfig(file);
+    const tsconfig = await typescript.readTsconfig(file);
     pending.push(...tsconfig.references);
     if (tsconfig.solution) continue;
     const configPlatform = platform === 'browser' && tsconfig.types.includes('node') ? 'node' : platform;
@@ -246,11 +357,12 @@ async function checkWorkspaceTargets(
  * installed TypeScript knows, and that the data knows the keys of the mapping.
  *
  * @param esLibs - The ECMAScript sub-libs that TypeScript knows.
+ * @param targets - The ECMAScript versions that TypeScript accepts as `target`.
  * @param compatData - The compatibility checks.
  * @returns The findings.
  */
-function checkMapping(esLibs: string[], compatData: CompatData): Finding[] {
-  const unmapped = getUnmapped(esLibs, getTypeScriptTargets());
+function checkMapping(esLibs: string[], targets: number[], compatData: CompatData): Finding[] {
+  const unmapped = getUnmapped(esLibs, targets);
   const missing = [...unmapped.libs, ...unmapped.targets.map(year => `target ${formatTarget(year)}`)];
   const unknown = getUnknownKeys(compatData);
   const findings: Finding[] = [];

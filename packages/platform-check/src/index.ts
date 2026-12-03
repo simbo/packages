@@ -1,9 +1,12 @@
 export { configSchema, validateConfig } from './config-schema.js';
+export { MissingDependencyError, UnsupportedDependencyError } from './dependency-errors.js';
 export { formatLibs } from './expected-targets.js';
+export { groupFindings } from './group-findings.js';
 export { loadConfig } from './load-config.js';
 export { DEFAULT_PRESETS, optionsSchema, validateOptions } from './options-schema.js';
 export { platformCheck } from './platform-check.js';
 export type * from './platform-check.types.js';
+export { resolveRoot } from './resolve-root.js';
 export { ConfigError } from '@simbo/yaml-config';
 export type { ConfigErrorDetails } from '@simbo/yaml-config';
 export { formatTarget } from './typescript-libs.js';

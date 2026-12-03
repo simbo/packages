@@ -2,9 +2,7 @@ import { log } from 'node:console';
 import { cwd } from 'node:process';
 
 import { clirk } from '@simbo/clirk';
-import { findUpPackage } from '@simbo/find-up-package';
-import { findMonorepoRoot } from '@simbo/monorepo-utils';
-import { ConfigError, loadConfig, platformCheck } from '@simbo/platform-check';
+import { ConfigError, loadConfig, platformCheck, resolveRoot } from '@simbo/platform-check';
 import { UserFacingError } from '@simbo/user-facing-error';
 import { dim } from 'yoctocolors';
 
@@ -22,8 +20,7 @@ export async function platformCheckCli(workingDir = cwd()): Promise<number> {
   const { args } = await clirk(CLI_CONFIG);
   const { configFile, json } = validateArgs(args);
 
-  const rootPath =
-    (await findMonorepoRoot({ workingDir })) ?? (await findUpPackage({ workingDir }))?.path ?? workingDir;
+  const rootPath = (await resolveRoot({ workingDir }))?.path ?? workingDir;
   const { config, path } = await loadConfig({ cwd: rootPath, file: configFile }).catch((error: unknown) => {
     throw toUserFacingError(error);
   });

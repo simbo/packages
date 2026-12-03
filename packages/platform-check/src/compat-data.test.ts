@@ -1,7 +1,11 @@
 import type { CompatData as BrowserCompatData } from '@mdn/browser-compat-data';
 import { describe, expect, it } from 'vitest';
 
+import { createFixture, linkPackages } from '../tests/fixture.js';
+
 import { createCompatData, loadCompatData } from './compat-data.js';
+import { resolveDataDependencies } from './dependencies.js';
+import { MissingDependencyError } from './dependency-errors.js';
 import type { WebFeatures } from './platform-check.types.js';
 
 const compat = (nodejs: unknown): unknown => ({ __compat: { support: { nodejs } } });
@@ -103,5 +107,20 @@ describe('loadCompatData()', () => {
     expect(compatData.isWidelyAvailable('javascript.builtins.Array.at')).toBe(true);
     expect(compatData.isSupportedByNode('javascript.builtins.Array.at', '16.6.0')).toBe(true);
     expect(compatData.isSupportedByNode('javascript.builtins.Array.at', '16.5.0')).toBe(false);
+  });
+
+  it('loads the data of the repository root', async () => {
+    const fixture = await createFixture();
+    try {
+      const context = { source: 'repository', root: fixture.root } as const;
+      await expect(resolveDataDependencies(context)).rejects.toThrow(MissingDependencyError);
+      await linkPackages(fixture);
+
+      const compatData = await loadCompatData(new Date('2026-12-01'), await resolveDataDependencies(context));
+
+      expect(compatData.isWidelyAvailable('javascript.builtins.Array.at')).toBe(true);
+    } finally {
+      await fixture.cleanup();
+    }
   });
 });

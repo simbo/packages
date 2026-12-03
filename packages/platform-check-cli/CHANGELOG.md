@@ -1,5 +1,51 @@
 # @simbo/platform-check-cli
 
+## 1.1.6
+
+### Patch Changes
+
+- 246651c: Respect `droppedNodeLines` in the `.nvmrc` check.
+
+  - `.nvmrc` follows the Active LTS release line unless `droppedNodeLines` drops
+    it; then it follows the highest supported line with LTS status, Active or
+    Maintenance.
+  - Without an Active LTS line or without such a line, `.nvmrc` is not checked,
+    as before without an Active LTS line.
+  - The finding names the expected line, such as "is not the highest supported
+    LTS Node.js 24".
+
+- 246651c: Resolve presets from the workspaces and skip default presets that
+  nothing resolves.
+
+  - Presets given as package specifiers resolve from the repository root, else
+    from the first workspace that resolves them, such as when only the
+    workspaces depend on `@simbo/tsconfig`.
+  - Default presets that nothing resolves no longer fail the check; the result
+    lists them in `skippedPresets`, and the CLI report names them. Presets count
+    as the defaults when they equal `DEFAULT_PRESETS`, so this also applies to
+    configurations from `loadConfig()` and to the CLI.
+  - A preset does not resolve if its file or package is missing; a package
+    without the configuration still fails the check.
+  - Other presets set in the options or the configuration file must resolve; the
+    error now reads "Cannot find the TypeScript configuration … from the
+    repository root or a workspace".
+
+- 246651c: Share the root resolution and the grouping of findings between the
+  library and the CLI.
+
+  - `@simbo/platform-check` exports `resolveRoot({ workingDir })`: the monorepo
+    root, else the nearest package, with `monorepo` telling which.
+  - `@simbo/platform-check` exports `groupFindings()` and the type
+    `FindingGroup`, moved from the CLI.
+  - `@simbo/platform-check-cli` uses both and no longer depends on
+    `@simbo/find-up-package` and `@simbo/monorepo-utils`.
+
+- Updated dependencies [246651c]
+- Updated dependencies [246651c]
+- Updated dependencies [246651c]
+- Updated dependencies [246651c]
+  - @simbo/platform-check@1.2.0
+
 ## 1.1.5
 
 ### Patch Changes

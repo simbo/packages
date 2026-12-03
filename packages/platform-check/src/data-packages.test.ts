@@ -3,15 +3,17 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { createFetch, createFixture, type Fixture } from '../tests/fixture.js';
+import { createFetch, createFixture, linkPackages, type Fixture } from '../tests/fixture.js';
 
 import {
   checkDataPackage,
+  describeCheckDataPackages,
   describeDataPackage,
   fetchRegistryPackage,
   findBrowserslistDataPackages,
-  findOwnDataPackages,
+  readOwnManifest,
 } from './data-packages.js';
+import { resolveDataDependencies } from './dependencies.js';
 import type { DataPackage } from './platform-check.types.js';
 
 const DATE = new Date('2026-12-01');
@@ -117,11 +119,11 @@ describe('fetchRegistryPackage()', () => {
   });
 });
 
-describe('findOwnDataPackages()', () => {
-  it('finds the installed web-features and browser-compat-data with the ranges of this package', async () => {
+describe('describeCheckDataPackages()', () => {
+  it('describes the installed web-features and browser-compat-data with the ranges of this package', async () => {
     const { default: browserCompatData } = await import('@mdn/browser-compat-data', { with: { type: 'json' } });
 
-    const [webFeatures, mdn] = await findOwnDataPackages();
+    const [webFeatures, mdn] = describeCheckDataPackages(await resolveDataDependencies(), await readOwnManifest());
 
     expect(webFeatures.name).toBe('web-features');
     expect(webFeatures.range).toMatch(/^\^\d/);
@@ -131,6 +133,35 @@ describe('findOwnDataPackages()', () => {
       range: expect.stringMatching(/^\^\d/) as unknown,
       dependent: '@simbo/platform-check',
     });
+  });
+
+  it('describes the data packages of the repository root with its ranges', async () => {
+    const fixture = await createFixture();
+    try {
+      await fixture.write('package.json', {
+        name: 'repository',
+        version: '0.0.0',
+        dependencies: { 'web-features': '^3.0.0' },
+        devDependencies: { '@mdn/browser-compat-data': '^8.0.0' },
+      });
+      await linkPackages(fixture);
+
+      const found = describeCheckDataPackages(
+        await resolveDataDependencies({ source: 'repository', root: fixture.root }),
+        {
+          name: 'repository',
+          dependencies: { 'web-features': '^3.0.0' },
+          devDependencies: { '@mdn/browser-compat-data': '^8.0.0' },
+        },
+      );
+
+      expect(found.map(({ name, range, dependent }) => [name, range, dependent])).toEqual([
+        ['web-features', '^3.0.0', 'repository'],
+        ['@mdn/browser-compat-data', '^8.0.0', 'repository'],
+      ]);
+    } finally {
+      await fixture.cleanup();
+    }
   });
 });
 

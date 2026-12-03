@@ -52,8 +52,8 @@ The exit code is `0` if everything is current, `1` if there are findings, and
 `2` on errors, such as when data cannot be fetched.
 
 The report shows the supported Node.js release lines, the expected TypeScript
-settings per environment and the data packages, followed by the findings grouped
-by message:
+settings per environment, default presets that nothing resolves and the data
+packages, followed by the findings grouped by message:
 
 ```text
 Node.js  maintained 22, 24, 26 · dropped 22 · Active LTS 26 · lowest supported 24.15.0
@@ -71,7 +71,7 @@ Data  web-features 3.48.0 · @mdn/browser-compat-data 8.1.11 · caniuse-lite 1.0
 Create `platform-check.config.yml` (or `.yaml`) in the root of the repository,
 or provide a custom one using `--config=<FILE>`. It accepts the options of
 [`platformCheck()`](https://simbo.de/packages/functions/_simbo_platform-check.platformCheck/)
-except `workingDir`, `date` and `fetch`:
+except `workingDir`, `date`, `fetch` and `dependencies`:
 
 ```yaml
 droppedNodeLines:
@@ -95,7 +95,12 @@ of `@simbo/platform-check`, so other tools can read the same file.
 Without a configuration file, the CLI checks the `node`, `browser` and
 `universal` presets of
 [`@simbo/tsconfig`](https://npmjs.com/package/@simbo/tsconfig), all workspaces
-and `.nvmrc`.
+and `.nvmrc`. The presets resolve from the root, else from a workspace that
+depends on `@simbo/tsconfig`; without one, the report lists them as skipped.
+Other presets in the configuration file must resolve.
+
+`.nvmrc` follows the Active LTS release line. If `droppedNodeLines` drops it, it
+follows the highest supported line with LTS status instead.
 
 ## License
 

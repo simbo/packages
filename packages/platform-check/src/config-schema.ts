@@ -9,10 +9,12 @@ import type { Config, ValidatedConfig } from './platform-check.types.js';
  * options of the platform check without the working directory, the date and
  * the fetch function.
  */
-export const configSchema = optionsSchema.omit({ workingDir: true, date: true, fetch: true }) satisfies z.ZodType<
-  ValidatedConfig,
-  Config
->;
+export const configSchema = optionsSchema.omit({
+  workingDir: true,
+  date: true,
+  fetch: true,
+  dependencies: true,
+}) satisfies z.ZodType<ValidatedConfig, Config>;
 
 /**
  * Parses the options of a configuration file.

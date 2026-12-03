@@ -1882,6 +1882,9 @@ importers:
       '@simbo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
+      '@simbo/rollup-github-actions-config':
+        specifier: workspace:*
+        version: link:../rollup-github-actions-config
       '@simbo/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -1906,6 +1909,9 @@ importers:
       publint:
         specifier: ^0.3.25
         version: 0.3.25
+      rollup:
+        specifier: ^4.69.0
+        version: 4.69.0
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -1921,15 +1927,9 @@ importers:
       '@simbo/clirk':
         specifier: workspace:*
         version: link:../clirk
-      '@simbo/find-up-package':
-        specifier: workspace:*
-        version: link:../find-up-package
       '@simbo/graceful-exit':
         specifier: workspace:*
         version: link:../graceful-exit
-      '@simbo/monorepo-utils':
-        specifier: workspace:*
-        version: link:../monorepo-utils
       '@simbo/platform-check':
         specifier: workspace:*
         version: link:../platform-check
