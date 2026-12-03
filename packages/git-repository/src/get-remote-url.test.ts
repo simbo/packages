@@ -64,8 +64,18 @@ describe('getRemoteUrl', () => {
     expect((rejection as Error).cause).toBeInstanceOf(GitError);
   });
 
-  it('rejects with the reason no-repository outside a repository', async () => {
-    await expect(getRemoteUrl({ cwd: dir, remote: 'origin' })).rejects.toMatchObject({ reason: 'no-repository' });
+  it('does not read a remote name that starts with a dash as an option', async () => {
+    await repo.git(['remote', 'add', 'origin', 'https://github.com/owner/name.git']);
+
+    await expect(getRemoteUrl({ cwd: repo.dir, remote: '--push' })).rejects.toMatchObject({
+      reason: 'missing-remote',
+      message: 'The Git remote "--push" does not exist.',
+    });
+  });
+
+  it('rejects with the reason no-repository outside a repository and for a missing directory', async () => {
+    await expect(getRemoteUrl({ cwd: dir })).rejects.toMatchObject({ reason: 'no-repository' });
+    await expect(getRemoteUrl({ cwd: join(dir, 'missing') })).rejects.toMatchObject({ reason: 'no-repository' });
   });
 
   it('reads from the current working directory by default', async () => {
