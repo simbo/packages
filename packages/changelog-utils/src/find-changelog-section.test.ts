@@ -331,6 +331,13 @@ describe('findChangelogSection()', () => {
       expect(findChangelogSection(changelog, '1.2.2')?.body).toBe('old');
     });
 
+    it('does not close a comment with --!>, as in CommonMark', () => {
+      const changelog = md('## 1.2.3', '<!--', '--!>', '## 1.2.2', '-->', '## 1.2.1', 'old');
+
+      expect(findChangelogSection(changelog, '1.2.2')).toBeUndefined();
+      expect(findChangelogSection(changelog, '1.2.1')?.body).toBe('old');
+    });
+
     it('does not open a comment indented by four spaces', () => {
       const changelog = md('## 1.2.3', '    <!--', '## 1.2.2', '-->');
 
