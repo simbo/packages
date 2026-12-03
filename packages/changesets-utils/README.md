@@ -53,7 +53,9 @@ For a complete API reference, see the
 
 Every function takes `cwd`, a directory inside the repository. The root with
 `.changeset/` is found from there, as the Changesets CLI does. Paths in the
-results are relative to that root, with `/` as separator. All functions read the
+results are relative to that root, with `/` as separator. The changeset status
+and the release plan return the root as the absolute path `rootDir`, for example
+to make their paths relative to another directory. All functions read the
 working tree, not `HEAD`; run them right after the checkout.
 
 ### Changeset Files
@@ -91,6 +93,7 @@ if (!status.releasing) {
 
 | Field       | Content                                                                                              |
 | ----------- | ---------------------------------------------------------------------------------------------------- |
+| `rootDir`   | The absolute path of the root with `.changeset/`; all paths are relative to it.                      |
 | `files`     | The changeset files, also invalid ones; with `since`, only those added or changed.                   |
 | `problems`  | Every problem as `{ file, message }`: changesets, `config.json`, and `pre.json`.                     |
 | `releases`  | The packages to release: `name`, `dir`, `type`, `oldVersion`, `newVersion`, `private`, `changesets`. |
@@ -138,8 +141,8 @@ try {
 ```
 
 `getReleasePlan()` plans all changesets like `getChangesetStatus()` without
-`since`, but throws an `InvalidChangesetsError` with all problems if there are
-any.
+`since` and returns `rootDir`, `releases`, and `pending`, but throws an
+`InvalidChangesetsError` with all problems if there are any.
 
 ### Packages Requiring Changesets
 

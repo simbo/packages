@@ -18,6 +18,7 @@ describe('getReleasePlan()', () => {
     });
 
     await expect(getReleasePlan({ cwd: repo.dir })).resolves.toEqual({
+      rootDir: repo.dir,
       releases: [
         {
           name: 'a',
@@ -30,6 +31,16 @@ describe('getReleasePlan()', () => {
         },
       ],
       pending: ['.changeset/major-a.md'],
+    });
+  });
+
+  it('returns the root with .changeset/ when called from a package', async () => {
+    await using repo = await createRepository(monorepoFiles());
+
+    await expect(getReleasePlan({ cwd: repo.path('packages/a') })).resolves.toEqual({
+      rootDir: repo.dir,
+      releases: [],
+      pending: [],
     });
   });
 

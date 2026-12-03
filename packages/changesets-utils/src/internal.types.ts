@@ -44,9 +44,10 @@ export interface AllChangesets {
 }
 
 /**
- * A release plan with the problems of the changesets it leaves out.
+ * A release plan without its root, with the problems of the changesets it
+ * leaves out.
  */
-export interface BuiltReleasePlan extends ReleasePlan {
+export interface BuiltReleasePlan extends Omit<ReleasePlan, 'rootDir'> {
   /**
    * The problems of changesets that Changesets cannot plan.
    */

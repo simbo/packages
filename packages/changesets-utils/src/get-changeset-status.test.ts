@@ -25,6 +25,7 @@ describe('getChangesetStatus()', () => {
     });
 
     await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toEqual({
+      rootDir: repo.dir,
       files: [],
       problems: [],
       releases: [],
@@ -41,6 +42,7 @@ describe('getChangesetStatus()', () => {
     });
 
     await expect(getChangesetStatus({ cwd: repo.path('packages/b') })).resolves.toEqual({
+      rootDir: repo.dir,
       files: ['.changeset/minor-a.md', '.changeset/patch-ab.md'],
       problems: [],
       releases: [
@@ -199,6 +201,7 @@ describe('getChangesetStatus()', () => {
     });
 
     await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toEqual({
+      rootDir: repo.dir,
       files: ['.changeset/valid.md'],
       problems: [{ file: '.changeset/config.json', message: containing('defined in multiple groups') }],
       releases: [],
@@ -262,6 +265,7 @@ describe('getChangesetStatus()', () => {
     await repo.commit('feature', { '.changeset/added.md': changeset({ b: 'minor' }) });
 
     await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toEqual({
+      rootDir: repo.dir,
       files: ['.changeset/added.md'],
       problems: [{ file: '.changeset/broken-on-main.md', message: containing('file is empty') }],
       releases: [expect.objectContaining({ name: 'b', newVersion: '2.1.0' })],
@@ -281,6 +285,28 @@ describe('getChangesetStatus()', () => {
     await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
       files: [],
       releasing: false,
+    });
+  });
+
+  describe('rootDir', () => {
+    it.each([
+      ['the root of a monorepo', monorepoFiles(), '.'],
+      ['a package of a monorepo', monorepoFiles(), 'packages/a'],
+      ['the root of a single package repository', singlePackageFiles(), '.'],
+      ['a subfolder of a single package repository', { ...singlePackageFiles(), 'lib/x.js': '' }, 'lib'],
+    ])('is the root with .changeset/ when called from %s', async (_, files, dir) => {
+      await using repo = await createRepository({ ...files, '.changeset/fix.md': changeset({}) });
+
+      const status = await getChangesetStatus({ cwd: repo.path(dir) });
+
+      expect(status.rootDir).toBe(repo.dir);
+      expect(status.files).toEqual(['.changeset/fix.md']);
+    });
+
+    it('is set with an invalid configuration', async () => {
+      await using repo = await createRepository({ ...monorepoFiles(), '.changeset/config.json': '{ invalid' });
+
+      await expect(getChangesetStatus({ cwd: repo.path('packages/a') })).resolves.toMatchObject({ rootDir: repo.dir });
     });
   });
 });
