@@ -3,8 +3,8 @@
 📦
 [**`@simbo/github-actions-utils`**](https://npmjs.com/package/@simbo/github-actions-utils)
 
-Run a GitHub Action and parse its inputs strictly: booleans, options, and
-repositories.
+Run a GitHub Action, parse its inputs strictly, and read the event payload of
+the workflow run.
 
 Built on `@actions/core`, for JavaScript and TypeScript actions.
 
@@ -23,6 +23,12 @@ Built on `@actions/core`, for JavaScript and TypeScript actions.
   repository the workflow runs in
 
 - Errors name the input, the value, and what is expected
+
+- `readEventPayload()` reads the event payload of the workflow run without
+  `@actions/github` and Octokit
+
+- `readEventValue()` and `readEventString()` read nested values of the payload,
+  safely for any structure
 
 ## Requirements
 
@@ -107,6 +113,50 @@ Invalid input "dry-run": "yes" (expected one of: true, True, TRUE, false, False,
 Invalid input "if-no-changes": "skip" (expected one of: error, warn, ignore; case-insensitive).
 Invalid input "repository": "my-repo" (expected "owner/repo").
 Input required: "repository" (GITHUB_REPOSITORY is not set either).
+```
+
+### Reading the Event Payload
+
+`readEventPayload(env = process.env)` reads the file at `GITHUB_EVENT_PATH` and
+parses it as JSON. It returns an empty object if `GITHUB_EVENT_PATH` is empty or
+not set, such as outside of a workflow run. The name of the event is not part of
+the payload; read it from `GITHUB_EVENT_NAME`.
+
+`readEventValue(payload, ...path)` follows a path of object keys and array
+indexes and returns the value, or `undefined` if the path leads through `null`,
+a primitive, or a key that does not exist. It reads only own properties, so
+`constructor` or `__proto__` return `undefined`.
+`readEventString(payload, ...path)` returns the value if it is a string, and an
+empty string otherwise. Both accept any value, such as the entries of an array
+in the payload:
+
+```ts
+import { env } from 'node:process';
+
+import {
+  readEventPayload,
+  readEventString,
+  readEventValue,
+} from '@simbo/github-actions-utils';
+
+const payload = await readEventPayload();
+
+if (env.GITHUB_EVENT_NAME === 'pull_request') {
+  const baseRef = readEventString(payload, 'pull_request', 'base', 'ref');
+  const labels = readEventValue(payload, 'pull_request', 'labels');
+  const labelNames = Array.isArray(labels)
+    ? labels.map(label => readEventString(label, 'name')).filter(Boolean)
+    : [];
+}
+```
+
+The types of the payload are not checked beyond JSON. A file that cannot be
+read, is not valid JSON, or does not contain a JSON object throws an error that
+names the path:
+
+```text
+Cannot read the event payload from "/home/runner/work/_temp/_github_workflow/event.json".
+Invalid event payload in "/home/runner/work/_temp/_github_workflow/event.json" (expected a JSON object).
 ```
 
 ## License
