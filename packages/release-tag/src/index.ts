@@ -1,3 +1,4 @@
+export * from './compare-versions.js';
 export * from './format-tag.js';
 export * from './parse-tag.js';
 export * from './parse-tag-template.js';

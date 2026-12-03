@@ -13,6 +13,8 @@ and resolving workspace paths.
 - Find the root of a monorepo from any directory inside it, also in Git
   worktrees
 
+- Find the root of a monorepo or, outside of one, the nearest package
+
 - Detect workspaces with
   [`@manypkg/get-packages`](https://github.com/Thinkmill/manypkg), which
   supports npm, pnpm, Yarn, Bun, Lerna, and Rush
@@ -61,6 +63,22 @@ Returns the absolute path, or `undefined` if no monorepo contains the directory.
 import { findMonorepoRoot } from '@simbo/monorepo-utils';
 
 const root = await findMonorepoRoot();
+```
+
+#### Find the Package Root
+
+Find the root of the monorepo that contains the current working directory, or
+else the nearest package at or above it, found by
+[`@simbo/find-up-package`](https://npmjs.com/package/@simbo/find-up-package).
+
+Returns the absolute `path` and whether it is a `monorepo` root, or `undefined`
+if no monorepo and no package contains the directory.
+
+```ts
+import { findPackageRoot } from '@simbo/monorepo-utils';
+
+const root = await findPackageRoot({ workingDir: 'packages/a/src' });
+// { path: '/path/to/repo', monorepo: true }
 ```
 
 #### Read All Workspaces

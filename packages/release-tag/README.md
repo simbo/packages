@@ -69,6 +69,34 @@ parseTag('v{version}', 'v1.2.3-beta.1', { allowPrerelease: true });
 Both functions take a template string or the result of `parseTagTemplate()`.
 `parseVersion()` parses a version without prefix into the same version parts.
 
+### Comparing Versions
+
+`compareVersions()` compares two versions by their precedence, as defined in
+section 11 of the SemVer 2.0.0 specification. It returns `-1` if the first
+version is lower, `1` if it is higher, and `0` if both are equal, so it can sort
+versions:
+
+```ts
+import { compareVersions } from '@simbo/release-tag';
+
+compareVersions('1.0.0-beta.11', '1.0.0-beta.2'); // 1
+compareVersions('1.2.3', '1.2.3+sha.5'); // 0
+
+['1.0.0', '1.0.0-rc.1', '1.0.0-alpha'].toSorted(compareVersions);
+// ['1.0.0-alpha', '1.0.0-rc.1', '1.0.0']
+```
+
+- Major, minor and patch are compared as numbers.
+- A version without prerelease is higher than one with prerelease.
+- Prerelease identifiers are compared in order: numeric identifiers as numbers,
+  alphanumeric ones in ASCII order, and numeric identifiers are lower than
+  alphanumeric ones. If all identifiers of the shorter list are equal, it is
+  lower.
+- Build metadata is ignored.
+
+It takes version strings and results of `parseVersion()`. An invalid version
+string throws like `parseVersion()`.
+
 ### Templates
 
 | Placeholder | Value                                                     | Valid values                                       |

@@ -57,6 +57,7 @@
   },
   "dependencies": {
     "@manypkg/get-packages": "^3.1.0",
+    "@simbo/find-up-package": "workspace:*",
     "@simbo/package-json": "workspace:*",
     "@simbo/stringify-error": "workspace:*",
     "p-map": "^7.1.1",
