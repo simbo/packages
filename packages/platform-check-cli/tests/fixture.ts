@@ -49,11 +49,12 @@ export async function createFixture(): Promise<Fixture> {
 export const RESULT: PlatformCheckResult = {
   date: '2026-12-01',
   node: { maintained: [22, 24, 26], activeLts: 26, dropped: [22], lowestVersion: '24.15.0' },
-  typescript: { version: '6.0.3', esLibs: ['es5', 'es2025.promise'] },
+  typescript: { version: '6.0.3', path: '/repository/node_modules/typescript', esLibs: ['es5', 'es2025.promise'] },
   expected: {
     node: { libs: ['es5', 'es2025.promise'], target: 2025, resolveJsonModule: true },
     browser: { libs: ['es5'], target: 2024, resolveJsonModule: false },
   },
+  skippedPresets: [],
   data: [
     {
       name: 'web-features',

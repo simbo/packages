@@ -11,6 +11,7 @@ describe('validateOptions()', () => {
     expect(date).toBeInstanceOf(Date);
     expect(options).toEqual({
       workingDir: cwd(),
+      dependencies: 'own',
       nvmrc: '.nvmrc',
       droppedNodeLines: [],
       presets: DEFAULT_PRESETS,

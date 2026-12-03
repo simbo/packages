@@ -1,3 +1,5 @@
+import type typescript from 'typescript';
+
 import type { PlatformTargets } from './platform-check.types.js';
 
 /**
@@ -60,4 +62,84 @@ export interface TsconfigFile {
    * `files` list and no `include`.
    */
   solution: boolean;
+}
+
+/**
+ * The TypeScript compiler API.
+ */
+export type TypeScript = typeof typescript;
+
+/**
+ * Where to load the dependencies from: the packages of this library, or
+ * those that the repository root resolves.
+ */
+export type DependencyContext = { source: 'own' } | { source: 'repository'; root: string };
+
+/**
+ * A resolved dependency.
+ */
+export interface ResolvedDependency {
+  /**
+   * The package name.
+   */
+  name: string;
+
+  /**
+   * The installed version.
+   */
+  version: string;
+
+  /**
+   * The absolute path of the entry point.
+   */
+  entry: string;
+
+  /**
+   * The absolute directory of the package.
+   */
+  directory: string;
+}
+
+/**
+ * The functions that read libs and configurations with a TypeScript
+ * instance.
+ */
+export interface TypeScriptLibs {
+  /**
+   * The TypeScript version.
+   */
+  version: string;
+
+  /**
+   * The absolute directory of the TypeScript package.
+   */
+  path: string;
+
+  /**
+   * Expands libs into the ECMAScript sub-libs they contain, in lowercase and
+   * sorted.
+   */
+  expandEsLibs: (names: string[]) => Promise<string[]>;
+
+  /**
+   * Lists the ECMAScript sub-libs that TypeScript knows, without `esnext`.
+   */
+  getEsLibs: () => Promise<string[]>;
+
+  /**
+   * Lists the ECMAScript versions that TypeScript accepts as `target`, from
+   * ES2015 on, as years.
+   */
+  getTargets: () => number[];
+
+  /**
+   * Reads the effective settings of a configuration, following `extends`;
+   * `undefined` if the configuration file does not exist.
+   */
+  readConfiguredTargets: (config: string, basePath: string) => Promise<PlatformTargets | undefined>;
+
+  /**
+   * Reads a configuration file with its settings and project references.
+   */
+  readTsconfig: (path: string) => Promise<TsconfigFile>;
 }

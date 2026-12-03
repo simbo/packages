@@ -1,4 +1,4 @@
-import { access, readFile, realpath } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { findUpPackage } from '@simbo/find-up-package';
 import semver from 'semver';
 
+import { findPackageDirectory, OWN_DEPENDENCIES, resolveDependency } from './dependencies.js';
+import type { DependencyContext } from './internal.types.js';
 import type { DataPackage, FetchFn, Finding, InstalledPackage, RegistryPackage } from './platform-check.types.js';
 
 const MILLISECONDS_PER_DAY = 86_400_000;
@@ -27,15 +29,19 @@ async function readManifestOf(file: string): Promise<Record<string, unknown> | u
 }
 
 /**
- * Reads the range of a dependency from a manifest.
+ * Reads the range of a dependency from the dependencies or development
+ * dependencies of a manifest.
  *
  * @param manifest - The manifest of the dependent.
  * @param name - The dependency name.
  * @returns The range, or `*` if the manifest does not declare it.
  */
 function getRange(manifest: Record<string, unknown> | undefined, name: string): string {
-  const range = (manifest?.dependencies as Partial<Record<string, unknown>> | undefined)?.[name];
-  return typeof range === 'string' ? range : '*';
+  for (const field of ['dependencies', 'devDependencies']) {
+    const range = (manifest?.[field] as Partial<Record<string, unknown>> | undefined)?.[name];
+    if (typeof range === 'string') return range;
+  }
+  return '*';
 }
 
 /**
@@ -57,50 +63,27 @@ async function describeInstalled(
 }
 
 /**
- * Finds the installed versions of the data packages that this library uses:
- * `web-features` and `@mdn/browser-compat-data`.
+ * Finds the installed versions of the data packages that the check uses:
+ * `web-features` and `@mdn/browser-compat-data`. Their dependent is this
+ * library, or the repository if the check loads them from there.
  *
+ * @param context - Where the check loads the data packages from.
  * @returns The installed packages.
- * @throws {Error} If a package cannot be found.
+ * @throws {MissingDependencyError} If a package cannot be found.
+ * @throws {UnsupportedDependencyError} If the repository provides an unsupported version.
  */
-export async function findOwnDataPackages(): Promise<InstalledPackage[]> {
-  const own = await readManifestOf(fileURLToPath(import.meta.url));
+export async function findOwnDataPackages(context: DependencyContext = OWN_DEPENDENCIES): Promise<InstalledPackage[]> {
+  const dependent =
+    context.source === 'repository'
+      ? (await findUpPackage({ workingDir: context.root }))?.packageJson
+      : await readManifestOf(fileURLToPath(import.meta.url));
+  const dependentName = typeof dependent?.name === 'string' ? dependent.name : 'unknown';
   return Promise.all(
     OWN_DATA_PACKAGES.map(async name => {
-      const found = await describeInstalled(fileURLToPath(import.meta.resolve(name)), own);
-      if (!found) throw new Error(`Cannot find the installed package ${name}`);
-      return found;
+      const { version } = await resolveDependency(name, context);
+      return { name, version, range: getRange(dependent, name), dependent: dependentName };
     }),
   );
-}
-
-/**
- * Finds the `browserslist` package that a directory resolves through its own
- * `node_modules` folders and those of its parents. Unlike `require.resolve`,
- * this ignores `NODE_PATH`, which package managers such as pnpm set for
- * scripts to a folder with all hoisted packages.
- *
- * @param directory - An absolute directory.
- * @returns The real path of the `browserslist` package, or `undefined`.
- */
-async function findBrowserslist(directory: string): Promise<string | undefined> {
-  let current: string;
-  try {
-    current = await realpath(directory);
-  } catch {
-    return undefined;
-  }
-  for (;;) {
-    const candidate = join(current, 'node_modules', 'browserslist');
-    try {
-      await access(join(candidate, 'package.json'));
-      return await realpath(candidate);
-    } catch {
-      // Not in this folder; continue with the parent.
-    }
-    if (dirname(current) === current) return undefined;
-    current = dirname(current);
-  }
 }
 
 /**
@@ -113,7 +96,7 @@ async function findBrowserslist(directory: string): Promise<string | undefined> 
  */
 export async function findBrowserslistDataPackages(directories: string[]): Promise<InstalledPackage[]> {
   const browserslists = new Set(
-    (await Promise.all(directories.map(async directory => findBrowserslist(directory)))).filter(
+    (await Promise.all(directories.map(async directory => findPackageDirectory('browserslist', directory)))).filter(
       path => path !== undefined,
     ),
   );

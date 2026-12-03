@@ -1,11 +1,14 @@
+import { realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import semver from 'semver';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { createFetch, createFixture, type Fixture } from '../tests/fixture.js';
+import { createFetch, createFixture, linkPackages, type Fixture } from '../tests/fixture.js';
 
 import { findOwnDataPackages } from './data-packages.js';
+import { MissingDependencyError } from './dependency-errors.js';
+import { DEFAULT_PRESETS } from './options-schema.js';
 import { getPlatform, platformCheck } from './platform-check.js';
 import type { FetchFn, Finding } from './platform-check.types.js';
 
@@ -133,6 +136,80 @@ describe('platformCheck()', () => {
       ['lib', './presets/node.json', 'raise'],
       ['target', './presets/node.json', 'lower'],
       ['resolve-json-module', './presets/node.json', 'raise'],
+    ]);
+  });
+
+  it('expects the highest supported LTS line in .nvmrc if the Active LTS line is dropped', async () => {
+    await fixture.write('.nvmrc', '24.21.0\n');
+    const droppedNodeLines = [
+      { major: 22, reason: 'dropped early' },
+      { major: 26, reason: 'the runner provides Node.js 24' },
+    ];
+
+    const { findings } = await check({ droppedNodeLines });
+
+    expect(findings.filter(finding => finding.check === 'nvmrc')).toEqual([]);
+
+    await fixture.write('.nvmrc', '26.13.1\n');
+
+    expect((await check({ droppedNodeLines })).findings.filter(finding => finding.check === 'nvmrc')).toEqual([
+      {
+        check: 'nvmrc',
+        subject: '.nvmrc',
+        change: 'update',
+        message: '.nvmrc 26.13.1 is not the highest supported LTS Node.js 24',
+      },
+    ]);
+  });
+
+  it('resolves the default presets from a workspace if the root does not depend on them', async () => {
+    await linkPackages(fixture, ['@simbo/tsconfig'], 'packages/lib');
+
+    const result = await check({ presets: undefined });
+
+    expect(result.skippedPresets).toEqual([]);
+    expect(Object.keys(result.expected)).toEqual(['node', 'browser', 'universal']);
+  });
+
+  it('skips and lists the default presets that nothing resolves', async () => {
+    const result = await check({ presets: undefined });
+
+    expect(result.skippedPresets).toEqual(DEFAULT_PRESETS);
+    expect(result.findings).toEqual([]);
+  });
+
+  it('rejects configured presets that nothing resolves', async () => {
+    await expect(check({ presets: [{ config: '@simbo/tsconfig/node', platform: 'node' }] })).rejects.toThrow(
+      'Cannot find the TypeScript configuration @simbo/tsconfig/node from the repository root or a workspace',
+    );
+    await expect(check({ presets: [{ config: './presets/missing.json', platform: 'node' }] })).rejects.toThrow(
+      'Cannot find the TypeScript configuration ./presets/missing.json',
+    );
+  });
+
+  it('loads TypeScript and the data packages from the repository root if requested', async () => {
+    await expect(check({ dependencies: 'repository' })).rejects.toThrow(MissingDependencyError);
+    await fixture.write('package.json', {
+      name: 'root',
+      version: '0.0.0',
+      private: true,
+      engines: ENGINES,
+      devDependencies: {
+        '@types/node': '^24.0.0',
+        '@mdn/browser-compat-data': '^8.0.0',
+        typescript: '^6.0.0',
+        'web-features': '^3.0.0',
+      },
+    });
+    await linkPackages(fixture);
+
+    const result = await check({ dependencies: 'repository' });
+
+    expect(result.findings).toEqual([]);
+    expect(result.typescript.path).toBe(await realpath(join(fixture.root, 'node_modules/typescript')));
+    expect(result.data.slice(0, 2).map(({ name, range, dependent }) => [name, range, dependent])).toEqual([
+      ['web-features', '^3.0.0', 'root'],
+      ['@mdn/browser-compat-data', '^8.0.0', 'root'],
     ]);
   });
 

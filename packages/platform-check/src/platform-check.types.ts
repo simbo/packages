@@ -327,6 +327,11 @@ export interface PlatformCheckResult {
     version: string;
 
     /**
+     * The absolute directory of the TypeScript package that was loaded.
+     */
+    path: string;
+
+    /**
      * The ECMAScript sub-libs that it knows, in lowercase and sorted.
      */
     esLibs: string[];
@@ -337,6 +342,12 @@ export interface PlatformCheckResult {
    * Node.js version.
    */
   expected: Partial<Record<Platform, PlatformTargets>>;
+
+  /**
+   * The default presets that were not checked because neither the repository
+   * root nor a workspace can resolve them.
+   */
+  skippedPresets: PresetOption[];
 
   /**
    * The data packages that the check used.
@@ -444,7 +455,10 @@ export interface Options {
   droppedNodeLines?: DroppedNodeLine[];
 
   /**
-   * The shared TypeScript configurations to check.
+   * The shared TypeScript configurations to check. Package specifiers resolve
+   * from the repository root, else from the first workspace that resolves
+   * them. Default presets that nothing resolves are skipped and listed in
+   * `skippedPresets` of the result; configured presets must resolve.
    *
    * @default the `node`, `browser` and `universal` presets of `@simbo/tsconfig`
    */
@@ -478,14 +492,32 @@ export interface Options {
    * @default globalThis.fetch
    */
   fetch?: FetchFn;
+
+  /**
+   * Where `typescript`, `web-features` and `@mdn/browser-compat-data` come
+   * from: `own` loads those of this library, `repository` those that the
+   * repository root resolves, such as when the library is bundled.
+   *
+   * @default "own"
+   */
+  dependencies?: DependencySource;
 }
 
 /**
- * The options that a configuration file may contain: the options of the
- * platform check without the working directory, the date and the fetch
- * function.
+ * Where the check loads `typescript`, `web-features` and
+ * `@mdn/browser-compat-data` from.
+ *
+ * - `own`: the packages that this library resolves
+ * - `repository`: the packages that the repository root resolves
  */
-export type Config = Omit<Options, 'workingDir' | 'date' | 'fetch'>;
+export type DependencySource = 'own' | 'repository';
+
+/**
+ * The options that a configuration file may contain: the options of the
+ * platform check without the working directory, the date, the fetch function
+ * and the dependency source.
+ */
+export type Config = Omit<Options, 'workingDir' | 'date' | 'fetch' | 'dependencies'>;
 
 /**
  * The parsed and validated configuration with defaults.
@@ -525,4 +557,72 @@ export interface LoadedConfig {
    * `./platform-check.config.yml`, or `undefined` without a configuration file.
    */
   path: string | undefined;
+}
+
+/**
+ * Findings with the same check, change and message.
+ */
+export interface FindingGroup extends Omit<Finding, 'subject'> {
+  /**
+   * The subjects of the findings, in the order they were found.
+   */
+  subjects: string[];
+}
+
+/**
+ * Options for resolving the repository root.
+ */
+export interface ResolveRootOptions {
+  /**
+   * A directory inside the repository.
+   *
+   * @default process.cwd()
+   */
+  workingDir?: string;
+}
+
+/**
+ * The root of the repository that the check runs from.
+ */
+export interface RepositoryRoot {
+  /**
+   * The absolute directory.
+   */
+  path: string;
+
+  /**
+   * Whether the directory is a monorepo root.
+   */
+  monorepo: boolean;
+}
+
+/**
+ * Details of a dependency that the repository does not provide as required.
+ */
+export interface DependencyErrorDetails {
+  /**
+   * The package name, such as `typescript`.
+   */
+  packageName: string;
+
+  /**
+   * The range that the check supports, such as `^6`.
+   */
+  range: string;
+
+  /**
+   * The directory that the package was resolved from.
+   */
+  directory: string;
+}
+
+/**
+ * Details of an installed dependency whose version the check does not
+ * support.
+ */
+export interface UnsupportedDependencyErrorDetails extends DependencyErrorDetails {
+  /**
+   * The installed version.
+   */
+  version: string;
 }

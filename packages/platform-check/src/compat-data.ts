@@ -5,6 +5,8 @@ import type {
 } from '@mdn/browser-compat-data';
 import semver from 'semver';
 
+import { importDependency, OWN_DEPENDENCIES, resolveDependency } from './dependencies.js';
+import type { DependencyContext } from './internal.types.js';
 import type { BaselineStatus, CompatData, WebFeatures } from './platform-check.types.js';
 
 /**
@@ -108,15 +110,22 @@ function isSupportedBy(statement: SimpleSupportStatement, version: string): bool
 
 /**
  * Loads the compatibility checks from the installed `@mdn/browser-compat-data`
- * and `web-features`.
+ * and `web-features`, from this library or from the repository root.
  *
  * @param date - The date to check Baseline Widely Available against.
+ * @param context - Where to load the data packages from.
  * @returns The compatibility checks.
+ * @throws {MissingDependencyError} If a data package cannot be found.
+ * @throws {UnsupportedDependencyError} If the repository provides an unsupported version.
  */
-export async function loadCompatData(date: Date): Promise<CompatData> {
-  const [{ default: browserCompatData }, webFeatures] = await Promise.all([
-    import('@mdn/browser-compat-data', { with: { type: 'json' } }),
-    import('web-features') as Promise<{ features: WebFeatures }>,
+export async function loadCompatData(date: Date, context: DependencyContext = OWN_DEPENDENCIES): Promise<CompatData> {
+  const [browserCompatData, webFeatures] = await Promise.all([
+    resolveDependency('@mdn/browser-compat-data', context).then(async dependency =>
+      importDependency<{ default: BrowserCompatData }>(dependency, true),
+    ),
+    resolveDependency('web-features', context).then(async dependency =>
+      importDependency<{ features: WebFeatures }>(dependency),
+    ),
   ]);
-  return createCompatData(browserCompatData, webFeatures.features, date);
+  return createCompatData(browserCompatData.default, webFeatures.features, date);
 }

@@ -77,7 +77,7 @@ alone is `node`, `browserslist` alone is `browser`, both are `universal`.
 | --------------------- | ----------------------------------------------------------------------------------------------------- |
 | `engines`             | `engines.node` of every manifest covers exactly the maintained Node.js release lines.                 |
 | `types-node`          | The `@types/node` major is the lowest maintained release line.                                        |
-| `nvmrc`               | `.nvmrc` holds a version of the Active LTS release line.                                              |
+| `nvmrc`               | `.nvmrc` holds a version of the Active LTS release line, or of the highest supported LTS line.        |
 | `lib`                 | The ECMAScript sub-libs whose APIs all supported environments have.                                   |
 | `target`              | The highest ECMAScript version whose syntax all supported environments support.                       |
 | `resolve-json-module` | Enabled where all supported environments support standard JSON modules.                               |
@@ -104,6 +104,17 @@ configurations with `node` in `types`, such as the one for `vite.config.ts`, are
 compared with Node.js. Only ECMAScript libs are compared; `DOM`, `WebWorker` and
 similar libs are not checked.
 
+`.nvmrc` follows the Active LTS release line unless `droppedNodeLines` drops it,
+such as for a repository that targets an older runtime. Then it follows the
+highest supported line with LTS status, Active or Maintenance; without such a
+line, `.nvmrc` is not checked.
+
+Presets given as package specifiers resolve from the repository root, else from
+the first workspace that resolves them, such as when only the workspaces depend
+on `@simbo/tsconfig`. Paths resolve from the root. Default presets that nothing
+resolves are skipped and listed in `skippedPresets` of the result; presets set
+in the options must resolve.
+
 An `engines` range may have an open upper bound; its minimum patch version is
 not checked. `@types/node` specifiers with a protocol, such as `catalog:` or
 `workspace:`, are skipped.
@@ -119,24 +130,55 @@ Besides
 [`platformCheck()`](https://simbo.de/packages/functions/_simbo_platform-check.platformCheck/),
 the package exports `loadConfig()`, `configSchema` and `validateConfig()` for
 configuration files (see below), `optionsSchema`, `validateOptions()` and
-`DEFAULT_PRESETS` for other configuration sources, `formatLibs()` and
-`formatTarget()` for reports, and the types. The result contains the installed
-TypeScript version and the ECMAScript sub-libs it knows, so reports need nothing
-else.
+`DEFAULT_PRESETS` for other configuration sources, `resolveRoot()` for the root
+that the check runs from, `formatLibs()`, `formatTarget()` and `groupFindings()`
+for reports, the errors `MissingDependencyError` and
+`UnsupportedDependencyError`, and the types. The result contains the installed
+TypeScript version, the directory it was loaded from and the ECMAScript sub-libs
+it knows, so reports need nothing else.
+
+`resolveRoot({ workingDir })` returns the monorepo root, else the nearest
+package at or above `workingDir`, with `monorepo` telling which; `undefined`
+without a package. `groupFindings()` groups findings with the same check, change
+and message, keeping their subjects in order.
+
+### Bundling
+
+TypeScript decides which ECMAScript libs exist, and `web-features` and
+`@mdn/browser-compat-data` decide what is Baseline Widely Available. The library
+loads them on use, never by a static import, so that a bundler, such as for a
+GitHub Action, does not include them. With `dependencies: 'repository'`, the
+check loads them from the repository root instead of from the library:
+
+```ts
+const result = await platformCheck({
+  workingDir: rootPath,
+  dependencies: 'repository',
+});
+```
+
+The results then match those of the CLI in that repository, and its own
+dependency updates keep the data current; data findings name the repository as
+the dependent. The repository root must depend on `typescript` 6, `web-features`
+3 and `@mdn/browser-compat-data` 8. A missing package throws a
+`MissingDependencyError`, a version outside these majors an
+`UnsupportedDependencyError`; both have `packageName`, `range` and `directory`
+and say what to install.
 
 ### Options
 
-| Option             | Default                                             | Description                                                                                                               |
-| ------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `workingDir`       | `process.cwd()`                                     | A directory inside the repository; the check runs from the monorepo root, or from the nearest package without a monorepo. |
-| `date`             | `new Date()`                                        | The date to check against.                                                                                                |
-| `nvmrc`            | `'.nvmrc'`                                          | The `.nvmrc` path relative to the root, or `false`; a missing file is not checked.                                        |
-| `droppedNodeLines` | `[]`                                                | Maintained release lines that are deliberately not supported, with a reason.                                              |
-| `presets`          | `node`, `browser`, `universal` of `@simbo/tsconfig` | Shared configurations with their environment, as paths or package specifiers.                                             |
-| `workspaces`       | `true`                                              | Whether to check `tsconfig.json` and `tsconfig.build.json` of every workspace.                                            |
-| `libExceptions`    | `[]`                                                | Libs that a workspace may provide beyond its environment, such as for polyfills.                                          |
-| `maxDataAge`       | `60`                                                | Days after which an outdated data package is a finding.                                                                   |
-| `fetch`            | `globalThis.fetch`                                  | The function to fetch the release schedule and registry data.                                                             |
+| Option             | Default                                             | Description                                                                                                                      |
+| ------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `workingDir`       | `process.cwd()`                                     | A directory inside the repository; the check runs from the monorepo root, or from the nearest package without a monorepo.        |
+| `date`             | `new Date()`                                        | The date to check against.                                                                                                       |
+| `nvmrc`            | `'.nvmrc'`                                          | The `.nvmrc` path relative to the root, or `false`; a missing file is not checked.                                               |
+| `droppedNodeLines` | `[]`                                                | Maintained release lines that are deliberately not supported, with a reason.                                                     |
+| `presets`          | `node`, `browser`, `universal` of `@simbo/tsconfig` | Shared configurations with their environment, as paths or package specifiers; default presets that nothing resolves are skipped. |
+| `workspaces`       | `true`                                              | Whether to check `tsconfig.json` and `tsconfig.build.json` of every workspace.                                                   |
+| `libExceptions`    | `[]`                                                | Libs that a workspace may provide beyond its environment, such as for polyfills.                                                 |
+| `maxDataAge`       | `60`                                                | Days after which an outdated data package is a finding.                                                                          |
+| `fetch`            | `globalThis.fetch`                                  | The function to fetch the release schedule and registry data.                                                                    |
+| `dependencies`     | `'own'`                                             | Where TypeScript and the data packages come from: `'own'` from the library, `'repository'` from the repository root.             |
 
 ### Loading the Configuration
 
@@ -154,7 +196,7 @@ const result = await platformCheck({ ...config, workingDir: rootPath });
 
 It searches `platform-check.config.yml` and then `platform-check.config.yaml` in
 `cwd` (default: `process.cwd()`), or loads `file` relative to `cwd`. The file
-may contain all options except `workingDir`, `date` and `fetch`
+may contain all options except `workingDir`, `date`, `fetch` and `dependencies`
 (`configSchema`). It returns the validated configuration with defaults and the
 path of the file relative to `cwd`, such as `./platform-check.config.yml`.
 Without a configuration file, it returns the defaults and `path` is `undefined`;

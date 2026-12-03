@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { createFetch, createFixture, type Fixture } from '../tests/fixture.js';
+import { createFetch, createFixture, linkPackages, type Fixture } from '../tests/fixture.js';
 
 import {
   checkDataPackage,
@@ -131,6 +131,28 @@ describe('findOwnDataPackages()', () => {
       range: expect.stringMatching(/^\^\d/) as unknown,
       dependent: '@simbo/platform-check',
     });
+  });
+
+  it('finds the data packages of the repository root with its ranges', async () => {
+    const fixture = await createFixture();
+    try {
+      await fixture.write('package.json', {
+        name: 'repository',
+        version: '0.0.0',
+        dependencies: { 'web-features': '^3.0.0' },
+        devDependencies: { '@mdn/browser-compat-data': '^8.0.0' },
+      });
+      await linkPackages(fixture);
+
+      const found = await findOwnDataPackages({ source: 'repository', root: fixture.root });
+
+      expect(found.map(({ name, range, dependent }) => [name, range, dependent])).toEqual([
+        ['web-features', '^3.0.0', 'repository'],
+        ['@mdn/browser-compat-data', '^8.0.0', 'repository'],
+      ]);
+    } finally {
+      await fixture.cleanup();
+    }
   });
 });
 

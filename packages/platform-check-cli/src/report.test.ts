@@ -4,26 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 import { RESULT } from '../tests/fixture.js';
 
-import { formatReport, groupFindings } from './report.js';
+import { formatReport } from './report.js';
 
 const format = (result = RESULT): string[] => formatReport(result).map(line => stripVTControlCharacters(line));
-
-describe('groupFindings()', () => {
-  it('groups findings with the same check, change and message', () => {
-    const finding = { check: 'engines', change: 'add', message: 'm' } as const;
-
-    expect(
-      groupFindings([
-        { ...finding, subject: 'a' },
-        { ...finding, check: 'types-node', subject: 'a' },
-        { ...finding, subject: 'b' },
-      ]),
-    ).toEqual([
-      { ...finding, subjects: ['a', 'b'] },
-      { ...finding, check: 'types-node', subjects: ['a'] },
-    ]);
-  });
-});
 
 describe('formatReport()', () => {
   it('summarizes the supported environments and data', () => {
@@ -35,6 +18,17 @@ describe('formatReport()', () => {
       '',
       '✔ Everything is current.',
     ]);
+  });
+
+  it('names the skipped default presets', () => {
+    const skippedPresets = [
+      { config: '@simbo/tsconfig/node', platform: 'node' },
+      { config: '@simbo/tsconfig/browser', platform: 'browser' },
+    ] as const;
+
+    expect(format({ ...RESULT, skippedPresets: [...skippedPresets] })).toContain(
+      'Presets  not found, skipped: @simbo/tsconfig/node, @simbo/tsconfig/browser',
+    );
   });
 
   it('lists the grouped findings with their subjects', () => {

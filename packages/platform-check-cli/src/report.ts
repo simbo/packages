@@ -2,33 +2,11 @@ import { failure, success } from '@simbo/cli-output';
 import {
   formatLibs,
   formatTarget,
+  groupFindings,
   type DataPackage,
-  type Finding,
   type PlatformCheckResult,
 } from '@simbo/platform-check';
 import { bold, dim, yellow } from 'yoctocolors';
-
-import type { FindingGroup } from './platform-check-cli.types.js';
-
-/**
- * Groups findings with the same check, change and message.
- *
- * @param findings - The findings.
- * @returns The groups, in the order of their first finding.
- */
-export function groupFindings(findings: Finding[]): FindingGroup[] {
-  const groups = new Map<string, FindingGroup>();
-  for (const { subject, ...finding } of findings) {
-    const key = `${finding.check}\0${finding.change}\0${finding.message}`;
-    const group = groups.get(key);
-    if (group) {
-      group.subjects.push(subject);
-    } else {
-      groups.set(key, { ...finding, subjects: [subject] });
-    }
-  }
-  return [...groups.values()];
-}
 
 /**
  * Formats a data package with the newer versions that exist.
@@ -52,7 +30,7 @@ function formatDataPackage(data: DataPackage): string {
  * @returns The report lines.
  */
 export function formatReport(result: PlatformCheckResult): string[] {
-  const { node, typescript, expected, data, findings } = result;
+  const { node, typescript, expected, skippedPresets, data, findings } = result;
   const lines = [
     `${bold('Node.js')}  ${[
       `maintained ${node.maintained.join(', ')}`,
@@ -65,6 +43,9 @@ export function formatReport(result: PlatformCheckResult): string[] {
     lines.push(
       `${bold(platform)}  target ${formatTarget(targets.target)} · lib ${formatLibs(targets.libs, typescript.esLibs)} · JSON modules ${targets.resolveJsonModule ? 'yes' : 'no'}`,
     );
+  }
+  if (skippedPresets.length > 0) {
+    lines.push(`${bold('Presets')}  not found, skipped: ${skippedPresets.map(({ config }) => config).join(', ')}`);
   }
   lines.push(`${bold('Data')}  ${data.map(entry => formatDataPackage(entry)).join(' · ')}`, '');
 
