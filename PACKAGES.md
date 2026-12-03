@@ -177,8 +177,8 @@ There are currently _**55**_ packages managed in this repository:
 
 - ### **Git Constants**
 
-  > A small collection of Git-related constants for working with Git references,
-  > branches, tags, and commit identifiers in a consistent way.
+  > Deprecated: A small collection of Git-related constants for working with Git
+  > references, branches, tags, and commit identifiers in a consistent way.
 
   📂
   [**`./packages/git-constants`**](https://github.com/simbo/packages/tree/main/packages/git-constants/)
