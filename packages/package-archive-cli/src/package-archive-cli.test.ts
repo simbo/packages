@@ -158,7 +158,7 @@ describe('packageArchiveCli()', () => {
 
       expect(error).toBeInstanceOf(UserFacingError);
       expect(error).toMatchObject({
-        message: 'Cannot read the URL of the Git remote "origin".',
+        message: 'The Git remote "origin" does not exist.',
         hint: 'Pass the repository with --repo [HOST/]OWNER/NAME.',
       });
       expect(run).not.toHaveBeenCalled();

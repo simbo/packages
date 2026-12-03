@@ -1,3 +1,7 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { createGitFixture, type GitFixture } from '@simbo/git-fixture';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -40,9 +44,21 @@ describe('getRemoteRepository()', () => {
     await expect(getRemoteRepository({ cwd: fixture.dir })).rejects.toBeInstanceOf(GitHubRepositoryError);
     await expect(getRemoteRepository({ cwd: fixture.dir })).rejects.toMatchObject({
       reason: 'missing-remote',
-      message: 'Cannot read the URL of the Git remote "origin".',
+      message: 'The Git remote "origin" does not exist.',
       cause: expect.any(Error) as unknown,
     });
+  });
+
+  it('rejects a directory outside a Git repository', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'github-repository-'));
+    try {
+      await expect(getRemoteRepository({ cwd: directory })).rejects.toMatchObject({
+        reason: 'missing-remote',
+        cause: expect.objectContaining({ reason: 'no-repository' }) as unknown,
+      });
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 
   it('rejects a remote that is no repository URL', async () => {

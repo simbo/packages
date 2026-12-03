@@ -1,6 +1,4 @@
-import { cwd } from 'node:process';
-
-import { git } from '@simbo/git-exec';
+import { getRemoteUrl, GitRepositoryError } from '@simbo/git-repository';
 
 import { GitHubRepositoryError } from './github-repository-error.js';
 import type { GitHubRepository, RemoteRepositoryOptions } from './github-repository.types.js';
@@ -8,24 +6,20 @@ import { parseRemoteUrl } from './parse-remote-url.js';
 
 /**
  * Determines the GitHub repository of a Git remote, by its URL from
- * `git remote get-url`.
+ * `getRemoteUrl()` of `@simbo/git-repository`.
  *
  * @param options - The directory and the remote.
  * @returns The repository.
- * @throws {GitHubRepositoryError} With the reason `missing-remote` if the remote cannot be read, or `invalid-remote-url` if its URL is no repository URL.
+ * @throws {GitHubRepositoryError} With the reason `missing-remote` if the remote or the repository does not exist, or `invalid-remote-url` if its URL is no repository URL.
  */
 export async function getRemoteRepository(options: RemoteRepositoryOptions = {}): Promise<GitHubRepository> {
-  const { cwd: directory = cwd(), remote = 'origin' } = options;
+  const { remote = 'origin' } = options;
   let url: string;
   try {
-    url = await git(['remote', 'get-url', remote], { cwd: directory });
+    url = await getRemoteUrl(options);
   } catch (error) {
-    throw new GitHubRepositoryError(
-      `Cannot read the URL of the Git remote "${remote}".`,
-      'missing-remote',
-      undefined,
-      error,
-    );
+    if (!(error instanceof GitRepositoryError)) throw error;
+    throw new GitHubRepositoryError(error.message, 'missing-remote', undefined, error);
   }
   const repository = parseRemoteUrl(url);
   if (repository === undefined) {

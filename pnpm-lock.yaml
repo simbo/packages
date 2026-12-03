@@ -1284,9 +1284,9 @@ importers:
 
   packages/github-repository:
     dependencies:
-      '@simbo/git-exec':
+      '@simbo/git-repository':
         specifier: workspace:*
-        version: link:../git-exec
+        version: link:../git-repository
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5

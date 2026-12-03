@@ -89,13 +89,13 @@ is a GitHub host.
 The functions throw a `GitHubRepositoryError` with a `reason` and, where there
 is one, the parsed `value`:
 
-| Reason                | Thrown by                 | When                                                   |
-| --------------------- | ------------------------- | ------------------------------------------------------ |
-| `invalid-repository`  | `parseRepository()`       | The value is not `[HOST/]OWNER/NAME`                   |
-| `missing-remote`      | `getRemoteRepository()`   | The remote cannot be read; `cause` holds the Git error |
-| `invalid-remote-url`  | `getRemoteRepository()`   | The URL of the remote is no repository URL             |
-| `missing-environment` | `getWorkflowRepository()` | `GITHUB_REPOSITORY` is not set                         |
-| `invalid-environment` | `getWorkflowRepository()` | `GITHUB_REPOSITORY` or `GITHUB_SERVER_URL` is invalid  |
+| Reason                | Thrown by                 | When                                                                                                           |
+| --------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `invalid-repository`  | `parseRepository()`       | The value is not `[HOST/]OWNER/NAME`                                                                           |
+| `missing-remote`      | `getRemoteRepository()`   | The remote or the repository does not exist; `cause` holds the `GitRepositoryError` of `@simbo/git-repository` |
+| `invalid-remote-url`  | `getRemoteRepository()`   | The URL of the remote is no repository URL                                                                     |
+| `missing-environment` | `getWorkflowRepository()` | `GITHUB_REPOSITORY` is not set                                                                                 |
+| `invalid-environment` | `getWorkflowRepository()` | `GITHUB_REPOSITORY` or `GITHUB_SERVER_URL` is invalid                                                          |
 
 ```ts
 import {

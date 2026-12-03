@@ -65,7 +65,7 @@ export interface FormatRepositoryOptions {
  * Why a repository cannot be determined.
  *
  * - `invalid-repository`: a value is not in the format `[HOST/]OWNER/NAME`
- * - `missing-remote`: the Git remote cannot be read, for example because it does not exist
+ * - `missing-remote`: the Git remote or the repository does not exist
  * - `invalid-remote-url`: the URL of the Git remote is no repository URL
  * - `missing-environment`: `GITHUB_REPOSITORY` is not set
  * - `invalid-environment`: `GITHUB_REPOSITORY` or `GITHUB_SERVER_URL` is invalid
