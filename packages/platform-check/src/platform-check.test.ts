@@ -105,6 +105,19 @@ describe('platformCheck()', () => {
     expect(result.data.map(({ name }) => name)).toEqual(['web-features', '@mdn/browser-compat-data']);
   });
 
+  it('loads web-features for universal presets', async () => {
+    await fixture.write('presets/universal.json', { compilerOptions: { target: 'ES2022', lib: ['ES2022'] } });
+
+    const result = await check({
+      presets: [
+        { config: './presets/node.json', platform: 'node' },
+        { config: './presets/universal.json', platform: 'universal' },
+      ],
+    });
+
+    expect(result.data.map(({ name }) => name)).toEqual(['web-features', '@mdn/browser-compat-data']);
+  });
+
   it('loads no data packages without environments to check', async () => {
     await linkPackages(fixture, ['typescript']);
 

@@ -91,18 +91,19 @@ export async function platformCheck(options: Options = {}): Promise<PlatformChec
   const context: DependencyContext = dependencies === 'repository' ? { source: 'repository', root } : { source: 'own' };
   const manifests = await readManifests(root, repositoryRoot.monorepo);
   const minVersions = getMinVersions(manifests);
-
-  // The environments to check decide which data packages the check loads.
-  const environments = await findEnvironments(presets, defaultPresets, workspaces, root, manifests, minVersions);
-  const { platforms } = environments;
-  const dataDependencies =
+  // The environments to check decide which data packages the check loads; the
+  // Node.js schedule and TypeScript do not wait for them.
+  const environmentsPromise = findEnvironments(presets, defaultPresets, workspaces, root, manifests, minVersions);
+  const dataDependencies = environmentsPromise.then(async ({ platforms }) =>
     platforms.size === 0
       ? undefined
-      : resolveDataDependencies(context, platforms.has('browser') || platforms.has('universal'));
+      : resolveDataDependencies(context, platforms.has('browser') || platforms.has('universal')),
+  );
 
-  const [schedule, compatData, typescript, data] = await Promise.all([
+  const [schedule, environments, compatData, typescript, data] = await Promise.all([
     fetchNodeSchedule(fetch),
-    dataDependencies?.then(async resolved => loadCompatData(date, resolved)),
+    environmentsPromise,
+    dataDependencies.then(async resolved => (resolved === undefined ? undefined : loadCompatData(date, resolved))),
     loadTypeScriptLibs(context),
     (async () => {
       const resolved = await dataDependencies;
