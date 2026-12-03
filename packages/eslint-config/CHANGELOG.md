@@ -1,5 +1,14 @@
 # @simbo/eslint-config
 
+## 7.0.2
+
+### Patch Changes
+
+- df6192a: Update dependencies.
+
+  - `eslint-plugin-jsdoc` ^65.6.3
+  - `globals` ^17.15.0
+
 ## 7.0.1
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @simbo/target-config-check
 
+## 1.0.3
+
+### Patch Changes
+
+- Updated dependencies [df6192a]
+  - @simbo/find-up-package@4.0.0
+  - @simbo/monorepo-utils@4.0.8
+  - @simbo/zodpak@2.1.0
+
 ## 1.0.2
 
 ### Patch Changes

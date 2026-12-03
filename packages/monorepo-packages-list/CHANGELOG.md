@@ -1,5 +1,12 @@
 # @simbo/monorepo-packages-list
 
+## 3.0.10
+
+### Patch Changes
+
+- @simbo/monorepo-utils@4.0.8
+  - @simbo/zodpak@2.1.0
+
 ## 3.0.9
 
 ### Patch Changes

@@ -1,5 +1,35 @@
 # @simbo/clirk
 
+## 3.1.0
+
+### Minor Changes
+
+- df6192a: Read the CLI's `package.json` as it is instead of normalizing it.
+
+  - `name` and `version` must be non-empty strings; otherwise clirk throws
+    `Invalid package.json in <path>: …`. The normalization turned a missing name
+    or version into an empty string.
+  - `context.package` has the new exported type `ClirkPackage`, with the same
+    shape as before: `name` and `version` are strings, all other fields are raw.
+  - A `bin` given as a string no longer becomes an object keyed by the package
+    name, so the command name falls back to the name it was called with.
+  - A missing `homepage` is no longer derived from `repository`.
+
+  Impact: a CLI whose `package.json` has no `name` or `version` now fails at
+  startup with the new error; add both fields. A CLI with a string `bin` and no
+  `name` option shows the command name it was called with; set `name` to keep
+  the old one.
+
+### Patch Changes
+
+- Updated dependencies [df6192a]
+  - @simbo/find-up-package@4.0.0
+  - @simbo/cli-output@3.0.1
+  - @simbo/graceful-exit@3.0.2
+  - @simbo/plural@3.1.0
+  - @simbo/stringify-error@3.1.0
+  - @simbo/zodpak@2.1.0
+
 ## 3.0.7
 
 ### Patch Changes

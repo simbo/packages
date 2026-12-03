@@ -1,7 +1,7 @@
 {
   "name": "@simbo/rollup-github-actions-config",
   "description": "A rollup configuration for building GitHub Actions written in TypeScript/ESM.",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "keywords": [
     "rollup",
     "github",

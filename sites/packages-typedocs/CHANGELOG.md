@@ -1,5 +1,64 @@
 # packages-typedocs
 
+## 1.0.37
+
+### Patch Changes
+
+- Updated dependencies [df6192a]
+- Updated dependencies [df6192a]
+- Updated dependencies [df6192a]
+- Updated dependencies [df6192a]
+- Updated dependencies [df6192a]
+- Updated dependencies [df6192a]
+- Updated dependencies [df6192a]
+  - @simbo/clirk@3.1.0
+  - @simbo/eslint-config@7.0.2
+  - @simbo/find-up-package@4.0.0
+  - @simbo/package-json@2.3.1
+  - @simbo/platform-check-cli@2.0.0
+  - @simbo/platform-check@2.0.0
+  - @simbo/rollup-github-actions-config@3.0.3
+  - @simbo/monorepo-packages-list-cli@3.0.13
+  - @simbo/package-archive-cli@1.0.2
+  - @simbo/pnpm-license-check-cli@1.0.5
+  - @simbo/target-config-check-cli@1.0.3
+  - @simbo/accessible@3.0.1
+  - @simbo/call-prettier@3.1.1
+  - @simbo/changelog-utils@1.1.0
+  - @simbo/changesets-utils@1.1.0
+  - @simbo/cli-output@3.0.1
+  - @simbo/commitlint-config@3.0.2
+  - @simbo/cspell-config@3.1.4
+  - @simbo/exec-file@1.0.2
+  - @simbo/find-bin@3.1.2
+  - @simbo/git-changes@4.1.7
+  - @simbo/git-exec@1.1.1
+  - @simbo/git-fixture@1.0.5
+  - @simbo/git-refs@1.0.1
+  - @simbo/git-repository@1.0.1
+  - @simbo/github-actions-octokit@1.0.3
+  - @simbo/github-actions-utils@1.2.0
+  - @simbo/github-repository@1.0.1
+  - @simbo/globby-has-matches@3.0.3
+  - @simbo/graceful-exit@3.0.2
+  - @simbo/ico@1.0.1
+  - @simbo/inject-between-html-comments@3.1.0
+  - @simbo/monorepo-packages-list@3.0.10
+  - @simbo/monorepo-utils@4.0.8
+  - @simbo/package-archive@1.0.2
+  - path-slashes@3.0.0
+  - @simbo/plural@3.1.0
+  - @simbo/png-utils@1.1.0
+  - @simbo/pnpm-license-check@1.0.2
+  - @simbo/release-tag@1.0.1
+  - @simbo/stringify-error@3.1.0
+  - @simbo/target-config-check@1.0.3
+  - @simbo/user-facing-error@3.1.0
+  - @simbo/vite-plugin-html-minifier@2.0.3
+  - @simbo/vite-plugin-nunjucks@2.0.3
+  - @simbo/yaml-config@1.0.2
+  - @simbo/zodpak@2.1.0
+
 ## 1.0.36
 
 ### Patch Changes

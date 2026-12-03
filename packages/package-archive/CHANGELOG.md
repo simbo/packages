@@ -1,5 +1,14 @@
 # @simbo/package-archive
 
+## 1.0.2
+
+### Patch Changes
+
+- Updated dependencies [df6192a]
+  - @simbo/package-json@2.3.1
+  - @simbo/exec-file@1.0.2
+  - @simbo/monorepo-utils@4.0.8
+
 ## 1.0.1
 
 ### Patch Changes

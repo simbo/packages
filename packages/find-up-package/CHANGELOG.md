@@ -1,5 +1,29 @@
 # @simbo/find-up-package
 
+## 4.0.0
+
+### Major Changes
+
+- df6192a: Remove the normalization of the found `package.json`.
+
+  - The option `normalize` is gone; `findUpPackage()` always returns the
+    `package.json` as it is.
+  - The types `PackageNormalized`, `PackageJsonNormalized`, `NormalizeOptions`,
+    `OptionsWithNormalize` and `OptionsWithoutNormalize` are removed.
+  - The dependency on `normalize-package-data` is dropped. Bundlers emitted its
+    dynamic import as a chunk with `lru-cache` and the `spdx-*` data, even where
+    it never ran.
+
+  Migration: remove `normalize` from the options and replace the removed types
+  with `Package` and `PackageJson`. There is no replacement for the
+  normalization; validate the fields you rely on yourself.
+
+### Patch Changes
+
+- Updated dependencies [df6192a]
+  - @simbo/package-json@2.3.1
+  - @simbo/accessible@3.0.1
+
 ## 3.0.6
 
 ### Patch Changes

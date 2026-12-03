@@ -1,5 +1,20 @@
 # packages-changelog
 
+## 1.8.45
+
+### Patch Changes
+
+- df6192a: Add `web-features` ^3.48.0 and `@mdn/browser-compat-data` ^8.1.11 as
+  development dependencies of the repository root, from which
+  `pnpm run platform-check` now loads them.
+- df6192a: Update development dependencies.
+
+  - `rollup` ^4.69.2 in `@simbo/platform-check` and
+    `@simbo/rollup-github-actions-config`
+  - Transitive dependencies in the lockfile to the newest versions within their
+    ranges, such as `brace-expansion` 5.1.2, `flatted` 3.5.1 and `minimatch`
+    11.0.10
+
 ## 1.8.44
 
 ### Patch Changes

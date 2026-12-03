@@ -1,5 +1,20 @@
 # @simbo/monorepo-packages-list-cli
 
+## 3.0.13
+
+### Patch Changes
+
+- Updated dependencies [df6192a]
+  - @simbo/clirk@3.1.0
+  - @simbo/accessible@3.0.1
+  - @simbo/call-prettier@3.1.1
+  - @simbo/cli-output@3.0.1
+  - @simbo/inject-between-html-comments@3.1.0
+  - @simbo/monorepo-packages-list@3.0.10
+  - @simbo/monorepo-utils@4.0.8
+  - @simbo/user-facing-error@3.1.0
+  - @simbo/zodpak@2.1.0
+
 ## 3.0.12
 
 ### Patch Changes

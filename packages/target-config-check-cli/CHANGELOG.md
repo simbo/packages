@@ -1,5 +1,17 @@
 # @simbo/target-config-check-cli
 
+## 1.0.3
+
+### Patch Changes
+
+- Updated dependencies [df6192a]
+  - @simbo/clirk@3.1.0
+  - @simbo/cli-output@3.0.1
+  - @simbo/graceful-exit@3.0.2
+  - @simbo/target-config-check@1.0.3
+  - @simbo/user-facing-error@3.1.0
+  - @simbo/zodpak@2.1.0
+
 ## 1.0.2
 
 ### Patch Changes

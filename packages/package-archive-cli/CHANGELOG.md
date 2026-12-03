@@ -1,5 +1,22 @@
 # @simbo/package-archive-cli
 
+## 1.0.2
+
+### Patch Changes
+
+- Updated dependencies [df6192a]
+- Updated dependencies [df6192a]
+  - @simbo/clirk@3.1.0
+  - @simbo/package-json@2.3.1
+  - @simbo/cli-output@3.0.1
+  - @simbo/exec-file@1.0.2
+  - @simbo/github-repository@1.0.1
+  - @simbo/graceful-exit@3.0.2
+  - @simbo/package-archive@1.0.2
+  - @simbo/release-tag@1.0.1
+  - @simbo/user-facing-error@3.1.0
+  - @simbo/zodpak@2.1.0
+
 ## 1.0.1
 
 ### Patch Changes
