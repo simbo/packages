@@ -5,8 +5,8 @@ import type {
 } from '@mdn/browser-compat-data';
 import semver from 'semver';
 
-import { importDependency, OWN_DEPENDENCIES, resolveDependency } from './dependencies.js';
-import type { DependencyContext } from './internal.types.js';
+import { importDependency, resolveDataDependencies } from './dependencies.js';
+import type { DataDependencies } from './internal.types.js';
 import type { BaselineStatus, CompatData, WebFeatures } from './platform-check.types.js';
 
 /**
@@ -109,23 +109,19 @@ function isSupportedBy(statement: SimpleSupportStatement, version: string): bool
 }
 
 /**
- * Loads the compatibility checks from the installed `@mdn/browser-compat-data`
- * and `web-features`, from this library or from the repository root.
+ * Loads the compatibility checks from the resolved `@mdn/browser-compat-data`
+ * and `web-features`.
  *
  * @param date - The date to check Baseline Widely Available against.
- * @param context - Where to load the data packages from.
+ * @param dependencies - The data packages; those of this library by default.
  * @returns The compatibility checks.
- * @throws {MissingDependencyError} If a data package cannot be found.
- * @throws {UnsupportedDependencyError} If the repository provides an unsupported version.
+ * @throws {MissingDependencyError} If a data package of this library cannot be found.
  */
-export async function loadCompatData(date: Date, context: DependencyContext = OWN_DEPENDENCIES): Promise<CompatData> {
+export async function loadCompatData(date: Date, dependencies?: DataDependencies): Promise<CompatData> {
+  const resolved = dependencies ?? (await resolveDataDependencies());
   const [browserCompatData, webFeatures] = await Promise.all([
-    resolveDependency('@mdn/browser-compat-data', context).then(async dependency =>
-      importDependency<{ default: BrowserCompatData }>(dependency, true),
-    ),
-    resolveDependency('web-features', context).then(async dependency =>
-      importDependency<{ features: WebFeatures }>(dependency),
-    ),
+    importDependency<{ default: BrowserCompatData }>(resolved.browserCompatData, true),
+    importDependency<{ features: WebFeatures }>(resolved.webFeatures),
   ]);
   return createCompatData(browserCompatData.default, webFeatures.features, date);
 }

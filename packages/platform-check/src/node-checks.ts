@@ -83,7 +83,7 @@ export function checkTypesNode(subject: string, range: string, support: NodeSupp
  * @param date - The date to check against.
  * @param support - The maintained release lines.
  * @param droppedLines - Major versions of maintained release lines that are deliberately not supported.
- * @returns The major version, or `undefined` if no supported line has LTS status.
+ * @returns The major version, or `undefined` without an Active LTS line or a supported line with LTS status.
  */
 export function getNvmrcLine(
   schedule: NodeSchedule,
@@ -91,7 +91,8 @@ export function getNvmrcLine(
   support: NodeSupport,
   droppedLines: number[] = [],
 ): number | undefined {
-  if (support.activeLts !== undefined && !droppedLines.includes(support.activeLts)) return support.activeLts;
+  if (support.activeLts === undefined) return undefined;
+  if (!droppedLines.includes(support.activeLts)) return support.activeLts;
   const today = toIsoDate(date);
   return support.maintained.findLast(major => {
     const { lts } = schedule[`v${major}`] ?? {};

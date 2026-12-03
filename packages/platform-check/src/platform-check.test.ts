@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createFetch, createFixture, linkPackages, type Fixture } from '../tests/fixture.js';
 
-import { findOwnDataPackages } from './data-packages.js';
+import { validateConfig } from './config-schema.js';
+import { resolveDataDependencies } from './dependencies.js';
 import { MissingDependencyError } from './dependency-errors.js';
 import { DEFAULT_PRESETS } from './options-schema.js';
 import { getPlatform, platformCheck } from './platform-check.js';
@@ -24,8 +25,9 @@ const ENGINES = { node: '^24.15.0 || >=26.0.0' };
  * @returns The fetch function.
  */
 async function createRegistryFetch(published: string): Promise<FetchFn> {
+  const { webFeatures, browserCompatData } = await resolveDataDependencies();
   const registry = Object.fromEntries(
-    (await findOwnDataPackages()).map(({ name, version }) => [
+    [webFeatures, browserCompatData].map(({ name, version }) => [
       name,
       {
         'dist-tags': { latest: '999.0.0' },
@@ -176,6 +178,24 @@ describe('platformCheck()', () => {
 
     expect(result.skippedPresets).toEqual(DEFAULT_PRESETS);
     expect(result.findings).toEqual([]);
+  });
+
+  it('skips the default presets of a loaded configuration as well', async () => {
+    const result = await check({ ...validateConfig({}) });
+
+    expect(result.skippedPresets).toEqual(DEFAULT_PRESETS);
+  });
+
+  it('resolves preset paths without the .json extension', async () => {
+    await fixture.write('presets/node.json', { compilerOptions: { target: 'ESNext', lib: ['ES2024'] } });
+
+    const { findings } = await check({ presets: [{ config: './presets/node', platform: 'node' }] });
+
+    expect(summarize(findings).filter(([, subject]) => subject === './presets/node')).toEqual([
+      ['lib', './presets/node', 'raise'],
+      ['target', './presets/node', 'lower'],
+      ['resolve-json-module', './presets/node', 'raise'],
+    ]);
   });
 
   it('rejects configured presets that nothing resolves', async () => {

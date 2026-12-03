@@ -142,4 +142,9 @@ describe('getNvmrcLine()', () => {
 
     expect(getNvmrcLine(SCHEDULE, current, { maintained: [24, 26, 28], activeLts: 26 }, [24, 26])).toBeUndefined();
   });
+
+  it('expects no line without an Active LTS line', () => {
+    expect(getNvmrcLine(SCHEDULE, date, { maintained: [22, 24, 26], activeLts: undefined })).toBeUndefined();
+    expect(getNvmrcLine(SCHEDULE, date, { maintained: [22, 24, 26], activeLts: undefined }, [26])).toBeUndefined();
+  });
 });

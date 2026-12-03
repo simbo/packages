@@ -6,7 +6,7 @@ import { getConfig } from '@simbo/rollup-github-actions-config';
 import { rollup } from 'rollup';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { findOwnDataPackages } from '../src/data-packages.js';
+import { resolveDataDependencies } from '../src/dependencies.js';
 import type * as PlatformCheckModule from '../src/index.js';
 
 import { createFetch, createFixture, linkPackages, LOADED_PACKAGES, type Fixture } from './fixture.js';
@@ -77,8 +77,9 @@ describe('bundle', () => {
 
   it('runs the check with the packages of the repository root', async () => {
     const { platformCheck } = (await import(entry)) as typeof PlatformCheckModule;
+    const { webFeatures, browserCompatData } = await resolveDataDependencies();
     const registry = Object.fromEntries(
-      (await findOwnDataPackages()).map(({ name, version }) => [
+      [webFeatures, browserCompatData].map(({ name, version }) => [
         name,
         { 'dist-tags': { latest: version }, versions: { [version]: {} }, time: { [version]: '2026-11-20T00:00:00Z' } },
       ]),

@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import type { CompilerOptions, Diagnostic, ScriptTarget } from 'typescript';
 
@@ -15,16 +15,6 @@ import type { PlatformTargets } from './platform-check.types.js';
 const ES_LIB = /^es(?:5|20\d\d)(?:\.(?!full$)[\d.a-z]+)?$/u;
 
 const LIB_FILE = /^lib\.(?<name>.+)\.d\.ts$/u;
-
-/**
- * The diagnostic code of "File '{0}' not found." for package specifiers.
- */
-const FILE_NOT_FOUND = 6053;
-
-/**
- * The diagnostic code of "Cannot read file '{0}'." for paths.
- */
-const CANNOT_READ_FILE = 5083;
 
 /**
  * Loads TypeScript, from this library or from the repository root.
@@ -187,15 +177,18 @@ async function toTargets(
 }
 
 /**
- * Removes "no inputs found" from the errors of a parsed configuration, which
- * does not affect the settings.
+ * Formats the errors of a parsed configuration, without "no inputs found",
+ * which does not affect the settings.
  *
+ * @param typescript - The TypeScript compiler API.
  * @param errors - The diagnostics.
- * @returns The other diagnostics.
+ * @returns The error messages.
  */
-function getConfigErrors(errors: readonly Diagnostic[]): Diagnostic[] {
+function getConfigErrors(typescript: TypeScript, errors: readonly Diagnostic[]): string[] {
   const NO_INPUTS_FOUND = 18_003;
-  return errors.filter(error => error.code !== NO_INPUTS_FOUND);
+  return errors
+    .filter(error => error.code !== NO_INPUTS_FOUND)
+    .map(error => typescript.flattenDiagnosticMessageText(error.messageText, ' '));
 }
 
 /**
@@ -206,8 +199,7 @@ function getConfigErrors(errors: readonly Diagnostic[]): Diagnostic[] {
  * @param expand - Expands libs into sub-libs.
  * @param config - A configuration file path or a package specifier, as in `extends`.
  * @param basePath - The directory to resolve `config` from.
- * @returns The effective settings, with `lib` expanded into ECMAScript sub-libs, or
- * `undefined` if the configuration file does not exist.
+ * @returns The effective settings, with `lib` expanded into ECMAScript sub-libs.
  * @throws {Error} If the configuration cannot be read.
  */
 async function readConfiguredTargets(
@@ -215,23 +207,12 @@ async function readConfiguredTargets(
   expand: (names: string[]) => Promise<string[]>,
   config: string,
   basePath: string,
-): Promise<PlatformTargets | undefined> {
+): Promise<PlatformTargets> {
   // The TypeScript configuration API is synchronous.
   const parsed = typescript.parseJsonConfigFileContent({ extends: config, files: [] }, typescript.sys, basePath);
-  const errors = getConfigErrors(parsed.errors);
-  const messages = errors.map(error => typescript.flattenDiagnosticMessageText(error.messageText, ' '));
-  // Only an error that names the configuration itself means that it does not exist, not one of a file it extends.
-  const notFound = errors.every(
-    (error, index) =>
-      (error.code === FILE_NOT_FOUND && messages[index]?.includes(`'${config}'`)) ||
-      (error.code === CANNOT_READ_FILE &&
-        [`'${resolve(basePath, config)}'`, `'${resolve(basePath, config)}.json'`].some(file =>
-          messages[index]?.includes(file),
-        )),
-  );
-  if (notFound && errors.length > 0) return undefined;
+  const errors = getConfigErrors(typescript, parsed.errors);
   if (errors.length > 0) {
-    throw new Error(`Invalid TypeScript configuration ${config}: ${messages.join('; ')}`);
+    throw new Error(`Invalid TypeScript configuration ${config}: ${errors.join('; ')}`);
   }
   return toTargets(typescript, expand, parsed.options);
 }
@@ -257,10 +238,9 @@ async function readTsconfig(
     error?: Diagnostic;
   };
   const parsed = typescript.parseJsonConfigFileContent(config, typescript.sys, dirname(path), undefined, path);
-  const errors = getConfigErrors(error ? [error, ...parsed.errors] : parsed.errors);
+  const errors = getConfigErrors(typescript, error ? [error, ...parsed.errors] : parsed.errors);
   if (errors.length > 0) {
-    const messages = errors.map(entry => typescript.flattenDiagnosticMessageText(entry.messageText, ' '));
-    throw new Error(`Invalid TypeScript configuration ${path}: ${messages.join('; ')}`);
+    throw new Error(`Invalid TypeScript configuration ${path}: ${errors.join('; ')}`);
   }
   const references = (parsed.projectReferences ?? []).map(reference =>
     typescript.resolveProjectReferencePath(reference),

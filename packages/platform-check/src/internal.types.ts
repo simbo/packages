@@ -101,6 +101,21 @@ export interface ResolvedDependency {
 }
 
 /**
+ * The resolved data packages that the check loads.
+ */
+export interface DataDependencies {
+  /**
+   * The `web-features` package.
+   */
+  webFeatures: ResolvedDependency;
+
+  /**
+   * The `@mdn/browser-compat-data` package.
+   */
+  browserCompatData: ResolvedDependency;
+}
+
+/**
  * The functions that read libs and configurations with a TypeScript
  * instance.
  */
@@ -133,10 +148,9 @@ export interface TypeScriptLibs {
   getTargets: () => number[];
 
   /**
-   * Reads the effective settings of a configuration, following `extends`;
-   * `undefined` if the configuration file does not exist.
+   * Reads the effective settings of a configuration, following `extends`.
    */
-  readConfiguredTargets: (config: string, basePath: string) => Promise<PlatformTargets | undefined>;
+  readConfiguredTargets: (config: string, basePath: string) => Promise<PlatformTargets>;
 
   /**
    * Reads a configuration file with its settings and project references.

@@ -6,15 +6,13 @@ import { fileURLToPath } from 'node:url';
 import { findUpPackage } from '@simbo/find-up-package';
 import semver from 'semver';
 
-import { findPackageDirectory, OWN_DEPENDENCIES, resolveDependency } from './dependencies.js';
-import type { DependencyContext } from './internal.types.js';
+import { findPackageDirectory } from './dependencies.js';
+import type { DataDependencies } from './internal.types.js';
 import type { DataPackage, FetchFn, Finding, InstalledPackage, RegistryPackage } from './platform-check.types.js';
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 
 const FETCH_TIMEOUT = 30_000;
-
-const OWN_DATA_PACKAGES = ['web-features', '@mdn/browser-compat-data'];
 
 const BROWSERSLIST_DATA_PACKAGES = ['caniuse-lite', 'baseline-browser-mapping'];
 
@@ -63,27 +61,34 @@ async function describeInstalled(
 }
 
 /**
- * Finds the installed versions of the data packages that the check uses:
- * `web-features` and `@mdn/browser-compat-data`. Their dependent is this
- * library, or the repository if the check loads them from there.
+ * Reads the manifest of this library.
  *
- * @param context - Where the check loads the data packages from.
- * @returns The installed packages.
- * @throws {MissingDependencyError} If a package cannot be found.
- * @throws {UnsupportedDependencyError} If the repository provides an unsupported version.
+ * @returns The manifest, or `undefined` if it cannot be found, such as in a bundle.
  */
-export async function findOwnDataPackages(context: DependencyContext = OWN_DEPENDENCIES): Promise<InstalledPackage[]> {
-  const dependent =
-    context.source === 'repository'
-      ? (await findUpPackage({ workingDir: context.root }))?.packageJson
-      : await readManifestOf(fileURLToPath(import.meta.url));
+export async function readOwnManifest(): Promise<Record<string, unknown> | undefined> {
+  return readManifestOf(fileURLToPath(import.meta.url));
+}
+
+/**
+ * Describes the data packages that the check loads, `web-features` and
+ * `@mdn/browser-compat-data`, with the ranges of their dependent: this
+ * library, or the repository root if the check loads them from there.
+ *
+ * @param dependencies - The resolved data packages.
+ * @param dependent - The manifest of the dependent.
+ * @returns The installed packages.
+ */
+export function describeCheckDataPackages(
+  dependencies: DataDependencies,
+  dependent: Record<string, unknown> | undefined,
+): InstalledPackage[] {
   const dependentName = typeof dependent?.name === 'string' ? dependent.name : 'unknown';
-  return Promise.all(
-    OWN_DATA_PACKAGES.map(async name => {
-      const { version } = await resolveDependency(name, context);
-      return { name, version, range: getRange(dependent, name), dependent: dependentName };
-    }),
-  );
+  return [dependencies.webFeatures, dependencies.browserCompatData].map(({ name, version }) => ({
+    name,
+    version,
+    range: getRange(dependent, name),
+    dependent: dependentName,
+  }));
 }
 
 /**

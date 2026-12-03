@@ -7,7 +7,7 @@ import { findUpPackage } from '@simbo/find-up-package';
 import semver from 'semver';
 
 import { MissingDependencyError, UnsupportedDependencyError } from './dependency-errors.js';
-import type { DependencyContext, ResolvedDependency } from './internal.types.js';
+import type { DataDependencies, DependencyContext, ResolvedDependency } from './internal.types.js';
 
 /**
  * The versions of the loaded packages that the check supports: the major
@@ -75,7 +75,8 @@ export async function resolveDependency(name: string, context: DependencyContext
   if (directory === undefined) throw missing;
   let entry: string;
   try {
-    entry = createRequire(join(base, 'package.json')).resolve(name);
+    // A path resolves the `main` of exactly the package found, without `NODE_PATH` or export conditions.
+    entry = createRequire(join(directory, 'package.json')).resolve(directory);
   } catch {
     throw missing;
   }
@@ -85,6 +86,25 @@ export async function resolveDependency(name: string, context: DependencyContext
     throw new UnsupportedDependencyError({ packageName: name, range, directory, version });
   }
   return { name, version, entry, directory };
+}
+
+/**
+ * Resolves the data packages that the check loads, `web-features` and
+ * `@mdn/browser-compat-data`, from this library or from the repository root.
+ *
+ * @param context - Where to resolve the packages from.
+ * @returns The resolved packages.
+ * @throws {MissingDependencyError} If a package cannot be found.
+ * @throws {UnsupportedDependencyError} If the repository provides an unsupported version.
+ */
+export async function resolveDataDependencies(
+  context: DependencyContext = OWN_DEPENDENCIES,
+): Promise<DataDependencies> {
+  const [webFeatures, browserCompatData] = await Promise.all([
+    resolveDependency('web-features', context),
+    resolveDependency('@mdn/browser-compat-data', context),
+  ]);
+  return { webFeatures, browserCompatData };
 }
 
 /**

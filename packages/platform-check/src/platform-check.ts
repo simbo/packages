@@ -1,5 +1,5 @@
-import { readFile } from 'node:fs/promises';
-import { isAbsolute, join, relative } from 'node:path';
+import { access, readFile } from 'node:fs/promises';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 
 import { getWorkspacePaths } from '@simbo/monorepo-utils';
 import semver from 'semver';
@@ -8,16 +8,18 @@ import { compareTargets } from './compare-targets.js';
 import { loadCompatData } from './compat-data.js';
 import {
   checkDataPackage,
+  describeCheckDataPackages,
   describeDataPackage,
   fetchRegistryPackage,
   findBrowserslistDataPackages,
-  findOwnDataPackages,
+  readOwnManifest,
 } from './data-packages.js';
+import { findPackageDirectory, resolveDataDependencies } from './dependencies.js';
 import { getExpectedTargets, getUnknownKeys, getUnmapped } from './expected-targets.js';
 import type { DependencyContext, Manifest, TypeScriptLibs } from './internal.types.js';
 import { checkEngines, checkNvmrc, checkTypesNode, getNvmrcLine } from './node-checks.js';
 import { fetchNodeSchedule, getNodeSupport, toIsoDate } from './node-schedule.js';
-import { validateOptions } from './options-schema.js';
+import { DEFAULT_PRESETS, validateOptions } from './options-schema.js';
 import type {
   CompatData,
   DataPackage,
@@ -73,7 +75,8 @@ export async function platformCheck(options: Options = {}): Promise<PlatformChec
     fetch,
     dependencies,
   } = validateOptions(options);
-  const defaultPresets = options.presets === undefined;
+  // Compared by value, as configurations such as from `loadConfig` carry the defaults.
+  const defaultPresets = isDefaultPresets(presets);
 
   const repositoryRoot = await resolveRoot({ workingDir });
   if (repositoryRoot === undefined) throw new Error(`No package.json found in ${workingDir} or above`);
@@ -81,11 +84,18 @@ export async function platformCheck(options: Options = {}): Promise<PlatformChec
   const context: DependencyContext = dependencies === 'repository' ? { source: 'repository', root } : { source: 'own' };
   const manifests = await readManifests(root, repositoryRoot.monorepo);
 
+  const dataDependencies = resolveDataDependencies(context);
   const [schedule, compatData, typescript, data] = await Promise.all([
     fetchNodeSchedule(fetch),
-    loadCompatData(date, context),
+    dataDependencies.then(async resolved => loadCompatData(date, resolved)),
     loadTypeScriptLibs(context),
-    readDataPackages(manifests, fetch, context),
+    dataDependencies.then(async resolved => {
+      const dependent =
+        context.source === 'repository'
+          ? manifests.find(manifest => manifest.path === '.')?.packageJson
+          : await readOwnManifest();
+      return readDataPackages(manifests, fetch, describeCheckDataPackages(resolved, dependent));
+    }),
   ]);
   const esLibs = await typescript.getEsLibs();
   const support = getNodeSupport(schedule, date);
@@ -153,6 +163,54 @@ export async function platformCheck(options: Options = {}): Promise<PlatformChec
 }
 
 /**
+ * Checks whether presets are the default presets.
+ *
+ * @param presets - The validated presets.
+ * @returns Whether they equal {@link DEFAULT_PRESETS}.
+ */
+function isDefaultPresets(presets: PresetOption[]): boolean {
+  return (
+    presets.length === DEFAULT_PRESETS.length &&
+    presets.every(
+      ({ config, platform }, index) =>
+        config === DEFAULT_PRESETS[index]?.config && platform === DEFAULT_PRESETS[index].platform,
+    )
+  );
+}
+
+/**
+ * Checks whether a configuration is a path rather than a package specifier,
+ * as `extends` distinguishes them.
+ *
+ * @param config - A path or a package specifier.
+ * @returns Whether it is a path.
+ */
+function isConfigPath(config: string): boolean {
+  return config.startsWith('.') || isAbsolute(config);
+}
+
+/**
+ * Checks whether a directory resolves a TypeScript configuration as
+ * `extends` does: a path with or without `.json`, or the package of a package
+ * specifier. A package that lacks the configuration still fails when it is
+ * read.
+ *
+ * @param config - A path or a package specifier.
+ * @param base - An absolute directory.
+ * @returns Whether the configuration exists.
+ */
+async function hasConfig(config: string, base: string): Promise<boolean> {
+  if (isConfigPath(config)) {
+    const file = resolve(base, config);
+    const results = await Promise.allSettled([access(file), access(`${file}.json`)]);
+    return results.some(result => result.status === 'fulfilled');
+  }
+  const segments = config.split('/');
+  const name = segments.slice(0, config.startsWith('@') ? 2 : 1).join('/');
+  return (await findPackageDirectory(name, base)) !== undefined;
+}
+
+/**
  * Reads the effective settings of a preset. A package specifier resolves
  * from the repository root, else from the first workspace that resolves it,
  * such as when only the workspaces depend on the package.
@@ -170,13 +228,11 @@ async function readPresetTargets(
   root: string,
   manifests: Manifest[],
 ): Promise<PlatformTargets | undefined> {
-  const isPath = config.startsWith('.') || isAbsolute(config);
-  const bases = isPath
+  const bases = isConfigPath(config)
     ? [root]
     : [root, ...manifests.filter(manifest => manifest.path !== '.').map(manifest => manifest.absolutePath)];
   for (const base of bases) {
-    const targets = await typescript.readConfiguredTargets(config, base);
-    if (targets !== undefined) return targets;
+    if (await hasConfig(config, base)) return typescript.readConfiguredTargets(config, base);
   }
   return undefined;
 }
@@ -187,16 +243,16 @@ async function readPresetTargets(
  *
  * @param manifests - The manifests, whose directories resolve `browserslist`.
  * @param fetchFn - The function to fetch the registry data with.
- * @param context - Where the check loads its own data packages from.
+ * @param checkDataPackages - The data packages that the check loads.
  * @returns The version information of the data packages.
  */
 async function readDataPackages(
   manifests: Manifest[],
   fetchFn: FetchFn,
-  context: DependencyContext,
+  checkDataPackages: InstalledPackage[],
 ): Promise<DataPackage[]> {
   const installed: InstalledPackage[] = [
-    ...(await findOwnDataPackages(context)),
+    ...checkDataPackages,
     ...(await findBrowserslistDataPackages(manifests.map(manifest => manifest.absolutePath))),
   ];
   const registry = new Map<string, Promise<RegistryPackage>>();

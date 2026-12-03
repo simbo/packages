@@ -97,7 +97,7 @@ Without a configuration file, the CLI checks the `node`, `browser` and
 [`@simbo/tsconfig`](https://npmjs.com/package/@simbo/tsconfig), all workspaces
 and `.nvmrc`. The presets resolve from the root, else from a workspace that
 depends on `@simbo/tsconfig`; without one, the report lists them as skipped.
-Presets in the configuration file must resolve.
+Other presets in the configuration file must resolve.
 
 `.nvmrc` follows the Active LTS release line. If `droppedNodeLines` drops it, it
 follows the highest supported line with LTS status instead.

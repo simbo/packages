@@ -8,9 +8,10 @@ root, so that the library can be bundled.
 - Add the option `dependencies`: `'own'` (default) loads `typescript`,
   `web-features` and `@mdn/browser-compat-data` of the library as before,
   `'repository'` loads those that the repository root resolves.
-- Load all three only through `import()` of their resolved paths, never by a
-  static import, so that a bundler does not include them; with `'repository'`,
-  the check does not read the location of the library.
+- Load all three only through `import()` of the `main` entry of the package
+  found in the `node_modules` folders, never by a static import, so that a
+  bundler does not include them; with `'repository'`, the check does not read
+  the location of the library.
 - In `'repository'` mode, data findings name the repository as the dependent,
   with the range from its `dependencies` or `devDependencies`.
 - Add `MissingDependencyError` for a package that cannot be found and

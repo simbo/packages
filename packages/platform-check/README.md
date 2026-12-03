@@ -106,14 +106,16 @@ similar libs are not checked.
 
 `.nvmrc` follows the Active LTS release line unless `droppedNodeLines` drops it,
 such as for a repository that targets an older runtime. Then it follows the
-highest supported line with LTS status, Active or Maintenance; without such a
-line, `.nvmrc` is not checked.
+highest supported line with LTS status, Active or Maintenance. Without an Active
+LTS line or without such a line, `.nvmrc` is not checked.
 
 Presets given as package specifiers resolve from the repository root, else from
 the first workspace that resolves them, such as when only the workspaces depend
-on `@simbo/tsconfig`. Paths resolve from the root. Default presets that nothing
-resolves are skipped and listed in `skippedPresets` of the result; presets set
-in the options must resolve.
+on `@simbo/tsconfig`. Paths resolve from the root, with or without `.json`. A
+preset does not resolve if its file or package is missing; a package without the
+configuration fails the check. The default presets, also when a configuration
+file fills them in, are skipped if nothing resolves them and are listed in
+`skippedPresets` of the result; other presets must resolve.
 
 An `engines` range may have an open upper bound; its minimum patch version is
 not checked. `@types/node` specifiers with a protocol, such as `catalog:` or

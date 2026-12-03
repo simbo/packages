@@ -94,7 +94,7 @@ describe('readConfiguredTargets()', () => {
   it('resolves package specifiers', async () => {
     const targets = await readConfiguredTargets('@simbo/tsconfig/node', import.meta.dirname);
 
-    expect(targets?.libs).toContain('es2025.iterator');
+    expect(targets.libs).toContain('es2025.iterator');
   });
 
   it('uses the default lib of the target without lib', async () => {
@@ -108,20 +108,15 @@ describe('readConfiguredTargets()', () => {
   it('uses the default target without target', async () => {
     await fixture.write('tsconfig.json', { compilerOptions: { lib: ['ES5'] } });
 
-    expect((await readConfiguredTargets('./tsconfig.json', fixture.root))?.target).toBeGreaterThanOrEqual(2025);
+    expect((await readConfiguredTargets('./tsconfig.json', fixture.root)).target).toBeGreaterThanOrEqual(2025);
   });
 
   it('reads ES5 and ESNext targets', async () => {
     await fixture.write('es5.json', { compilerOptions: { target: 'ES5', lib: ['ES5'] } });
     await fixture.write('esnext.json', { compilerOptions: { target: 'ESNext', lib: ['ES5'] } });
 
-    expect((await readConfiguredTargets('./es5.json', fixture.root))?.target).toBe(2009);
-    expect((await readConfiguredTargets('./esnext.json', fixture.root))?.target).toBe(Infinity);
-  });
-
-  it('returns undefined for a configuration that does not exist', async () => {
-    await expect(readConfiguredTargets('./missing.json', fixture.root)).resolves.toBeUndefined();
-    await expect(readConfiguredTargets('@simbo/missing/node', fixture.root)).resolves.toBeUndefined();
+    expect((await readConfiguredTargets('./es5.json', fixture.root)).target).toBe(2009);
+    expect((await readConfiguredTargets('./esnext.json', fixture.root)).target).toBe(Infinity);
   });
 
   it('fails for invalid configurations', async () => {

@@ -339,7 +339,8 @@ export interface PlatformCheckResult {
 
   /**
    * The expected TypeScript settings per environment, for the lowest supported
-   * Node.js version.
+   * Node.js version. It includes the environments of skipped presets, as the
+   * settings apply to the workspaces as well.
    */
   expected: Partial<Record<Platform, PlatformTargets>>;
 
