@@ -1,5 +1,28 @@
 # packages-changelog
 
+## 1.8.42
+
+### Patch Changes
+
+- 6baea26: Remove the deprecated packages `@simbo/find-git-repository-root` and
+  `@simbo/is-git-repository-root` from the monorepo.
+
+  - Their final releases 4.0.5 point to `@simbo/git-repository`, which provides
+    both functions unchanged.
+  - Remove them from the documented packages of `packages-typedocs`.
+  - Keep their tags `@simbo/<name>/v*` and their GitHub releases.
+
+## 1.8.41
+
+### Patch Changes
+
+- 82b6520: Run commands in the tests of `@simbo/pnpm-license-check` with
+  `@simbo/exec-file`.
+
+  - The temporary pnpm project helper installs with `execFile()` from
+    `@simbo/exec-file` instead of `promisify(execFile)` from
+    `node:child_process`.
+
 ## 1.8.40
 
 ### Patch Changes

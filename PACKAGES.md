@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**56**_ packages managed in this repository:
+There are currently _**55**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -66,7 +66,7 @@ There are currently _**56**_ packages managed in this repository:
 
   📦
   [`@simbo/changesets-utils`](https://www.npmjs.com/package/@simbo/changesets-utils)
-  @ `1.0.4`
+  @ `1.0.5`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/changesets-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/changesets-utils/CHANGELOG.md)  • 
@@ -144,22 +144,6 @@ There are currently _**56**_ packages managed in this repository:
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/find-bin/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_find-bin/)
 
-- ### **Find Git Repository Root**
-
-  > A lightweight utility for locating the root directory of a Git working tree,
-  > including linked worktrees and submodules.
-
-  📂
-  [**`./packages/find-git-repository-root`**](https://github.com/simbo/packages/tree/main/packages/find-git-repository-root/)
-
-  📦
-  [`@simbo/find-git-repository-root`](https://www.npmjs.com/package/@simbo/find-git-repository-root)
-  @ `4.0.4`
-
-  [README.md](https://github.com/simbo/packages/blob/main/packages/find-git-repository-root/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/find-git-repository-root/CHANGELOG.md)  • 
-  [Documentation](https://simbo.de/packages/modules/_simbo_find-git-repository-root/)
-
 - ### **Find Up Package**
 
   > A utility for finding an npm package in the directory hierarchy that matches
@@ -185,7 +169,7 @@ There are currently _**56**_ packages managed in this repository:
   [**`./packages/git-changes`**](https://github.com/simbo/packages/tree/main/packages/git-changes/)
 
   📦 [`@simbo/git-changes`](https://www.npmjs.com/package/@simbo/git-changes) @
-  `4.1.6`
+  `4.1.7`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-changes/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-changes/CHANGELOG.md)  • 
@@ -250,6 +234,22 @@ There are currently _**56**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-refs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-refs/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_git-refs/)
+
+- ### **Git Repository**
+
+  > Query a Git repository: find and check the root of a working tree, resolve
+  > refs to commits, detect shallow clones and read remote URLs.
+
+  📂
+  [**`./packages/git-repository`**](https://github.com/simbo/packages/tree/main/packages/git-repository/)
+
+  📦
+  [`@simbo/git-repository`](https://www.npmjs.com/package/@simbo/git-repository)
+  @ `1.0.1`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/git-repository/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-repository/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_git-repository/)
 
 - ### **GitHub Actions Octokit**
 
@@ -358,22 +358,6 @@ There are currently _**56**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/inject-between-html-comments/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/inject-between-html-comments/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_inject-between-html-comments/)
-
-- ### **Is Git Repository Root**
-
-  > A lightweight utility for checking whether a directory is the root of a Git
-  > working tree, including linked worktrees and submodules.
-
-  📂
-  [**`./packages/is-git-repository-root`**](https://github.com/simbo/packages/tree/main/packages/is-git-repository-root/)
-
-  📦
-  [`@simbo/is-git-repository-root`](https://www.npmjs.com/package/@simbo/is-git-repository-root)
-  @ `4.0.4`
-
-  [README.md](https://github.com/simbo/packages/blob/main/packages/is-git-repository-root/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/is-git-repository-root/CHANGELOG.md)  • 
-  [Documentation](https://simbo.de/packages/modules/_simbo_is-git-repository-root/)
 
 - ### **Monorepo Packages List**
 
@@ -684,7 +668,7 @@ There are currently _**56**_ packages managed in this repository:
 
   📂 [**`./changelog`**](https://github.com/simbo/packages/tree/main/changelog/)
 
-  📦 `packages-changelog` @ `1.8.40`
+  📦 `packages-changelog` @ `1.8.42`
 
   [README.md](https://github.com/simbo/packages/blob/main/changelog/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/changelog/CHANGELOG.md)
@@ -696,7 +680,7 @@ There are currently _**56**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.26`
+  📦 `packages-typedocs` @ `1.0.30`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)

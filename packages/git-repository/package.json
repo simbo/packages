@@ -1,27 +1,28 @@
 {
-  "name": "@simbo/is-git-repository-root",
-  "description": "A lightweight utility for checking whether a directory is the root of a Git working tree, including linked worktrees and submodules.",
-  "version": "4.0.4",
+  "name": "@simbo/git-repository",
+  "description": "Query a Git repository: find and check the root of a working tree, resolve refs to commits, detect shallow clones and read remote URLs.",
+  "version": "1.0.1",
   "keywords": [
     "git",
     "repository",
     "root",
-    "is-root",
-    "git-root",
-    "detect",
-    "check",
-    "directory",
-    "cli",
+    "worktree",
+    "submodule",
+    "commit",
+    "ref",
+    "rev-parse",
+    "shallow",
+    "remote",
     "utility",
     "typescript"
   ],
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de/)",
   "license": "MIT",
-  "homepage": "https://github.com/simbo/packages/tree/main/packages/is-git-repository-root",
+  "homepage": "https://github.com/simbo/packages/tree/main/packages/git-repository",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/simbo/packages.git",
-    "directory": "packages/is-git-repository-root"
+    "directory": "packages/git-repository"
   },
   "bugs": "https://github.com/simbo/packages/issues",
   "engines": {
@@ -30,7 +31,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./dist/is-git-repository-root.js"
+    ".": "./dist/index.js"
   },
   "files": [
     "CHANGELOG.md",

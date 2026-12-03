@@ -1,6 +1,6 @@
 {
   "name": "packages-changelog",
-  "version": "1.8.40",
+  "version": "1.8.42",
   "description": "A meta package holding the changelog for this monorepo.",
   "repository": {
     "type": "git",

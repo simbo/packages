@@ -23,7 +23,7 @@ describe('findGitRepositoryRoot', () => {
     for (const [name, value] of Object.entries(repo.env)) {
       vi.stubEnv(name, value);
     }
-    const tempDir = await mkdtemp(join(tmpdir(), 'find-git-repository-root-'));
+    const tempDir = await mkdtemp(join(tmpdir(), 'git-repository-'));
     dir = await realpath(tempDir);
   });
 

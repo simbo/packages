@@ -1,7 +1,9 @@
 import { cwd } from 'node:process';
 
 import { isDirectory } from '@simbo/accessible';
-import { git, GitError } from '@simbo/git-exec';
+import { git } from '@simbo/git-exec';
+
+import { assertGitExited } from './git-failure.js';
 
 /**
  * Finds the root directory of the Git working tree that contains the given directory.
@@ -23,9 +25,7 @@ export async function findGitRepositoryRoot(workingDir = cwd()): Promise<string 
   try {
     return await git(['rev-parse', '--show-toplevel'], { cwd: workingDir });
   } catch (error) {
-    if (error instanceof GitError && error.exitCode !== undefined) {
-      return undefined;
-    }
-    throw error;
+    assertGitExited(error);
+    return undefined;
   }
 }

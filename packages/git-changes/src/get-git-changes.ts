@@ -1,7 +1,7 @@
 import { cwd } from 'node:process';
 
-import { findGitRepositoryRoot } from '@simbo/find-git-repository-root';
 import { gitBuffer } from '@simbo/git-exec';
+import { findGitRepositoryRoot } from '@simbo/git-repository';
 
 import type { GitChange } from './git-changes.types.js';
 import { parseGitStatusOutput } from './parse-git-status-output.js';
