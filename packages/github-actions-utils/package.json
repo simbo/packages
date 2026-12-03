@@ -54,6 +54,7 @@
   },
   "dependencies": {
     "@actions/core": "^3.0.1",
+    "@simbo/github-repository": "workspace:*",
     "@simbo/stringify-error": "workspace:*"
   },
   "devDependencies": {
