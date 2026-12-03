@@ -1,5 +1,16 @@
 # packages-changelog
 
+## 1.8.41
+
+### Patch Changes
+
+- 82b6520: Run commands in the tests of `@simbo/pnpm-license-check` with
+  `@simbo/exec-file`.
+
+  - The temporary pnpm project helper installs with `execFile()` from
+    `@simbo/exec-file` instead of `promisify(execFile)` from
+    `node:child_process`.
+
 ## 1.8.40
 
 ### Patch Changes
