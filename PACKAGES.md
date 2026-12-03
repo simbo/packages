@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**55**_ packages managed in this repository:
+There are currently _**56**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -235,6 +235,21 @@ There are currently _**55**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-fixture/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-fixture/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_git-fixture/)
+
+- ### **Git Refs**
+
+  > Validates Git ref names by the rules of git check-ref-format, parses refs
+  > such as refs/tags/v1.2.3, and provides the common ref prefixes.
+
+  📂
+  [**`./packages/git-refs`**](https://github.com/simbo/packages/tree/main/packages/git-refs/)
+
+  📦 [`@simbo/git-refs`](https://www.npmjs.com/package/@simbo/git-refs) @
+  `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/git-refs/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-refs/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_git-refs/)
 
 - ### **GitHub Actions Octokit**
 

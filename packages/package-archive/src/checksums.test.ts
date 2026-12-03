@@ -1,16 +1,13 @@
-import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 
+import { execFile } from '@simbo/exec-file';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createFixture, type Fixture } from '../tests/fixture.js';
 
 import { writeChecksums } from './checksums.js';
 import { ArchiveReadError } from './package-archive-error.js';
-
-const execFileAsync = promisify(execFile);
 
 describe('writeChecksums()', () => {
   let fixture: Fixture;
@@ -36,7 +33,7 @@ describe('writeChecksums()', () => {
     const file = await fixture.pack({ name: '@scope/name', version: '1.0.0' }, '.');
     await writeChecksums(fixture.root, file);
 
-    const { stdout } = await execFileAsync('shasum', ['-a', '256', '-c', 'SHA256SUMS'], { cwd: fixture.root });
+    const { stdout } = await execFile('shasum', ['-a', '256', '-c', 'SHA256SUMS'], { cwd: fixture.root });
 
     expect(stdout).toBe(`${file}: OK\n`);
   });

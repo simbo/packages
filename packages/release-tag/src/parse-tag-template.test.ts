@@ -85,7 +85,7 @@ describe('parseTagTemplate()', () => {
       'The tag template "{dir}{version}" has two placeholders without text between them.',
     );
     expect(() => parseTagTemplate('v {version}')).toThrow(
-      'The tag template "v {version}" has " ", which Git does not allow in tag names.',
+      'The tag template "v {version}" makes tags like "v 1.0.0", which Git does not allow: the tag contains " ".',
     );
   });
 });

@@ -1,5 +1,6 @@
+import { GIT_REFS_PREFIX, GIT_REFS_TAGS_PREFIX } from '@simbo/git-refs';
+
 import { formatTag } from './format-tag.js';
-import { assertRefName } from './git-ref.js';
 import { parseTagTemplate } from './parse-tag-template.js';
 import { parseVersion } from './parse-version.js';
 import { ReleaseTagError } from './release-tag-error.js';
@@ -11,9 +12,7 @@ import type {
   TagTemplate,
   TagTemplateSegment,
 } from './release-tag.types.js';
-import { invalidValueError, isValidValue, slugOf } from './values.js';
-
-const TAG_REF = 'refs/tags/';
+import { assertTagName, invalidValueError, isValidValue, slugOf } from './values.js';
 
 /**
  * Example values, to show a matching tag in messages.
@@ -40,7 +39,7 @@ const EXAMPLE = { name: 'name', dir: 'name', version: '1.2.3' };
 export function parseTag(template: string | TagTemplate, tag: string, options: ParseTagOptions = {}): ParsedReleaseTag {
   const parsedTemplate = typeof template === 'string' ? parseTagTemplate(template) : template;
   const name = stripTagRef(tag.trim());
-  assertRefName(name);
+  assertTagName(name);
 
   const splits = findSplits(parsedTemplate.segments, name, 0);
   const valid = splits.filter(candidate => isValidSplit(candidate));
@@ -78,10 +77,10 @@ export function parseTag(template: string | TagTemplate, tag: string, options: P
  * @throws {ReleaseTagError} If the tag is empty or another ref.
  */
 function stripTagRef(tag: string): string {
-  const name = tag.startsWith(TAG_REF) ? tag.slice(TAG_REF.length) : tag;
+  const name = tag.startsWith(GIT_REFS_TAGS_PREFIX) ? tag.slice(GIT_REFS_TAGS_PREFIX.length) : tag;
   if (name === '') throw new ReleaseTagError('The tag is empty.', { reason: 'empty', tag });
-  if (name === tag && tag.startsWith('refs/')) {
-    throw new ReleaseTagError(`"${tag}" is not a tag ref; only "${TAG_REF}" refs are accepted.`, {
+  if (name === tag && tag.startsWith(GIT_REFS_PREFIX)) {
+    throw new ReleaseTagError(`"${tag}" is not a tag ref; only "${GIT_REFS_TAGS_PREFIX}" refs are accepted.`, {
       reason: 'not-a-tag',
       tag,
     });

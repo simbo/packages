@@ -1,8 +1,7 @@
-import { assertRefName } from './git-ref.js';
 import { parseTagTemplate } from './parse-tag-template.js';
 import { ReleaseTagError } from './release-tag-error.js';
 import type { ReleaseTagParts, TagTemplate } from './release-tag.types.js';
-import { invalidValueError, isValidValue, slugOf } from './values.js';
+import { assertTagName, invalidValueError, isValidValue, slugOf } from './values.js';
 
 /**
  * Builds a tag from its parts by a template.
@@ -42,6 +41,6 @@ export function formatTag(template: string | TagTemplate, parts: ReleaseTagParts
       return value;
     })
     .join('');
-  assertRefName(tag);
+  assertTagName(tag);
   return tag;
 }

@@ -1,6 +1,6 @@
-import { findRefNameProblem, FORBIDDEN_CHARACTER } from './git-ref.js';
 import type { TagPlaceholder, TagTemplate, TagTemplateSegment } from './release-tag.types.js';
 import { TagTemplateError } from './tag-template-error.js';
+import { findTagNameProblem } from './values.js';
 
 const PLACEHOLDERS: ReadonlySet<string> = new Set<TagPlaceholder>(['name', 'slug', 'dir', 'version']);
 
@@ -16,10 +16,10 @@ const PLACEHOLDER_LIST = '{name}, {slug}, {dir} or {version}';
 const SAMPLE: Record<TagPlaceholder, string> = { name: 'a', slug: 'a', dir: 'a', version: '1.0.0' };
 
 /**
- * Character sequences that Git does not allow in tag names. `@{` cannot occur
- * in literal text, because `{` starts a placeholder.
+ * Problems of the sample tag that come from characters of the literal text.
+ * `@{` cannot occur in literal text, because `{` starts a placeholder.
  */
-const FORBIDDEN_SEQUENCES = ['..'];
+const CHARACTER_PROBLEMS: ReadonlySet<string> = new Set(['forbidden-character', 'double-dot']);
 
 /**
  * Parses and validates a tag template.
@@ -87,12 +87,12 @@ export function parseTagTemplate(format = 'v{version}'): TagTemplate {
  */
 function checkRefName(format: string, segments: readonly TagTemplateSegment[]): void {
   const sample = segments.map(segment => (segment.type === 'literal' ? segment.value : SAMPLE[segment.name])).join('');
-  const problem = findRefNameProblem(sample);
+  const problem = findTagNameProblem(sample);
   if (problem !== undefined) {
     throw new TagTemplateError(
-      `The tag template "${format}" makes tags like "${sample}", which Git does not allow: the tag ${problem}.`,
+      `The tag template "${format}" makes tags like "${sample}", which Git does not allow: the tag ${problem.message}.`,
       format,
-      'invalid-ref',
+      CHARACTER_PROBLEMS.has(problem.reason) ? 'forbidden-character' : 'invalid-ref',
     );
   }
 }
@@ -125,20 +125,11 @@ function checkPlaceholder(format: string, name: string | undefined): TagPlacehol
  * @param format - The template, for messages.
  * @param literal - The literal text.
  * @returns The literal segment.
- * @throws {TagTemplateError} If the text has a `}` or characters that Git forbids.
+ * @throws {TagTemplateError} If the text has a `}`.
  */
 function checkLiteral(format: string, literal: string): TagTemplateSegment {
   if (literal.includes('}')) {
     throw new TagTemplateError(`The tag template "${format}" has a "}" without "{".`, format, 'unbalanced-braces');
-  }
-  const forbidden =
-    FORBIDDEN_CHARACTER.exec(literal)?.[0] ?? FORBIDDEN_SEQUENCES.find(sequence => literal.includes(sequence));
-  if (forbidden !== undefined) {
-    throw new TagTemplateError(
-      `The tag template "${format}" has ${JSON.stringify(forbidden)}, which Git does not allow in tag names.`,
-      format,
-      'forbidden-character',
-    );
   }
   return { type: 'literal', value: literal };
 }

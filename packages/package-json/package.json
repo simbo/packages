@@ -63,6 +63,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@simbo/eslint-config": "workspace:*",
+    "@simbo/exec-file": "workspace:*",
     "@simbo/tsconfig": "workspace:*",
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^5.1.2",

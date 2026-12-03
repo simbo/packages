@@ -1,3 +1,5 @@
+import { findRefNameProblem, GIT_REFS_TAGS_PREFIX, type RefNameProblem } from '@simbo/git-refs';
+
 import { parseVersion } from './parse-version.js';
 import { ReleaseTagError } from './release-tag-error.js';
 import type { TagPlaceholder } from './release-tag.types.js';
@@ -69,4 +71,30 @@ export function invalidValueError(part: TagPlaceholder, value: string, tag?: str
  */
 export function slugOf(name: string): string {
   return name.replace(/^@[^/]*\//, '');
+}
+
+/**
+ * Checks a tag name as `refs/tags/<tag>` by the rules of `git check-ref-format`.
+ *
+ * @param tag - The tag without `refs/tags/`.
+ * @returns The first problem, or `undefined` if Git allows the tag.
+ */
+export function findTagNameProblem(tag: string): RefNameProblem | undefined {
+  return findRefNameProblem(`${GIT_REFS_TAGS_PREFIX}${tag}`);
+}
+
+/**
+ * Throws if Git does not allow a tag name.
+ *
+ * @param tag - The tag without `refs/tags/`.
+ * @throws {ReleaseTagError} With the reason `invalid-ref` if Git does not allow the tag.
+ */
+export function assertTagName(tag: string): void {
+  const problem = findTagNameProblem(tag);
+  if (problem !== undefined) {
+    throw new ReleaseTagError(`"${tag}" is no valid Git tag name: it ${problem.message}.`, {
+      reason: 'invalid-ref',
+      tag,
+    });
+  }
 }

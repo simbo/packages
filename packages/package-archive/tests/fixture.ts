@@ -1,10 +1,8 @@
-import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { promisify } from 'node:util';
 
-const execFileAsync = promisify(execFile);
+import { execFile } from '@simbo/exec-file';
 
 /**
  * A temporary directory for a test.
@@ -58,7 +56,7 @@ export async function createFixture(): Promise<Fixture> {
   const pack = async (manifest: Record<string, unknown>, destination: string): Promise<string> => {
     const source = `sources/${count++}`;
     await write({ [`${source}/package.json`]: manifest, [`${source}/index.js`]: 'export {};\n' });
-    const { stdout } = await execFileAsync('pnpm', ['pack', '--json', '--pack-destination', join(root, destination)], {
+    const { stdout } = await execFile('pnpm', ['pack', '--json', '--pack-destination', join(root, destination)], {
       cwd: join(root, source),
     });
     const { filename } = JSON.parse(stdout) as { filename: string };
@@ -69,7 +67,7 @@ export async function createFixture(): Promise<Fixture> {
     const source = `sources/${count++}`;
     await write({ [`${source}/package/package.json`]: manifest });
     await mkdir(join(root, destination), { recursive: true });
-    await execFileAsync('tar', ['-czf', join(root, destination, file), '-C', join(root, source), 'package']);
+    await execFile('tar', ['-czf', join(root, destination, file), '-C', join(root, source), 'package']);
   };
 
   const cleanup = async (): Promise<void> => {

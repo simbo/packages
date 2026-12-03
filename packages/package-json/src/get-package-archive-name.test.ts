@@ -1,14 +1,11 @@
-import { execFile } from 'node:child_process';
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 
+import { execFile } from '@simbo/exec-file';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { getPackageArchiveName } from './get-package-archive-name.js';
-
-const execFileAsync = promisify(execFile);
 
 describe('getPackageArchiveName()', () => {
   it('names the archive of a scoped package', () => {
@@ -52,7 +49,7 @@ describe('getPackageArchiveName()', () => {
       async version => {
         const manifest = { name: '@scope/name', version };
         await writeFile(join(dir, 'package.json'), JSON.stringify(manifest));
-        await execFileAsync('pnpm', ['pack', '--pack-destination', join(dir, 'out')], { cwd: dir });
+        await execFile('pnpm', ['pack', '--pack-destination', join(dir, 'out')], { cwd: dir });
 
         expect(await readdir(join(dir, 'out'))).toEqual([getPackageArchiveName(manifest)]);
       },

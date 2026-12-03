@@ -16,6 +16,7 @@ version by a tag template, and to parse them back.
 - Versions are strict SemVer 2.0.0; prereleases fail unless `allowPrerelease` is
   set. The result has the SemVer parts and the package parts.
 - `formatTag()` validates like `parseTag()`, so every built tag parses again;
-  both reject tags that `git check-ref-format` rejects, such as with `..`;
-  `parseTagTemplate()` and `parseVersion()` are exported as well.
+  both reject tags that `git check-ref-format` rejects, such as with `..`, by
+  the rules of `@simbo/git-refs`; `parseTagTemplate()` and `parseVersion()` are
+  exported as well.
 - Throws `TagTemplateError` and `ReleaseTagError` with a `reason`.

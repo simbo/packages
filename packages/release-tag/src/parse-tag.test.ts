@@ -123,7 +123,7 @@ describe('parseTag()', () => {
       '{name}/v{version}',
       'my..pkg/v1.2.3',
       { reason: 'invalid-ref', tag: 'my..pkg/v1.2.3' },
-      '"my..pkg/v1.2.3" is no valid Git tag name: it has "..".',
+      '"my..pkg/v1.2.3" is no valid Git tag name: it contains "..".',
     ],
     [
       'v{version}',

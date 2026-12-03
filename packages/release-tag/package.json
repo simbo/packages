@@ -52,6 +52,9 @@
     "test:ui": "pnpm run test:watch --ui",
     "test:watch": "vitest dev --coverage"
   },
+  "dependencies": {
+    "@simbo/git-refs": "workspace:*"
+  },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@simbo/eslint-config": "workspace:*",

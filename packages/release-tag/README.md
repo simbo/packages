@@ -25,9 +25,10 @@ parsing fails.
 - `formatTag()` validates like `parseTag()`, so every built tag parses again
 
 - Every built or parsed tag is a valid Git tag name, by the rules of
-  `git check-ref-format`
+  `git check-ref-format` from
+  [`@simbo/git-refs`](https://npmjs.com/package/@simbo/git-refs)
 
-- No dependencies, no Git, no file system
+- No Git and no file system at runtime
 
 ## Requirements
 

@@ -1,13 +1,10 @@
-import { execFile } from 'node:child_process';
 import { appendFile, copyFile, mkdir, mkdtemp, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 
+import { execFile } from '@simbo/exec-file';
 import { writeChecksums } from '@simbo/package-archive';
 import { getPackageArchiveName } from '@simbo/package-json';
-
-const execFileAsync = promisify(execFile);
 
 /**
  * A release with its archive and `SHA256SUMS`, as the GitHub CLI downloads it.
@@ -70,7 +67,7 @@ export async function createReleaseFixture(): Promise<ReleaseFixture> {
     const releaseDir = join(root, `release-${count++}`);
     await mkdir(source);
     await writeFile(join(source, 'package.json'), JSON.stringify(manifest));
-    await execFileAsync('pnpm', ['pack', '--pack-destination', releaseDir], { cwd: source });
+    await execFile('pnpm', ['pack', '--pack-destination', releaseDir], { cwd: source });
     await rename(join(releaseDir, getPackageArchiveName(manifest)), join(releaseDir, archive));
     await writeChecksums(releaseDir, archive);
     return releaseDir;
