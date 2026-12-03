@@ -71,6 +71,24 @@ All functions reject with an `Error` whose message starts with
 `Failed to read package.json:` or `Failed to write package.json:` and whose
 `cause` is the original error. Errors of the updater are passed through.
 
+### Archive Name
+
+`getPackageArchiveName()` returns the file name that `npm pack` and `pnpm pack`
+give the archive of a package version: a scope loses its `@` and its `/` becomes
+`-`.
+
+```ts
+import { getPackageArchiveName, readPackageJson } from '@simbo/package-json';
+
+getPackageArchiveName({ name: '@scope/name', version: '1.2.3' });
+// 'scope-name-1.2.3.tgz'
+
+getPackageArchiveName(await readPackageJson());
+```
+
+It throws a `TypeError` if `name` or `version` is not a non-empty string, and
+checks neither npm name rules nor SemVer.
+
 ## License
 
 [MIT © Simon Lepel](https://simbo.mit-license.org/2025/)

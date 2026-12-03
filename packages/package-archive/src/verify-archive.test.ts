@@ -1,0 +1,201 @@
+import { appendFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { createFixture, rejection, type Fixture } from '../tests/fixture.js';
+
+import { writeChecksums } from './checksums.js';
+import {
+  ArchiveReadError,
+  ChecksumMismatchError,
+  ChecksumsFormatError,
+  IdentityMismatchError,
+  PackageArchiveError,
+  WorkspaceRangeError,
+} from './package-archive-error.js';
+import { verifyArchive } from './verify-archive.js';
+
+const DIGEST = 'a'.repeat(64);
+
+describe('verifyArchive()', () => {
+  let fixture: Fixture;
+  let dir: string;
+
+  beforeEach(async () => {
+    fixture = await createFixture();
+    dir = join(fixture.root, 'release');
+  });
+
+  afterEach(async () => {
+    await fixture.cleanup();
+  });
+
+  it('verifies a scoped package packed with pnpm pack', async () => {
+    const file = await fixture.pack(
+      { name: '@scope/name', version: '1.2.3', dependencies: { other: '^1.0.0' } },
+      'release',
+    );
+    const digest = await writeChecksums(dir, file);
+
+    const result = await verifyArchive(dir, { name: '@scope/name', version: '1.2.3', archive: file });
+
+    expect(file).toBe('scope-name-1.2.3.tgz');
+    expect(result).toEqual({
+      archive: join(dir, file),
+      digest,
+      manifest: expect.objectContaining({ name: '@scope/name', version: '1.2.3' }) as unknown,
+      private: false,
+    });
+  });
+
+  it('verifies an unscoped private package', async () => {
+    const file = await fixture.pack({ name: 'name', version: '0.1.0', private: true }, 'release');
+    await writeChecksums(dir, file);
+
+    await expect(verifyArchive(dir, { name: 'name', version: '0.1.0' })).resolves.toMatchObject({
+      archive: join(dir, 'name-0.1.0.tgz'),
+      private: true,
+    });
+  });
+
+  describe('SHA256SUMS', () => {
+    it('rejects a missing file', async () => {
+      const error: unknown = await rejection(verifyArchive(dir, { name: 'name', version: '1.0.0' }));
+
+      expect(error).toBeInstanceOf(ChecksumsFormatError);
+      expect(error).toMatchObject({ path: join(dir, 'SHA256SUMS') });
+    });
+
+    it.each([
+      ['two lines', `${DIGEST}  a-1.0.0.tgz\n${DIGEST}  b-1.0.0.tgz\n`],
+      ['an empty file', ''],
+      ['a short digest', `${'a'.repeat(63)}  a-1.0.0.tgz\n`],
+      ['an uppercase digest', `${'A'.repeat(64)}  a-1.0.0.tgz\n`],
+      ['one space', `${DIGEST} a-1.0.0.tgz\n`],
+      ['a binary marker', `${DIGEST} *a-1.0.0.tgz\n`],
+      ['a path', `${DIGEST}  ../a-1.0.0.tgz\n`],
+      ['another extension', `${DIGEST}  a-1.0.0.tar\n`],
+      ['CRLF', `${DIGEST}  a-1.0.0.tgz\r\n`],
+    ])('rejects %s', async (_, content) => {
+      await fixture.write({ 'release/SHA256SUMS': content });
+
+      await expect(verifyArchive(dir, { name: 'a', version: '1.0.0' })).rejects.toThrow(ChecksumsFormatError);
+    });
+
+    it('accepts a line without final newline', async () => {
+      const file = await fixture.pack({ name: 'name', version: '1.0.0' }, 'release');
+      const digest = await writeChecksums(dir, file);
+      await writeFile(join(dir, 'SHA256SUMS'), `${digest}  ${file}`);
+
+      await expect(verifyArchive(dir, { name: 'name', version: '1.0.0' })).resolves.toMatchObject({ digest });
+    });
+
+    it('rejects another archive name than expected', async () => {
+      const file = await fixture.pack({ name: 'name', version: '1.0.0' }, 'release');
+      await writeChecksums(dir, file);
+
+      const error: unknown = await rejection(
+        verifyArchive(dir, {
+          name: 'name',
+          version: '1.0.0',
+          archive: 'other-1.0.0.tgz',
+        }),
+      );
+
+      expect(error).toBeInstanceOf(IdentityMismatchError);
+      expect(error).toMatchObject({
+        subject: 'archive',
+        field: 'archive',
+        expected: 'other-1.0.0.tgz',
+        actual: 'name-1.0.0.tgz',
+      });
+    });
+
+    it('rejects a wrong digest', async () => {
+      const file = await fixture.pack({ name: 'name', version: '1.0.0' }, 'release');
+      const digest = await writeChecksums(dir, file);
+      await writeFile(join(dir, 'SHA256SUMS'), `${DIGEST}  ${file}\n`);
+
+      const error: unknown = await rejection(verifyArchive(dir, { name: 'name', version: '1.0.0' }));
+
+      expect(error).toBeInstanceOf(ChecksumMismatchError);
+      expect(error).toMatchObject({ archive: join(dir, file), expected: DIGEST, actual: digest });
+    });
+  });
+
+  it('rejects tampered bytes', async () => {
+    const file = await fixture.pack({ name: 'name', version: '1.0.0' }, 'release');
+    await writeChecksums(dir, file);
+    await appendFile(join(dir, file), 'x');
+
+    await expect(verifyArchive(dir, { name: 'name', version: '1.0.0' })).rejects.toThrow(ChecksumMismatchError);
+  });
+
+  it('rejects a missing archive', async () => {
+    await fixture.write({ 'release/SHA256SUMS': `${DIGEST}  name-1.0.0.tgz\n` });
+
+    const error: unknown = await rejection(verifyArchive(dir, { name: 'name', version: '1.0.0' }));
+
+    expect(error).toBeInstanceOf(ArchiveReadError);
+    expect(error).toMatchObject({ archive: join(dir, 'name-1.0.0.tgz') });
+  });
+
+  it.each([
+    [{ name: '@scope/other', version: '1.2.3' }, 'name', '@scope/other'],
+    [{ name: '@scope/name', version: '1.2.4' }, 'version', '1.2.4'],
+  ])('rejects an archive of %j', async (manifest, field, actual) => {
+    const file = await fixture.pack(manifest, 'release');
+    await writeChecksums(dir, file);
+
+    const error: unknown = await rejection(verifyArchive(dir, { name: '@scope/name', version: '1.2.3' }));
+
+    expect(error).toBeInstanceOf(IdentityMismatchError);
+    expect(error).toMatchObject({ subject: 'archive', field, actual });
+  });
+
+  it.each(['dependencies', 'optionalDependencies', 'peerDependencies', 'devDependencies'])(
+    'rejects a workspace range in %s',
+    async field => {
+      await fixture.tar(
+        { name: 'name', version: '1.0.0', [field]: { dep: 'workspace:*' } },
+        'release',
+        'name-1.0.0.tgz',
+      );
+      await writeChecksums(dir, 'name-1.0.0.tgz');
+
+      const error: unknown = await rejection(verifyArchive(dir, { name: 'name', version: '1.0.0' }));
+
+      expect(error).toBeInstanceOf(WorkspaceRangeError);
+      expect(error).toBeInstanceOf(PackageArchiveError);
+      expect(error).toMatchObject({ field, dependency: 'dep', range: 'workspace:*' });
+    },
+  );
+
+  it('ignores dependency fields that are no objects', async () => {
+    await fixture.tar({ name: 'name', version: '1.0.0', dependencies: ['workspace:*'] }, 'release', 'name-1.0.0.tgz');
+    await writeChecksums(dir, 'name-1.0.0.tgz');
+
+    await expect(verifyArchive(dir, { name: 'name', version: '1.0.0' })).resolves.toMatchObject({ private: false });
+  });
+
+  it.each([
+    ['invalid JSON', '{'],
+    ['no object', ['name']],
+  ])('rejects a manifest with %s', async (_, manifest) => {
+    await fixture.tar(manifest, 'release', 'name-1.0.0.tgz');
+    await writeChecksums(dir, 'name-1.0.0.tgz');
+
+    await expect(verifyArchive(dir, { name: 'name', version: '1.0.0' })).rejects.toThrow(ArchiveReadError);
+  });
+
+  it('rejects an archive without package/package.json', async () => {
+    await fixture.write({ 'release/name-1.0.0.tgz': 'no archive' });
+    await writeChecksums(dir, 'name-1.0.0.tgz');
+
+    const error: unknown = await rejection(verifyArchive(dir, { name: 'name', version: '1.0.0' }));
+
+    expect(error).toBeInstanceOf(ArchiveReadError);
+    expect((error as Error).message).toBe(`Cannot read package/package.json from ${join(dir, 'name-1.0.0.tgz')}.`);
+  });
+});

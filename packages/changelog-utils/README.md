@@ -1,0 +1,134 @@
+# Changelog Utilities
+
+📦
+[**`@simbo/changelog-utils`**](https://npmjs.com/package/@simbo/changelog-utils)
+
+Utilities for Markdown changelogs, such as reading the section of one version as
+release notes.
+
+Made for release workflows that publish the changelog entry of a version, in the
+formats of the common changelog generators, without a Markdown parser.
+
+## Features
+
+- Reads the section of a version or `Unreleased` from changelogs of
+  [Changesets](https://github.com/changesets/changesets),
+  [Keep a Changelog](https://keepachangelog.com/),
+  [release-please](https://github.com/googleapis/release-please),
+  [standard-version](https://github.com/conventional-changelog/standard-version),
+  [git-cliff](https://git-cliff.org/) and plain headings like `## v1.2.3`
+
+- Matches versions exactly: `1.2.3` matches neither `1.2.3-rc.1` nor `1.2.30`
+
+- Ignores headings in fenced code blocks
+
+- Returns the body as written, without the heading and surrounding blank lines
+
+- Fails clearly on missing, empty, and duplicate sections
+
+## Requirements
+
+Requires Node.js `^24.15.0 || >=26.0.0`.
+
+## Installation
+
+Install `@simbo/changelog-utils` from the npm registry:
+
+```bash
+npm i @simbo/changelog-utils
+```
+
+## Usage
+
+For a complete API reference, see the
+[documentation](https://simbo.de/packages/modules/_simbo_changelog-utils/).
+
+```ts
+import { readFile } from 'node:fs/promises';
+
+import {
+  findChangelogSection,
+  getChangelogSection,
+} from '@simbo/changelog-utils';
+
+const changelog = await readFile('CHANGELOG.md', 'utf8');
+
+// fails if the section is missing or empty
+const { body } = getChangelogSection(changelog, 'v1.2.3');
+
+// undefined if the section is missing, an empty body if it is empty
+const unreleased = findChangelogSection(changelog, 'Unreleased');
+```
+
+Both functions return the section as `{ heading, level, version, body, line }`:
+
+| Property  | Description                                                     | Example                |
+| --------- | --------------------------------------------------------------- | ---------------------- |
+| `heading` | The heading text without `#`                                    | `[1.2.3] - 2026-01-01` |
+| `level`   | The heading level                                               | `2`                    |
+| `version` | The version as written, without brackets or a `Version ` prefix | `1.2.3`, `v1.2.3`      |
+| `body`    | The content without the heading, with LF line endings           |                        |
+| `line`    | The 1-based line number of the heading                          | `9`                    |
+
+### Version Headings
+
+A version heading is an ATX heading (`#` to `######`) whose text starts with the
+version, optionally after `v`, `Version ` or `Release ` in any case, and
+optionally as link text or link (`[1.2.3]`, `[1.2.3](url)`). The version is
+followed by the end of the text or a separator: whitespace, `-`, `–`, `—`, `(`
+or `:`. Examples:
+
+```md
+## 1.2.3
+
+## [1.2.3] - 2026-01-01
+
+## [1.2.3](https://github.com/owner/repo/compare/v1.2.2...v1.2.3) (2026-01-01)
+
+## v1.2.3
+
+## Unreleased
+```
+
+The requested version is a version token, such as `1.2.3`, `1.2.3-rc.1` or
+`2026.11`, or `Unreleased`. It matches exactly; a leading `v` of the requested
+or the written version is ignored, and `Unreleased` matches in any case.
+
+With the option `headingLevel` set to a number, only version headings of that
+level count. The default `auto` accepts every level.
+
+### Sections
+
+A section ends at the next version heading of any level, at the next heading of
+a higher level, at the next heading of the same level, or at the end of the
+changelog. Headings of lower levels, such as `### Patch Changes`, stay inside.
+
+A version heading below the level of other version headings, such as a patch
+release of standard-version (`### [9.3.2]` among `## [9.4.0]`), continues over
+headings of its own level, such as `### Bug Fixes`.
+
+The body is normalized: a byte order mark is removed, CRLF and CR become LF, and
+blank lines at both ends are removed. Inner blank lines, indentation, and
+trailing whitespace stay. At the end of the changelog, a block of link reference
+definitions (`[1.2.3]: https://…`) is removed, since it belongs to the whole
+file. Nothing else is changed; links are not rewritten.
+
+Headings in fenced code blocks (backticks or tildes, as in CommonMark) are
+content, not headings. Setext headings (underlined with `===` or `---`) are not
+recognized.
+
+### Errors
+
+Both functions throw a `ChangelogSectionError` with `reason`, the requested
+`version`, and the line numbers in `lines`:
+
+| Reason            | Thrown by                    | When                                         |
+| ----------------- | ---------------------------- | -------------------------------------------- |
+| `invalid-version` | both                         | The requested version is not a version       |
+| `duplicate`       | both                         | More than one section matches, with `lines`  |
+| `missing`         | `getChangelogSection()` only | No section matches                           |
+| `empty`           | `getChangelogSection()` only | The section has no content, with its `lines` |
+
+## License
+
+[MIT © Simon Lepel](https://simbo.mit-license.org/2026/)

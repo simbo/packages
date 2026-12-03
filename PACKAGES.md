@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**50**_ packages managed in this repository:
+There are currently _**54**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -39,6 +39,22 @@ There are currently _**50**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/call-prettier/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/call-prettier/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_call-prettier/)
+
+- ### **Changelog Utilities**
+
+  > Utilities for Markdown changelogs, such as reading the section of one
+  > version as release notes.
+
+  📂
+  [**`./packages/changelog-utils`**](https://github.com/simbo/packages/tree/main/packages/changelog-utils/)
+
+  📦
+  [`@simbo/changelog-utils`](https://www.npmjs.com/package/@simbo/changelog-utils)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/changelog-utils/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/changelog-utils/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_changelog-utils/)
 
 - ### **Changesets Utils**
 
@@ -374,6 +390,38 @@ There are currently _**50**_ packages managed in this repository:
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/monorepo-utils/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_monorepo-utils/)
 
+- ### **Package Archive**
+
+  > Verifies a package archive of a release against its checksum and tag, and
+  > writes checksums for it.
+
+  📂
+  [**`./packages/package-archive`**](https://github.com/simbo/packages/tree/main/packages/package-archive/)
+
+  📦
+  [`@simbo/package-archive`](https://www.npmjs.com/package/@simbo/package-archive)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/package-archive/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/package-archive/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_package-archive/)
+
+- ### **Package Archive CLI**
+
+  > A CLI that downloads, verifies and publishes the package archive of a GitHub
+  > release.
+
+  📂
+  [**`./packages/package-archive-cli`**](https://github.com/simbo/packages/tree/main/packages/package-archive-cli/)
+
+  📦
+  [`@simbo/package-archive-cli`](https://www.npmjs.com/package/@simbo/package-archive-cli)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/package-archive-cli/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/package-archive-cli/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_package-archive-cli/)
+
 - ### **Package Utilities**
 
   > A set of utilities for working with package.json files.
@@ -492,6 +540,21 @@ There are currently _**50**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check-cli/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_pnpm-license-check-cli/)
+
+- ### **Release Tag**
+
+  > Builds release tags from package name and version by a tag template, and
+  > parses them back.
+
+  📂
+  [**`./packages/release-tag`**](https://github.com/simbo/packages/tree/main/packages/release-tag/)
+
+  📦 [`@simbo/release-tag`](https://www.npmjs.com/package/@simbo/release-tag) @
+  `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/release-tag/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/release-tag/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_release-tag/)
 
 - ### **Rollup GitHub Actions Config**
 
