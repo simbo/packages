@@ -1,7 +1,7 @@
 {
   "name": "@simbo/is-git-repository-root",
   "description": "Deprecated: A lightweight utility for checking whether a directory is the root of a Git working tree, including linked worktrees and submodules.",
-  "version": "4.0.4",
+  "version": "4.0.5",
   "keywords": [
     "git",
     "repository",
