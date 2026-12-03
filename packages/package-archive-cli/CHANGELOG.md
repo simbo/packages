@@ -1,0 +1,31 @@
+# @simbo/package-archive-cli
+
+## 1.0.0
+
+### Major Changes
+
+- 4e9a630: Add package `@simbo/package-archive-cli` with the CLI
+  `package-archive`, which downloads, verifies and publishes the package archive
+  of a GitHub release.
+
+  - `check <tag>` downloads the archive and `SHA256SUMS` of a published stable
+    release with the GitHub CLI and verifies them with `@simbo/package-archive`.
+  - `publish <tag>` also runs a dry run of `pnpm publish`, asks, and publishes
+    the verified archive in an interactive terminal; private packages are not
+    published, and `--access public` applies only without
+    `publishConfig.access`.
+  - `--repo` defaults to the GitHub repository of the `origin` remote,
+    `--tag-format` to `{name}/v{version}`; `--registry` is passed to
+    `pnpm publish`.
+
+### Patch Changes
+
+- Updated dependencies [4e9a630]
+- Updated dependencies [4e9a630]
+- Updated dependencies [4e9a630]
+- Updated dependencies [4e9a630]
+  - @simbo/github-repository@1.0.0
+  - @simbo/package-archive@1.0.0
+  - @simbo/release-tag@1.0.0
+  - @simbo/package-json@2.3.0
+  - @simbo/clirk@3.0.7
