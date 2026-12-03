@@ -1,7 +1,7 @@
 {
   "name": "@simbo/changesets-utils",
   "description": "Read changesets, their release plan, and the packages that require changesets, with the rules of Changesets.",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "keywords": [
     "changesets",
     "changeset",
@@ -63,6 +63,7 @@
     "@changesets/types": "^7.1.0",
     "@manypkg/get-packages": "^3.1.0",
     "@simbo/git-exec": "workspace:*",
+    "@simbo/git-repository": "workspace:*",
     "@simbo/stringify-error": "workspace:*",
     "picomatch": "^4.0.7"
   },

@@ -382,6 +382,9 @@ importers:
       '@simbo/git-exec':
         specifier: workspace:*
         version: link:../git-exec
+      '@simbo/git-repository':
+        specifier: workspace:*
+        version: link:../git-repository
       '@simbo/stringify-error':
         specifier: workspace:*
         version: link:../stringify-error

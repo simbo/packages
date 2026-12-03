@@ -1,5 +1,23 @@
 # packages-typedocs
 
+## 1.0.30
+
+### Patch Changes
+
+- Updated dependencies [699ab06]
+  - @simbo/changesets-utils@1.0.5
+
+## 1.0.29
+
+### Patch Changes
+
+- Updated dependencies [64fc3b0]
+- Updated dependencies [64fc3b0]
+- Updated dependencies [64fc3b0]
+  - @simbo/find-git-repository-root@4.0.5
+  - @simbo/is-git-repository-root@4.0.5
+  - @simbo/git-changes@4.1.7
+
 ## 1.0.28
 
 ### Patch Changes
