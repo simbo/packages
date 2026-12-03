@@ -25,8 +25,8 @@ export interface RemoteUrlOptions extends GitRepositoryOptions {
 /**
  * Why a query on a Git repository failed.
  *
- * - `no-repository`: Git cannot open a repository from the directory, for
- *   example because the directory is outside a repository
+ * - `no-repository`: the directory is missing or Git cannot open a repository
+ *   from it, for example because the directory is outside a repository
  * - `unknown-ref`: the ref does not exist or does not point to a commit
  * - `missing-remote`: the remote does not exist
  */

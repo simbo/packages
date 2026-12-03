@@ -1,4 +1,4 @@
-import { access, mkdtemp, realpath, rm } from 'node:fs/promises';
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chdir, cwd } from 'node:process';
@@ -77,11 +77,16 @@ describe('resolveCommit', () => {
     await expect(resolveCommit(tree, { cwd: repo.dir })).rejects.toMatchObject({ reason: 'unknown-ref' });
   });
 
-  it('does not read a ref that starts with a dash as an option', async () => {
-    const rejection = await resolveCommit('--output=leak', { cwd: repo.dir }).catch((error: unknown) => error);
+  it('rejects with the reason unknown-ref for a ref that starts with a dash', async () => {
+    await expect(resolveCommit('--all', { cwd: repo.dir })).rejects.toMatchObject({ reason: 'unknown-ref' });
+    await expect(resolveCommit('--short', { cwd: repo.dir })).rejects.toMatchObject({ reason: 'unknown-ref' });
+  });
+
+  it('rejects with the reason unknown-ref for a ref that Git fails on fatally', async () => {
+    const rejection = await resolveCommit('HEAD@{99}', { cwd: repo.dir }).catch((error: unknown) => error);
 
     expect(rejection).toMatchObject({ reason: 'unknown-ref' });
-    await expect(access(repo.path('leak'))).rejects.toThrow();
+    expect(rejection).toHaveProperty('cause.exitCode', 128);
   });
 
   it('rejects with the reason no-repository outside a repository', async () => {
@@ -91,6 +96,12 @@ describe('resolveCommit', () => {
     expect(rejection).toMatchObject({
       reason: 'no-repository',
       message: `Git cannot open a repository from "${dir}".`,
+    });
+  });
+
+  it('rejects with the reason no-repository for a missing directory', async () => {
+    await expect(resolveCommit('HEAD', { cwd: join(dir, 'missing') })).rejects.toMatchObject({
+      reason: 'no-repository',
     });
   });
 

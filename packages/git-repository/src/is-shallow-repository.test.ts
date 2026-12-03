@@ -65,6 +65,12 @@ describe('isShallowRepository', () => {
     expect((rejection as Error).cause).toBeInstanceOf(GitError);
   });
 
+  it('rejects with the reason no-repository for a missing directory', async () => {
+    await expect(isShallowRepository({ cwd: join(dir, 'missing') })).rejects.toMatchObject({
+      reason: 'no-repository',
+    });
+  });
+
   it('checks the current working directory by default', async () => {
     const previous = cwd();
     chdir(repo.dir);

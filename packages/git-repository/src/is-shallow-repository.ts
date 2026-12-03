@@ -2,7 +2,7 @@ import { cwd } from 'node:process';
 
 import { git } from '@simbo/git-exec';
 
-import { assertGitExited, toRepositoryError } from './git-failure.js';
+import { toRepositoryError } from './git-failure.js';
 import type { GitRepositoryOptions } from './git-repository.types.js';
 
 /**
@@ -12,7 +12,8 @@ import type { GitRepositoryOptions } from './git-repository.types.js';
  *
  * @param options - The directory of the repository.
  * @returns A promise that resolves to `true` if the repository is shallow, `false` otherwise.
- * @throws {GitRepositoryError} With the reason `no-repository` if Git cannot open a repository from the directory.
+ * @throws {GitRepositoryError} With the reason `no-repository` if the directory is missing or Git cannot
+ * open a repository from it.
  * @throws {GitError} if Git fails otherwise, cannot be started or is terminated.
  */
 export async function isShallowRepository(options: GitRepositoryOptions = {}): Promise<boolean> {
@@ -20,7 +21,6 @@ export async function isShallowRepository(options: GitRepositoryOptions = {}): P
   try {
     return (await git(['rev-parse', '--is-shallow-repository'], { cwd: directory })) === 'true';
   } catch (error) {
-    assertGitExited(error);
-    throw toRepositoryError(error, directory);
+    throw await toRepositoryError(error, directory);
   }
 }
