@@ -11,5 +11,6 @@ identity of a GitHub repository: host, owner and name.
 - `getRemoteRepository()` determines the repository from a Git remote, by
   default `origin`; `getWorkflowRepository()` from `GITHUB_REPOSITORY` and
   `GITHUB_SERVER_URL` in GitHub Actions.
+- Hosts are lowercase and keep a port, for GitHub Enterprise Server.
 - `formatRepository()` returns `HOST/OWNER/NAME` or `OWNER/NAME`.
 - Throws a `GitHubRepositoryError` with a `reason`.

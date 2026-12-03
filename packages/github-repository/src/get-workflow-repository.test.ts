@@ -10,6 +10,12 @@ describe('getWorkflowRepository()', () => {
     ).toEqual({ host: 'github.example.com', owner: 'owner', name: 'name' });
   });
 
+  it('keeps the port of GITHUB_SERVER_URL', () => {
+    expect(
+      getWorkflowRepository({ GITHUB_REPOSITORY: 'owner/name', GITHUB_SERVER_URL: 'https://GHE.example.com:8443/' }),
+    ).toEqual({ host: 'ghe.example.com:8443', owner: 'owner', name: 'name' });
+  });
+
   it('defaults to github.com', () => {
     expect(getWorkflowRepository({ GITHUB_REPOSITORY: 'owner/name' })).toEqual({
       host: 'github.com',

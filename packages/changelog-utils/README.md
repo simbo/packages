@@ -75,8 +75,9 @@ Both functions return the section as `{ heading, level, version, body, line }`:
 A version heading is an ATX heading (`#` to `######`) whose text starts with the
 version, optionally after `v`, `Version ` or `Release ` in any case, and
 optionally as link text or link (`[1.2.3]`, `[1.2.3](url)`). The version is
-followed by the end of the text or a separator: whitespace, `-`, `–`, `—`, `(`
-or `:`. Examples:
+followed by the end of the text or a separator: whitespace, `–`, `—`, `(` or
+`:`. A hyphen right after the version belongs to it, so `1.2.3-rc.1!` is no
+heading for `1.2.3`. Examples:
 
 ```md
 ## 1.2.3
@@ -103,13 +104,18 @@ A section ends at the next version heading of any level, at the next heading of
 a higher level, at the next heading of the same level, or at the end of the
 changelog. Headings of lower levels, such as `### Patch Changes`, stay inside.
 
-A nested version heading continues over headings of its own level. A version
-heading is nested if the next version heading of another level has a lower level
-and the same major and minor version: patch releases of standard-version
-(`### [9.3.2]` before `## [9.3.0]`) and conventional-changelog (`## [1.0.1]`
-before `# [1.0.0]`), whose sections have headings like `### Bug Fixes` at the
-level of the patch heading. Other version headings, such as `## 2.0.0` before
-`# 1.0.0`, end at the next heading of their level.
+A nested version heading continues over headings of its own level. This covers
+patch releases of standard-version (`### [9.3.2]`) and conventional-changelog
+(`## [1.0.1]`), whose sections have headings like `### Bug Fixes` at the level
+of the patch heading. A version heading is nested if:
+
+- the closest version heading of another level before it has a lower level, such
+  as `## [9.4.0]` before `### [9.3.2]`; or
+- the closest version heading of another level after it has a lower level and
+  the same major and minor version, such as `## [9.3.0]` after `### [9.3.2]`.
+
+Other version headings, such as `## 2.0.0` before `# 1.0.0`, end at the next
+heading of their level.
 
 The body is normalized: a byte order mark is removed, CRLF and CR become LF, and
 blank lines at both ends are removed. Inner blank lines, indentation, and

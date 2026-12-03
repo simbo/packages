@@ -10,13 +10,14 @@ export const DEFAULT_HOST = 'github.com';
 /**
  * `[HOST/]OWNER/NAME`, as the GitHub CLI accepts it with `--repo`.
  */
-const REPOSITORY = /^(?:(?<host>[\w.-]+)\/)?(?<owner>[\w.-]+)\/(?<name>[\w.-]+)$/u;
+const REPOSITORY = /^(?:(?<host>[\w.-]+(?::\d+)?)\/)?(?<owner>[\w.-]+)\/(?<name>[\w.-]+)$/u;
 
 /**
  * Parses a repository in the format `[HOST/]OWNER/NAME`, as the GitHub CLI
  * accepts it with `--repo`, or `OWNER/NAME` as in `GITHUB_REPOSITORY`.
  *
- * Owner, name and host consist of letters, digits, `_`, `.` and `-`; the name
+ * Owner, name and host consist of letters, digits, `_`, `.` and `-`; the host
+ * may have a port, such as `ghe.example.com:8443`, and is lowercased. The name
  * must not be `.` or `..`. Surrounding whitespace is ignored.
  *
  * @param value - The value, such as `owner/name` or `github.example.com/owner/name`.
@@ -47,5 +48,7 @@ export function parseRepository(value: string, options: ParseRepositoryOptions =
 function matchRepository(value: string, defaultHost: string): GitHubRepository | undefined {
   const groups: Record<string, string | undefined> = REPOSITORY.exec(value)?.groups ?? {};
   const { host = defaultHost, owner, name } = groups;
-  return owner === undefined || name === undefined || isDotName(name) ? undefined : { host, owner, name };
+  return owner === undefined || name === undefined || isDotName(name)
+    ? undefined
+    : { host: host.toLowerCase(), owner, name };
 }

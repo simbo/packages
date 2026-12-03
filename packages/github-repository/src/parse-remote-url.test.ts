@@ -12,6 +12,10 @@ describe('parseRemoteUrl()', () => {
     ['https://user@github.example.com/owner/name/', 'github.example.com'],
     ['ssh://git@github.com/owner/name.git', 'github.com'],
     ['ssh://git@github.com:22/owner/name.git', 'github.com'],
+    ['git@github.com:/owner/name.git', 'github.com'],
+    ['git@GitHub.com:owner/name.git', 'github.com'],
+    ['https://GitHub.com/owner/name.git', 'github.com'],
+    ['https://ghe.example.com:8443/owner/name.git', 'ghe.example.com:8443'],
   ])('parses %j', (url, host) => {
     expect(parseRemoteUrl(url)).toEqual({ host, owner: 'owner', name: 'name' });
   });
@@ -30,6 +34,7 @@ describe('parseRemoteUrl()', () => {
     'https://github.com/owner',
     'https://github.com/owner/name/tree/main',
     'git@github.com:owner/..',
+    'C:/owner/name',
     'not a url',
     '',
   ])('rejects %j', url => {

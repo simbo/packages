@@ -105,6 +105,11 @@ describe('parseTag()', () => {
     });
   });
 
+  it('parses a tag that starts with refs/ if it matches the template', () => {
+    expect(parseTag('{name}/v{version}', 'refs/v1.2.3')).toMatchObject({ tag: 'refs/v1.2.3', name: 'refs' });
+    expect(parseTag('{name}/v{version}', 'refs/tags/refs/v1.2.3')).toMatchObject({ tag: 'refs/v1.2.3' });
+  });
+
   it('accepts build metadata without allowPrerelease', () => {
     expect(parseTag('v{version}', 'v1.2.3+sha.5').build).toBe('sha.5');
   });

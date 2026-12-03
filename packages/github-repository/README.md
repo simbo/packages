@@ -70,15 +70,17 @@ formatRepository({ host: 'github.com', owner: 'owner', name: 'name' });
 ### Repositories
 
 A repository has a `host`, an `owner` and a `name`. Owner, name and host consist
-of letters, digits, `_`, `.` and `-`; the name must not be `.` or `..`.
+of letters, digits, `_`, `.` and `-`; the name must not be `.` or `..`. The host
+is lowercase and may have a port, such as `ghe.example.com:8443` for a GitHub
+Enterprise Server.
 
-| Function                  | Input                                                                     | Host                                             |
-| ------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------ |
-| `parseRepository()`       | `[HOST/]OWNER/NAME`; surrounding whitespace is ignored                    | From the value, else `defaultHost`: `github.com` |
-| `parseRemoteUrl()`        | `https://`, `ssh://` or `git@host:` URLs with `OWNER/NAME[.git]`          | From the URL, without user and port              |
-| `getRemoteRepository()`   | The URL of a Git remote, from `git remote get-url`                        | From the URL                                     |
-| `getWorkflowRepository()` | `GITHUB_REPOSITORY` (`OWNER/NAME`) and `GITHUB_SERVER_URL`                | From `GITHUB_SERVER_URL`, else `github.com`      |
-| `formatRepository()`      | A repository; returns `HOST/OWNER/NAME`, or `OWNER/NAME` without the host | —                                                |
+| Function                  | Input                                                                     | Host                                                  |
+| ------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `parseRepository()`       | `[HOST/]OWNER/NAME`; surrounding whitespace is ignored                    | From the value, else `defaultHost`: `github.com`      |
+| `parseRemoteUrl()`        | `https://`, `ssh://` or `git@host:` URLs with `OWNER/NAME[.git]`          | From the URL, without user; HTTP(S) keeps the port    |
+| `getRemoteRepository()`   | The URL of a Git remote, from `getRemoteUrl()` of `@simbo/git-repository` | From the URL                                          |
+| `getWorkflowRepository()` | `GITHUB_REPOSITORY` (`OWNER/NAME`) and `GITHUB_SERVER_URL`                | From `GITHUB_SERVER_URL` with port, else `github.com` |
+| `formatRepository()`      | A repository; returns `HOST/OWNER/NAME`, or `OWNER/NAME` without the host | —                                                     |
 
 `parseRemoteUrl()` returns `undefined` for anything else, such as local paths,
 `file:` URLs and URLs with more path segments. It does not check that the host

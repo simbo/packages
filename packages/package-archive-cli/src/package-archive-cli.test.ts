@@ -283,6 +283,20 @@ describe('packageArchiveCli()', () => {
       expect(output()).toContain('✔ Published @scope/name@1.2.3.');
     });
 
+    it('leaves the access to the publishConfig of the archive', async () => {
+      releaseDir = await fixture.release({
+        name: '@scope/name',
+        version: '1.2.3',
+        publishConfig: { access: 'restricted' },
+      });
+
+      await expect(packageArchiveCli(runtime)).resolves.toBe(0);
+
+      for (const [, args] of runInteractive.mock.calls) {
+        expect(args).not.toContain('--access');
+      }
+    });
+
     it('passes the registry on', async () => {
       setArgs(['publish', TAG], { repo: 'owner/repo', registry: 'https://registry.example.com/' });
 

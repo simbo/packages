@@ -105,4 +105,9 @@ export interface PreparedRelease {
    * Whether the package is private.
    */
   private: boolean;
+
+  /**
+   * The `publishConfig.access` of the archive manifest, if it sets one.
+   */
+  access: string | undefined;
 }

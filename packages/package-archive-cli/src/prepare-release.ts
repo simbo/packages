@@ -65,7 +65,15 @@ export async function prepareRelease(options: {
 
   try {
     const verified = await verifyArchive(directory, { name, version, archive });
-    return { name, version, archive: verified.archive, digest: verified.digest, private: verified.private };
+    const { access } = verified.manifest.publishConfig ?? {};
+    return {
+      name,
+      version,
+      archive: verified.archive,
+      digest: verified.digest,
+      private: verified.private,
+      access: typeof access === 'string' ? access : undefined,
+    };
   } catch (error) {
     if (error instanceof PackageArchiveError) throw new UserFacingError(error.message, { cause: error });
     throw error;

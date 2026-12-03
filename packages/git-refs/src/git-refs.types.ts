@@ -64,7 +64,9 @@ export interface RefNameOptions {
   /**
    * Whether the name is a short branch name, such as `main`, like `--branch`:
    * it is checked as `refs/heads/<name>`, and must neither start with `-` nor
-   * be `HEAD`.
+   * be `HEAD`. Unlike `git check-ref-format --branch`, shorthands such as
+   * `@{-1}` are not expanded, because that needs a repository, so they are
+   * invalid.
    *
    * @default false
    */

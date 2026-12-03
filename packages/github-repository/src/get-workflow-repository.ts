@@ -7,7 +7,8 @@ import { DEFAULT_HOST, parseRepository } from './parse-repository.js';
 /**
  * Determines the repository that a GitHub Actions workflow runs in, from
  * `GITHUB_REPOSITORY` (`OWNER/NAME`) and the host of `GITHUB_SERVER_URL`,
- * which is `https://github.com` or the URL of a GitHub Enterprise Server.
+ * with its port if it has one, which is `https://github.com` or the URL of a
+ * GitHub Enterprise Server.
  *
  * @param env - The environment variables.
  * @returns The repository; the host is `github.com` if `GITHUB_SERVER_URL` is not set.
@@ -18,7 +19,7 @@ export function getWorkflowRepository(env: NodeJS.ProcessEnv = processEnv): GitH
   if (repository.trim() === '') {
     throw new GitHubRepositoryError('GITHUB_REPOSITORY is not set.', 'missing-environment');
   }
-  const host = serverUrl.trim() === '' ? DEFAULT_HOST : URL.parse(serverUrl.trim())?.hostname;
+  const host = serverUrl.trim() === '' ? DEFAULT_HOST : URL.parse(serverUrl.trim())?.host;
   if (host === undefined || host === '') {
     throw new GitHubRepositoryError(
       `Invalid GITHUB_SERVER_URL "${serverUrl}" (expected a URL such as "https://github.com").`,

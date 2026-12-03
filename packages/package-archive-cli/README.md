@@ -81,7 +81,9 @@ Both commands:
   terminal, so that login and one-time password prompts work.
 
 `gh` and `pnpm` run in the current working directory, so its `.npmrc` applies.
-`--registry` is passed to both `pnpm publish` calls.
+`--registry` is passed to both `pnpm publish` calls. `--access public` is only
+passed if the archive manifest sets no `publishConfig.access`, so that a new
+scoped package is public by default and an explicit `restricted` wins.
 
 The exit code is `0` when the archive is verified, and published or not to be
 published, and `2` on errors.

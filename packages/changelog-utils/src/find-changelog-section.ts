@@ -27,9 +27,10 @@ const MINOR_LINE = /^(?<line>\d+\.\d+)\./u;
  * heading of a higher level, at the next heading of the same level, or at the
  * end of the changelog. A nested version heading continues over headings of
  * its own level, such as `### Bug Fixes` below the patch `### [9.3.2]` of
- * standard-version: a version heading is nested if the next version heading of
- * another level has a lower level and the same major and minor version, such
- * as `## [9.3.0]`. Its body
+ * standard-version: a version heading is nested if the closest version heading
+ * of another level before it has a lower level, such as `## [9.4.0]`, or the
+ * closest one after it has a lower level and the same major and minor
+ * version, such as `## [9.3.0]`. Its body
  * has no heading, LF line endings and no blank lines at both ends; a block of
  * link reference definitions at the end of the changelog is removed.
  *
@@ -117,9 +118,11 @@ function readBody(lines: ChangelogLine[], start: number, level: number, nested: 
 }
 
 /**
- * Checks whether a version heading is nested in the section of its minor
- * version: the next version heading of another level has a lower level and
- * the same major and minor version.
+ * Checks whether a version heading is nested in the section of a version
+ * heading of a lower level: the closest version heading of another level
+ * before it has a lower level, as `## [2.0.0]` before `### [1.0.1]`, or the
+ * closest one after it has a lower level and the same major and minor
+ * version, as `## [9.3.0]` after `### [9.3.2]`.
  *
  * @param lines - The lines of the changelog.
  * @param start - The index of the heading.
@@ -127,10 +130,31 @@ function readBody(lines: ChangelogLine[], start: number, level: number, nested: 
  * @returns Whether the heading is nested.
  */
 function isNested(lines: ChangelogLine[], start: number, heading: ChangelogHeading): boolean {
-  const parent = lines
-    .slice(start + 1)
-    .find(entry => entry.heading?.version !== undefined && entry.heading.level !== heading.level)?.heading;
-  if (parent?.version === undefined || parent.level > heading.level) return false;
-  const minor = MINOR_LINE.exec(heading.version?.value ?? '')?.groups?.line;
-  return minor !== undefined && MINOR_LINE.exec(parent.version.value)?.groups?.line === minor;
+  const before = closestOtherLevel(lines.slice(0, start).toReversed(), heading.level);
+  if (before !== undefined && before.level < heading.level) return true;
+  const after = closestOtherLevel(lines.slice(start + 1), heading.level);
+  if (after === undefined || after.level > heading.level) return false;
+  const minor = minorLine(heading);
+  return minor !== undefined && minorLine(after) === minor;
+}
+
+/**
+ * Finds the first version heading of another level.
+ *
+ * @param lines - The lines to search, in search order.
+ * @param level - The level of the heading to compare with.
+ * @returns The heading, or `undefined` if there is none.
+ */
+function closestOtherLevel(lines: ChangelogLine[], level: number): ChangelogHeading | undefined {
+  return lines.find(({ heading }) => heading?.version !== undefined && heading.level !== level)?.heading;
+}
+
+/**
+ * Returns the major and minor version of a version heading, such as `9.3`.
+ *
+ * @param heading - The heading.
+ * @returns The major and minor version, or `undefined` if the version has none.
+ */
+function minorLine(heading: ChangelogHeading): string | undefined {
+  return MINOR_LINE.exec(heading.version?.value ?? '')?.groups?.line;
 }

@@ -24,7 +24,10 @@ export interface ReleaseFixture {
    * Packs a package and writes `SHA256SUMS` into a new release directory,
    * optionally renaming the archive.
    */
-  release: (manifest: { name: string; version: string; private?: boolean }, archive?: string) => Promise<string>;
+  release: (
+    manifest: { name: string; version: string; private?: boolean; publishConfig?: Record<string, string> },
+    archive?: string,
+  ) => Promise<string>;
 
   /**
    * Appends a byte to an archive, so that its checksum fails.
@@ -60,7 +63,7 @@ export async function createReleaseFixture(): Promise<ReleaseFixture> {
   };
 
   const release = async (
-    manifest: { name: string; version: string; private?: boolean },
+    manifest: { name: string; version: string; private?: boolean; publishConfig?: Record<string, string> },
     archive = getPackageArchiveName(manifest),
   ): Promise<string> => {
     const source = join(root, `source-${count}`);

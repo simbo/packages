@@ -95,10 +95,11 @@ without scope.
 
 ### Parsing
 
-`parseTag()` trims the tag and removes one leading `refs/tags/`; other refs,
-such as `refs/heads/main`, and names that Git does not allow as tags fail. It
-considers every way to split the tag into the segments of the template and keeps
-the splits whose values are all valid:
+`parseTag()` trims the tag and removes one leading `refs/tags/`. Names that Git
+does not allow as tags fail, and so do other refs such as `refs/heads/main`,
+unless they match the template as a tag name, such as `refs/v1.2.3` for a
+package named `refs`. It considers every way to split the tag into the segments
+of the template and keeps the splits whose values are all valid:
 
 - none: the tag does not match; if only one value is invalid, the error names
   it;

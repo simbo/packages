@@ -14,10 +14,11 @@ const PREFIX = '(?:version |release )?';
 /**
  * A version heading: a version token at the start of the heading text, with an
  * optional prefix, optionally as link text or link, followed by the end or a
- * separator (whitespace, hyphen, en dash, em dash, parenthesis or colon).
+ * separator (whitespace, en dash, em dash, parenthesis or colon). A hyphen
+ * is no separator, so that `1.2.3-rc.1!` does not match as `1.2.3`.
  */
 const VERSION_HEADING = new RegExp(
-  String.raw`^(?:\[${PREFIX}(?<linked>v?${TOKEN})\](?:\([^)]*\))?|${PREFIX}(?<plain>v?${TOKEN}))(?=$|[\s\-\u{2013}\u{2014}(:])`,
+  String.raw`^(?:\[${PREFIX}(?<linked>v?${TOKEN})\](?:\([^)]*\))?|${PREFIX}(?<plain>v?${TOKEN}))(?=$|[\s\u{2013}\u{2014}(:])`,
   'iu',
 );
 

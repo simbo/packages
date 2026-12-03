@@ -23,7 +23,8 @@ const EXAMPLE = { name: 'name', dir: 'name', version: '1.2.3' };
  * Parses a release tag by a template into its parts.
  *
  * The tag is trimmed, and one leading `refs/tags/` is removed; other refs,
- * such as `refs/heads/main`, fail. Every way to split the tag into the
+ * such as `refs/heads/main`, fail unless they match the template as a tag
+ * name, such as `refs/v1.2.3` for a package named `refs`. Every way to split the tag into the
  * segments of the template is considered, and exactly one must have only
  * valid values. That resolves scoped names: `@scope/vue/v1.2.3` with
  * `{name}/v{version}` has the name `@scope/vue`, because `@scope` is no valid
@@ -45,7 +46,9 @@ export function parseTag(template: string | TagTemplate, tag: string, options: P
   const valid = splits.filter(candidate => isValidSplit(candidate));
   if (valid.length > 1) throw ambiguousError(name, parsedTemplate.format, valid);
   const split = valid.at(0);
-  if (split === undefined) throw noMatchError(name, parsedTemplate, splits);
+  if (split === undefined) {
+    throw isOtherRef(tag.trim(), name) ? otherRefError(name) : noMatchError(name, parsedTemplate, splits);
+  }
 
   const version = parseVersion(split.version ?? '');
   const result: ParsedReleaseTag = {
@@ -70,22 +73,40 @@ export function parseTag(template: string | TagTemplate, tag: string, options: P
 }
 
 /**
- * Removes one leading `refs/tags/` and rejects empty tags and other refs.
+ * Removes one leading `refs/tags/` and rejects empty tags.
  *
  * @param tag - The trimmed tag.
  * @returns The tag name.
- * @throws {ReleaseTagError} If the tag is empty or another ref.
+ * @throws {ReleaseTagError} If the tag is empty.
  */
 function stripTagRef(tag: string): string {
   const name = tag.startsWith(GIT_REFS_TAGS_PREFIX) ? tag.slice(GIT_REFS_TAGS_PREFIX.length) : tag;
   if (name === '') throw new ReleaseTagError('The tag is empty.', { reason: 'empty', tag });
-  if (name === tag && tag.startsWith(GIT_REFS_PREFIX)) {
-    throw new ReleaseTagError(`"${tag}" is not a tag ref; only "${GIT_REFS_TAGS_PREFIX}" refs are accepted.`, {
-      reason: 'not-a-tag',
-      tag,
-    });
-  }
   return name;
+}
+
+/**
+ * Checks whether a tag is a ref other than `refs/tags/…`, such as a branch.
+ *
+ * @param tag - The trimmed tag as given.
+ * @param name - The tag without `refs/tags/`.
+ * @returns Whether the tag is another ref.
+ */
+function isOtherRef(tag: string, name: string): boolean {
+  return name === tag && tag.startsWith(GIT_REFS_PREFIX);
+}
+
+/**
+ * Creates the error for a ref other than `refs/tags/…`.
+ *
+ * @param tag - The ref.
+ * @returns The error.
+ */
+function otherRefError(tag: string): ReleaseTagError {
+  return new ReleaseTagError(`"${tag}" is not a tag ref; only "${GIT_REFS_TAGS_PREFIX}" refs are accepted.`, {
+    reason: 'not-a-tag',
+    tag,
+  });
 }
 
 /**

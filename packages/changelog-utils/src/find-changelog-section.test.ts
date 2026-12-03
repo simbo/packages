@@ -147,6 +147,31 @@ describe('findChangelogSection()', () => {
       expect(findChangelogSection(changelog, '1.0.0')?.body).toBe(md('### Features', '* feature'));
     });
 
+    it('reads the oldest patch version of standard-version below a newer minor version', () => {
+      const changelog = md(
+        '## [2.0.0](https://example.com)',
+        '',
+        '### Features',
+        '',
+        '* feature',
+        '',
+        '### [1.0.1](https://example.com)',
+        '',
+        '### Bug Fixes',
+        '',
+        '* last',
+      );
+
+      expect(findChangelogSection(changelog, '1.0.1')?.body).toBe(md('### Bug Fixes', '', '* last'));
+      expect(findChangelogSection(changelog, '2.0.0')?.body).toBe(md('### Features', '', '* feature'));
+    });
+
+    it('does not read a prerelease with an unexpected character as the release', () => {
+      const changelog = md('## 1.2.3-rc.1!', '- rc', '## 1.2.3', '- release');
+
+      expect(findChangelogSection(changelog, '1.2.3')).toMatchObject({ line: 3, body: '- release' });
+    });
+
     it('ends a section at a heading of its level before an older major version at a lower level', () => {
       const changelog = md('## 2.0.0', '- change', '## Notes', '- notes', '# 1.0.0', '- old');
 

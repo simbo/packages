@@ -66,8 +66,8 @@ export async function packageArchiveCli(runtime: Partial<CliRuntime> = {}): Prom
   const publishArgs = [
     'publish',
     release.archive,
-    '--access',
-    'public',
+    // pnpm would publish a new scoped package as restricted without publishConfig.access.
+    ...(release.access === undefined ? ['--access', 'public'] : []),
     '--no-git-checks',
     ...(registry === undefined ? [] : ['--registry', registry]),
   ];
