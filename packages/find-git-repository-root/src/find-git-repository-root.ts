@@ -14,6 +14,8 @@ import { git, GitError } from '@simbo/git-exec';
  * working tree, for example outside a repository, in a bare repository or in the `.git` directory, or if it does not
  * exist or is not a directory.
  * @throws {GitError} if Git cannot be started or is terminated.
+ *
+ * @deprecated Use `findGitRepositoryRoot()` of `@simbo/git-repository`, which behaves the same.
  */
 export async function findGitRepositoryRoot(workingDir = cwd()): Promise<string | undefined> {
   if (!(await isDirectory(workingDir))) {

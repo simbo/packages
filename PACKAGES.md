@@ -130,8 +130,8 @@ There are currently _**51**_ packages managed in this repository:
 
 - ### **Find Git Repository Root**
 
-  > A lightweight utility for locating the root directory of a Git working tree,
-  > including linked worktrees and submodules.
+  > Deprecated: A lightweight utility for locating the root directory of a Git
+  > working tree, including linked worktrees and submodules.
 
   📂
   [**`./packages/find-git-repository-root`**](https://github.com/simbo/packages/tree/main/packages/find-git-repository-root/)
@@ -330,8 +330,8 @@ There are currently _**51**_ packages managed in this repository:
 
 - ### **Is Git Repository Root**
 
-  > A lightweight utility for checking whether a directory is the root of a Git
-  > working tree, including linked worktrees and submodules.
+  > Deprecated: A lightweight utility for checking whether a directory is the
+  > root of a Git working tree, including linked worktrees and submodules.
 
   📂
   [**`./packages/is-git-repository-root`**](https://github.com/simbo/packages/tree/main/packages/is-git-repository-root/)

@@ -3,23 +3,37 @@
 📦
 [**`@simbo/find-git-repository-root`**](https://npmjs.com/package/@simbo/find-git-repository-root)
 
+> [!WARNING]
+>
+> **This package is deprecated and no longer maintained.** Use
+> `findGitRepositoryRoot()` of
+> [`@simbo/git-repository`](https://npmjs.com/package/@simbo/git-repository),
+> which behaves the same and adds further repository queries.
+
 A lightweight utility for locating the **root directory of a Git working tree**,
 including linked worktrees and submodules.
 
 It asks Git for the top-level directory with `git rev-parse --show-toplevel`.
 
-## Features
+## Migration
 
-- Detects the **root directory** of a Git working tree, including linked
-  worktrees and submodules
+Import the function from `@simbo/git-repository` instead. The signature and the
+behavior are the same:
 
-- Returns the canonical absolute path, with symbolic links resolved
+```ts
+// before
+import { findGitRepositoryRoot } from '@simbo/find-git-repository-root';
 
-- Starts from a given working directory (defaults to `process.cwd()`)
+// after
+import { findGitRepositoryRoot } from '@simbo/git-repository';
 
-- Async and Promise-based API
+const root = await findGitRepositoryRoot();
+```
 
-- Fully typed with TypeScript
+```bash
+npm rm @simbo/find-git-repository-root
+npm i @simbo/git-repository
+```
 
 ## Requirements
 
@@ -33,10 +47,7 @@ Install `@simbo/find-git-repository-root` from the npm registry:
 npm i [-D] @simbo/find-git-repository-root
 ```
 
-## Usage
-
-For a complete API reference, see the
-[documentation](https://simbo.de/packages/modules/_simbo_find-git-repository-root/).
+## Previous Usage
 
 ### Example
 
@@ -61,6 +72,9 @@ const rootFromPath = await findGitRepositoryRoot('/path/to/subdir');
 | Outside a repository, even with a `.git` folder | `undefined`            |
 | Missing path or file                            | `undefined`            |
 | Git cannot be started                           | rejects (`GitError`)   |
+
+The final release is
+[`4.0.5`](https://github.com/simbo/packages/tree/@simbo/find-git-repository-root/v4.0.5/packages/find-git-repository-root).
 
 ## License
 

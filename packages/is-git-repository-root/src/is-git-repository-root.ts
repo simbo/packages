@@ -15,6 +15,8 @@ import { git, GitError } from '@simbo/git-exec';
  * @returns A promise that resolves to `true` if the directory is the root of a Git working tree, `false` otherwise,
  * also if it does not exist or is not a directory.
  * @throws {GitError} if Git cannot be started or is terminated.
+ *
+ * @deprecated Use `isGitRepositoryRoot()` of `@simbo/git-repository`, which behaves the same.
  */
 export async function isGitRepositoryRoot(workingDir = cwd()): Promise<boolean> {
   if (!(await isDirectory(workingDir))) {
