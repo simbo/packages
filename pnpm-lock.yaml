@@ -1205,6 +1205,9 @@ importers:
       '@actions/core':
         specifier: ^3.0.1
         version: 3.0.1
+      '@simbo/github-repository':
+        specifier: workspace:*
+        version: link:../github-repository
       '@simbo/stringify-error':
         specifier: workspace:*
         version: link:../stringify-error

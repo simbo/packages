@@ -1,13 +1,9 @@
 import { env } from 'node:process';
 
 import { getInput } from '@actions/core';
+import { parseRepository as parseGitHubRepository } from '@simbo/github-repository';
 
 import type { Repository } from './github-actions-utils.types.js';
-
-/**
- * Matches `owner/repo` with letters, digits, `_`, `.`, and `-` in both parts.
- */
-const REPOSITORY_PATTERN = /^([\w.-]+)\/([\w.-]+)$/;
 
 /**
  * Parses a repository input in the format `owner/repo`.
@@ -26,9 +22,27 @@ export function parseRepository(name = 'repository'): Repository {
   if (value === '') {
     throw new Error(`Input required: "${name}" (GITHUB_REPOSITORY is not set either).`);
   }
-  const match = REPOSITORY_PATTERN.exec(value);
-  if (!match || match[2] === '.' || match[2] === '..') {
-    throw new Error(`Invalid input "${name}": "${value}" (expected "owner/repo").`);
+  // Only owner/repo: the result has no host, so a value with a host is rejected.
+  if (value.trim().split('/').length !== 2) throw invalidInput(name, value);
+  try {
+    const { owner, name: repo } = parseGitHubRepository(value);
+    return { owner, repo };
+  } catch (error) {
+    throw invalidInput(name, value, error);
   }
-  return { owner: match[1], repo: match[2] };
+}
+
+/**
+ * Creates the error for an invalid repository input.
+ *
+ * @param name - The name of the input.
+ * @param value - The value.
+ * @param cause - The error of parsing, if any.
+ * @returns The error.
+ */
+function invalidInput(name: string, value: string, cause?: unknown): Error {
+  return new Error(
+    `Invalid input "${name}": "${value}" (expected "owner/repo").`,
+    cause === undefined ? undefined : { cause },
+  );
 }
