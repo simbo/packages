@@ -1,5 +1,22 @@
 # packages-typedocs
 
+## 1.0.32
+
+### Patch Changes
+
+- Updated dependencies [1ab56dc]
+- Updated dependencies [1ab56dc]
+- Updated dependencies [1ab56dc]
+- Updated dependencies [1ab56dc]
+- Updated dependencies [1ab56dc]
+- Updated dependencies [1ab56dc]
+  - @simbo/changelog-utils@1.0.1
+  - @simbo/git-refs@1.0.1
+  - @simbo/github-repository@1.0.1
+  - @simbo/package-archive@1.0.1
+  - @simbo/package-archive-cli@1.0.1
+  - @simbo/release-tag@1.0.1
+
 ## 1.0.31
 
 ### Patch Changes

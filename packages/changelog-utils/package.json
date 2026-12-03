@@ -1,7 +1,7 @@
 {
   "name": "@simbo/changelog-utils",
   "description": "Utilities for Markdown changelogs, such as reading the section of one version as release notes.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "changelog",
     "release-notes",

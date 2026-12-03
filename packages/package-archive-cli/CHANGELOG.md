@@ -1,5 +1,21 @@
 # @simbo/package-archive-cli
 
+## 1.0.1
+
+### Patch Changes
+
+- 1ab56dc: Publish from CI with npm trusted publishing.
+
+  - This release is the first one published by the release workflow, with
+    provenance, instead of by hand; the package itself is unchanged.
+
+- Updated dependencies [1ab56dc]
+- Updated dependencies [1ab56dc]
+- Updated dependencies [1ab56dc]
+  - @simbo/github-repository@1.0.1
+  - @simbo/package-archive@1.0.1
+  - @simbo/release-tag@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
