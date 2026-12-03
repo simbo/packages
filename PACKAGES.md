@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**50**_ packages managed in this repository:
+There are currently _**51**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -219,6 +219,22 @@ There are currently _**50**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-fixture/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-fixture/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_git-fixture/)
+
+- ### **Git Repository**
+
+  > Query a Git repository: find and check the root of a working tree, resolve
+  > refs to commits, detect shallow clones and read remote URLs.
+
+  📂
+  [**`./packages/git-repository`**](https://github.com/simbo/packages/tree/main/packages/git-repository/)
+
+  📦
+  [`@simbo/git-repository`](https://www.npmjs.com/package/@simbo/git-repository)
+  @ `1.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/git-repository/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-repository/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_git-repository/)
 
 - ### **GitHub Actions Octokit**
 
@@ -602,7 +618,7 @@ There are currently _**50**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.26`
+  📦 `packages-typedocs` @ `1.0.27`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
