@@ -1586,6 +1586,9 @@ importers:
       '@manypkg/get-packages':
         specifier: ^3.1.0
         version: 3.1.0
+      '@simbo/find-up-package':
+        specifier: workspace:*
+        version: link:../find-up-package
       '@simbo/package-json':
         specifier: workspace:*
         version: link:../package-json

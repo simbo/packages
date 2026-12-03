@@ -149,3 +149,31 @@ export interface ReadWorkspacesOptions {
    */
   concurrency?: number;
 }
+
+/**
+ * Options for finding the package root.
+ */
+export interface FindPackageRootOptions {
+  /**
+   * The directory to start the search from.
+   * Defaults to the current working directory.
+   *
+   * @default process.cwd()
+   */
+  workingDir?: string;
+}
+
+/**
+ * The root of a monorepo or of a single package.
+ */
+export interface PackageRoot {
+  /**
+   * The absolute path of the root.
+   */
+  path: string;
+
+  /**
+   * Whether the root is a monorepo root.
+   */
+  monorepo: boolean;
+}
