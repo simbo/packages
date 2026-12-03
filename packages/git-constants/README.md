@@ -2,43 +2,51 @@
 
 📦 [**`@simbo/git-constants`**](https://npmjs.com/package/@simbo/git-constants)
 
+> [!WARNING]
+>
+> **This package is deprecated and no longer maintained.** Use
+> [`@simbo/git-refs`](https://npmjs.com/package/@simbo/git-refs) for the ref
+> prefixes, and inline the other values.
+
 A small collection of Git-related constants that can be reused across Node.js
 and TypeScript projects.
 
-Useful for working with Git references, branches, tags, and commit identifiers
-in a consistent way.
+## Migration
 
-## Features
+`@simbo/git-refs` provides the ref prefixes `refs/`, `refs/heads/`,
+`refs/tags/`, `refs/remotes/`, and `refs/pull/`, and validates and parses ref
+names. Note that `GIT_REFS_PULLS_PREFIX` in this package is wrong: GitHub stores
+pull requests under `refs/pull/`, not `refs/pulls/`.
 
-- Predefined constants for common Git concepts
+The other constants get no replacement:
 
-- Covers `.git` folder name, reference prefixes (`refs/`, `refs/heads/`,
-  `refs/remotes/`, `refs/tags/`, `refs/pulls/`), and `/merge` suffix
+- `GIT_DEFAULT_BRANCH`: Git configures the default branch per repository. Read
+  it from the repository, for example with
+  `git symbolic-ref refs/remotes/origin/HEAD`, instead of assuming `main`.
+- `GIT_FOLDER`, `GIT_REFS_PULLS_SUFFIX`, and `GIT_SHA_SHORT_LENGTH`: use the
+  values `'.git'`, `'/merge'`, and `7` directly.
 
-- Default branch name (`main`)
+```ts
+// before
+import { GIT_FOLDER, GIT_REFS_TAGS_PREFIX } from '@simbo/git-constants';
 
-- Short SHA length (`7`) for commit references
+const tagRef = `${GIT_REFS_TAGS_PREFIX}v1.2.3`;
+const gitPath = join(root, GIT_FOLDER);
 
-- Fully typed with TypeScript
+// after
+const tagRef = 'refs/tags/v1.2.3'; // or the prefix from @simbo/git-refs
+const gitPath = join(root, '.git');
+```
 
-- Zero dependencies
+```bash
+npm rm @simbo/git-constants
+```
 
 ## Requirements
 
 Requires Node.js `^24.15.0 || >=26.0.0`.
 
-## Installation
-
-Install `@simbo/git-constants` from the npm registry:
-
-```bash
-npm i [-D] @simbo/git-constants
-```
-
-## Usage
-
-For a complete API reference, see the
-[documentation](https://simbo.de/packages/modules/_simbo_git-constants/).
+## Previous Usage
 
 ```ts
 import {
@@ -55,6 +63,9 @@ console.log(GIT_REFS_PREFIX); // "refs/"
 console.log(GIT_REFS_HEADS_PREFIX); // "refs/heads/"
 console.log(GIT_SHA_SHORT_LENGTH); // 7
 ```
+
+The final release is
+[`3.1.1`](https://github.com/simbo/packages/tree/@simbo/git-constants/v3.1.1/packages/git-constants).
 
 ## License
 
