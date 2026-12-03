@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.33
+
+### Patch Changes
+
+- Updated dependencies [bbd88a3]
+  - @simbo/git-constants@3.1.1
+
 ## 1.0.32
 
 ### Patch Changes
