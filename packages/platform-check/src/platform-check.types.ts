@@ -34,11 +34,11 @@ export interface PlatformTargets {
  */
 export interface CompatData {
   /**
-   * Whether web-features has a Baseline status and browser-compat-data has
-   * Node.js support data for a feature.
+   * Whether browser-compat-data has Node.js support data for a feature and,
+   * if loaded, web-features has a Baseline status for it.
    *
    * @param key - The browser-compat-data key, such as `javascript.builtins.Array.at`.
-   * @returns `true` if both know the feature.
+   * @returns `true` if the loaded data knows the feature.
    */
   isKnown: (key: string) => boolean;
 
@@ -49,6 +49,7 @@ export interface CompatData {
    *
    * @param key - The browser-compat-data key, such as `javascript.builtins.Array.at`.
    * @returns `true` if the feature is widely available.
+   * @throws {Error} If web-features is not loaded.
    */
   isWidelyAvailable: (key: string) => boolean;
 
@@ -615,6 +616,11 @@ export interface DependencyErrorDetails {
    * The directory that the package was resolved from.
    */
   directory: string;
+
+  /**
+   * What the check needs the package for, such as `browser targets`.
+   */
+  purpose?: string;
 }
 
 /**

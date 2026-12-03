@@ -22,15 +22,16 @@ export class MissingDependencyError extends Error {
   /**
    * Creates an error for a missing package.
    *
-   * @param details - The package, the supported range and the directory.
+   * @param details - The package, the supported range, the directory and the purpose.
    * @param repository - Whether the package was resolved from the repository root.
    */
   public constructor(details: DependencyErrorDetails, repository: boolean) {
-    const { packageName, range, directory } = details;
+    const { packageName, range, directory, purpose } = details;
+    const need = purpose === undefined ? '' : `, which the check needs for ${purpose}`;
     const hint = repository
       ? `Add ${packageName}@${range} as a devDependency of the repository root.`
       : `Install ${packageName}@${range} alongside @simbo/platform-check.`;
-    super(`Cannot find ${packageName} from ${directory}. ${hint}`);
+    super(`Cannot find ${packageName} from ${directory}${need}. ${hint}`);
     this.name = 'MissingDependencyError';
     this.packageName = packageName;
     this.range = range;

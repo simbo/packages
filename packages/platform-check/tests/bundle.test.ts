@@ -52,6 +52,8 @@ describe('bundle', () => {
       name: 'repository',
       version: '0.0.0',
       engines: { node: '^24.15.0 || >=26.0.0' },
+      // A universal package needs both data packages.
+      browserslist: ['defaults'],
       devDependencies: {
         '@mdn/browser-compat-data': '^8.0.0',
         typescript: '^6.0.0',
@@ -79,10 +81,16 @@ describe('bundle', () => {
     const { platformCheck } = (await import(entry)) as typeof PlatformCheckModule;
     const { webFeatures, browserCompatData } = await resolveDataDependencies();
     const registry = Object.fromEntries(
-      [webFeatures, browserCompatData].map(({ name, version }) => [
-        name,
-        { 'dist-tags': { latest: version }, versions: { [version]: {} }, time: { [version]: '2026-11-20T00:00:00Z' } },
-      ]),
+      [webFeatures, browserCompatData]
+        .filter(dependency => dependency !== undefined)
+        .map(({ name, version }) => [
+          name,
+          {
+            'dist-tags': { latest: version },
+            versions: { [version]: {} },
+            time: { [version]: '2026-11-20T00:00:00Z' },
+          },
+        ]),
     );
 
     const result = await platformCheck({

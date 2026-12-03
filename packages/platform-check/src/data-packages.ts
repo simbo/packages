@@ -71,7 +71,7 @@ export async function readOwnManifest(): Promise<Record<string, unknown> | undef
 
 /**
  * Describes the data packages that the check loads, `web-features` and
- * `@mdn/browser-compat-data`, with the ranges of their dependent: this
+ * `@mdn/browser-compat-data` as far as resolved, with the ranges of their dependent: this
  * library, or the repository root if the check loads them from there.
  *
  * @param dependencies - The resolved data packages.
@@ -83,7 +83,10 @@ export function describeCheckDataPackages(
   dependent: Record<string, unknown> | undefined,
 ): InstalledPackage[] {
   const dependentName = typeof dependent?.name === 'string' ? dependent.name : 'unknown';
-  return [dependencies.webFeatures, dependencies.browserCompatData].map(({ name, version }) => ({
+  const loaded = [dependencies.webFeatures, dependencies.browserCompatData].filter(
+    dependency => dependency !== undefined,
+  );
+  return loaded.map(({ name, version }) => ({
     name,
     version,
     range: getRange(dependent, name),

@@ -21,6 +21,14 @@ export const SUPPORTED_RANGES: Readonly<Record<string, string>> = {
 };
 
 /**
+ * What the check needs the data packages for, named when they are missing.
+ */
+const PURPOSES: Readonly<Record<string, string>> = {
+  'web-features': 'browser targets',
+  '@mdn/browser-compat-data': 'TypeScript targets',
+};
+
+/**
  * Loads the packages of this library.
  */
 export const OWN_DEPENDENCIES: DependencyContext = { source: 'own' };
@@ -70,7 +78,10 @@ export async function resolveDependency(name: string, context: DependencyContext
   const repository = context.source === 'repository';
   // Only the own packages need the location of this library, which a bundle does not have.
   const base = repository ? context.root : dirname(fileURLToPath(import.meta.url));
-  const missing = new MissingDependencyError({ packageName: name, range, directory: base }, repository);
+  const missing = new MissingDependencyError(
+    { packageName: name, range, directory: base, purpose: PURPOSES[name] },
+    repository,
+  );
   const directory = await findPackageDirectory(name, base);
   if (directory === undefined) throw missing;
   let entry: string;
@@ -89,22 +100,25 @@ export async function resolveDependency(name: string, context: DependencyContext
 }
 
 /**
- * Resolves the data packages that the check loads, `web-features` and
- * `@mdn/browser-compat-data`, from this library or from the repository root.
+ * Resolves the data packages that the check loads, `@mdn/browser-compat-data`
+ * and, for browser environments, `web-features`, from this library or from the
+ * repository root.
  *
  * @param context - Where to resolve the packages from.
+ * @param browser - Whether a browser environment is checked, which needs `web-features`.
  * @returns The resolved packages.
  * @throws {MissingDependencyError} If a package cannot be found.
  * @throws {UnsupportedDependencyError} If the repository provides an unsupported version.
  */
 export async function resolveDataDependencies(
   context: DependencyContext = OWN_DEPENDENCIES,
+  browser = true,
 ): Promise<DataDependencies> {
   const [webFeatures, browserCompatData] = await Promise.all([
-    resolveDependency('web-features', context),
+    browser ? resolveDependency('web-features', context) : undefined,
     resolveDependency('@mdn/browser-compat-data', context),
   ]);
-  return { webFeatures, browserCompatData };
+  return webFeatures === undefined ? { browserCompatData } : { webFeatures, browserCompatData };
 }
 
 /**

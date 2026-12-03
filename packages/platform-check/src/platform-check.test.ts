@@ -27,14 +27,16 @@ const ENGINES = { node: '^24.15.0 || >=26.0.0' };
 async function createRegistryFetch(published: string): Promise<FetchFn> {
   const { webFeatures, browserCompatData } = await resolveDataDependencies();
   const registry = Object.fromEntries(
-    [webFeatures, browserCompatData].map(({ name, version }) => [
-      name,
-      {
-        'dist-tags': { latest: '999.0.0' },
-        versions: { [version]: {}, [semver.inc(version, 'patch') ?? version]: {}, '999.0.0': {} },
-        time: { [version]: published, '999.0.0': '2026-11-30T00:00:00Z' },
-      },
-    ]),
+    [webFeatures, browserCompatData]
+      .filter(dependency => dependency !== undefined)
+      .map(({ name, version }) => [
+        name,
+        {
+          'dist-tags': { latest: '999.0.0' },
+          versions: { [version]: {}, [semver.inc(version, 'patch') ?? version]: {}, '999.0.0': {} },
+          time: { [version]: published, '999.0.0': '2026-11-30T00:00:00Z' },
+        },
+      ]),
   );
   return createFetch(registry);
 }
@@ -92,7 +94,34 @@ describe('platformCheck()', () => {
     expect(result.node).toEqual({ maintained: [22, 24, 26], activeLts: 26, dropped: [22], lowestVersion: '24.15.0' });
     expect(result.expected.node?.target).toBe(2025);
     expect(result.typescript.esLibs).toContain('es2025.promise');
+    expect(result.data.map(({ name }) => name)).toEqual(['@mdn/browser-compat-data']);
+  });
+
+  it('loads web-features only for browser environments', async () => {
+    await fixture.write('packages/site/package.json', { name: 'site', version: '0.0.0', browserslist: ['defaults'] });
+
+    const result = await check();
+
     expect(result.data.map(({ name }) => name)).toEqual(['web-features', '@mdn/browser-compat-data']);
+  });
+
+  it('loads no data packages without environments to check', async () => {
+    await linkPackages(fixture, ['typescript']);
+
+    const result = await check({ presets: [], workspaces: false, dependencies: 'repository' });
+
+    expect(result.findings).toEqual([]);
+    expect(result.expected).toEqual({});
+    expect(result.data).toEqual([]);
+  });
+
+  it('tells which environment needs a missing data package', async () => {
+    await linkPackages(fixture, ['typescript', '@mdn/browser-compat-data']);
+    await fixture.write('packages/site/package.json', { name: 'site', version: '0.0.0', browserslist: ['defaults'] });
+
+    await expect(check({ dependencies: 'repository' })).rejects.toThrow(
+      `Cannot find web-features from ${fixture.root}, which the check needs for browser targets.`,
+    );
   });
 
   it('checks the Node.js versions of all manifests', async () => {
@@ -218,17 +247,16 @@ describe('platformCheck()', () => {
         '@types/node': '^24.0.0',
         '@mdn/browser-compat-data': '^8.0.0',
         typescript: '^6.0.0',
-        'web-features': '^3.0.0',
       },
     });
-    await linkPackages(fixture);
+    // Node.js environments need no web-features.
+    await linkPackages(fixture, ['typescript', '@mdn/browser-compat-data']);
 
     const result = await check({ dependencies: 'repository' });
 
     expect(result.findings).toEqual([]);
     expect(result.typescript.path).toBe(await realpath(join(fixture.root, 'node_modules/typescript')));
-    expect(result.data.slice(0, 2).map(({ name, range, dependent }) => [name, range, dependent])).toEqual([
-      ['web-features', '^3.0.0', 'root'],
+    expect(result.data.map(({ name, range, dependent }) => [name, range, dependent])).toEqual([
       ['@mdn/browser-compat-data', '^8.0.0', 'root'],
     ]);
   });
@@ -273,6 +301,8 @@ describe('platformCheck()', () => {
 
   it('reports outdated data packages', async () => {
     fetchFn = await createRegistryFetch('2026-09-01T00:00:00Z');
+
+    await fixture.write('packages/site/package.json', { name: 'site', version: '0.0.0', browserslist: ['defaults'] });
 
     const { findings } = await check();
 
