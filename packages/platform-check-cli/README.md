@@ -11,8 +11,11 @@ as a library; see its README for what is checked.
 
 ## Requirements
 
-Requires Node.js `^24.15.0 || >=26.0.0` and TypeScript 6 in the checked
-repository.
+Requires Node.js `^24.15.0 || >=26.0.0`. The checked repository must have
+`typescript` 6, `web-features` 3 and `@mdn/browser-compat-data` 8 as
+devDependencies of its root: the CLI loads them from there, so that the
+repository's own dependency updates keep the data current. A missing package or
+a version outside these majors fails the check and says what to install.
 
 The check fetches data from GitHub and the npm registry. Run it on demand or on
 a schedule, not as part of builds or pull request checks.

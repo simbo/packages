@@ -73,6 +73,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
+    "@mdn/browser-compat-data": "^8.1.11",
     "@simbo/eslint-config": "workspace:*",
     "@simbo/tsconfig": "workspace:*",
     "@types/node": "^24.19.4",
@@ -82,9 +83,20 @@
     "jiti": "^2.7.0",
     "publint": "^0.3.25",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "web-features": "^3.48.0"
   },
   "peerDependencies": {
-    "typescript": "^6"
+    "@mdn/browser-compat-data": "^8.1.11",
+    "typescript": "^6",
+    "web-features": "^3.48.0"
+  },
+  "peerDependenciesMeta": {
+    "@mdn/browser-compat-data": {
+      "optional": true
+    },
+    "web-features": {
+      "optional": true
+    }
   }
 }
