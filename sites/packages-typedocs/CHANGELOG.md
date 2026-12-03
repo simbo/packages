@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.34
+
+### Patch Changes
+
+- Updated dependencies [d6f539d]
+  - @simbo/github-actions-utils@1.1.3
+
 ## 1.0.33
 
 ### Patch Changes

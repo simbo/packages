@@ -1,5 +1,16 @@
 # @simbo/github-actions-utils
 
+## 1.1.3
+
+### Patch Changes
+
+- d6f539d: Parse the repository input of `parseRepository()` with
+  `@simbo/github-repository`.
+
+  - The result, the accepted `owner/repo` format and the error messages stay the
+    same; values with a host are still rejected.
+  - An invalid value keeps the error of `@simbo/github-repository` as `cause`.
+
 ## 1.1.2
 
 ### Patch Changes
