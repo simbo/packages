@@ -50,7 +50,7 @@ There are currently _**54**_ packages managed in this repository:
 
   📦
   [`@simbo/changelog-utils`](https://www.npmjs.com/package/@simbo/changelog-utils)
-  @ `1.0.1`
+  @ `1.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/changelog-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/changelog-utils/CHANGELOG.md)  • 
@@ -66,7 +66,7 @@ There are currently _**54**_ packages managed in this repository:
 
   📦
   [`@simbo/changesets-utils`](https://www.npmjs.com/package/@simbo/changesets-utils)
-  @ `1.0.5`
+  @ `1.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/changesets-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/changesets-utils/CHANGELOG.md)  • 
@@ -664,7 +664,7 @@ There are currently _**54**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.34`
+  📦 `packages-typedocs` @ `1.0.35`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)

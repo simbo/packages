@@ -1,5 +1,14 @@
 # packages-typedocs
 
+## 1.0.35
+
+### Patch Changes
+
+- Updated dependencies [15f3da4]
+- Updated dependencies [15f3da4]
+  - @simbo/changelog-utils@1.1.0
+  - @simbo/changesets-utils@1.1.0
+
 ## 1.0.34
 
 ### Patch Changes
