@@ -8,3 +8,7 @@ Keep the `with` keyword of import attributes in bundles.
   for `import(url, { with: { type: 'json' } })`.
 - The peer dependency on `rollup` is raised to ^4.15.0, the first version with
   the option `output.importAttributesKey`.
+
+Impact: with Rollup 4.0 to 4.14, package managers report an unmet peer
+dependency, which fails the installation with strict peer dependencies; update
+Rollup to ^4.15.0.

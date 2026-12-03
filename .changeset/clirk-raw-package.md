@@ -12,3 +12,8 @@ Read the CLI's `package.json` as it is instead of normalizing it.
 - A `bin` given as a string no longer becomes an object keyed by the package
   name, so the command name falls back to the name it was called with.
 - A missing `homepage` is no longer derived from `repository`.
+
+Impact: a CLI whose `package.json` has no `name` or `version` now fails at
+startup with the new error; add both fields. A CLI with a string `bin` and no
+`name` option shows the command name it was called with; set `name` to keep the
+old one.
