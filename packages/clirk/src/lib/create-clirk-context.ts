@@ -54,8 +54,9 @@ export async function createClirkContext(parsedOptions: ParsedOptions): Promise<
 
   let packageJson: ClirkPackageJson;
   try {
-    const { name: packageName, version } = validatePackageJson(pkg.packageJson);
-    packageJson = Object.assign(pkg.packageJson, { name: packageName, version });
+    validatePackageJson(pkg.packageJson);
+    // The validation guarantees the name and version, but keeps the raw object.
+    packageJson = pkg.packageJson as ClirkPackageJson;
   } catch (error) {
     throw new Error(`Invalid package.json in ${pkg.path}: ${(error as Error).message}`, { cause: error });
   }
