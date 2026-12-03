@@ -253,8 +253,8 @@ There are currently _**54**_ packages managed in this repository:
 
 - ### **GitHub Actions Utils**
 
-  > Run a GitHub Action and parse its inputs strictly: booleans, options, and
-  > repositories.
+  > Run a GitHub Action, parse its inputs strictly, and read the event payload
+  > of the workflow run.
 
   📂
   [**`./packages/github-actions-utils`**](https://github.com/simbo/packages/tree/main/packages/github-actions-utils/)
