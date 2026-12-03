@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**50**_ packages managed in this repository:
+There are currently _**49**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -174,22 +174,6 @@ There are currently _**50**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-changes/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-changes/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_git-changes/)
-
-- ### **Git Constants**
-
-  > Deprecated: A small collection of Git-related constants for working with Git
-  > references, branches, tags, and commit identifiers in a consistent way.
-
-  📂
-  [**`./packages/git-constants`**](https://github.com/simbo/packages/tree/main/packages/git-constants/)
-
-  📦
-  [`@simbo/git-constants`](https://www.npmjs.com/package/@simbo/git-constants) @
-  `3.1.0`
-
-  [README.md](https://github.com/simbo/packages/blob/main/packages/git-constants/README.md)  • 
-  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-constants/CHANGELOG.md)  • 
-  [Documentation](https://simbo.de/packages/modules/_simbo_git-constants/)
 
 - ### **Git Exec**
 
