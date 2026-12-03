@@ -58,6 +58,7 @@
     "@simbo/git-fixture": "workspace:*",
     "@simbo/github-actions-octokit": "workspace:*",
     "@simbo/github-actions-utils": "workspace:*",
+    "@simbo/github-repository": "workspace:*",
     "@simbo/globby-has-matches": "workspace:*",
     "@simbo/graceful-exit": "workspace:*",
     "@simbo/ico": "workspace:*",

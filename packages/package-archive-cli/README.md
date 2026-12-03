@@ -12,7 +12,9 @@ publishing needs before a workflow can take over.
 
 Uses
 [`@simbo/package-archive`](https://npmjs.com/package/@simbo/package-archive) as
-a library; see its README for what is verified.
+a library; see its README for what is verified. The repository is determined
+with
+[`@simbo/github-repository`](https://npmjs.com/package/@simbo/github-repository).
 
 ## Requirements
 

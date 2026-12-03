@@ -1,0 +1,71 @@
+{
+  "name": "@simbo/github-repository",
+  "description": "Parses, reads and formats the identity of a GitHub repository: host, owner and name, from options, Git remotes and workflow environments.",
+  "version": "0.0.0",
+  "keywords": [
+    "github",
+    "repository",
+    "git",
+    "remote",
+    "url",
+    "owner",
+    "github-actions",
+    "gh"
+  ],
+  "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de/)",
+  "license": "MIT",
+  "homepage": "https://github.com/simbo/packages/tree/main/packages/github-repository",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simbo/packages.git",
+    "directory": "packages/github-repository"
+  },
+  "bugs": "https://github.com/simbo/packages/issues",
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist",
+    "LICENSE.md",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "check": "pnpm run check:eslint && pnpm run check:types",
+    "check:eslint": "eslint --config ./eslint.config.ts --max-warnings 0",
+    "check:pack": "pnpm pack --out node_modules/.cache/check-pack/package.tgz && publint node_modules/.cache/check-pack/package.tgz --strict && attw node_modules/.cache/check-pack/package.tgz --profile esm-only",
+    "check:types": "tsc --noEmit",
+    "clean": "pnpm run clean:dist && pnpm run clean:coverage && pnpm run clean:turbo && pnpm run clean:node_modules",
+    "clean:dist": "rm -rf dist",
+    "clean:node_modules": "rm -rf node_modules",
+    "clean:turbo": "rm -rf .turbo",
+    "clean:coverage": "rm -rf coverage",
+    "fix:eslint": "pnpm run check:eslint --fix",
+    "test": "vitest run --coverage",
+    "test:ui": "pnpm run test:watch --ui",
+    "test:watch": "vitest dev --coverage"
+  },
+  "dependencies": {
+    "@simbo/git-exec": "workspace:*"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@simbo/eslint-config": "workspace:*",
+    "@simbo/git-fixture": "workspace:*",
+    "@simbo/tsconfig": "workspace:*",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
+    "eslint": "^10.16.0",
+    "jiti": "^2.7.0",
+    "publint": "^0.3.25",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

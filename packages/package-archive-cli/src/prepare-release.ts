@@ -1,9 +1,10 @@
+import { formatRepository, type GitHubRepository } from '@simbo/github-repository';
 import { PackageArchiveError, verifyArchive } from '@simbo/package-archive';
 import { getPackageArchiveName } from '@simbo/package-json';
 import type { ParsedReleaseTag } from '@simbo/release-tag';
 import { UserFacingError } from '@simbo/user-facing-error';
 
-import type { CommandRunner, GitHubRepository, PreparedRelease } from './package-archive-cli.types.js';
+import type { CommandRunner, PreparedRelease } from './package-archive-cli.types.js';
 
 /**
  * Downloads the archive and `SHA256SUMS` of a published stable GitHub release
@@ -51,7 +52,7 @@ export async function prepareRelease(options: {
       'download',
       tag,
       '--repo',
-      `${host}/${owner}/${repositoryName}`,
+      formatRepository(repository),
       '--pattern',
       archive,
       '--pattern',

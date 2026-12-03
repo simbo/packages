@@ -48,26 +48,6 @@ export interface CliRuntime {
 }
 
 /**
- * A GitHub repository.
- */
-export interface GitHubRepository {
-  /**
-   * The host, such as `github.com`.
-   */
-  host: string;
-
-  /**
-   * The owner.
-   */
-  owner: string;
-
-  /**
-   * The repository name.
-   */
-  name: string;
-}
-
-/**
  * The validated arguments of the CLI.
  */
 export interface CliArgs {

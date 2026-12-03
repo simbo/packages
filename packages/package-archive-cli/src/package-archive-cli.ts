@@ -2,13 +2,19 @@ import { log } from 'node:console';
 
 import { success } from '@simbo/cli-output';
 import { clirk } from '@simbo/clirk';
+import {
+  formatRepository,
+  getRemoteRepository,
+  GitHubRepositoryError,
+  parseRepository,
+  type GitHubRepository,
+} from '@simbo/github-repository';
 import { parseTag, parseTagTemplate, ReleaseTagError, TagTemplateError, type TagTemplate } from '@simbo/release-tag';
 import { UserFacingError } from '@simbo/user-facing-error';
 import { dim } from 'yoctocolors';
 
 import { validateArgs } from './args-schema.js';
 import { CLI_CONFIG } from './cli-config.js';
-import { getOriginRepository, parseRepositoryOption } from './github-repository.js';
 import type { CliRuntime } from './package-archive-cli.types.js';
 import { prepareRelease } from './prepare-release.js';
 import { createRuntime } from './runtime.js';
@@ -38,10 +44,10 @@ export async function packageArchiveCli(runtime: Partial<CliRuntime> = {}): Prom
   const template = toUserFacing(() => parseTemplate(tagFormat));
   // Fails on an invalid tag before anything is downloaded.
   const parsed = toUserFacing(() => parseTag(template, tag));
-  const repository = repo === undefined ? await getOriginRepository(workingDir) : parseRepositoryOption(repo);
+  const repository = await resolveRepository(repo, workingDir);
 
   const directory = await createDirectory();
-  log(`📥 Downloading ${parsed.tag} from ${repository.host}/${repository.owner}/${repository.name} into ${directory}`);
+  log(`📥 Downloading ${parsed.tag} from ${formatRepository(repository)} into ${directory}`);
   const release = await prepareRelease({ release: parsed, repository, directory, workingDir, run });
   log(
     success(`Verified ${release.name}@${release.version}${release.private ? ' (private)' : ''}`),
@@ -76,6 +82,26 @@ export async function packageArchiveCli(runtime: Partial<CliRuntime> = {}): Prom
   await toUserFacingAsync(async () => runInteractive('pnpm', publishArgs, workingDir), 'pnpm publish failed');
   log(success(`Published ${release.name}@${release.version}.`));
   return 0;
+}
+
+/**
+ * Determines the repository from the option or the `origin` remote.
+ *
+ * @param repo - The value of `--repo`, if given.
+ * @param workingDir - The working directory in the Git repository.
+ * @returns The repository.
+ * @throws {UserFacingError} If the option is invalid or the `origin` remote is no GitHub repository.
+ */
+async function resolveRepository(repo: string | undefined, workingDir: string): Promise<GitHubRepository> {
+  try {
+    return repo === undefined ? await getRemoteRepository({ cwd: workingDir }) : parseRepository(repo);
+  } catch (error) {
+    if (!(error instanceof GitHubRepositoryError)) throw error;
+    throw new UserFacingError(error.message, {
+      cause: error,
+      hint: repo === undefined ? 'Pass the repository with --repo [HOST/]OWNER/NAME.' : true,
+    });
+  }
 }
 
 /**

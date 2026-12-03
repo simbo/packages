@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**54**_ packages managed in this repository:
+There are currently _**55**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -267,6 +267,22 @@ There are currently _**54**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_github-actions-utils/)
+
+- ### **GitHub Repository**
+
+  > Parses, reads and formats the identity of a GitHub repository: host, owner
+  > and name, from options, Git remotes and workflow environments.
+
+  📂
+  [**`./packages/github-repository`**](https://github.com/simbo/packages/tree/main/packages/github-repository/)
+
+  📦
+  [`@simbo/github-repository`](https://www.npmjs.com/package/@simbo/github-repository)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/github-repository/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-repository/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_github-repository/)
 
 - ### **Globby Has Matches**
 

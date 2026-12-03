@@ -1,0 +1,15 @@
+---
+'@simbo/github-repository': major
+---
+
+Add package `@simbo/github-repository` to parse, determine and format the
+identity of a GitHub repository: host, owner and name.
+
+- `parseRepository()` parses `[HOST/]OWNER/NAME` as the GitHub CLI accepts it
+  with `--repo`, with `github.com` or `defaultHost` as the default host.
+- `parseRemoteUrl()` parses Git remote URLs in HTTPS, SSH and SCP-like syntax.
+- `getRemoteRepository()` determines the repository from a Git remote, by
+  default `origin`; `getWorkflowRepository()` from `GITHUB_REPOSITORY` and
+  `GITHUB_SERVER_URL` in GitHub Actions.
+- `formatRepository()` returns `HOST/OWNER/NAME` or `OWNER/NAME`.
+- Throws a `GitHubRepositoryError` with a `reason`.

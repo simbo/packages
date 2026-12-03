@@ -150,6 +150,31 @@ describe('packageArchiveCli()', () => {
       expect(run.mock.calls[1]?.[1]).toContain('github.example.com/owner/origin');
     });
 
+    it('rejects a missing origin remote with a hint', async () => {
+      await using git = await createGitFixture();
+      setArgs(['check', TAG]);
+
+      const error = await failure({ ...runtime, workingDir: git.dir });
+
+      expect(error).toBeInstanceOf(UserFacingError);
+      expect(error).toMatchObject({
+        message: 'Cannot read the URL of the Git remote "origin".',
+        hint: 'Pass the repository with --repo [HOST/]OWNER/NAME.',
+      });
+      expect(run).not.toHaveBeenCalled();
+    });
+
+    it('rejects an invalid repository option', async () => {
+      setArgs(['check', TAG], { repo: 'name' });
+
+      const error = await failure(runtime);
+
+      expect(error).toBeInstanceOf(UserFacingError);
+      expect(error).toMatchObject({
+        message: 'Invalid repository "name" (expected [HOST/]OWNER/NAME, such as "owner/name").',
+      });
+    });
+
     it('takes another tag template', async () => {
       releaseDir = await fixture.release({ name: 'name', version: '2.0.0' });
       release = { ...STABLE, tag_name: 'name@2.0.0' };
