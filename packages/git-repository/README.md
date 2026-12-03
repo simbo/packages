@@ -100,7 +100,8 @@ The options take `cwd`, a directory inside the repository, which defaults to
 
 `resolveCommit()` resolves annotated tags to their commit and never reads a ref
 that starts with a dash as an option, so the SHA is safe to pass on to other Git
-commands. `getRemoteUrl()` applies `url.<base>.insteadOf` rewrites from the Git
+commands. `getRemoteUrl()` never reads a remote name that starts with a dash as
+an option, and applies `url.<base>.insteadOf` rewrites from the Git
 configuration.
 
 ### Errors
@@ -109,11 +110,11 @@ configuration.
 `GitRepositoryError` whose `reason` tells what went wrong. The failed Git
 command is its `cause`.
 
-| `reason`         | Meaning                                               |
-| ---------------- | ----------------------------------------------------- |
-| `no-repository`  | Git cannot open a repository from the directory.      |
-| `unknown-ref`    | The ref does not exist or does not point to a commit. |
-| `missing-remote` | The remote does not exist.                            |
+| `reason`         | Meaning                                                           |
+| ---------------- | ----------------------------------------------------------------- |
+| `no-repository`  | The directory is missing or Git cannot open a repository from it. |
+| `unknown-ref`    | The ref does not exist or does not point to a commit.             |
+| `missing-remote` | The remote does not exist.                                        |
 
 Every function rejects with the `GitError` of
 [`@simbo/git-exec`](https://npmjs.com/package/@simbo/git-exec) if Git cannot be
