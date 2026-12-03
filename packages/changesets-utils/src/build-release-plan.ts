@@ -78,7 +78,7 @@ function tryAssemble(
  * @param config - The configuration.
  * @returns The release plan.
  */
-function toReleasePlan(plan: ChangesetsReleasePlan, packages: Packages, config: Config): ReleasePlan {
+function toReleasePlan(plan: ChangesetsReleasePlan, packages: Packages, config: Config): Omit<ReleasePlan, 'rootDir'> {
   const packagesByName = new Map(packages.packages.map(pkg => [pkg.packageJson.name, pkg]));
   const skipOptions = { ignore: config.ignore, allowPrivatePackages: config.privatePackages.version };
   const isSkipped = (name: string): boolean => {

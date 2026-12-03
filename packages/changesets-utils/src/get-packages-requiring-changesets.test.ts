@@ -108,9 +108,12 @@ describe('getPackagesRequiringChangesets()', () => {
   it('throws an InvalidChangesetsError for an invalid configuration', async () => {
     await using repo = await createBranch(monorepoFiles({ fixed: [['a'], ['a']] }), { 'packages/a/x.js': '1\n' });
 
-    await expect(getPackagesRequiringChangesets({ cwd: repo.dir, base: 'main' })).rejects.toBeInstanceOf(
-      InvalidChangesetsError,
+    const rejection = await getPackagesRequiringChangesets({ cwd: repo.path('packages/a'), base: 'main' }).catch(
+      (error: unknown) => error,
     );
+
+    expect(rejection).toBeInstanceOf(InvalidChangesetsError);
+    expect(rejection).toMatchObject({ rootDir: repo.dir });
   });
 
   it('throws a MissingHistoryError in a shallow clone without the merge base', async () => {

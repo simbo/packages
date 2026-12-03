@@ -16,8 +16,8 @@ const MINOR_LINE = /^(?<line>\d+\.\d+)\./u;
  * optionally after `v`, `Version ` or `Release `, optionally as link text or
  * link, followed by the end of the text or a separator. That covers
  * Changesets, Keep a Changelog, release-please, standard-version, git-cliff
- * and plain headings like `## v1.2.3`. Headings in fenced code blocks are
- * ignored.
+ * and plain headings like `## v1.2.3`. Headings in fenced code blocks and
+ * HTML comments are ignored; comments in a section stay in its body.
  *
  * The version matches exactly: `1.2.3` matches neither `1.2.3-rc.1` nor
  * `1.2.30`. A leading `v` of the requested and the written version is ignored,
@@ -103,7 +103,7 @@ function readBody(lines: ChangelogLine[], start: number, level: number, nested: 
   const isBlank = (line: ChangelogLine): boolean => line.text.trim() === '';
   if (end === lines.length) {
     for (let line = body.at(-1); line !== undefined; line = body.at(-1)) {
-      if (line.fenced || !(isBlank(line) || LINK_REFERENCE_DEFINITION.test(line.text))) break;
+      if (line.verbatim || !(isBlank(line) || LINK_REFERENCE_DEFINITION.test(line.text))) break;
       body.pop();
     }
   }

@@ -18,6 +18,7 @@ describe('getReleasePlan()', () => {
     });
 
     await expect(getReleasePlan({ cwd: repo.dir })).resolves.toEqual({
+      rootDir: repo.dir,
       releases: [
         {
           name: 'a',
@@ -33,6 +34,16 @@ describe('getReleasePlan()', () => {
     });
   });
 
+  it('returns the root with .changeset/ when called from a package', async () => {
+    await using repo = await createRepository(monorepoFiles());
+
+    await expect(getReleasePlan({ cwd: repo.path('packages/a') })).resolves.toEqual({
+      rootDir: repo.dir,
+      releases: [],
+      pending: [],
+    });
+  });
+
   it('throws an InvalidChangesetsError with all problems', async () => {
     await using repo = await createRepository({
       ...monorepoFiles(),
@@ -44,6 +55,7 @@ describe('getReleasePlan()', () => {
     const rejection = await getReleasePlan({ cwd: repo.dir }).catch((error: unknown) => error);
 
     expect(rejection).toBeInstanceOf(InvalidChangesetsError);
+    expect(rejection).toMatchObject({ rootDir: repo.dir });
     expect((rejection as InvalidChangesetsError).problems.map(({ file }) => file)).toEqual([
       '.changeset/empty-file.md',
       '.changeset/unknown-package.md',

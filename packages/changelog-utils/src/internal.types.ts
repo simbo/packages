@@ -30,12 +30,14 @@ export interface ChangelogLine {
   text: string;
 
   /**
-   * Whether the line belongs to a fenced code block, including its fences.
+   * Whether the line belongs to a fenced code block, including its fences, or
+   * to an HTML comment.
    */
-  fenced: boolean;
+  verbatim: boolean;
 
   /**
-   * The heading of the line, if it is an ATX heading outside a fenced code block.
+   * The heading of the line, if it is an ATX heading outside fenced code blocks
+   * and HTML comments.
    */
   heading?: ChangelogHeading;
 }

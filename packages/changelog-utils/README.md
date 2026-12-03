@@ -20,7 +20,7 @@ formats of the common changelog generators, without a Markdown parser.
 
 - Matches versions exactly: `1.2.3` matches neither `1.2.3-rc.1` nor `1.2.30`
 
-- Ignores headings in fenced code blocks
+- Ignores headings in fenced code blocks and HTML comments
 
 - Returns the body as written, without the heading and surrounding blank lines
 
@@ -123,9 +123,26 @@ trailing whitespace stay. At the end of the changelog, a block of link reference
 definitions (`[1.2.3]: https://…`) is removed, since it belongs to the whole
 file. Nothing else is changed; links are not rewritten.
 
-Headings in fenced code blocks (backticks or tildes, as in CommonMark) are
-content, not headings. Setext headings (underlined with `===` or `---`) are not
-recognized.
+Headings in fenced code blocks and HTML comments are content, not headings, and
+do not end a section. Fenced code blocks use backticks or tildes, as in
+CommonMark. HTML comments are HTML blocks as in CommonMark: they start at the
+beginning of a line with up to three spaces of indentation and `<!--`, and end
+with the first line that contains `-->`, which may be the same line. An unclosed
+fence or comment runs to the end of the changelog. Whichever starts first wins:
+`<!--` in a fenced code block is code, and a fence in a comment is part of the
+comment. A commented out section therefore does not count:
+
+```md
+<!--
+## 1.2.3
+- Draft
+-->
+```
+
+Comments in a section stay in its body, and a section with only comments is not
+empty. Containers are not parsed, so fences and comments in list items or block
+quotes, such as `- <!--`, are not recognized. Setext headings (underlined with
+`===` or `---`) are not recognized either.
 
 ### Errors
 

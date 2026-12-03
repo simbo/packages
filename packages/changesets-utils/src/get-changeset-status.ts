@@ -18,7 +18,8 @@ import { resolveMergeBase } from './resolve-merge-base.js';
  * changesets added or changed since the merge base, as `changeset status
  * --since` does. `problems` always covers all changesets. Without a valid
  * configuration, nothing is planned. The changesets are read from the working
- * tree.
+ * tree. All paths are relative to `rootDir`, the root with `.changeset/` that
+ * the Changesets CLI uses.
  *
  * @param options - The options.
  * @returns The status of the changesets.
@@ -43,11 +44,12 @@ export async function getChangesetStatus(options: ChangesetsSinceOptions = {}): 
   }
   files.sort(compareStrings);
 
-  if (!config) return { files, problems, releases: [], releasing: false, pending: [] };
+  if (!config) return { rootDir, files, problems, releases: [], releasing: false, pending: [] };
 
   const plan = buildReleasePlan(changesets, packages, config, preState);
   problems.push(...plan.problems);
   return {
+    rootDir,
     files,
     problems,
     releases: plan.releases,

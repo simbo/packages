@@ -36,14 +36,22 @@ export class InvalidChangesetsError extends Error {
   public readonly problems: readonly ChangesetProblem[];
 
   /**
+   * The absolute path of the root with `.changeset/`; the files of the
+   * problems are relative to it. The functions of this package always set it.
+   */
+  public readonly rootDir?: string;
+
+  /**
    * Creates an error for invalid changesets.
    *
    * @param problems - All problems found.
+   * @param rootDir - The absolute path of the root with `.changeset/`.
    */
-  public constructor(problems: readonly ChangesetProblem[]) {
+  public constructor(problems: readonly ChangesetProblem[], rootDir?: string) {
     const lines = problems.map(({ file, message }) => (file ? `${file}: ${message}` : message));
     super(`Invalid changesets:\n${lines.join('\n')}`);
     this.name = 'InvalidChangesetsError';
     this.problems = problems;
+    if (rootDir !== undefined) this.rootDir = rootDir;
   }
 }

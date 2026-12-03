@@ -75,7 +75,7 @@ export interface ChangesetFile {
  */
 export interface ChangesetProblem {
   /**
-   * The file with the problem, relative to the root, such as
+   * The file with the problem, relative to the root with `.changeset/`, such as
    * `.changeset/brave-cats-dance.md` or `.changeset/config.json`. It is
    * missing when the problem belongs to no single file.
    */
@@ -97,7 +97,7 @@ export interface PackageRelease {
   name: string;
 
   /**
-   * The package directory relative to the root, with `/` as separator; `.`
+   * The package directory relative to `rootDir`, with `/` as separator; `.`
    * for the root package of a single package repository.
    */
   dir: string;
@@ -123,7 +123,7 @@ export interface PackageRelease {
   private: boolean;
 
   /**
-   * The changeset files that release the package, relative to the root. Empty
+   * The changeset files that release the package, relative to `rootDir`. Empty
    * when only a dependency or a fixed or linked group bumps it.
    */
   changesets: string[];
@@ -134,13 +134,19 @@ export interface PackageRelease {
  */
 export interface ReleasePlan {
   /**
+   * The absolute path of the root with `.changeset/`, as the Changesets CLI
+   * finds it from `cwd`. All paths of the result are relative to it.
+   */
+  rootDir: string;
+
+  /**
    * The packages that would be released, sorted by name.
    */
   releases: PackageRelease[];
 
   /**
    * The changeset files that `changeset version` would consume, relative to
-   * the root and sorted: deleted, or moved to `.changeset/pre/` in pre mode.
+   * `rootDir` and sorted: deleted, or moved to `.changeset/pre/` in pre mode.
    * Changesets of ignored or skipped private packages stay and are not
    * pending.
    */
@@ -152,7 +158,7 @@ export interface ReleasePlan {
  */
 export interface ChangesetStatus extends ReleasePlan {
   /**
-   * The changeset files relative to the root, sorted, including invalid ones.
+   * The changeset files relative to `rootDir`, sorted, including invalid ones.
    * With `since`, only those added or changed since the merge base.
    */
   files: string[];

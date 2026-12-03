@@ -3,6 +3,8 @@ import type { ChangelogHeading, ChangelogLine, Groups } from './internal.types.j
 
 const FENCE_OPEN = /^ {0,3}(?<fence>`{3,}|~{3,})(?<info>.*)$/u;
 
+const COMMENT_OPEN = /^ {0,3}<!--/u;
+
 const HEADING = /^ {0,3}(?<marks>#{1,6})(?:[ \t]+(?<text>.*?))?[ \t]*$/u;
 
 const CLOSING_MARKS = /(?:^|[ \t]+)#+$/u;
@@ -35,12 +37,17 @@ export function normalizeVersion(version: string): string {
 }
 
 /**
- * Splits a changelog into lines and marks fenced code blocks and headings.
+ * Splits a changelog into lines and marks fenced code blocks, HTML comments
+ * and headings.
  *
  * The text is normalized first: a byte order mark is removed and CRLF and CR
  * become LF. Fences follow CommonMark: up to three spaces of indentation, at
  * least three backticks or tildes, closed by a fence of the same character and
- * at least the same length; an unclosed fence runs to the end.
+ * at least the same length; an unclosed fence runs to the end. HTML comments
+ * follow CommonMark HTML blocks of type 2: up to three spaces of indentation
+ * and `<!--`, closed by the first line that contains `-->`, which may be the
+ * opening line; an unclosed comment runs to the end. Whichever opens first
+ * wins, so `<!--` in a fence is code and a fence in a comment is comment.
  *
  * @param changelog - The changelog text.
  * @returns The lines.
@@ -50,16 +57,20 @@ export function scanChangelog(changelog: string): ChangelogLine[] {
     .replace(/^\u{FEFF}/u, '')
     .replaceAll(/\r\n?/gu, '\n')
     .split('\n');
-  let closing: RegExp | undefined;
+  let closes: ((text: string) => boolean) | undefined;
   return texts.map(text => {
-    if (closing !== undefined) {
-      if (closing.test(text)) closing = undefined;
-      return { text, fenced: true };
+    if (closes !== undefined) {
+      if (closes(text)) closes = undefined;
+      return { text, verbatim: true };
     }
-    closing = openFence(text);
-    if (closing !== undefined) return { text, fenced: true };
+    closes = openFence(text);
+    if (closes !== undefined) return { text, verbatim: true };
+    if (COMMENT_OPEN.test(text)) {
+      if (!closesComment(text)) closes = closesComment;
+      return { text, verbatim: true };
+    }
     const heading = parseHeading(text);
-    return heading === undefined ? { text, fenced: false } : { text, fenced: false, heading };
+    return heading === undefined ? { text, verbatim: false } : { text, verbatim: false, heading };
   });
 }
 
@@ -67,15 +78,26 @@ export function scanChangelog(changelog: string): ChangelogLine[] {
  * Checks whether a line opens a fenced code block.
  *
  * @param text - The line.
- * @returns The expression for the closing fence, or `undefined` if the line opens none.
+ * @returns The check for the closing fence, or `undefined` if the line opens none.
  */
-function openFence(text: string): RegExp | undefined {
+function openFence(text: string): ((text: string) => boolean) | undefined {
   const { fence, info = '' } = match(FENCE_OPEN, text);
   if (fence === undefined) return undefined;
   const character = fence.startsWith('`') ? '`' : '~';
-  return character === '`' && info.includes('`')
-    ? undefined
-    : new RegExp(String.raw`^ {0,3}${character}{${fence.length},}[ \t]*$`, 'u');
+  if (character === '`' && info.includes('`')) return undefined;
+  const closing = new RegExp(String.raw`^ {0,3}${character}{${fence.length},}[ \t]*$`, 'u');
+  return line => closing.test(line);
+}
+
+/**
+ * Checks whether a line closes an HTML comment. As in CommonMark, only `-->`
+ * closes it, not `--!>` as in HTML.
+ *
+ * @param text - The line.
+ * @returns Whether the line contains `-->`.
+ */
+function closesComment(text: string): boolean {
+  return text.includes('-->');
 }
 
 /**
