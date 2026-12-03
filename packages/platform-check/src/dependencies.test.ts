@@ -67,6 +67,7 @@ describe('resolveDependency()', () => {
       packageName: 'web-features',
       range: '^3',
       directory: fixture.root,
+      purpose: 'browser targets',
       message: `Cannot find web-features from ${fixture.root}, which the check needs for browser targets. Add web-features@^3 as a devDependency of the repository root.`,
     });
   });

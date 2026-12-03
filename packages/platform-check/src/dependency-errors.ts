@@ -1,4 +1,4 @@
-import type { DependencyErrorDetails, UnsupportedDependencyErrorDetails } from './platform-check.types.js';
+import type { MissingDependencyErrorDetails, UnsupportedDependencyErrorDetails } from './platform-check.types.js';
 
 /**
  * An error thrown when a package that the check loads cannot be found.
@@ -20,12 +20,17 @@ export class MissingDependencyError extends Error {
   public readonly directory: string;
 
   /**
+   * What the check needs the package for, such as `browser targets`.
+   */
+  public readonly purpose: string | undefined;
+
+  /**
    * Creates an error for a missing package.
    *
    * @param details - The package, the supported range, the directory and the purpose.
    * @param repository - Whether the package was resolved from the repository root.
    */
-  public constructor(details: DependencyErrorDetails, repository: boolean) {
+  public constructor(details: MissingDependencyErrorDetails, repository: boolean) {
     const { packageName, range, directory, purpose } = details;
     const need = purpose === undefined ? '' : `, which the check needs for ${purpose}`;
     const hint = repository
@@ -36,6 +41,7 @@ export class MissingDependencyError extends Error {
     this.packageName = packageName;
     this.range = range;
     this.directory = directory;
+    this.purpose = purpose;
   }
 }
 

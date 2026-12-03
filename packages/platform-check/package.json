@@ -90,6 +90,9 @@
     "@mdn/browser-compat-data": {
       "optional": true
     },
+    "typescript": {
+      "optional": true
+    },
     "web-features": {
       "optional": true
     }

@@ -33,19 +33,20 @@ for the corresponding CLI.
 
 ## Requirements
 
-Requires Node.js `^24.15.0 || >=26.0.0` and TypeScript 6 as a peer dependency.
-The data packages are optional peer dependencies that belong to the repository
-that keeps them current, and the check loads only those it needs:
+Requires Node.js `^24.15.0 || >=26.0.0`. TypeScript 6 and the data packages are
+optional peer dependencies that belong to the repository that keeps them
+current. The check always loads TypeScript, and only the data packages it needs:
 
 - `@mdn/browser-compat-data` 8 for the TypeScript settings of any environment,
   since it also has the Node.js support data.
 - `web-features` 3 in addition for `browser` and `universal` environments.
 - Neither if no preset resolves and workspaces are not checked.
 
-Install them alongside the library, or load them from the checked repository
-with `dependencies: 'repository'` (see [Bundling](#bundling)). A Node.js-only
-repository that depends on `@simbo/tsconfig` limits `presets` to the Node.js
-preset, since the default presets for `browser` and `universal` resolve as well.
+Install them alongside the library, or load all of them from the checked
+repository with `dependencies: 'repository'` (see [Bundling](#bundling)). A
+Node.js-only repository that depends on `@simbo/tsconfig` limits `presets` to
+the Node.js preset, since the default presets for `browser` and `universal`
+resolve as well.
 
 The check fetches data from GitHub and the npm registry. Run it on demand or on
 a schedule, not as part of builds or pull request checks: the data changes over
@@ -177,7 +178,8 @@ the dependent. The repository root must depend on `typescript` 6 and the data
 packages that its environments need (see [Requirements](#requirements)). A
 missing package throws a `MissingDependencyError`, a version outside the
 supported majors an `UnsupportedDependencyError`; both have `packageName`,
-`range` and `directory` and say what to install.
+`range` and `directory` and say what to install. A missing data package also has
+`purpose`, such as `browser targets`.
 
 ### Options
 

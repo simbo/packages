@@ -616,7 +616,12 @@ export interface DependencyErrorDetails {
    * The directory that the package was resolved from.
    */
   directory: string;
+}
 
+/**
+ * Details of a package that the check loads and cannot find.
+ */
+export interface MissingDependencyErrorDetails extends DependencyErrorDetails {
   /**
    * What the check needs the package for, such as `browser targets`.
    */
