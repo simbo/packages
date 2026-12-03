@@ -53,6 +53,7 @@ export const optionsSchema = z.strictObject({
   fetch: createFunctionSchema<FetchFn>()
     .optional()
     .default(() => globalThis.fetch),
+  dependencies: z.enum(['own', 'repository']).optional().default('own'),
 }) satisfies z.ZodType<Options>;
 
 /**

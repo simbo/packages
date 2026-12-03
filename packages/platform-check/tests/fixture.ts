@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -70,4 +70,29 @@ export function createFetch(registry: Partial<Record<string, object>> = {}): Fet
     const document = registry[name];
     return document === undefined ? new Response('Not found', { status: 404 }) : Response.json(document);
   };
+}
+
+/**
+ * The packages that the check loads from the repository.
+ */
+export const LOADED_PACKAGES = ['typescript', 'web-features', '@mdn/browser-compat-data'];
+
+/**
+ * Links installed packages of this library into the `node_modules` folder of
+ * a fixture, as if the fixture depended on them.
+ *
+ * @param fixture - The fixture.
+ * @param names - The package names.
+ * @param directory - The directory relative to the fixture root.
+ */
+export async function linkPackages(
+  fixture: Fixture,
+  names: string[] = LOADED_PACKAGES,
+  directory = '.',
+): Promise<void> {
+  for (const name of names) {
+    const link = join(fixture.root, directory, 'node_modules', name);
+    await mkdir(dirname(link), { recursive: true });
+    await symlink(join(import.meta.dirname, '..', 'node_modules', name), link, 'dir');
+  }
 }

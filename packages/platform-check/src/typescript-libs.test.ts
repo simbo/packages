@@ -1,15 +1,13 @@
+import { realpath } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { createFixture, type Fixture } from '../tests/fixture.js';
+import { createFixture, linkPackages, type Fixture } from '../tests/fixture.js';
 
-import {
-  expandEsLibs,
-  formatTarget,
-  getTypeScriptEsLibs,
-  getTypeScriptTargets,
-  readConfiguredTargets,
-  readTsconfig,
-} from './typescript-libs.js';
+import { formatTarget, loadTypeScriptLibs } from './typescript-libs.js';
+
+const { expandEsLibs, getEsLibs, getTargets, readConfiguredTargets, readTsconfig } = await loadTypeScriptLibs();
 
 describe('expandEsLibs()', () => {
   it('expands a version into its sub-libs and those of older versions', async () => {
@@ -41,18 +39,18 @@ describe('expandEsLibs()', () => {
   });
 });
 
-describe('getTypeScriptEsLibs()', () => {
+describe('getEsLibs()', () => {
   it('lists the sub-libs without esnext', async () => {
-    const libs = await getTypeScriptEsLibs();
+    const libs = await getEsLibs();
 
     expect(libs).toContain('es2025.iterator');
     expect(libs.some(lib => lib.startsWith('esnext'))).toBe(false);
   });
 });
 
-describe('getTypeScriptTargets()', () => {
+describe('getTargets()', () => {
   it('lists the versions from ES2015 on', () => {
-    const targets = getTypeScriptTargets();
+    const targets = getTargets();
 
     expect(targets[0]).toBe(2015);
     expect(targets).toContain(2025);
@@ -122,8 +120,10 @@ describe('readConfiguredTargets()', () => {
   });
 
   it('fails for invalid configurations', async () => {
-    await expect(readConfiguredTargets('./missing.json', fixture.root)).rejects.toThrow(
-      'Invalid TypeScript configuration ./missing.json',
+    await fixture.write('broken.json', { extends: './missing-base.json' });
+
+    await expect(readConfiguredTargets('./broken.json', fixture.root)).rejects.toThrow(
+      'Invalid TypeScript configuration ./broken.json',
     );
   });
 });
@@ -168,5 +168,25 @@ describe('readTsconfig()', () => {
     await fixture.write('tsconfig.json', '{ "compilerOptions": { "target": "ES1999" } }');
 
     await expect(readTsconfig(`${fixture.root}/tsconfig.json`)).rejects.toThrow('Invalid TypeScript configuration');
+  });
+});
+
+describe('loadTypeScriptLibs()', () => {
+  it('loads TypeScript from the repository root', async () => {
+    const fixture = await createFixture();
+    try {
+      await expect(loadTypeScriptLibs({ source: 'repository', root: fixture.root })).rejects.toThrow(
+        'Add typescript@^6 as a devDependency of the repository root.',
+      );
+      await linkPackages(fixture, ['typescript']);
+
+      const libs = await loadTypeScriptLibs({ source: 'repository', root: fixture.root });
+
+      expect(libs.path).toBe(await realpath(join(fixture.root, 'node_modules/typescript')));
+      expect(libs.version).toMatch(/^6\./u);
+      expect(libs.getTargets()).toContain(2025);
+    } finally {
+      await fixture.cleanup();
+    }
   });
 });

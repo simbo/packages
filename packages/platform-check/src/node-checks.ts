@@ -76,25 +76,58 @@ export function checkTypesNode(subject: string, range: string, support: NodeSupp
 }
 
 /**
- * Checks that an `.nvmrc` holds a version of the Active LTS release line.
- * Aliases such as `lts/*` are not checked.
+ * Finds the release line that an `.nvmrc` should hold: the Active LTS line,
+ * or, if the repository drops it, the highest supported line with LTS status.
+ *
+ * @param schedule - The release schedule.
+ * @param date - The date to check against.
+ * @param support - The maintained release lines.
+ * @param droppedLines - Major versions of maintained release lines that are deliberately not supported.
+ * @returns The major version, or `undefined` without an Active LTS line or a supported line with LTS status.
+ */
+export function getNvmrcLine(
+  schedule: NodeSchedule,
+  date: Date,
+  support: NodeSupport,
+  droppedLines: number[] = [],
+): number | undefined {
+  if (support.activeLts === undefined) return undefined;
+  if (!droppedLines.includes(support.activeLts)) return support.activeLts;
+  const today = toIsoDate(date);
+  return support.maintained.findLast(major => {
+    const { lts } = schedule[`v${major}`] ?? {};
+    return !droppedLines.includes(major) && lts !== undefined && lts <= today;
+  });
+}
+
+/**
+ * Checks that an `.nvmrc` holds a version of the expected release line, the
+ * Active LTS line unless the repository drops it. Aliases such as `lts/*`
+ * are not checked.
  *
  * @param subject - The `.nvmrc` path.
  * @param content - The content of the file.
  * @param support - The maintained release lines.
+ * @param expected - The expected major version, from {@link getNvmrcLine}.
  * @returns The findings.
  */
-export function checkNvmrc(subject: string, content: string, support: NodeSupport): Finding[] {
+export function checkNvmrc(
+  subject: string,
+  content: string,
+  support: NodeSupport,
+  expected: number | undefined,
+): Finding[] {
   const version = content.trim();
-  if (!/^v?\d/u.test(version) || support.activeLts === undefined) return [];
+  if (expected === undefined || !/^v?\d/u.test(version)) return [];
   const major = semver.coerce(version)?.major;
-  if (major === support.activeLts) return [];
+  if (major === expected) return [];
+  const line = expected === support.activeLts ? 'the Active LTS' : 'the highest supported LTS';
   return [
     {
       check: 'nvmrc',
       subject,
       change: 'update',
-      message: `.nvmrc ${version} is not the Active LTS Node.js ${support.activeLts}`,
+      message: `.nvmrc ${version} is not ${line} Node.js ${expected}`,
     },
   ];
 }
