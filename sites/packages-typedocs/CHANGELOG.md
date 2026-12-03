@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.30
+
+### Patch Changes
+
+- Updated dependencies [699ab06]
+  - @simbo/changesets-utils@1.0.5
+
 ## 1.0.29
 
 ### Patch Changes
