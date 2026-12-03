@@ -1,0 +1,115 @@
+import { access, mkdtemp, realpath, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chdir, cwd } from 'node:process';
+
+import { GitError } from '@simbo/git-exec';
+import { createGitFixture, type GitFixture } from '@simbo/git-fixture';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { GitRepositoryError } from './git-repository-error.js';
+import { resolveCommit } from './resolve-commit.js';
+
+/**
+ * Integration tests running against temporary Git repositories.
+ * The neutral configuration of the fixture is set for the process, so that
+ * results do not depend on the host.
+ */
+describe('resolveCommit', () => {
+  let repo: GitFixture;
+  let dir: string;
+  let first: string;
+  let second: string;
+
+  beforeEach(async () => {
+    repo = await createGitFixture({ files: { 'README.md': '# Test\n' } });
+    for (const [name, value] of Object.entries(repo.env)) {
+      vi.stubEnv(name, value);
+    }
+    first = await repo.git(['rev-parse', 'HEAD']);
+    second = await repo.commit('second', { 'index.ts': 'export {};\n' });
+    const tempDir = await mkdtemp(join(tmpdir(), 'git-repository-'));
+    dir = await realpath(tempDir);
+  });
+
+  afterEach(async () => {
+    vi.unstubAllEnvs();
+    await repo.cleanup();
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it('resolves HEAD, a branch, a relative ref and an abbreviated SHA', async () => {
+    await repo.git(['branch', 'feature', first]);
+
+    await expect(resolveCommit('HEAD', { cwd: repo.dir })).resolves.toBe(second);
+    await expect(resolveCommit('feature', { cwd: repo.dir })).resolves.toBe(first);
+    await expect(resolveCommit('HEAD~1', { cwd: repo.dir })).resolves.toBe(first);
+    await expect(resolveCommit(first.slice(0, 10), { cwd: repo.dir })).resolves.toBe(first);
+  });
+
+  it('resolves an annotated tag to its commit', async () => {
+    await repo.git(['tag', '--annotate', '--message', 'Release', 'v1.0.0', first]);
+
+    await expect(resolveCommit('v1.0.0', { cwd: repo.dir })).resolves.toBe(first);
+  });
+
+  it('resolves from a subdirectory of the repository', async () => {
+    await repo.write('src/index.ts', 'export {};\n');
+
+    await expect(resolveCommit('HEAD', { cwd: repo.path('src') })).resolves.toBe(second);
+  });
+
+  it('rejects with the reason unknown-ref for a missing ref', async () => {
+    const rejection = await resolveCommit('missing', { cwd: repo.dir }).catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(GitRepositoryError);
+    expect(rejection).toMatchObject({
+      name: 'GitRepositoryError',
+      reason: 'unknown-ref',
+      message: 'Cannot resolve the Git ref "missing" to a commit.',
+    });
+    expect((rejection as Error).cause).toBeInstanceOf(GitError);
+  });
+
+  it('rejects with the reason unknown-ref for an object that is no commit', async () => {
+    const tree = await repo.git(['rev-parse', 'HEAD^{tree}']);
+
+    await expect(resolveCommit(tree, { cwd: repo.dir })).rejects.toMatchObject({ reason: 'unknown-ref' });
+  });
+
+  it('does not read a ref that starts with a dash as an option', async () => {
+    const rejection = await resolveCommit('--output=leak', { cwd: repo.dir }).catch((error: unknown) => error);
+
+    expect(rejection).toMatchObject({ reason: 'unknown-ref' });
+    await expect(access(repo.path('leak'))).rejects.toThrow();
+  });
+
+  it('rejects with the reason no-repository outside a repository', async () => {
+    const rejection = await resolveCommit('HEAD', { cwd: dir }).catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(GitRepositoryError);
+    expect(rejection).toMatchObject({
+      reason: 'no-repository',
+      message: `Git cannot open a repository from "${dir}".`,
+    });
+  });
+
+  it('resolves in the current working directory by default', async () => {
+    const previous = cwd();
+    chdir(repo.dir);
+    try {
+      await expect(resolveCommit('HEAD')).resolves.toBe(second);
+    } finally {
+      chdir(previous);
+    }
+  });
+
+  it('rejects with a GitError if Git cannot be started', async () => {
+    vi.stubEnv('PATH', '');
+
+    const rejection = await resolveCommit('HEAD', { cwd: repo.dir }).catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(GitError);
+    expect(rejection).toMatchObject({ exitCode: undefined });
+  });
+});

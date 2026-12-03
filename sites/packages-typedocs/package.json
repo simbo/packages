@@ -55,6 +55,7 @@
     "@simbo/git-constants": "workspace:*",
     "@simbo/git-exec": "workspace:*",
     "@simbo/git-fixture": "workspace:*",
+    "@simbo/git-repository": "workspace:*",
     "@simbo/github-actions-octokit": "workspace:*",
     "@simbo/github-actions-utils": "workspace:*",
     "@simbo/globby-has-matches": "workspace:*",
