@@ -1,20 +1,17 @@
 import { formatTag } from './format-tag.js';
+import { assertRefName } from './git-ref.js';
 import { parseTagTemplate } from './parse-tag-template.js';
 import { parseVersion } from './parse-version.js';
 import { ReleaseTagError } from './release-tag-error.js';
 import type {
   ParsedReleaseTag,
   ParseTagOptions,
+  ReleaseTagCandidate,
   TagPlaceholder,
   TagTemplate,
   TagTemplateSegment,
 } from './release-tag.types.js';
 import { invalidValueError, isValidValue, slugOf } from './values.js';
-
-/**
- * The values of one way to split a tag.
- */
-type Split = Partial<Record<TagPlaceholder, string>>;
 
 const TAG_REF = 'refs/tags/';
 
@@ -38,11 +35,12 @@ const EXAMPLE = { name: 'name', dir: 'name', version: '1.2.3' };
  * @param options - Options for parsing.
  * @returns The parts of the tag; parts that the template does not contain are `undefined`.
  * @throws {TagTemplateError} If the template is invalid.
- * @throws {ReleaseTagError} If the tag is empty, not a tag ref, does not match, is ambiguous, or is a prerelease without `allowPrerelease`.
+ * @throws {ReleaseTagError} If the tag is empty, not a tag ref, no valid Git ref name, does not match, is ambiguous, or is a prerelease without `allowPrerelease`.
  */
 export function parseTag(template: string | TagTemplate, tag: string, options: ParseTagOptions = {}): ParsedReleaseTag {
   const parsedTemplate = typeof template === 'string' ? parseTagTemplate(template) : template;
   const name = stripTagRef(tag.trim());
+  assertRefName(name);
 
   const splits = findSplits(parsedTemplate.segments, name, 0);
   const valid = splits.filter(candidate => isValidSplit(candidate));
@@ -100,7 +98,7 @@ function stripTagRef(tag: string): string {
  * @param position - The position in the tag where the segments start.
  * @returns The values of each split.
  */
-function findSplits(segments: readonly TagTemplateSegment[], tag: string, position: number): Split[] {
+function findSplits(segments: readonly TagTemplateSegment[], tag: string, position: number): ReleaseTagCandidate[] {
   const segment = segments.at(0);
   if (segment === undefined) return position === tag.length ? [{}] : [];
   const rest = segments.slice(1);
@@ -111,7 +109,7 @@ function findSplits(segments: readonly TagTemplateSegment[], tag: string, positi
   if (next === undefined) return position < tag.length ? [{ [segment.name]: tag.slice(position) }] : [];
   // A placeholder is always followed by a literal; it ends at one of its occurrences.
   const literal = next.type === 'literal' ? next.value : '';
-  const splits: Split[] = [];
+  const splits: ReleaseTagCandidate[] = [];
   for (let end = tag.indexOf(literal, position + 1); end !== -1; end = tag.indexOf(literal, end + 1)) {
     for (const split of findSplits(rest, tag, end)) {
       splits.push({ [segment.name]: tag.slice(position, end), ...split });
@@ -126,7 +124,7 @@ function findSplits(segments: readonly TagTemplateSegment[], tag: string, positi
  * @param split - The values of a split.
  * @returns Whether the split is valid.
  */
-function isValidSplit(split: Split): boolean {
+function isValidSplit(split: ReleaseTagCandidate): boolean {
   const entries = Object.entries(split) as [TagPlaceholder, string][];
   return (
     entries.every(([part, value]) => isValidValue(part, value)) &&
@@ -142,7 +140,7 @@ function isValidSplit(split: Split): boolean {
  * @param splits - The valid splits.
  * @returns The error.
  */
-function ambiguousError(tag: string, format: string, splits: Split[]): ReleaseTagError {
+function ambiguousError(tag: string, format: string, splits: ReleaseTagCandidate[]): ReleaseTagError {
   const described = splits.map(
     (split, index) =>
       `${index + 1}: ${Object.entries(split)
@@ -164,7 +162,7 @@ function ambiguousError(tag: string, format: string, splits: Split[]): ReleaseTa
  * @param splits - All splits, none of them valid.
  * @returns The error.
  */
-function noMatchError(tag: string, template: TagTemplate, splits: Split[]): ReleaseTagError {
+function noMatchError(tag: string, template: TagTemplate, splits: ReleaseTagCandidate[]): ReleaseTagError {
   if (splits.length === 1) {
     const invalid = splits.flatMap(split =>
       (Object.entries(split) as [TagPlaceholder, string][]).filter(([part, value]) => !isValidValue(part, value)),

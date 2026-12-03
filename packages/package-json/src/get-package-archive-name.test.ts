@@ -19,9 +19,9 @@ describe('getPackageArchiveName()', () => {
     expect(getPackageArchiveName({ name: 'name', version: '1.2.3' })).toBe('name-1.2.3.tgz');
   });
 
-  it('keeps prerelease and build metadata of the version', () => {
+  it('keeps the prerelease and drops the build metadata of the version', () => {
     expect(getPackageArchiveName({ name: '@scope/name', version: '1.2.3-beta.1+sha.5' })).toBe(
-      'scope-name-1.2.3-beta.1+sha.5.tgz',
+      'scope-name-1.2.3-beta.1.tgz',
     );
   });
 
@@ -47,12 +47,15 @@ describe('getPackageArchiveName()', () => {
       await rm(dir, { recursive: true, force: true });
     });
 
-    it('matches the file name of a real archive', async () => {
-      const manifest = { name: '@scope/name', version: '1.2.3-rc.1' };
-      await writeFile(join(dir, 'package.json'), JSON.stringify(manifest));
-      await execFileAsync('pnpm', ['pack', '--pack-destination', join(dir, 'out')], { cwd: dir });
+    it.each(['1.2.3-rc.1', '1.2.3+sha.5', '1.2.3-rc.1+sha.5'])(
+      'matches the file name of a real archive at %s',
+      async version => {
+        const manifest = { name: '@scope/name', version };
+        await writeFile(join(dir, 'package.json'), JSON.stringify(manifest));
+        await execFileAsync('pnpm', ['pack', '--pack-destination', join(dir, 'out')], { cwd: dir });
 
-      expect(await readdir(join(dir, 'out'))).toEqual([getPackageArchiveName(manifest)]);
-    });
+        expect(await readdir(join(dir, 'out'))).toEqual([getPackageArchiveName(manifest)]);
+      },
+    );
   });
 });

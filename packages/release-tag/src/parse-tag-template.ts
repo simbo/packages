@@ -1,3 +1,4 @@
+import { findRefNameProblem, FORBIDDEN_CHARACTER } from './git-ref.js';
 import type { TagPlaceholder, TagTemplate, TagTemplateSegment } from './release-tag.types.js';
 import { TagTemplateError } from './tag-template-error.js';
 
@@ -8,10 +9,11 @@ const VERSION = '{version}';
 const PLACEHOLDER_LIST = '{name}, {slug}, {dir} or {version}';
 
 /**
- * Characters that Git does not allow in tag names (see `git check-ref-format`).
+ * Sample values to check the literal text of a template in place. They start
+ * and end with a letter or digit, like every valid value, so a problem of the
+ * sample tag comes from the literal text.
  */
-// eslint-disable-next-line no-control-regex
-const FORBIDDEN_CHARACTER = /[\u{0}-\u{20}\u{7F}~^:?*[\\]/u;
+const SAMPLE: Record<TagPlaceholder, string> = { name: 'a', slug: 'a', dir: 'a', version: '1.0.0' };
 
 /**
  * Character sequences that Git does not allow in tag names. `@{` cannot occur
@@ -28,7 +30,9 @@ const FORBIDDEN_SEQUENCES = ['..'];
  * without prefix). `{version}` must occur exactly once, every other
  * placeholder at most once, and two placeholders must be separated by literal
  * text. Literal text must not contain characters that Git forbids in tag
- * names.
+ * names, and every tag of the template must be a valid Git ref name: no
+ * leading or trailing `/`, no `//`, no trailing `.`, and no path component
+ * that starts with `.` or ends with `.lock`.
  *
  * @param format - The template, such as `v{version}` or `{name}/v{version}`.
  * @returns The validated template.
@@ -69,7 +73,28 @@ export function parseTagTemplate(format = 'v{version}'): TagTemplate {
   if (!placeholders.has('version')) {
     throw new TagTemplateError(`The tag template "${format}" has no "${VERSION}".`, format, 'missing-version');
   }
+  checkRefName(format, segments);
   return Object.freeze({ format, segments: Object.freeze(segments), placeholders });
+}
+
+/**
+ * Checks that the tags of a template are valid Git ref names, with sample
+ * values for the placeholders.
+ *
+ * @param format - The template, for messages.
+ * @param segments - The segments of the template.
+ * @throws {TagTemplateError} If a tag of the template is no valid Git ref name.
+ */
+function checkRefName(format: string, segments: readonly TagTemplateSegment[]): void {
+  const sample = segments.map(segment => (segment.type === 'literal' ? segment.value : SAMPLE[segment.name])).join('');
+  const problem = findRefNameProblem(sample);
+  if (problem !== undefined) {
+    throw new TagTemplateError(
+      `The tag template "${format}" makes tags like "${sample}", which Git does not allow: the tag ${problem}.`,
+      format,
+      'invalid-ref',
+    );
+  }
 }
 
 /**

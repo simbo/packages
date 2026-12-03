@@ -49,6 +49,16 @@ describe('verifyArchive()', () => {
     });
   });
 
+  it('verifies a version with build metadata, which pnpm pack drops', async () => {
+    const file = await fixture.pack({ name: 'name', version: '1.2.3+sha.5' }, 'release');
+    await writeChecksums(dir, file);
+
+    await expect(verifyArchive(dir, { name: 'name', version: '1.2.3+sha.5', archive: file })).resolves.toMatchObject({
+      archive: join(dir, 'name-1.2.3.tgz'),
+      manifest: expect.objectContaining({ version: '1.2.3' }) as unknown,
+    });
+  });
+
   it('verifies an unscoped private package', async () => {
     const file = await fixture.pack({ name: 'name', version: '0.1.0', private: true }, 'release');
     await writeChecksums(dir, file);

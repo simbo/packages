@@ -1,6 +1,6 @@
 import { PackageArchiveError, verifyArchive } from '@simbo/package-archive';
 import { getPackageArchiveName } from '@simbo/package-json';
-import { parseTag, type TagTemplate } from '@simbo/release-tag';
+import type { ParsedReleaseTag } from '@simbo/release-tag';
 import { UserFacingError } from '@simbo/user-facing-error';
 
 import type { CommandRunner, GitHubRepository, PreparedRelease } from './package-archive-cli.types.js';
@@ -9,9 +9,8 @@ import type { CommandRunner, GitHubRepository, PreparedRelease } from './package
  * Downloads the archive and `SHA256SUMS` of a published stable GitHub release
  * with the GitHub CLI and verifies the archive against the tag.
  *
- * @param options - The tag, its template, the repository, the download directory, the working directory and the runner for `gh`.
- * @param options.tag - The release tag.
- * @param options.template - The tag template; it contains `{name}`.
+ * @param options - The parsed tag, the repository, the download directory, the working directory and the runner for `gh`.
+ * @param options.release - The release tag, parsed by a template with `{name}`.
  * @param options.repository - The GitHub repository.
  * @param options.directory - The existing, empty download directory.
  * @param options.workingDir - The working directory for `gh`.
@@ -20,15 +19,14 @@ import type { CommandRunner, GitHubRepository, PreparedRelease } from './package
  * @throws {UserFacingError} If the release is no published stable release, or the download or verification fails.
  */
 export async function prepareRelease(options: {
-  tag: string;
-  template: TagTemplate;
+  release: ParsedReleaseTag;
   repository: GitHubRepository;
   directory: string;
   workingDir: string;
   run: CommandRunner;
 }): Promise<PreparedRelease> {
-  const { tag, template, repository, directory, workingDir, run } = options;
-  const { name = '', version } = parseTag(template, tag);
+  const { release, repository, directory, workingDir, run } = options;
+  const { tag, name = '', version } = release;
   const archive = getPackageArchiveName({ name, version });
   const { host, owner, name: repositoryName } = repository;
 

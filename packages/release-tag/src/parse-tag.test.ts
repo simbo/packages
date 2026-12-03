@@ -120,6 +120,12 @@ describe('parseTag()', () => {
       '"refs/heads/main" is not a tag ref; only "refs/tags/" refs are accepted.',
     ],
     [
+      '{name}/v{version}',
+      'my..pkg/v1.2.3',
+      { reason: 'invalid-ref', tag: 'my..pkg/v1.2.3' },
+      '"my..pkg/v1.2.3" is no valid Git tag name: it has "..".',
+    ],
+    [
       'v{version}',
       'main',
       { reason: 'no-match', tag: 'main' },

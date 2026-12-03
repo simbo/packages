@@ -32,7 +32,7 @@ export async function packageArchiveCli(runtime: Partial<CliRuntime> = {}): Prom
 
   const template = toUserFacing(() => parseTemplate(tagFormat));
   // Fails on an invalid tag before anything is downloaded.
-  toUserFacing(() => parseTag(template, tag));
+  const parsed = toUserFacing(() => parseTag(template, tag));
   if (command === 'publish' && !isInteractive) {
     throw new UserFacingError('Publishing needs an interactive terminal.', {
       hint: 'Use "check" to verify without publishing.',
@@ -41,11 +41,11 @@ export async function packageArchiveCli(runtime: Partial<CliRuntime> = {}): Prom
   const repository = repo === undefined ? await getOriginRepository(workingDir) : parseRepositoryOption(repo);
 
   const directory = await createDirectory();
-  log(`📥 Downloading ${tag} from ${repository.host}/${repository.owner}/${repository.name} into ${directory}`);
-  const release = await prepareRelease({ tag, template, repository, directory, workingDir, run });
+  log(`📥 Downloading ${parsed.tag} from ${repository.host}/${repository.owner}/${repository.name} into ${directory}`);
+  const release = await prepareRelease({ release: parsed, repository, directory, workingDir, run });
   log(
     success(`Verified ${release.name}@${release.version}${release.private ? ' (private)' : ''}`),
-    `\n  ${dim('Tag:')}     ${tag}\n  ${dim('Archive:')} ${release.archive}\n  ${dim('SHA-256:')} ${release.digest}`,
+    `\n  ${dim('Tag:')}     ${parsed.tag}\n  ${dim('Archive:')} ${release.archive}\n  ${dim('SHA-256:')} ${release.digest}`,
   );
 
   if (command === 'check') {

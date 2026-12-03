@@ -1,11 +1,13 @@
 import { ChangelogSectionError } from './changelog-section-error.js';
 import type { ChangelogSection, ChangelogSectionOptions } from './changelog-utils.types.js';
-import type { ChangelogLine } from './internal.types.js';
+import type { ChangelogHeading, ChangelogLine } from './internal.types.js';
 import { normalizeVersion, scanChangelog } from './scan-changelog.js';
 
 const REQUESTED_VERSION = /^(?:v?[0-9A-Za-z][0-9A-Za-z.+-]*)$/u;
 
 const LINK_REFERENCE_DEFINITION = /^ {0,3}\[[^\]]+\]:[ \t]*\S/u;
+
+const MINOR_LINE = /^(?<line>\d+\.\d+)\./u;
 
 /**
  * Finds the section of one version in a Markdown changelog.
@@ -23,9 +25,11 @@ const LINK_REFERENCE_DEFINITION = /^ {0,3}\[[^\]]+\]:[ \t]*\S/u;
  *
  * The section ends at the next version heading of any level, at the next
  * heading of a higher level, at the next heading of the same level, or at the
- * end of the changelog. A version heading below the level of other version
- * headings, such as a patch version of standard-version, continues over
- * headings of its own level, such as `### Bug Fixes`. Its body
+ * end of the changelog. A nested version heading continues over headings of
+ * its own level, such as `### Bug Fixes` below the patch `### [9.3.2]` of
+ * standard-version: a version heading is nested if the next version heading of
+ * another level has a lower level and the same major and minor version, such
+ * as `## [9.3.0]`. Its body
  * has no heading, LF line endings and no blank lines at both ends; a block of
  * link reference definitions at the end of the changelog is removed.
  *
@@ -71,7 +75,7 @@ export function findChangelogSection(
     heading: heading.text,
     level: heading.level,
     version: heading.version.written,
-    body: readBody(lines, match.index, heading.level),
+    body: readBody(lines, match.index, heading.level, isNested(lines, match.index, heading)),
     line: match.index + 1,
   };
 }
@@ -82,10 +86,10 @@ export function findChangelogSection(
  * @param lines - The lines of the changelog.
  * @param start - The index of the heading.
  * @param level - The level of the heading.
+ * @param nested - Whether the heading is nested in a version heading of a lower level.
  * @returns The body.
  */
-function readBody(lines: ChangelogLine[], start: number, level: number): string {
-  const nested = lines.some(({ heading }) => heading?.version !== undefined && heading.level < level);
+function readBody(lines: ChangelogLine[], start: number, level: number, nested: boolean): string {
   const offset = lines
     .slice(start + 1)
     .findIndex(
@@ -110,4 +114,23 @@ function readBody(lines: ChangelogLine[], start: number, level: number): string 
         .slice(first, last + 1)
         .map(({ text }) => text)
         .join('\n');
+}
+
+/**
+ * Checks whether a version heading is nested in the section of its minor
+ * version: the next version heading of another level has a lower level and
+ * the same major and minor version.
+ *
+ * @param lines - The lines of the changelog.
+ * @param start - The index of the heading.
+ * @param heading - The heading.
+ * @returns Whether the heading is nested.
+ */
+function isNested(lines: ChangelogLine[], start: number, heading: ChangelogHeading): boolean {
+  const parent = lines
+    .slice(start + 1)
+    .find(entry => entry.heading?.version !== undefined && entry.heading.level !== heading.level)?.heading;
+  if (parent?.version === undefined || parent.level > heading.level) return false;
+  const minor = MINOR_LINE.exec(heading.version?.value ?? '')?.groups?.line;
+  return minor !== undefined && MINOR_LINE.exec(parent.version.value)?.groups?.line === minor;
 }

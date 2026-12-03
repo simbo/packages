@@ -105,6 +105,8 @@ const {
    archive name comes from there, and must equal `archive` if it is given;
 2. the SHA-256 digest of the archive equals the listed one;
 3. `package/package.json` in the archive has the expected `name` and `version`;
+   build metadata of the expected version, such as `+sha.5`, is ignored, because
+   `pnpm pack` drops it from the archive;
 4. `dependencies`, `optionalDependencies`, `peerDependencies`, and
    `devDependencies` have no `workspace:` ranges.
 

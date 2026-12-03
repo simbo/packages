@@ -11,7 +11,8 @@ export interface ExpectedArchive {
   name: string;
 
   /**
-   * The package version.
+   * The package version. Build metadata is ignored, because `pnpm pack` drops
+   * it from the archive.
    */
   version: string;
 

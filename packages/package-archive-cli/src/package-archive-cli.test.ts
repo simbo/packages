@@ -119,6 +119,17 @@ describe('packageArchiveCli()', () => {
       expect(output()).toContain('Nothing published.');
     });
 
+    it('uses the parsed tag for a tag ref', async () => {
+      setArgs(['check', `refs/tags/${TAG}`], { repo: 'owner/repo' });
+
+      await expect(packageArchiveCli(runtime)).resolves.toBe(0);
+
+      expect(run.mock.calls.map(([, args]) => args.slice(0, 4))).toEqual([
+        ['api', '--hostname', 'github.com', 'repos/owner/repo/releases/tags/%40scope%2Fname%2Fv1.2.3'],
+        ['release', 'download', TAG, '--repo'],
+      ]);
+    });
+
     it('works without an interactive terminal', async () => {
       await expect(packageArchiveCli({ ...runtime, isInteractive: false })).resolves.toBe(0);
     });

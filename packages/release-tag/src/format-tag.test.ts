@@ -53,6 +53,8 @@ describe('formatTag()', () => {
     ['{dir}/v{version}', { dir: '.hidden', version: '1.2.3' }, { reason: 'invalid-value', part: 'dir' }],
     ['{slug}/v{version}', { slug: '@scope/name', version: '1.2.3' }, { reason: 'invalid-value', part: 'slug' }],
     ['v{version}', { version: 'v1.2.3' }, { reason: 'invalid-version', part: 'version', value: 'v1.2.3' }],
+    ['{name}/v{version}', { name: 'my..pkg', version: '1.2.3' }, { reason: 'invalid-ref', tag: 'my..pkg/v1.2.3' }],
+    ['{name}/v{version}', { name: 'my.lock', version: '1.2.3' }, { reason: 'invalid-ref', tag: 'my.lock/v1.2.3' }],
     [
       '{name}-{slug}-v{version}',
       { name: '@scope/name', slug: 'other', version: '1.2.3' },

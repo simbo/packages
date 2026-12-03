@@ -24,7 +24,8 @@ const DEPENDENCY_FIELDS: readonly DependencyField[] = [
  *
  * `SHA256SUMS` in the directory must list exactly one archive; the archive
  * name comes from there. The SHA-256 digest of the archive must match, the
- * `package.json` in the archive must have the expected name and version, and
+ * `package.json` in the archive must have the expected name and version
+ * without build metadata, as `pnpm pack` writes it, and
  * its dependencies must have no `workspace:` ranges. Only
  * `package/package.json` is read from the archive, with the `tar` executable;
  * nothing is extracted to disk.
@@ -50,9 +51,11 @@ export async function verifyArchive(directory: string, expected: ExpectedArchive
   if (digest !== checksums.digest) throw new ChecksumMismatchError(archive, checksums.digest, digest);
 
   const manifest = await readArchiveManifest(archive);
+  // pnpm pack drops build metadata from the version in the archive.
+  const identity = { name: expected.name, version: expected.version.replace(/\+.*$/su, '') };
   for (const field of ['name', 'version'] as const) {
-    if (manifest[field] !== expected[field]) {
-      throw new IdentityMismatchError('archive', field, expected[field], manifest[field]);
+    if (manifest[field] !== identity[field]) {
+      throw new IdentityMismatchError('archive', field, identity[field], manifest[field]);
     }
   }
   assertNoWorkspaceRanges(manifest);

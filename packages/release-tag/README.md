@@ -24,6 +24,9 @@ parsing fails.
 
 - `formatTag()` validates like `parseTag()`, so every built tag parses again
 
+- Every built or parsed tag is a valid Git tag name, by the rules of
+  `git check-ref-format`
+
 - No dependencies, no Git, no file system
 
 ## Requirements
@@ -81,7 +84,10 @@ Everything else in a template is literal text. The default template is
 - two placeholders are separated by literal text;
 - braces are balanced and every placeholder is known;
 - the literal text has no characters that Git forbids in tag names: spaces,
-  control characters, `~ ^ : ? * [ \` and `..`.
+  control characters, `~ ^ : ? * [ \` and `..`;
+- its tags are valid Git ref names: no leading or trailing `/`, no `//`, no
+  trailing `.`, and no path component that starts with `.` or ends with `.lock`,
+  such as in `{version}/` or `{name}/.v{version}`.
 
 If a template contains both `{name}` and `{slug}`, the slug must be the name
 without scope.
@@ -89,8 +95,9 @@ without scope.
 ### Parsing
 
 `parseTag()` trims the tag and removes one leading `refs/tags/`; other refs,
-such as `refs/heads/main`, fail. It considers every way to split the tag into
-the segments of the template and keeps the splits whose values are all valid:
+such as `refs/heads/main`, and names that Git does not allow as tags fail. It
+considers every way to split the tag into the segments of the template and keeps
+the splits whose values are all valid:
 
 - none: the tag does not match; if only one value is invalid, the error names
   it;
@@ -105,14 +112,14 @@ derived from `name` if the template has no `{slug}`.
 
 An invalid template throws a `TagTemplateError` with the template as `format`
 and a `reason`: `empty`, `unbalanced-braces`, `unknown-placeholder`,
-`missing-version`, `duplicate-placeholder`, `adjacent-placeholders` or
-`forbidden-character`.
+`missing-version`, `duplicate-placeholder`, `adjacent-placeholders`,
+`forbidden-character` or `invalid-ref`.
 
 An invalid tag, version or part throws a `ReleaseTagError` with a `reason`:
 `empty`, `not-a-tag`, `no-match`, `invalid-value`, `invalid-version`,
-`ambiguous`, `prerelease`, `missing-value` or `inconsistent-slug`. Depending on
-the reason, it holds the `tag`, the `part` and its `value`, and the `candidates`
-of an ambiguous tag.
+`ambiguous`, `prerelease`, `missing-value`, `inconsistent-slug` or
+`invalid-ref`. Depending on the reason, it holds the `tag`, the `part` and its
+`value`, and the `candidates` of an ambiguous tag.
 
 ```ts
 import { parseTag, ReleaseTagError } from '@simbo/release-tag';

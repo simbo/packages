@@ -1,3 +1,4 @@
+import { assertRefName } from './git-ref.js';
 import { parseTagTemplate } from './parse-tag-template.js';
 import { ReleaseTagError } from './release-tag-error.js';
 import type { ReleaseTagParts, TagTemplate } from './release-tag.types.js';
@@ -14,7 +15,7 @@ import { invalidValueError, isValidValue, slugOf } from './values.js';
  * @param parts - The parts of the tag.
  * @returns The tag, such as `@scope/name/v1.2.3`.
  * @throws {TagTemplateError} If the template is invalid.
- * @throws {ReleaseTagError} If a part is missing or invalid, or `slug` is not `name` without scope.
+ * @throws {ReleaseTagError} If a part is missing or invalid, `slug` is not `name` without scope, or the tag is no valid Git ref name.
  */
 export function formatTag(template: string | TagTemplate, parts: ReleaseTagParts): string {
   const { segments } = typeof template === 'string' ? parseTagTemplate(template) : template;
@@ -27,7 +28,7 @@ export function formatTag(template: string | TagTemplate, parts: ReleaseTagParts
     });
   }
   const values = { ...parts, slug: slug ?? (name === undefined ? undefined : slugOf(name)) };
-  return segments
+  const tag = segments
     .map(segment => {
       if (segment.type === 'literal') return segment.value;
       const value = values[segment.name];
@@ -41,4 +42,6 @@ export function formatTag(template: string | TagTemplate, parts: ReleaseTagParts
       return value;
     })
     .join('');
+  assertRefName(tag);
+  return tag;
 }

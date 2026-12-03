@@ -150,6 +150,8 @@ export interface ParseTagOptions {
  * - `duplicate-placeholder`: a placeholder occurs more than once
  * - `adjacent-placeholders`: two placeholders without literal text between them
  * - `forbidden-character`: literal text that Git does not allow in a tag name
+ * - `invalid-ref`: the tags of the template are no valid Git ref names, such as
+ *   with a trailing `/` or a path component that starts with `.`
  */
 export type TagTemplateErrorReason =
   | 'empty'
@@ -158,7 +160,8 @@ export type TagTemplateErrorReason =
   | 'missing-version'
   | 'duplicate-placeholder'
   | 'adjacent-placeholders'
-  | 'forbidden-character';
+  | 'forbidden-character'
+  | 'invalid-ref';
 
 /**
  * Why a tag, a version or tag parts are invalid.
@@ -172,6 +175,7 @@ export type TagTemplateErrorReason =
  * - `prerelease`: the version is a prerelease, which is not allowed
  * - `missing-value`: `formatTag()` misses a part that the template contains
  * - `inconsistent-slug`: `slug` is not `name` without scope
+ * - `invalid-ref`: the tag is no valid Git ref name, such as with `..`
  */
 export type ReleaseTagErrorReason =
   | 'empty'
@@ -182,7 +186,8 @@ export type ReleaseTagErrorReason =
   | 'ambiguous'
   | 'prerelease'
   | 'missing-value'
-  | 'inconsistent-slug';
+  | 'inconsistent-slug'
+  | 'invalid-ref';
 
 /**
  * The details of a `ReleaseTagError`.
@@ -211,5 +216,11 @@ export interface ReleaseTagErrorDetails {
   /**
    * The valid ways to split an ambiguous tag.
    */
-  candidates?: readonly Partial<Record<TagPlaceholder, string>>[];
+  candidates?: readonly ReleaseTagCandidate[];
 }
+
+/**
+ * One way to split a tag into the placeholders of a template: the value of
+ * each placeholder in the template.
+ */
+export type ReleaseTagCandidate = Partial<Record<TagPlaceholder, string>>;

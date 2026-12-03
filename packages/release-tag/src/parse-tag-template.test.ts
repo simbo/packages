@@ -58,6 +58,14 @@ describe('parseTagTemplate()', () => {
     ['v\t{version}', 'forbidden-character'],
     ['v\u{7F}{version}', 'forbidden-character'],
     ['{name}..{version}', 'forbidden-character'],
+    ['/v{version}', 'invalid-ref'],
+    ['{version}/', 'invalid-ref'],
+    ['{name}//v{version}', 'invalid-ref'],
+    ['{version}.', 'invalid-ref'],
+    ['{version}.lock', 'invalid-ref'],
+    ['{name}.lock/v{version}', 'invalid-ref'],
+    ['{name}/.v{version}', 'invalid-ref'],
+    ['.v{version}', 'invalid-ref'],
   ])('rejects %j (%s)', (format, reason) => {
     const error = (() => {
       try {

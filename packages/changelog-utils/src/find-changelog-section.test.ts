@@ -127,6 +127,32 @@ describe('findChangelogSection()', () => {
       });
     });
 
+    it('reads consecutive patch versions of conventional-changelog', () => {
+      const changelog = md(
+        '## [1.0.3](https://example.com) (2026-03-01)',
+        '### Bug Fixes',
+        '* third',
+        '## [1.0.2](https://example.com) (2026-02-01)',
+        '### Bug Fixes',
+        '* second',
+        '## [1.0.1](https://example.com) (2026-01-15)',
+        '### Bug Fixes',
+        '* first',
+        '# [1.0.0](https://example.com) (2026-01-01)',
+        '### Features',
+        '* feature',
+      );
+
+      expect(findChangelogSection(changelog, '1.0.2')?.body).toBe(md('### Bug Fixes', '* second'));
+      expect(findChangelogSection(changelog, '1.0.0')?.body).toBe(md('### Features', '* feature'));
+    });
+
+    it('ends a section at a heading of its level before an older major version at a lower level', () => {
+      const changelog = md('## 2.0.0', '- change', '## Notes', '- notes', '# 1.0.0', '- old');
+
+      expect(findChangelogSection(changelog, '2.0.0')?.body).toBe('- change');
+    });
+
     it.each([
       ['## v1.2.3', 'v1.2.3'],
       ['## 1.2.3 (2026-01-01)', '1.2.3'],

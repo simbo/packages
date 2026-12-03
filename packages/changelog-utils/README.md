@@ -103,9 +103,13 @@ A section ends at the next version heading of any level, at the next heading of
 a higher level, at the next heading of the same level, or at the end of the
 changelog. Headings of lower levels, such as `### Patch Changes`, stay inside.
 
-A version heading below the level of other version headings, such as a patch
-release of standard-version (`### [9.3.2]` among `## [9.4.0]`), continues over
-headings of its own level, such as `### Bug Fixes`.
+A nested version heading continues over headings of its own level. A version
+heading is nested if the next version heading of another level has a lower level
+and the same major and minor version: patch releases of standard-version
+(`### [9.3.2]` before `## [9.3.0]`) and conventional-changelog (`## [1.0.1]`
+before `# [1.0.0]`), whose sections have headings like `### Bug Fixes` at the
+level of the patch heading. Other version headings, such as `## 2.0.0` before
+`# 1.0.0`, end at the next heading of their level.
 
 The body is normalized: a byte order mark is removed, CRLF and CR become LF, and
 blank lines at both ends are removed. Inner blank lines, indentation, and
