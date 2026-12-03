@@ -54,8 +54,8 @@
     "test:watch": "vitest dev --coverage"
   },
   "dependencies": {
-    "@simbo/find-git-repository-root": "workspace:*",
-    "@simbo/git-exec": "workspace:*"
+    "@simbo/git-exec": "workspace:*",
+    "@simbo/git-repository": "workspace:*"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

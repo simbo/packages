@@ -1,6 +1,6 @@
 {
   "name": "@simbo/is-git-repository-root",
-  "description": "A lightweight utility for checking whether a directory is the root of a Git working tree, including linked worktrees and submodules.",
+  "description": "Deprecated: A lightweight utility for checking whether a directory is the root of a Git working tree, including linked worktrees and submodules.",
   "version": "4.0.4",
   "keywords": [
     "git",
@@ -17,7 +17,7 @@
   ],
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de/)",
   "license": "MIT",
-  "homepage": "https://github.com/simbo/packages/tree/main/packages/is-git-repository-root",
+  "homepage": "https://github.com/simbo/packages/tree/@simbo/is-git-repository-root/v4.0.5/packages/is-git-repository-root",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/simbo/packages.git",
