@@ -1,7 +1,7 @@
 {
   "name": "@simbo/target-config-check",
   "description": "A utility library that checks whether every package of a repository is configured for the environment it targets.",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "keywords": [
     "target",
     "node",

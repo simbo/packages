@@ -1,5 +1,12 @@
 # @simbo/pnpm-license-check-cli
 
+## 1.0.6
+
+### Patch Changes
+
+- Updated dependencies [8230927]
+  - @simbo/monorepo-utils@4.1.0
+
 ## 1.0.5
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @simbo/package-archive-cli
 
+## 1.0.3
+
+### Patch Changes
+
+- Updated dependencies [8230927]
+  - @simbo/release-tag@1.1.0
+  - @simbo/package-archive@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes

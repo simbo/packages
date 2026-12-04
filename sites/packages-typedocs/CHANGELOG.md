@@ -1,5 +1,24 @@
 # packages-typedocs
 
+## 1.0.38
+
+### Patch Changes
+
+- Updated dependencies [8230927]
+- Updated dependencies [8230927]
+- Updated dependencies [8230927]
+  - @simbo/monorepo-utils@4.1.0
+  - @simbo/release-tag@1.1.0
+  - @simbo/platform-check@2.0.1
+  - @simbo/target-config-check@1.0.4
+  - @simbo/monorepo-packages-list@3.0.11
+  - @simbo/monorepo-packages-list-cli@3.0.14
+  - @simbo/package-archive@1.0.3
+  - @simbo/pnpm-license-check-cli@1.0.6
+  - @simbo/package-archive-cli@1.0.3
+  - @simbo/platform-check-cli@2.0.1
+  - @simbo/target-config-check-cli@1.0.4
+
 ## 1.0.37
 
 ### Patch Changes
