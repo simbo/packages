@@ -1,5 +1,14 @@
 # @simbo/git-fixture
 
+## 1.0.6
+
+### Patch Changes
+
+- ba88edd: Check whether paths stay inside the repository with `is-path-inside`.
+
+  - New dependency `is-path-inside` (^4.0.0) replaces its own check; behavior
+    unchanged.
+
 ## 1.0.5
 
 ### Patch Changes

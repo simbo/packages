@@ -1,5 +1,18 @@
 # packages-typedocs
 
+## 1.0.39
+
+### Patch Changes
+
+- Updated dependencies [ba88edd]
+- Updated dependencies [ba88edd]
+  - @simbo/changesets-utils@1.1.1
+  - @simbo/git-fixture@1.0.6
+  - @simbo/git-changes@4.1.7
+  - @simbo/git-repository@1.0.1
+  - @simbo/github-repository@1.0.1
+  - @simbo/package-archive-cli@1.0.3
+
 ## 1.0.38
 
 ### Patch Changes
