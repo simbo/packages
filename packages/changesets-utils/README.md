@@ -172,6 +172,12 @@ exemptions:
 `files` lists the changed files of a package that match the patterns, so that a
 check can name why a changeset is needed.
 
+Like `changeset status`, files in directories whose names start with two dots,
+such as `..config/`, never make a package count as changed. They still appear in
+`files` of a package that counts as changed for other reasons. The default
+`["**"]` never matches them anyway, as they are dotfiles. See
+[simbo/packages#125](https://github.com/simbo/packages/issues/125).
+
 ### Errors
 
 | Error                    | Thrown when                                                                         |

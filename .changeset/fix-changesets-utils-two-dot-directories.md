@@ -9,5 +9,6 @@ package.
   includes files such as `packages/a/..config/x.md` in `files`; before, they
   counted as outside of the package.
 - Whether a package counts as changed still follows
-  `getChangedPackagesSinceRef()` of `@changesets/git`, which ignores such files.
+  `getChangedPackagesSinceRef()` of `@changesets/git`, which ignores such files;
+  the README documents this limitation.
 - The containment check uses the new dependency `is-path-inside` (^4.0.0).
