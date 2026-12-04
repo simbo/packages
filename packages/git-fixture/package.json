@@ -54,7 +54,8 @@
     "test:watch": "vitest dev --coverage"
   },
   "dependencies": {
-    "@simbo/git-exec": "workspace:*"
+    "@simbo/git-exec": "workspace:*",
+    "is-path-inside": "^4.0.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

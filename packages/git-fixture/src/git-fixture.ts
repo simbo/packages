@@ -1,8 +1,9 @@
 import { lstat, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { devNull, tmpdir } from 'node:os';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 import { git, gitSucceeds } from '@simbo/git-exec';
+import isPathInside from 'is-path-inside';
 
 import type {
   CloneGitFixtureOptions,
@@ -166,7 +167,7 @@ async function resolveInside(dir: string, path: string): Promise<string> {
   const file = resolve(dir, path);
   const outside = new Error(`The path "${path}" is not a file path inside the repository "${dir}".`);
 
-  if (!isInside(dir, file)) {
+  if (!isPathInside(file, dir)) {
     throw outside;
   }
 
@@ -186,23 +187,9 @@ async function resolveInside(dir: string, path: string): Promise<string> {
     throw outside;
   }
 
-  if (target !== dir && !isInside(dir, target)) {
+  if (target !== dir && !isPathInside(target, dir)) {
     throw outside;
   }
 
   return file;
-}
-
-/**
- * Reports whether a path is inside a directory, not the directory itself.
- *
- * @param dir - The directory.
- * @param path - The absolute path.
- * @returns `true` if the path is inside the directory.
- */
-function isInside(dir: string, path: string): boolean {
-  const relativePath = relative(dir, path);
-  return (
-    relativePath !== '' && relativePath !== '..' && !relativePath.startsWith(`..${sep}`) && !isAbsolute(relativePath)
-  );
 }

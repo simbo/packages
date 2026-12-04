@@ -65,6 +65,7 @@
     "@simbo/git-exec": "workspace:*",
     "@simbo/git-repository": "workspace:*",
     "@simbo/stringify-error": "workspace:*",
+    "is-path-inside": "^4.0.0",
     "picomatch": "^4.0.7"
   },
   "devDependencies": {
