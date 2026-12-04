@@ -1,7 +1,8 @@
-import { relative, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
 import type { Package } from '@changesets/types';
 import { git } from '@simbo/git-exec';
+import isPathInside from 'is-path-inside';
 import picomatch from 'picomatch';
 
 import type { StatefulMatcher } from './internal.types.js';
@@ -9,8 +10,9 @@ import { compareStrings, rootRelative } from './paths.js';
 
 /**
  * Assigns the changed files to packages and keeps those that match the
- * patterns, exactly as `getChangedPackagesSinceRef()` does: the same diff,
- * nested packages first, and the same matching.
+ * patterns as `getChangedPackagesSinceRef()` does: the same diff, nested
+ * packages first, and the same matching. Unlike it, files in directories whose
+ * names start with two dots, such as `..config/`, belong to their package.
  *
  * @param rootDir - The root directory.
  * @param mergeBase - The commit to compare the working tree with.
@@ -38,7 +40,7 @@ export async function changedFilesByPackage(
     const files: string[] = [];
     for (let index = remaining.length - 1; index >= 0; index--) {
       const file = remaining[index];
-      if (relative(pkg.dir, file).startsWith('..')) continue;
+      if (file !== pkg.dir && !isPathInside(file, pkg.dir)) continue;
       remaining.splice(index, 1);
       if (matchesPatterns(file.slice(pkg.dir.length + 1), matchers)) files.push(rootRelative(rootDir, file));
     }

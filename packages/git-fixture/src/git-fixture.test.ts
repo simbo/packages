@@ -271,6 +271,19 @@ describe('git-fixture', () => {
       await expect(readFile(repo.path('..a.txt'), 'utf8')).resolves.toBe('a\n');
     });
 
+    it('accepts directory names that start with two dots', async () => {
+      await mkdir(repo.path('..config'));
+      await symlink('..config', repo.path('config-link'));
+
+      await repo.write('..config/x.md', 'x\n');
+      await repo.write('..new/x.md', 'x\n');
+      await repo.write('config-link/y.md', 'y\n');
+
+      await expect(readFile(repo.path('..config/x.md'), 'utf8')).resolves.toBe('x\n');
+      await expect(readFile(repo.path('..new/x.md'), 'utf8')).resolves.toBe('x\n');
+      await expect(readFile(repo.path('..config/y.md'), 'utf8')).resolves.toBe('y\n');
+    });
+
     it('commits all changes and returns the hash of the commit', async () => {
       await repo.write('a.txt', 'a\n');
 

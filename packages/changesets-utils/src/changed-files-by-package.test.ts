@@ -43,4 +43,16 @@ describe('changedFilesByPackage()', () => {
       expected.map(pkg => pkg.dir).toSorted((a, b) => a.localeCompare(b)),
     );
   });
+
+  it('assigns files in directories that start with two dots to their package', async () => {
+    await using repo = await createRepository(monorepoFiles());
+    await repo.git(['switch', '--quiet', '--create', 'feature']);
+    await repo.commit('feature', { 'packages/a/..config/x.md': '1\n' });
+    const mergeBase = await repo.git(['merge-base', 'main', 'HEAD']);
+    const { packages } = await getPackages(repo.dir);
+
+    const filesByDir = await changedFilesByPackage(repo.dir, mergeBase, packages, ['..config/**']);
+
+    expect(filesByDir.get(repo.path('packages/a'))).toEqual(['packages/a/..config/x.md']);
+  });
 });
