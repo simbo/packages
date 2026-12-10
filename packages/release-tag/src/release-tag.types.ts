@@ -91,6 +91,17 @@ export interface ParsedVersion {
   prerelease: string | undefined;
 
   /**
+   * The prerelease ID: the first prerelease identifier if it is not numeric,
+   * else `undefined`, such as `beta` for `2.0.0-beta.1` and `undefined` for
+   * `1.2.3-0` or `1.2.3`.
+   *
+   * It is meant for npm dist-tags, but not validated as one: npm rejects
+   * dist-tags that are valid SemVer ranges, such as `v2`, and an ID such as
+   * `latest` would publish a prerelease to the default dist-tag.
+   */
+  prereleaseId: string | undefined;
+
+  /**
    * The build metadata, such as `sha.5`, or `undefined`.
    */
   build: string | undefined;
@@ -100,6 +111,12 @@ export interface ParsedVersion {
    */
   isPrerelease: boolean;
 }
+
+/**
+ * The parts of a version that `compareVersions()` needs, such as the result of
+ * `parseVersion()`.
+ */
+export type ComparableVersion = Pick<ParsedVersion, 'major' | 'minor' | 'patch' | 'prerelease'>;
 
 /**
  * The parts of a parsed release tag.

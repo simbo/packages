@@ -53,13 +53,15 @@
     "test:watch": "vitest dev --coverage"
   },
   "dependencies": {
-    "@simbo/git-refs": "workspace:*"
+    "@simbo/git-refs": "workspace:*",
+    "semver": "^7.8.6"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@simbo/eslint-config": "workspace:*",
     "@simbo/tsconfig": "workspace:*",
     "@types/node": "^24.19.4",
+    "@types/semver": "^7.8.0",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
     "eslint": "^10.16.0",

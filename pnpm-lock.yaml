@@ -2248,6 +2248,9 @@ importers:
       '@simbo/git-refs':
         specifier: workspace:*
         version: link:../git-refs
+      semver:
+        specifier: ^7.8.6
+        version: 7.8.6
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
@@ -2261,6 +2264,9 @@ importers:
       '@types/node':
         specifier: ^24.19.4
         version: 24.19.4
+      '@types/semver':
+        specifier: ^7.8.0
+        version: 7.8.0
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)

@@ -14,7 +14,9 @@ parsing fails.
 - Templates with the placeholders `{name}`, `{slug}`, `{dir}` and `{version}`,
   such as `v{version}`, `{name}/v{version}` or `{dir}@{version}`
 
-- Strict SemVer 2.0.0 versions, by the regular expression of the specification
+- Strict SemVer 2.0.0 versions, parsed and compared by
+  [`semver`](https://npmjs.com/package/semver) like npm, without a leading `v`
+  or `=`
 
 - Considers every way to split a tag, so that scoped names like
   `@scope/vue/v1.2.3` resolve, and fails on tags that can be read in more than
@@ -59,7 +61,8 @@ parseTag(template, 'refs/tags/@scope/name/v1.2.3');
 // {
 //   tag: '@scope/name/v1.2.3',
 //   version: '1.2.3', major: 1, minor: 2, patch: 3,
-//   prerelease: undefined, build: undefined, isPrerelease: false,
+//   prerelease: undefined, prereleaseId: undefined, build: undefined,
+//   isPrerelease: false,
 //   name: '@scope/name', slug: 'name', dir: undefined,
 // }
 
@@ -68,6 +71,25 @@ parseTag('v{version}', 'v1.2.3-beta.1', { allowPrerelease: true });
 
 Both functions take a template string or the result of `parseTagTemplate()`.
 `parseVersion()` parses a version without prefix into the same version parts.
+
+### Prerelease ID
+
+`prereleaseId` is the first prerelease identifier if it is not numeric, else
+`undefined`. It names the prerelease channel, for example to publish to an npm
+dist-tag of the same name:
+
+| Version              | `prerelease` | `prereleaseId` |
+| -------------------- | ------------ | -------------- |
+| `1.2.3`              | `undefined`  | `undefined`    |
+| `2.0.0-beta.1`       | `beta.1`     | `beta`         |
+| `2.0.0-rc`           | `rc`         | `rc`           |
+| `1.2.3-0`            | `0`          | `undefined`    |
+| `1.2.3-1.beta`       | `1.beta`     | `undefined`    |
+| `2.0.0-beta.1+sha.5` | `beta.1`     | `beta`         |
+
+The ID is not validated as an npm dist-tag, so check it before publishing with
+it: npm rejects dist-tags that are valid SemVer ranges, such as `v2`, and an ID
+such as `latest` would publish a prerelease to the default dist-tag.
 
 ### Comparing Versions
 
@@ -93,18 +115,21 @@ compareVersions('1.2.3', '1.2.3+sha.5'); // 0
   alphanumeric ones. If all identifiers of the shorter list are equal, it is
   lower.
 - Build metadata is ignored.
+- Like npm, numeric identifiers beyond `Number.MAX_SAFE_INTEGER` are not
+  compared exactly.
 
-It takes version strings and results of `parseVersion()`. An invalid version
-string throws like `parseVersion()`.
+It takes version strings and version parts with `major`, `minor`, `patch` and
+`prerelease`, such as results of `parseVersion()`. An invalid version string, or
+parts that form no valid version, throw like `parseVersion()`.
 
 ### Templates
 
-| Placeholder | Value                                                     | Valid values                                       |
-| ----------- | --------------------------------------------------------- | -------------------------------------------------- |
-| `{name}`    | The npm package name with an optional scope               | An optional `@scope/`, then a slug                 |
-| `{slug}`    | The package name without scope, derived from `{name}`     | `^[a-z0-9][a-z0-9._-]*$`                           |
-| `{dir}`     | The workspace folder                                      | `^[a-z0-9][a-z0-9._-]*$`                           |
-| `{version}` | The version without prefix; a `v` belongs to the template | SemVer 2.0.0, major, minor and patch safe integers |
+| Placeholder | Value                                                     | Valid values                                        |
+| ----------- | --------------------------------------------------------- | --------------------------------------------------- |
+| `{name}`    | The npm package name with an optional scope               | An optional `@scope/`, then a slug                  |
+| `{slug}`    | The package name without scope, derived from `{name}`     | `^[a-z0-9][a-z0-9._-]*$`                            |
+| `{dir}`     | The workspace folder                                      | `^[a-z0-9][a-z0-9._-]*$`                            |
+| `{version}` | The version without prefix; a `v` belongs to the template | SemVer 2.0.0, safe integers, at most 256 characters |
 
 Everything else in a template is literal text. The default template is
 `v{version}`. A template is valid if:

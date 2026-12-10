@@ -31,9 +31,8 @@ describe('compareVersions()', () => {
     expect(compareVersions('1.0.0-beta.11', '1.0.0-beta.2')).toBe(1);
   });
 
-  it('compares numeric identifiers beyond the safe integer range exactly', () => {
-    expect(compareVersions('1.0.0-9007199254740993', '1.0.0-9007199254740992')).toBe(1);
-    expect(compareVersions('1.0.0-99999999999999999999', '1.0.0-100000000000000000000')).toBe(-1);
+  it('compares numeric identifiers beyond the safe integer range like npm, not exactly', () => {
+    expect(compareVersions('1.0.0-9007199254740993', '1.0.0-9007199254740992')).toBe(0);
   });
 
   it('ranks numeric identifiers lower than alphanumeric ones', () => {
@@ -80,6 +79,19 @@ describe('compareVersions()', () => {
       }
     }
     expect(versions.toReversed().toSorted(compareVersions)).toEqual(versions);
+  });
+
+  it('takes version parts without the other fields of parseVersion()', () => {
+    expect(compareVersions({ major: 1, minor: 2, patch: 3, prerelease: 'rc.1' }, '1.2.3')).toBe(-1);
+  });
+
+  it('rejects version parts that form no valid version', () => {
+    const parts = { major: 1, minor: 2, patch: 3, prerelease: 'beta..1' };
+
+    expect(() => compareVersions(parts, '1.2.3')).toThrow(ReleaseTagError);
+    expect(() => compareVersions(parts, '1.2.3')).toThrow(
+      expect.objectContaining({ reason: 'invalid-version', value: '1.2.3-beta..1' }),
+    );
   });
 
   it('takes the result of parseVersion()', () => {

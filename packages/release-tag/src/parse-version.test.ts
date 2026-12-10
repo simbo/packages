@@ -11,6 +11,7 @@ describe('parseVersion()', () => {
       minor: 2,
       patch: 3,
       prerelease: undefined,
+      prereleaseId: undefined,
       build: undefined,
       isPrerelease: false,
     });
@@ -23,9 +24,30 @@ describe('parseVersion()', () => {
       minor: 2,
       patch: 3,
       prerelease: 'beta.1',
+      prereleaseId: 'beta',
       build: 'sha.5',
       isPrerelease: true,
     });
+  });
+
+  it.each([
+    ['1.2.3', undefined],
+    ['2.0.0-beta.1', 'beta'],
+    ['2.0.0-rc', 'rc'],
+    ['1.2.3-0', undefined],
+    ['1.2.3-1.beta', undefined],
+    ['1.0.0-0a.1', '0a'],
+    ['1.0.0-99999999999999999999.beta', undefined],
+    ['2.0.0-beta.1+sha.5', 'beta'],
+    ['1.0.0+build', undefined],
+  ])('returns the prerelease ID of %s as %j', (version, prereleaseId) => {
+    expect(parseVersion(version).prereleaseId).toBe(prereleaseId);
+  });
+
+  it('accepts a version of 256 characters', () => {
+    const version = `1.2.3-${'a'.repeat(250)}`;
+
+    expect(parseVersion(version).version).toBe(version);
   });
 
   it.each(['1.0.0-0', '0.0.0', '1.0.0+001', '1.0.0-alpha-a.b-c', '1.0.0-0a.1'])('accepts %s', version => {
@@ -41,6 +63,9 @@ describe('parseVersion()', () => {
     '1.2.3+',
     '1.2.3-beta..1',
     '1.2.3 ',
+    ' 1.2.3',
+    '=1.2.3',
+    `1.2.3-${'a'.repeat(251)}`,
     '',
     '9007199254740992.0.0',
   ])('rejects %j', version => {
