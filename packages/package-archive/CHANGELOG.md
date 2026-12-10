@@ -1,5 +1,15 @@
 # @simbo/package-archive
 
+## 1.0.4
+
+### Patch Changes
+
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+  - @simbo/monorepo-utils@5.0.0
+
 ## 1.0.3
 
 ### Patch Changes

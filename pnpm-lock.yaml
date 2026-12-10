@@ -1598,6 +1598,9 @@ importers:
       '@simbo/package-json':
         specifier: workspace:*
         version: link:../package-json
+      '@simbo/plural':
+        specifier: workspace:*
+        version: link:../plural
       '@simbo/stringify-error':
         specifier: workspace:*
         version: link:../stringify-error

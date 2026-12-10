@@ -1,5 +1,53 @@
 # @simbo/monorepo-utils
 
+## 5.0.0
+
+### Major Changes
+
+- d9fa170: Remove `readWorkspaces()` and `getWorkspacePaths()` in favor of
+  `readPackages()` and `findPackagePaths()`.
+
+  - With `requireMonorepo: true`, `readPackages()` reads the same workspaces in
+    the same order, adds `isRoot`, and rejects outside of a monorepo like
+    `readWorkspaces()`.
+  - With `requireMonorepo: true`, `findPackagePaths()` returns the
+    `relativePath` and the `absolutePath` of each workspace.
+  - The types `ReadWorkspacesOptions` and `GetWorkspacePathsOptions` are
+    removed.
+  - The README describes the migration in "Migrating from 4.x".
+
+### Minor Changes
+
+- d9fa170: Add `displayPath()` to show a path relative to the root for display.
+
+  - The root, whose relative path is an empty string, is shown as `.`.
+  - Other paths are returned unchanged.
+
+- d9fa170: Add `findPackagePaths()` and `readPackages()` to find or read the
+  packages of a monorepo or a single package in one call.
+
+  - `findPackagePaths()` returns the root as by `findPackageRoot()` and the
+    `relativePath`, `absolutePath`, and `isRoot` of each package, without
+    reading any manifest.
+  - In a monorepo, the packages are its workspaces, sorted by path; with
+    `includeRoot`, the root package comes first. Outside of a monorepo, they are
+    only the nearest package. A root that is also a workspace is listed once.
+  - `readPackages()` reads the `WorkspaceMetadata` of these packages
+    concurrently, adds `isRoot`, and reports every package that cannot be read
+    in one error.
+  - Both return `undefined` if no monorepo and no package contains the working
+    directory. With `requireMonorepo`, both reject outside of a monorepo before
+    anything is read.
+  - `@simbo/plural` is a new dependency for the error messages.
+
+### Patch Changes
+
+- d9fa170: Name the root as `.` in the error messages of
+  `getWorkspaceMetadata()`.
+
+  - Before, a message for the root showed an empty path, such as
+    `Invalid package.json at : version is required`.
+
 ## 4.1.0
 
 ### Minor Changes

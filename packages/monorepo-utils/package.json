@@ -1,7 +1,7 @@
 {
   "name": "@simbo/monorepo-utils",
   "description": "A set of utilities for inspecting and working with monorepo workspaces.",
-  "version": "4.1.0",
+  "version": "5.0.0",
   "keywords": [
     "monorepo",
     "workspace",
@@ -59,6 +59,7 @@
     "@manypkg/get-packages": "^3.1.0",
     "@simbo/find-up-package": "workspace:*",
     "@simbo/package-json": "workspace:*",
+    "@simbo/plural": "workspace:*",
     "@simbo/stringify-error": "workspace:*",
     "p-map": "^7.1.1",
     "type-fest": "^5.10.0"

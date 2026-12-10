@@ -35,8 +35,18 @@ export async function getMonorepo(workingDir: string): Promise<Packages> {
   if (!monorepo) {
     throw new Error(`No monorepo found from ${workingDir}.`);
   }
+  assertWorkspaces(monorepo);
+  return monorepo;
+}
+
+/**
+ * Asserts that a monorepo has workspaces.
+ *
+ * @param monorepo - The monorepo.
+ * @throws {Error} If the monorepo has no workspaces.
+ */
+export function assertWorkspaces(monorepo: Packages): void {
   if (monorepo.packages.length === 0) {
     throw new Error(`No workspaces found in ${monorepo.rootDir}.`);
   }
-  return monorepo;
 }

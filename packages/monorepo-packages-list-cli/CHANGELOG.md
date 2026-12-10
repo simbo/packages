@@ -1,5 +1,17 @@
 # @simbo/monorepo-packages-list-cli
 
+## 3.0.15
+
+### Patch Changes
+
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+  - @simbo/monorepo-packages-list@3.0.12
+  - @simbo/monorepo-utils@5.0.0
+
 ## 3.0.14
 
 ### Patch Changes

@@ -101,6 +101,7 @@ describe('readChangesetFiles()', () => {
 
     expect(rejection).toBeInstanceOf(MissingHistoryError);
     expect(rejection).toMatchObject({ ref: 'origin/main', message: containing('fetch-depth: 0') });
+    expect(rejection).toHaveProperty('cause.reason', 'missing-history');
   });
 
   it('throws a MissingHistoryError in a shallow clone without the ref', async () => {
@@ -115,8 +116,12 @@ describe('readChangesetFiles()', () => {
   it('throws for an unknown ref in a complete history', async () => {
     await using repo = await createRepository(monorepoFiles());
 
-    await expect(readChangesetFiles({ cwd: repo.dir, since: 'missing' })).rejects.toThrow('Unknown Git ref "missing".');
-    await expect(readChangesetFiles({ cwd: repo.dir, since: '--output=x' })).rejects.toThrow('Unknown Git ref');
+    await expect(readChangesetFiles({ cwd: repo.dir, since: 'missing' })).rejects.toThrow(
+      'Cannot resolve the Git ref "missing" to a commit.',
+    );
+    await expect(readChangesetFiles({ cwd: repo.dir, since: '--output=x' })).rejects.toThrow(
+      'Cannot resolve the Git ref',
+    );
   });
 
   it('throws for a ref without common history', async () => {

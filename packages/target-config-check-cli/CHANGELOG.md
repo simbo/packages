@@ -1,5 +1,12 @@
 # @simbo/target-config-check-cli
 
+## 1.0.5
+
+### Patch Changes
+
+- Updated dependencies [d9fa170]
+  - @simbo/target-config-check@1.0.5
+
 ## 1.0.4
 
 ### Patch Changes

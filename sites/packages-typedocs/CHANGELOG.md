@@ -1,5 +1,43 @@
 # packages-typedocs
 
+## 1.0.41
+
+### Patch Changes
+
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+  - @simbo/monorepo-packages-list@3.0.12
+  - @simbo/monorepo-utils@5.0.0
+  - @simbo/platform-check@2.0.2
+  - @simbo/target-config-check@1.0.5
+  - @simbo/monorepo-packages-list-cli@3.0.15
+  - @simbo/package-archive@1.0.4
+  - @simbo/pnpm-license-check-cli@1.0.7
+  - @simbo/platform-check-cli@2.0.2
+  - @simbo/target-config-check-cli@1.0.5
+  - @simbo/package-archive-cli@1.0.5
+
+## 1.0.40
+
+### Patch Changes
+
+- Updated dependencies [34102ee]
+- Updated dependencies [34102ee]
+- Updated dependencies [34102ee]
+- Updated dependencies [34102ee]
+- Updated dependencies [34102ee]
+  - @simbo/changesets-utils@1.2.0
+  - @simbo/git-repository@2.0.0
+  - @simbo/git-changes@4.1.8
+  - @simbo/github-repository@1.0.2
+  - @simbo/github-actions-utils@1.2.1
+  - @simbo/package-archive-cli@1.0.4
+
 ## 1.0.39
 
 ### Patch Changes

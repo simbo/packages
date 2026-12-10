@@ -1,7 +1,7 @@
 {
   "name": "@simbo/platform-check-cli",
   "description": "A CLI that checks whether a repository's Node.js and ECMAScript platform targets are still current.",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "keywords": [
     "platform",
     "node",

@@ -1,5 +1,22 @@
 # @simbo/platform-check
 
+## 2.0.2
+
+### Patch Changes
+
+- d9fa170: Find the checked packages with `findPackagePaths()` from
+  `@simbo/monorepo-utils`.
+
+  - The root and, in a monorepo, all workspaces are read as before, and packages
+    without a `package.json` are still skipped.
+  - `resolveRoot()` stays public API and is unchanged.
+
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+  - @simbo/monorepo-utils@5.0.0
+
 ## 2.0.1
 
 ### Patch Changes

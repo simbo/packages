@@ -1,5 +1,13 @@
 # @simbo/git-changes
 
+## 4.1.8
+
+### Patch Changes
+
+- Updated dependencies [34102ee]
+- Updated dependencies [34102ee]
+  - @simbo/git-repository@2.0.0
+
 ## 4.1.7
 
 ### Patch Changes
