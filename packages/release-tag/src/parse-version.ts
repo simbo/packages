@@ -44,6 +44,6 @@ export function parseVersion(version: string): ParsedVersion {
  * @returns The prerelease ID, such as `beta`, or `undefined`.
  */
 function prereleaseIdOf(prerelease: string): string | undefined {
-  const [first = ''] = prerelease.split('.', 1);
+  const [first] = prerelease.split('.', 1);
   return /^\d+$/.test(first) ? undefined : first;
 }

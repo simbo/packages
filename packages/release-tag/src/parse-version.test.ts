@@ -33,11 +33,11 @@ describe('parseVersion()', () => {
   it.each([
     ['1.2.3', undefined],
     ['2.0.0-beta.1', 'beta'],
-    ['1.0.0-rc', 'rc'],
+    ['2.0.0-rc', 'rc'],
     ['1.2.3-0', undefined],
-    ['1.0.0-1.beta', undefined],
+    ['1.2.3-1.beta', undefined],
     ['1.0.0-0a.1', '0a'],
-    ['1.0.0-beta.1+sha.5', 'beta'],
+    ['2.0.0-beta.1+sha.5', 'beta'],
     ['1.0.0+build', undefined],
   ])('returns the prerelease ID of %s as %j', (version, prereleaseId) => {
     expect(parseVersion(version).prereleaseId).toBe(prereleaseId);

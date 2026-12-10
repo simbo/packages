@@ -85,8 +85,9 @@ dist-tag of the same name:
 | `1.2.3-1.beta`       | `1.beta`     | `undefined`    |
 | `2.0.0-beta.1+sha.5` | `beta.1`     | `beta`         |
 
-The ID is not validated as an npm dist-tag: npm rejects dist-tags that are valid
-SemVer ranges, such as `v2`, so check it before publishing with it.
+The ID is not validated as an npm dist-tag, so check it before publishing with
+it: npm rejects dist-tags that are valid SemVer ranges, such as `v2`, and an ID
+such as `latest` would publish a prerelease to the default dist-tag.
 
 ### Comparing Versions
 
@@ -113,8 +114,9 @@ compareVersions('1.2.3', '1.2.3+sha.5'); // 0
   lower.
 - Build metadata is ignored.
 
-It takes version strings and results of `parseVersion()`. An invalid version
-string throws like `parseVersion()`.
+It takes version strings and version parts with `major`, `minor`, `patch` and
+`prerelease`, such as results of `parseVersion()`. An invalid version string
+throws like `parseVersion()`.
 
 ### Templates
 

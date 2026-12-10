@@ -96,7 +96,8 @@ export interface ParsedVersion {
    * `1.2.3-0` or `1.2.3`.
    *
    * It is meant for npm dist-tags, but not validated as one: npm rejects
-   * dist-tags that are valid SemVer ranges, such as `v2`.
+   * dist-tags that are valid SemVer ranges, such as `v2`, and an ID such as
+   * `latest` would publish a prerelease to the default dist-tag.
    */
   prereleaseId: string | undefined;
 
@@ -110,6 +111,12 @@ export interface ParsedVersion {
    */
   isPrerelease: boolean;
 }
+
+/**
+ * The parts of a version that `compareVersions()` needs, such as the result of
+ * `parseVersion()`.
+ */
+export type ComparableVersion = Pick<ParsedVersion, 'major' | 'minor' | 'patch' | 'prerelease'>;
 
 /**
  * The parts of a parsed release tag.

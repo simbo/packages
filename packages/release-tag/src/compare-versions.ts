@@ -1,5 +1,5 @@
 import { parseVersion } from './parse-version.js';
-import type { ParsedVersion } from './release-tag.types.js';
+import type { ComparableVersion } from './release-tag.types.js';
 
 const NUMERIC_IDENTIFIER = /^\d+$/;
 
@@ -71,12 +71,12 @@ function comparePrereleases(a: string | undefined, b: string | undefined): -1 | 
  * prerelease. Build metadata is ignored, so `1.2.3` and `1.2.3+sha.5` are
  * equal. The function can be used as a compare function of `Array#sort()`.
  *
- * @param a - The first version, as a string or the result of `parseVersion()`.
- * @param b - The second version, as a string or the result of `parseVersion()`.
+ * @param a - The first version, as a string or its parts, such as the result of `parseVersion()`.
+ * @param b - The second version, as a string or its parts, such as the result of `parseVersion()`.
  * @returns `-1` if `a` is lower than `b`, `1` if it is higher, else `0`.
  * @throws {ReleaseTagError} With the reason `invalid-version` if a version string is not valid.
  */
-export function compareVersions(a: string | ParsedVersion, b: string | ParsedVersion): -1 | 0 | 1 {
+export function compareVersions(a: string | ComparableVersion, b: string | ComparableVersion): -1 | 0 | 1 {
   const first = typeof a === 'string' ? parseVersion(a) : a;
   const second = typeof b === 'string' ? parseVersion(b) : b;
   return (
