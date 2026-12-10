@@ -27,6 +27,7 @@ const stable = {
   minor: 2,
   patch: 3,
   prerelease: undefined,
+  prereleaseId: undefined,
   build: undefined,
   isPrerelease: false,
 };
@@ -97,12 +98,18 @@ describe('parseTag()', () => {
       minor: 2,
       patch: 3,
       prerelease: 'beta.1',
+      prereleaseId: 'beta',
       build: 'sha.5',
       isPrerelease: true,
       name: '@scope/pkg',
       slug: 'pkg',
       dir: undefined,
     });
+  });
+
+  it('returns the prerelease ID of the version', () => {
+    expect(parseTag('v{version}', 'v2.0.0-rc', { allowPrerelease: true }).prereleaseId).toBe('rc');
+    expect(parseTag('v{version}', 'v2.0.0-0', { allowPrerelease: true }).prereleaseId).toBeUndefined();
   });
 
   it('parses a tag that starts with refs/ if it matches the template', () => {

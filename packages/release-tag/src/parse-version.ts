@@ -32,5 +32,18 @@ export function parseVersion(version: string): ParsedVersion {
     });
   }
   const { prerelease, build } = groups;
-  return { version, major, minor, patch, prerelease, build, isPrerelease: prerelease !== undefined };
+  const prereleaseId = prerelease === undefined ? undefined : prereleaseIdOf(prerelease);
+  return { version, major, minor, patch, prerelease, prereleaseId, build, isPrerelease: prerelease !== undefined };
+}
+
+/**
+ * Gets the prerelease ID: the first prerelease identifier if it is not
+ * numeric.
+ *
+ * @param prerelease - The prerelease identifiers, such as `beta.1`.
+ * @returns The prerelease ID, such as `beta`, or `undefined`.
+ */
+function prereleaseIdOf(prerelease: string): string | undefined {
+  const [first = ''] = prerelease.split('.', 1);
+  return /^\d+$/.test(first) ? undefined : first;
 }

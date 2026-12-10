@@ -59,7 +59,8 @@ parseTag(template, 'refs/tags/@scope/name/v1.2.3');
 // {
 //   tag: '@scope/name/v1.2.3',
 //   version: '1.2.3', major: 1, minor: 2, patch: 3,
-//   prerelease: undefined, build: undefined, isPrerelease: false,
+//   prerelease: undefined, prereleaseId: undefined, build: undefined,
+//   isPrerelease: false,
 //   name: '@scope/name', slug: 'name', dir: undefined,
 // }
 
@@ -68,6 +69,24 @@ parseTag('v{version}', 'v1.2.3-beta.1', { allowPrerelease: true });
 
 Both functions take a template string or the result of `parseTagTemplate()`.
 `parseVersion()` parses a version without prefix into the same version parts.
+
+### Prerelease ID
+
+`prereleaseId` is the first prerelease identifier if it is not numeric, else
+`undefined`. It names the prerelease channel, for example to publish to an npm
+dist-tag of the same name:
+
+| Version              | `prerelease` | `prereleaseId` |
+| -------------------- | ------------ | -------------- |
+| `1.2.3`              | `undefined`  | `undefined`    |
+| `2.0.0-beta.1`       | `beta.1`     | `beta`         |
+| `2.0.0-rc`           | `rc`         | `rc`           |
+| `1.2.3-0`            | `0`          | `undefined`    |
+| `1.2.3-1.beta`       | `1.beta`     | `undefined`    |
+| `2.0.0-beta.1+sha.5` | `beta.1`     | `beta`         |
+
+The ID is not validated as an npm dist-tag: npm rejects dist-tags that are valid
+SemVer ranges, such as `v2`, so check it before publishing with it.
 
 ### Comparing Versions
 
