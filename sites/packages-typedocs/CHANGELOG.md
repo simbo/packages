@@ -1,5 +1,21 @@
 # packages-typedocs
 
+## 1.0.40
+
+### Patch Changes
+
+- Updated dependencies [34102ee]
+- Updated dependencies [34102ee]
+- Updated dependencies [34102ee]
+- Updated dependencies [34102ee]
+- Updated dependencies [34102ee]
+  - @simbo/changesets-utils@1.2.0
+  - @simbo/git-repository@2.0.0
+  - @simbo/git-changes@4.1.8
+  - @simbo/github-repository@1.0.2
+  - @simbo/github-actions-utils@1.2.1
+  - @simbo/package-archive-cli@1.0.4
+
 ## 1.0.39
 
 ### Patch Changes

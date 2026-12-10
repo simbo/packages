@@ -1,5 +1,32 @@
 # @simbo/git-repository
 
+## 2.0.0
+
+### Major Changes
+
+- 34102ee: Reject a ref missing from a shallow clone with the new reason
+  `missing-history` instead of `unknown-ref`.
+
+  - `resolveCommit()` checks whether the clone is shallow when it cannot resolve
+    a ref. In a shallow clone it rejects with `missing-history`, in a clone with
+    its complete history still with `unknown-ref`.
+  - The message names the shallow clone as a possible cause, because Git cannot
+    tell a ref outside the fetched history apart from a ref that does not exist.
+
+  Migration: code that checks `reason === 'unknown-ref'` also needs to handle
+  `missing-history` for shallow clones, for example in CI checkouts with a fetch
+  depth. `GitRepositoryErrorReason` has new members, so exhaustive checks over
+  it need the new cases.
+
+### Minor Changes
+
+- 34102ee: Add `findMergeBase()` to find the merge base of a ref and `HEAD`.
+
+  - Both refs are resolved with `resolveCommit()`, so a ref that starts with a
+    dash is never read as an option; the option `head` replaces `HEAD`.
+  - Refs without history in common reject with the new reason `no-merge-base`,
+    or with `missing-history` in a shallow clone.
+
 ## 1.0.1
 
 ### Patch Changes

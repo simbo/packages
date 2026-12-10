@@ -1,5 +1,38 @@
 # @simbo/changesets-utils
 
+## 1.2.0
+
+### Minor Changes
+
+- 34102ee: Update `@simbo/git-repository` to 2.0.0.
+
+  The `GitRepositoryError` that the functions reject with, for example for a
+  directory outside a repository, now comes from `@simbo/git-repository` 2.0.0.
+  Code that checks it with `instanceof` needs the class of that version, so
+  update a direct dependency on `@simbo/git-repository` to ^2.0.0 as well.
+
+- 34102ee: Set the `cause` of `MissingHistoryError` to the `GitRepositoryError`
+  of `@simbo/git-repository`.
+
+  - The constructor takes the options of `Error` as a second, optional argument.
+
+### Patch Changes
+
+- 34102ee: Find the merge base with `findMergeBase()` of
+  `@simbo/git-repository`.
+
+  - The detection of a shallow clone without the ref or the merge base moves to
+    `@simbo/git-repository`; `MissingHistoryError` stays the same.
+  - An unknown ref rejects with the message of `@simbo/git-repository`, such as
+    `Cannot resolve the Git ref "main" to a commit.`, which also names `HEAD` if
+    `HEAD` is the unknown ref.
+  - A `git merge-base` that fails for another reason than missing common history
+    rejects with its `GitError` instead of a message about missing history.
+
+- Updated dependencies [34102ee]
+- Updated dependencies [34102ee]
+  - @simbo/git-repository@2.0.0
+
 ## 1.1.1
 
 ### Patch Changes
