@@ -14,5 +14,6 @@ monorepo or a single package in one call.
 - `readPackages()` reads the `WorkspaceMetadata` of these packages concurrently,
   adds `isRoot`, and reports every package that cannot be read in one error.
 - Both return `undefined` if no monorepo and no package contains the working
-  directory.
+  directory. With `requireMonorepo`, both reject outside of a monorepo before
+  anything is read.
 - `@simbo/plural` is a new dependency for the error messages.

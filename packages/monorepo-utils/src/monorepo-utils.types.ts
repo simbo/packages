@@ -155,6 +155,25 @@ export interface FindPackagePathsOptions {
    * @default false
    */
   includeRoot?: boolean;
+
+  /**
+   * Whether to reject if no monorepo contains the working directory, before
+   * anything is read, instead of using the nearest package or returning
+   * `undefined`.
+   *
+   * @default false
+   */
+  requireMonorepo?: boolean;
+}
+
+/**
+ * Options that require a monorepo, for which the packages are always found.
+ */
+export interface RequireMonorepoOptions {
+  /**
+   * Reject if no monorepo contains the working directory.
+   */
+  requireMonorepo: true;
 }
 
 /**

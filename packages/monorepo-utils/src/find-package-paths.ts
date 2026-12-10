@@ -3,7 +3,12 @@ import { cwd } from 'node:process';
 
 import { assertWorkspaces } from './get-monorepo.js';
 import { locateRoot } from './locate-root.js';
-import type { FindPackagePathsOptions, PackagePath, PackagePaths } from './monorepo-utils.types.js';
+import type {
+  FindPackagePathsOptions,
+  PackagePath,
+  PackagePaths,
+  RequireMonorepoOptions,
+} from './monorepo-utils.types.js';
 
 /**
  * Finds the packages of the repository that contains the working directory,
@@ -14,16 +19,24 @@ import type { FindPackagePathsOptions, PackagePath, PackagePaths } from './monor
  * configuration, sorted by path; with `includeRoot`, the root package comes
  * first. Outside of a monorepo, the package is the nearest `package.json` at or
  * above the working directory, found by `@simbo/find-up-package`, whatever
- * `includeRoot` says. The root is the same as for `findPackageRoot()`.
+ * `includeRoot` says. The root is the same as for `findPackageRoot()`. With
+ * `requireMonorepo`, it rejects outside of a monorepo instead.
  *
  * @param options - Options for finding the package paths.
  * @returns The root and its packages, or `undefined` if neither a monorepo nor a package contains the directory.
- * @throws {Error} If a monorepo has no workspaces, or a `package.json` or another configuration file at or above the working directory, or a workspace manifest, cannot be parsed.
+ * @throws {Error} If `requireMonorepo` is set and no monorepo contains the directory, a monorepo has no workspaces, or a `package.json` or another configuration file at or above the working directory, or a workspace manifest, cannot be parsed.
  */
+export async function findPackagePaths(
+  options: FindPackagePathsOptions & RequireMonorepoOptions,
+): Promise<PackagePaths>;
+export async function findPackagePaths(options?: FindPackagePathsOptions): Promise<PackagePaths | undefined>;
 export async function findPackagePaths(options: FindPackagePathsOptions = {}): Promise<PackagePaths | undefined> {
-  const { workingDir = cwd(), includeRoot = false } = options;
+  const { workingDir = cwd(), includeRoot = false, requireMonorepo = false } = options;
 
   const root = await locateRoot(workingDir);
+  if (requireMonorepo && root?.monorepo === undefined) {
+    throw new Error(`No monorepo found from ${workingDir}.`);
+  }
   if (root === undefined) return undefined;
 
   const { path, monorepo } = root;

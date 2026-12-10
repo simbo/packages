@@ -65,9 +65,7 @@ async function readVersionAt(root, base, path) {
  * @throws {Error} If workspaces cannot be read or Git fails.
  */
 export async function getVersionBumps({ base = 'HEAD', root = process.cwd() } = {}) {
-  const repository = await readPackages({ workingDir: root });
-  if (repository?.monorepo !== true) throw new Error(`No monorepo found from ${root}.`);
-  const workspaces = repository.packages;
+  const { packages: workspaces } = await readPackages({ workingDir: root, requireMonorepo: true });
   const bumps = await Promise.all(
     workspaces.map(async workspace => {
       const dir = workspace.relativePath.split(sep).join(posix.sep);

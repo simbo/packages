@@ -38,7 +38,7 @@ describe('monorepoPackagesList', () => {
     const result = await monorepoPackagesList();
     expect(result).toBe('2 packages:\n\n- pkg-a\n\n- pkg-b');
     expect(readPackages).toHaveBeenCalledTimes(1);
-    expect(readPackages).toHaveBeenCalledWith({ workingDir: cwd() });
+    expect(readPackages).toHaveBeenCalledWith({ workingDir: cwd(), requireMonorepo: true });
     expect(defaultBeforeFn).toHaveBeenCalledTimes(1);
     expect(defaultBeforeFn).toHaveBeenCalledWith([
       { name: 'pkg-a', relativePath: 'packages/pkg-a' },
@@ -94,7 +94,7 @@ describe('monorepoPackagesList', () => {
     const result = await monorepoPackagesList({ workingDir: '/custom/dir' });
     expect(result).toBe('2 packages:\n\n- pkg-a\n\n- pkg-b');
     expect(readPackages).toHaveBeenCalledTimes(1);
-    expect(readPackages).toHaveBeenCalledWith({ workingDir: '/custom/dir' });
+    expect(readPackages).toHaveBeenCalledWith({ workingDir: '/custom/dir', requireMonorepo: true });
   });
 
   it('should sort workspaces using the specified compare function', async () => {
@@ -109,15 +109,5 @@ describe('monorepoPackagesList', () => {
       filterFn: workspace => workspace.name !== 'pkg-a',
     });
     expect(result).toBe('1 package:\n\n- pkg-b');
-  });
-
-  it('should reject outside of a monorepo', async () => {
-    readPackages.mockResolvedValueOnce({ path: '/single', monorepo: false, packages: [] });
-    await expect(monorepoPackagesList({ workingDir: '/single' })).rejects.toThrow('No monorepo found from /single.');
-  });
-
-  it('should reject without a package', async () => {
-    readPackages.mockResolvedValueOnce(undefined);
-    await expect(monorepoPackagesList({ workingDir: '/none' })).rejects.toThrow('No monorepo found from /none.');
   });
 });

@@ -113,6 +113,27 @@ describe('findPackagePaths()', () => {
     });
   });
 
+  it('rejects outside of a monorepo with requireMonorepo', async () => {
+    await fixture.workspace('single', 'single');
+    const workingDir = join(fixture.root, 'single');
+
+    await expect(findPackagePaths({ workingDir, requireMonorepo: true })).rejects.toThrow(
+      `No monorepo found from ${workingDir}.`,
+    );
+    await expect(findPackagePaths({ workingDir: fixture.root, requireMonorepo: true })).rejects.toThrow(
+      `No monorepo found from ${fixture.root}.`,
+    );
+  });
+
+  it('finds the workspaces of a monorepo with requireMonorepo', async () => {
+    await fixture.pnpmMonorepo();
+
+    const result = await findPackagePaths({ workingDir: fixture.root, requireMonorepo: true });
+
+    expect(result.monorepo).toBe(true);
+    expect(result.packages.map(({ relativePath }) => relativePath)).toEqual(['packages/a', 'packages/b']);
+  });
+
   it('returns undefined if no package contains the directory', async () => {
     await expect(findPackagePaths({ workingDir: fixture.root })).resolves.toBeUndefined();
   });

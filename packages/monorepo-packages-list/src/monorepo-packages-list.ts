@@ -14,12 +14,9 @@ export async function monorepoPackagesList(options: Options = {}): Promise<strin
   const { workingDir, templateFn, templateData, sortCompareFn, filterFn, before, after, delimiter } =
     validateOptions(options);
 
-  const repository = await readPackages({ workingDir });
-  if (repository?.monorepo !== true) {
-    throw new Error(`No monorepo found from ${workingDir}.`);
-  }
+  const { packages } = await readPackages({ workingDir, requireMonorepo: true });
 
-  const workspaces = repository.packages.filter(workspace => filterFn(workspace));
+  const workspaces = packages.filter(workspace => filterFn(workspace));
 
   workspaces.sort(sortCompareFn);
 

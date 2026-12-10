@@ -104,6 +104,9 @@ Returns the root as by `findPackageRoot()` and the `relativePath`,
 no package contains the directory. The `relativePath` of the root is an empty
 string.
 
+With `requireMonorepo`, it rejects with `No monorepo found from <directory>.`
+outside of a monorepo instead, and the result is never `undefined`.
+
 ```ts
 import { findPackagePaths } from '@simbo/monorepo-utils';
 
@@ -126,12 +129,16 @@ for monorepos and single packages alike.
 Returns the root and a [`WorkspaceMetadata`] object with `isRoot` for each
 package, or `undefined` if no monorepo and no package contains the directory. If
 packages cannot be read, it rejects with an error that names every one of them.
+With `requireMonorepo`, it rejects outside of a monorepo before reading
+anything.
 
 ```ts
 import { readPackages } from '@simbo/monorepo-utils';
 
 const result = await readPackages({ includeRoot: true, concurrency: 4 });
 const publicPackages = result?.packages.filter(pkg => !pkg.private) ?? [];
+
+const { packages: workspaces } = await readPackages({ requireMonorepo: true });
 ```
 
 #### Display a Relative Path
@@ -186,15 +193,16 @@ dot.
 
 ## Migrating from 4.x
 
-- `readWorkspaces()` is removed. Use `readPackages()`: in a monorepo,
-  `(await readPackages({ workingDir }))?.packages` holds the same workspaces in
-  the same order, each with `isRoot`. Unlike `readWorkspaces()`, it does not
-  reject outside of a monorepo, but returns the nearest package, so check
-  `monorepo` if you need a monorepo. The error message for packages that cannot
-  be read starts with `Failed to read package` instead of
+- `readWorkspaces()` is removed. Use
+  `readPackages({ workingDir, requireMonorepo: true })`: its `packages` hold the
+  same workspaces in the same order, each with `isRoot`, and it rejects outside
+  of a monorepo with the same message. Without `requireMonorepo`, it reads the
+  nearest package outside of a monorepo instead. The error message for packages
+  that cannot be read starts with `Failed to read package` instead of
   `Failed to read workspace`.
-- `getWorkspacePaths()` is removed. Use `findPackagePaths()`: its `packages`
-  hold the `relativePath` and the `absolutePath` of each workspace.
+- `getWorkspacePaths()` is removed. Use
+  `findPackagePaths({ workingDir, requireMonorepo: true })`: its `packages` hold
+  the `relativePath` and the `absolutePath` of each workspace.
 - The types `ReadWorkspacesOptions` and `GetWorkspacePathsOptions` are removed.
   Use `ReadPackagesOptions` and `FindPackagePathsOptions`.
 - Error messages of `getWorkspaceMetadata()` name the root as `.` instead of an

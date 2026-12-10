@@ -1,5 +1,6 @@
 import { rm } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
+import { chdir, cwd } from 'node:process';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -65,7 +66,6 @@ describe('readPackages()', () => {
   });
 
   it('reads only the package outside a monorepo', async () => {
-    vi.stubEnv('CI', 'true');
     await fixture.workspace('single', 'single');
 
     const result = await readPackages({ workingDir: join(fixture.root, 'single') });
@@ -100,11 +100,34 @@ describe('readPackages()', () => {
   });
 
   it('reads from the current working directory by default', async () => {
-    const result = await readPackages();
+    await fixture.pnpmMonorepo();
+    const previous = cwd();
+    chdir(join(fixture.root, 'packages/b'));
+    try {
+      const result = await readPackages();
 
-    expect(result?.path).toBe(resolve(import.meta.dirname, '../../..'));
-    expect(result?.monorepo).toBe(true);
-    expect(result?.packages).toContainEqual(expect.objectContaining({ name: '@simbo/monorepo-utils', isRoot: false }));
+      expect(result?.path).toBe(fixture.root);
+      expect(result?.packages.map(({ name }) => name)).toEqual(['@scope/a', '@scope/b']);
+    } finally {
+      chdir(previous);
+    }
+  });
+
+  it('reads all packages in CI', async () => {
+    vi.stubEnv('CI', 'true');
+    await fixture.pnpmMonorepo();
+
+    const result = await readPackages({ workingDir: fixture.root });
+
+    expect(result?.packages).toHaveLength(2);
+  });
+
+  it('rejects outside of a monorepo with requireMonorepo before reading the package', async () => {
+    await fixture.write('single/package.json', { name: 'single' });
+
+    await expect(readPackages({ workingDir: join(fixture.root, 'single'), requireMonorepo: true })).rejects.toThrow(
+      `No monorepo found from ${join(fixture.root, 'single')}.`,
+    );
   });
 
   it('rejects an invalid concurrency', async () => {
