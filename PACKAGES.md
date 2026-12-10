@@ -416,7 +416,7 @@ There are currently _**54**_ packages managed in this repository:
 
   📦
   [`@simbo/package-archive-cli`](https://www.npmjs.com/package/@simbo/package-archive-cli)
-  @ `1.0.5`
+  @ `1.0.6`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/package-archive-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/package-archive-cli/CHANGELOG.md)  • 
@@ -550,7 +550,7 @@ There are currently _**54**_ packages managed in this repository:
   [**`./packages/release-tag`**](https://github.com/simbo/packages/tree/main/packages/release-tag/)
 
   📦 [`@simbo/release-tag`](https://www.npmjs.com/package/@simbo/release-tag) @
-  `1.1.0`
+  `1.2.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/release-tag/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/release-tag/CHANGELOG.md)  • 
@@ -665,7 +665,7 @@ There are currently _**54**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.41`
+  📦 `packages-typedocs` @ `1.0.42`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)

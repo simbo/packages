@@ -1,7 +1,7 @@
 {
   "name": "@simbo/package-archive-cli",
   "description": "A CLI that downloads, verifies and publishes the package archive of a GitHub release.",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "keywords": [
     "package",
     "archive",
