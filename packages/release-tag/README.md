@@ -119,8 +119,8 @@ compareVersions('1.2.3', '1.2.3+sha.5'); // 0
   compared exactly.
 
 It takes version strings and version parts with `major`, `minor`, `patch` and
-`prerelease`, such as results of `parseVersion()`. An invalid version string
-throws like `parseVersion()`.
+`prerelease`, such as results of `parseVersion()`. An invalid version string, or
+parts that form no valid version, throw like `parseVersion()`.
 
 ### Templates
 

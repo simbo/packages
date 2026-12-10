@@ -85,6 +85,15 @@ describe('compareVersions()', () => {
     expect(compareVersions({ major: 1, minor: 2, patch: 3, prerelease: 'rc.1' }, '1.2.3')).toBe(-1);
   });
 
+  it('rejects version parts that form no valid version', () => {
+    const parts = { major: 1, minor: 2, patch: 3, prerelease: 'beta..1' };
+
+    expect(() => compareVersions(parts, '1.2.3')).toThrow(ReleaseTagError);
+    expect(() => compareVersions(parts, '1.2.3')).toThrow(
+      expect.objectContaining({ reason: 'invalid-version', value: '1.2.3-beta..1' }),
+    );
+  });
+
   it('takes the result of parseVersion()', () => {
     expect(compareVersions(parseVersion('1.2.3-rc.1'), '1.2.3')).toBe(-1);
     expect(compareVersions('1.2.3', parseVersion('1.2.3+sha.5'))).toBe(0);

@@ -1,7 +1,7 @@
-import { parse } from 'semver';
-
-import { ReleaseTagError } from './release-tag-error.js';
 import type { ParsedVersion } from './release-tag.types.js';
+import { toSemVer } from './to-semver.js';
+
+const NUMERIC_IDENTIFIER = /^\d+$/;
 
 /**
  * Parses a strict SemVer 2.0.0 version without prefix, by `semver`, the
@@ -16,18 +16,12 @@ import type { ParsedVersion } from './release-tag.types.js';
  * @throws {ReleaseTagError} With the reason `invalid-version` if the version is not valid.
  */
 export function parseVersion(version: string): ParsedVersion {
-  const parsed = parse(version);
-  const build = parsed?.build.length ? parsed.build.join('.') : undefined;
-  if (parsed === null || version !== (build === undefined ? parsed.version : `${parsed.version}+${build}`)) {
-    throw new ReleaseTagError(`"${version}" is not a SemVer 2.0.0 version like "1.2.3".`, {
-      reason: 'invalid-version',
-      part: 'version',
-      value: version,
-    });
-  }
+  const parsed = toSemVer(version);
   const { major, minor, patch } = parsed;
-  const [first] = parsed.prerelease;
   const prerelease = parsed.prerelease.length > 0 ? parsed.prerelease.join('.') : undefined;
-  const prereleaseId = typeof first === 'string' ? first : undefined;
+  const build = parsed.build.length > 0 ? parsed.build.join('.') : undefined;
+  // `semver` keeps numeric identifiers beyond the safe integer range as strings.
+  const first = String(parsed.prerelease.at(0) ?? '');
+  const prereleaseId = first === '' || NUMERIC_IDENTIFIER.test(first) ? undefined : first;
   return { version, major, minor, patch, prerelease, prereleaseId, build, isPrerelease: prerelease !== undefined };
 }

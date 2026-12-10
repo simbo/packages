@@ -1,19 +1,19 @@
-import { compare } from 'semver';
+import type { SemVer } from 'semver';
 
-import { parseVersion } from './parse-version.js';
 import type { ComparableVersion } from './release-tag.types.js';
+import { toSemVer } from './to-semver.js';
 
 /**
- * Formats a version for `semver`, validating version strings strictly.
+ * Parses a version for the comparison, as a string or from its parts.
  *
  * @param version - The version, as a string or its parts.
- * @returns The version as a string.
- * @throws {ReleaseTagError} With the reason `invalid-version` if a version string is not valid.
+ * @returns The parsed version.
+ * @throws {ReleaseTagError} With the reason `invalid-version` if the version is not valid.
  */
-function toVersionString(version: string | ComparableVersion): string {
-  if (typeof version === 'string') return parseVersion(version).version;
+function toComparable(version: string | ComparableVersion): SemVer {
+  if (typeof version === 'string') return toSemVer(version);
   const { major, minor, patch, prerelease } = version;
-  return `${major}.${minor}.${patch}${prerelease === undefined ? '' : `-${prerelease}`}`;
+  return toSemVer(`${major}.${minor}.${patch}${prerelease === undefined ? '' : `-${prerelease}`}`);
 }
 
 /**
@@ -30,8 +30,8 @@ function toVersionString(version: string | ComparableVersion): string {
  * @param a - The first version, as a string or its parts, such as the result of `parseVersion()`.
  * @param b - The second version, as a string or its parts, such as the result of `parseVersion()`.
  * @returns `-1` if `a` is lower than `b`, `1` if it is higher, else `0`.
- * @throws {ReleaseTagError} With the reason `invalid-version` if a version string is not valid.
+ * @throws {ReleaseTagError} With the reason `invalid-version` if a version, as a string or built from its parts, is not valid.
  */
 export function compareVersions(a: string | ComparableVersion, b: string | ComparableVersion): -1 | 0 | 1 {
-  return compare(toVersionString(a), toVersionString(b));
+  return toComparable(a).compare(toComparable(b));
 }

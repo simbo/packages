@@ -37,6 +37,7 @@ describe('parseVersion()', () => {
     ['1.2.3-0', undefined],
     ['1.2.3-1.beta', undefined],
     ['1.0.0-0a.1', '0a'],
+    ['1.0.0-99999999999999999999.beta', undefined],
     ['2.0.0-beta.1+sha.5', 'beta'],
     ['1.0.0+build', undefined],
   ])('returns the prerelease ID of %s as %j', (version, prereleaseId) => {
