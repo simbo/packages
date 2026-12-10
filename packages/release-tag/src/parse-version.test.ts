@@ -43,6 +43,12 @@ describe('parseVersion()', () => {
     expect(parseVersion(version).prereleaseId).toBe(prereleaseId);
   });
 
+  it('accepts a version of 256 characters', () => {
+    const version = `1.2.3-${'a'.repeat(250)}`;
+
+    expect(parseVersion(version).version).toBe(version);
+  });
+
   it.each(['1.0.0-0', '0.0.0', '1.0.0+001', '1.0.0-alpha-a.b-c', '1.0.0-0a.1'])('accepts %s', version => {
     expect(parseVersion(version).version).toBe(version);
   });
@@ -56,6 +62,9 @@ describe('parseVersion()', () => {
     '1.2.3+',
     '1.2.3-beta..1',
     '1.2.3 ',
+    ' 1.2.3',
+    '=1.2.3',
+    `1.2.3-${'a'.repeat(251)}`,
     '',
     '9007199254740992.0.0',
   ])('rejects %j', version => {

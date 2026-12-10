@@ -31,9 +31,8 @@ describe('compareVersions()', () => {
     expect(compareVersions('1.0.0-beta.11', '1.0.0-beta.2')).toBe(1);
   });
 
-  it('compares numeric identifiers beyond the safe integer range exactly', () => {
-    expect(compareVersions('1.0.0-9007199254740993', '1.0.0-9007199254740992')).toBe(1);
-    expect(compareVersions('1.0.0-99999999999999999999', '1.0.0-100000000000000000000')).toBe(-1);
+  it('compares numeric identifiers beyond the safe integer range like npm, not exactly', () => {
+    expect(compareVersions('1.0.0-9007199254740993', '1.0.0-9007199254740992')).toBe(0);
   });
 
   it('ranks numeric identifiers lower than alphanumeric ones', () => {

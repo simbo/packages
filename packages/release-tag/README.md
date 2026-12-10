@@ -14,7 +14,9 @@ parsing fails.
 - Templates with the placeholders `{name}`, `{slug}`, `{dir}` and `{version}`,
   such as `v{version}`, `{name}/v{version}` or `{dir}@{version}`
 
-- Strict SemVer 2.0.0 versions, by the regular expression of the specification
+- Strict SemVer 2.0.0 versions, parsed and compared by
+  [`semver`](https://npmjs.com/package/semver) like npm, without a leading `v`
+  or `=`
 
 - Considers every way to split a tag, so that scoped names like
   `@scope/vue/v1.2.3` resolve, and fails on tags that can be read in more than
@@ -113,6 +115,8 @@ compareVersions('1.2.3', '1.2.3+sha.5'); // 0
   alphanumeric ones. If all identifiers of the shorter list are equal, it is
   lower.
 - Build metadata is ignored.
+- Like npm, numeric identifiers beyond `Number.MAX_SAFE_INTEGER` are not
+  compared exactly.
 
 It takes version strings and version parts with `major`, `minor`, `patch` and
 `prerelease`, such as results of `parseVersion()`. An invalid version string
@@ -120,12 +124,12 @@ throws like `parseVersion()`.
 
 ### Templates
 
-| Placeholder | Value                                                     | Valid values                                       |
-| ----------- | --------------------------------------------------------- | -------------------------------------------------- |
-| `{name}`    | The npm package name with an optional scope               | An optional `@scope/`, then a slug                 |
-| `{slug}`    | The package name without scope, derived from `{name}`     | `^[a-z0-9][a-z0-9._-]*$`                           |
-| `{dir}`     | The workspace folder                                      | `^[a-z0-9][a-z0-9._-]*$`                           |
-| `{version}` | The version without prefix; a `v` belongs to the template | SemVer 2.0.0, major, minor and patch safe integers |
+| Placeholder | Value                                                     | Valid values                                        |
+| ----------- | --------------------------------------------------------- | --------------------------------------------------- |
+| `{name}`    | The npm package name with an optional scope               | An optional `@scope/`, then a slug                  |
+| `{slug}`    | The package name without scope, derived from `{name}`     | `^[a-z0-9][a-z0-9._-]*$`                            |
+| `{dir}`     | The workspace folder                                      | `^[a-z0-9][a-z0-9._-]*$`                            |
+| `{version}` | The version without prefix; a `v` belongs to the template | SemVer 2.0.0, safe integers, at most 256 characters |
 
 Everything else in a template is literal text. The default template is
 `v{version}`. A template is valid if:
