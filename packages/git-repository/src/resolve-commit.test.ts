@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { chdir, cwd } from 'node:process';
 
 import { GitError } from '@simbo/git-exec';
-import { createGitFixture, type GitFixture } from '@simbo/git-fixture';
+import { cloneGitFixture, createGitFixture, type GitFixture } from '@simbo/git-fixture';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GitRepositoryError } from './git-repository-error.js';
@@ -69,6 +69,28 @@ describe('resolveCommit', () => {
       message: 'Cannot resolve the Git ref "missing" to a commit.',
     });
     expect((rejection as Error).cause).toBeInstanceOf(GitError);
+  });
+
+  it('rejects with the reason missing-history for a missing ref in a shallow clone', async () => {
+    await using clone = await cloneGitFixture(`file://${repo.dir}`, { args: ['--depth=1'] });
+
+    const rejection = await resolveCommit('missing', { cwd: clone.dir }).catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(GitRepositoryError);
+    expect(rejection).toMatchObject({
+      reason: 'missing-history',
+      message:
+        'Cannot resolve the Git ref "missing" to a commit. The clone is shallow, so the history may be incomplete.',
+    });
+    expect((rejection as Error).cause).toBeInstanceOf(GitError);
+    await expect(resolveCommit('HEAD~1', { cwd: clone.dir })).rejects.toMatchObject({ reason: 'missing-history' });
+  });
+
+  it('rejects with the reason unknown-ref for a missing ref in a complete clone', async () => {
+    await using clone = await cloneGitFixture(`file://${repo.dir}`);
+
+    await expect(resolveCommit('missing', { cwd: clone.dir })).rejects.toMatchObject({ reason: 'unknown-ref' });
+    await expect(resolveCommit('HEAD~1', { cwd: clone.dir })).resolves.toBe(first);
   });
 
   it('rejects with the reason unknown-ref for an object that is no commit', async () => {

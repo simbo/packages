@@ -1,7 +1,7 @@
 {
   "name": "@simbo/git-repository",
-  "description": "Query a Git repository: find and check the root of a working tree, resolve refs to commits, detect shallow clones and read remote URLs.",
-  "version": "1.0.1",
+  "description": "Query a Git repository: find and check the root of a working tree, resolve refs to commits, find merge bases, detect shallow clones and read remote URLs.",
+  "version": "2.0.0",
   "keywords": [
     "git",
     "repository",
@@ -11,6 +11,7 @@
     "commit",
     "ref",
     "rev-parse",
+    "merge-base",
     "shallow",
     "remote",
     "utility",
