@@ -1,5 +1,22 @@
 # @simbo/target-config-check
 
+## 1.0.5
+
+### Patch Changes
+
+- d9fa170: Find the checked packages with `findPackagePaths()` from
+  `@simbo/monorepo-utils`.
+
+  - The root and, in a monorepo, all workspaces are checked as before, the root
+    first.
+  - The own merging of the root and the workspace paths is gone.
+
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+- Updated dependencies [d9fa170]
+  - @simbo/monorepo-utils@5.0.0
+
 ## 1.0.4
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @simbo/platform-check-cli
 
+## 2.0.2
+
+### Patch Changes
+
+- Updated dependencies [d9fa170]
+  - @simbo/platform-check@2.0.2
+
 ## 2.0.1
 
 ### Patch Changes
