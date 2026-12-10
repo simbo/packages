@@ -4,8 +4,8 @@ import { git } from '@simbo/git-exec';
 
 import { getExitCode } from './git-failure.js';
 import type { MergeBaseOptions } from './git-repository.types.js';
-import { toMissingCommitError } from './missing-history.js';
 import { resolveCommit } from './resolve-commit.js';
+import { toMissingCommitError } from './to-missing-commit-error.js';
 
 /**
  * The exit code of `git merge-base` for commits without a common ancestor.
@@ -28,8 +28,10 @@ const NO_MERGE_BASE_EXIT_CODE = 1;
  */
 export async function findMergeBase(ref: string, options: MergeBaseOptions = {}): Promise<string> {
   const { cwd: directory = cwd(), head = 'HEAD' } = options;
-  const commit = await resolveCommit(ref, { cwd: directory });
-  const headCommit = await resolveCommit(head, { cwd: directory });
+  const [commit, headCommit] = await Promise.all([
+    resolveCommit(ref, { cwd: directory }),
+    resolveCommit(head, { cwd: directory }),
+  ]);
   try {
     return await git(['merge-base', commit, headCommit], { cwd: directory });
   } catch (error) {

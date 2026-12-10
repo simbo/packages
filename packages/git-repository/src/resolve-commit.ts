@@ -4,7 +4,7 @@ import { git } from '@simbo/git-exec';
 
 import { getExitCode, toRepositoryError } from './git-failure.js';
 import type { GitRepositoryOptions } from './git-repository.types.js';
-import { toMissingCommitError } from './missing-history.js';
+import { toMissingCommitError } from './to-missing-commit-error.js';
 
 /**
  * The suffix that resolves a ref to the commit it points to.
