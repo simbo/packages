@@ -20,9 +20,7 @@ export const CONCURRENCY_CI = 5;
  * @param packages - The packages to read.
  * @param read - Reads one package.
  * @param label - The path of a package for the error message.
- * @param options - The concurrency and the singular noun for a package in the error message.
- * @param options.concurrency - The number of packages to read at the same time.
- * @param options.noun - The singular noun for a package in the error message.
+ * @param concurrency - The number of packages to read at the same time.
  * @returns The results, in the order of the packages.
  * @throws {Error} If `concurrency` is invalid or a package cannot be read.
  */
@@ -30,9 +28,8 @@ export async function readAll<T, R>(
   packages: readonly T[],
   read: (item: T) => Promise<R>,
   label: (item: T) => string,
-  options: { concurrency: number; noun: string },
+  concurrency: number,
 ): Promise<R[]> {
-  const { concurrency, noun } = options;
   const errors: { index: number; path: string; error: unknown }[] = [];
 
   const results = await pMap(
@@ -52,7 +49,7 @@ export async function readAll<T, R>(
     // Report the failures in the order of the packages, not in the order they finished.
     errors.sort((a, b) => a.index - b.index);
     throw new Error(
-      `Failed to read ${plural(errors.length, noun, undefined, '%s')}: ${errors
+      `Failed to read ${plural(errors.length, 'package', undefined, '%s')}: ${errors
         .map(({ path, error }) => `${path} (${stringifyError(error)})`)
         .join(', ')}`,
     );

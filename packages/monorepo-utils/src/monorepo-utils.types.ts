@@ -109,48 +109,6 @@ export interface GetWorkspaceMetadataOptions {
 }
 
 /**
- * Options for getting workspace paths.
- */
-export interface GetWorkspacePathsOptions {
-  /**
-   * A directory inside the monorepo; the root is searched from there.
-   * Defaults to the current working directory.
-   *
-   * @default process.cwd()
-   */
-  workingDir?: string;
-
-  /**
-   * Whether to return absolute paths or paths relative to the monorepo root.
-   * Defaults to false (relative paths).
-   *
-   * @default false
-   */
-  absolutePaths?: boolean;
-}
-
-/**
- * Options for reading workspaces.
- */
-export interface ReadWorkspacesOptions {
-  /**
-   * A directory inside the monorepo; the root is searched from there.
-   * Defaults to the current working directory.
-   *
-   * @default process.cwd()
-   */
-  workingDir?: string;
-
-  /**
-   * The number of workspaces to read at the same time: a positive integer or `Infinity`.
-   * If not specified, it will default to 10 in non-CI environments and 5 in CI environments.
-   *
-   * @default process.env.CI ? 5 : 10
-   */
-  concurrency?: number;
-}
-
-/**
  * Options for finding the package root.
  */
 export interface FindPackageRootOptions {
@@ -224,9 +182,9 @@ export interface PackagePath {
  */
 export interface PackagePaths extends PackageRoot {
   /**
-   * The paths of the packages: in a monorepo its workspaces, sorted by path,
-   * and with `includeRoot` the root package in front of them; outside of a
-   * monorepo only the root package.
+   * The paths of the packages: in a monorepo the workspaces from its
+   * configuration, sorted by path, and with `includeRoot` the root package
+   * first; outside of a monorepo only the nearest package.
    */
   packages: PackagePath[];
 }

@@ -5,8 +5,8 @@
 
 A set of utilities for inspecting and working with **monorepo workspaces**.
 
-Includes functions for finding the monorepo root, reading workspace metadata,
-and resolving workspace paths.
+Includes functions for finding the root of a monorepo or a single package,
+finding and reading its packages, and resolving workspace paths.
 
 ## Features
 
@@ -16,7 +16,8 @@ and resolving workspace paths.
 - Find the root of a monorepo or, outside of one, the nearest package
 
 - Find or read the packages of a monorepo or a single package in one call,
-  optionally with the root package
+  optionally with the root package: the workspaces that the package manager
+  knows, not every `package.json` in the repository
 
 - Detect workspaces with
   [`@manypkg/get-packages`](https://github.com/Thinkmill/manypkg), which
@@ -27,8 +28,8 @@ and resolving workspace paths.
 - Extract metadata such as name, version, description, and the README title as
   plain text
 
-- Read workspaces concurrently with a configurable limit, and report every
-  workspace that fails
+- Read packages concurrently with a configurable limit, and report every package
+  that fails
 
 - Fully typed with TypeScript
 
@@ -87,9 +88,16 @@ const root = await findPackageRoot({ workingDir: 'packages/a/src' });
 #### Find the Package Paths
 
 Find the packages of the repository that contains the current working directory,
-without reading them: in a monorepo its workspaces, sorted by path, and with
-`includeRoot` the root package in front of them; outside of a monorepo the
-nearest package at or above the directory.
+without reading them. The directories are not scanned for `package.json` files:
+
+- In a monorepo, the packages are the workspaces from its configuration, as
+  described in [Workspace Detection](#workspace-detection), sorted by path. With
+  `includeRoot`, the root package comes first. A root that is also a workspace
+  is listed once.
+- Outside of a monorepo, the package is the nearest `package.json` at or above
+  the directory, found by
+  [`@simbo/find-up-package`](https://npmjs.com/package/@simbo/find-up-package),
+  whatever `includeRoot` says.
 
 Returns the root as by `findPackageRoot()` and the `relativePath`,
 `absolutePath`, and `isRoot` of each package, or `undefined` if no monorepo and
@@ -138,19 +146,6 @@ displayPath(''); // '.'
 displayPath('packages/a'); // 'packages/a'
 ```
 
-#### Read All Workspaces
-
-Concurrently read all workspaces of the monorepo, sorted by path.
-
-Returns an array of [`WorkspaceMetadata`] objects. If workspaces cannot be read,
-it rejects with an error that names every one of them.
-
-```ts
-import { readWorkspaces } from '@simbo/monorepo-utils';
-
-const workspaces = await readWorkspaces({ concurrency: 4 });
-```
-
 #### Get Metadata for a Workspace Path
 
 Get the [`WorkspaceMetadata`] for a workspace path.
@@ -159,16 +154,6 @@ Get the [`WorkspaceMetadata`] for a workspace path.
 import { getWorkspaceMetadata } from '@simbo/monorepo-utils';
 
 const metadata = await getWorkspaceMetadata('my-workspace');
-```
-
-#### Get Workspace Paths
-
-Get the paths of all workspaces, relative to the monorepo root or absolute.
-
-```ts
-import { getWorkspacePaths } from '@simbo/monorepo-utils';
-
-const paths = await getWorkspacePaths({ absolutePaths: true });
 ```
 
 #### Get Package Path by Name
@@ -198,6 +183,22 @@ there upward. A directory is a monorepo root if it has one of these:
 npm, Yarn, and Bun workspaces are not found without their lockfile. Workspace
 patterns are matched without `.gitignore` and skip directories that start with a
 dot.
+
+## Migrating from 4.x
+
+- `readWorkspaces()` is removed. Use `readPackages()`: in a monorepo,
+  `(await readPackages({ workingDir }))?.packages` holds the same workspaces in
+  the same order, each with `isRoot`. Unlike `readWorkspaces()`, it does not
+  reject outside of a monorepo, but returns the nearest package, so check
+  `monorepo` if you need a monorepo. The error message for packages that cannot
+  be read starts with `Failed to read package` instead of
+  `Failed to read workspace`.
+- `getWorkspacePaths()` is removed. Use `findPackagePaths()`: its `packages`
+  hold the `relativePath` and the `absolutePath` of each workspace.
+- The types `ReadWorkspacesOptions` and `GetWorkspacePathsOptions` are removed.
+  Use `ReadPackagesOptions` and `FindPackagePathsOptions`.
+- Error messages of `getWorkspaceMetadata()` name the root as `.` instead of an
+  empty path.
 
 ## Migrating from 3.x
 

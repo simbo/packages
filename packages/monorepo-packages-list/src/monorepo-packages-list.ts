@@ -1,4 +1,4 @@
-import { readWorkspaces } from '@simbo/monorepo-utils';
+import { readPackages } from '@simbo/monorepo-utils';
 
 import type { Options } from './monorepo-packages-list.types.js';
 import { validateOptions } from './options-schema.js';
@@ -8,12 +8,18 @@ import { validateOptions } from './options-schema.js';
  *
  * @param options - The options to customize the package list.
  * @returns A list of monorepo packages with metadata.
+ * @throws {Error} If no monorepo contains the working directory, or a workspace cannot be read.
  */
 export async function monorepoPackagesList(options: Options = {}): Promise<string> {
   const { workingDir, templateFn, templateData, sortCompareFn, filterFn, before, after, delimiter } =
     validateOptions(options);
 
-  const workspaces = (await readWorkspaces({ workingDir })).filter(workspace => filterFn(workspace));
+  const repository = await readPackages({ workingDir });
+  if (repository?.monorepo !== true) {
+    throw new Error(`No monorepo found from ${workingDir}.`);
+  }
+
+  const workspaces = repository.packages.filter(workspace => filterFn(workspace));
 
   workspaces.sort(sortCompareFn);
 

@@ -9,10 +9,12 @@ import type { FindPackagePathsOptions, PackagePath, PackagePaths } from './monor
  * Finds the packages of the repository that contains the working directory,
  * without reading them.
  *
- * In a monorepo, these are its workspaces, sorted by path, and with
- * `includeRoot` the root package in front of them. Outside of a monorepo, it is
- * the nearest package at or above the working directory, whatever
- * `includeRoot` says. The root is found as by `findPackageRoot()`.
+ * The directories are not scanned for `package.json` files. In a monorepo,
+ * found by `@manypkg/get-packages`, the packages are the workspaces from its
+ * configuration, sorted by path; with `includeRoot`, the root package comes
+ * first. Outside of a monorepo, the package is the nearest `package.json` at or
+ * above the working directory, found by `@simbo/find-up-package`, whatever
+ * `includeRoot` says. The root is the same as for `findPackageRoot()`.
  *
  * @param options - Options for finding the package paths.
  * @returns The root and its packages, or `undefined` if neither a monorepo nor a package contains the directory.

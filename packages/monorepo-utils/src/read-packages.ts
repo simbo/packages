@@ -10,11 +10,12 @@ import { CONCURRENCY, CONCURRENCY_CI, readAll } from './read-all.js';
  * Reads the metadata of the packages of the repository that contains the
  * working directory.
  *
- * The packages are the ones of `findPackagePaths()`: in a monorepo its
- * workspaces, sorted by path, and with `includeRoot` the root package in front
- * of them; outside of a monorepo the nearest package. They are read
- * concurrently with `p-map`; all packages are read, and every one that fails is
- * reported.
+ * The packages are the ones of `findPackagePaths()`, in the same order: in a
+ * monorepo the workspaces from its configuration, and with `includeRoot` the
+ * root package first; outside of a monorepo the nearest `package.json` at or
+ * above the working directory. Directories are not scanned. The packages are
+ * read concurrently with `p-map`; all packages are read, and every one that
+ * fails is reported.
  *
  * @param options - Options for reading the packages.
  * @returns The root and the metadata of its packages, or `undefined` if neither a monorepo nor a package contains the directory.
@@ -34,7 +35,7 @@ export async function readPackages(options: ReadPackagesOptions = {}): Promise<R
       isRoot,
     }),
     ({ relativePath }) => displayPath(relativePath),
-    { concurrency, noun: 'package' },
+    concurrency,
   );
   return { path, monorepo, packages };
 }

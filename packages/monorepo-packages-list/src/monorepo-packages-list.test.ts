@@ -7,10 +7,14 @@ import { monorepoPackagesList } from './monorepo-packages-list.js';
 import type { TemplateData } from './monorepo-packages-list.types.js';
 
 vi.mock('@simbo/monorepo-utils', () => ({
-  readWorkspaces: vi.fn().mockResolvedValue([
-    { name: 'pkg-b', relativePath: 'packages/pkg-b' },
-    { name: 'pkg-a', relativePath: 'packages/pkg-a' },
-  ]),
+  readPackages: vi.fn().mockImplementation(async () => ({
+    path: '/repo',
+    monorepo: true,
+    packages: [
+      { name: 'pkg-b', relativePath: 'packages/pkg-b' },
+      { name: 'pkg-a', relativePath: 'packages/pkg-a' },
+    ],
+  })),
 }));
 
 vi.mock('./default-template-fn.js', () => ({
@@ -25,7 +29,7 @@ vi.mock('./default-before-fn.js', () => ({
     ),
 }));
 
-const { readWorkspaces } = vi.mocked(await import('@simbo/monorepo-utils'));
+const { readPackages } = vi.mocked(await import('@simbo/monorepo-utils'));
 const { defaultBeforeFn } = vi.mocked(await import('./default-before-fn.js'));
 const { defaultTemplateFn } = vi.mocked(await import('./default-template-fn.js'));
 
@@ -33,8 +37,8 @@ describe('monorepoPackagesList', () => {
   it('should generate a list of packages in the monorepo', async () => {
     const result = await monorepoPackagesList();
     expect(result).toBe('2 packages:\n\n- pkg-a\n\n- pkg-b');
-    expect(readWorkspaces).toHaveBeenCalledTimes(1);
-    expect(readWorkspaces).toHaveBeenCalledWith({ workingDir: cwd() });
+    expect(readPackages).toHaveBeenCalledTimes(1);
+    expect(readPackages).toHaveBeenCalledWith({ workingDir: cwd() });
     expect(defaultBeforeFn).toHaveBeenCalledTimes(1);
     expect(defaultBeforeFn).toHaveBeenCalledWith([
       { name: 'pkg-a', relativePath: 'packages/pkg-a' },
@@ -89,8 +93,8 @@ describe('monorepoPackagesList', () => {
   it('should use the specified working directory', async () => {
     const result = await monorepoPackagesList({ workingDir: '/custom/dir' });
     expect(result).toBe('2 packages:\n\n- pkg-a\n\n- pkg-b');
-    expect(readWorkspaces).toHaveBeenCalledTimes(1);
-    expect(readWorkspaces).toHaveBeenCalledWith({ workingDir: '/custom/dir' });
+    expect(readPackages).toHaveBeenCalledTimes(1);
+    expect(readPackages).toHaveBeenCalledWith({ workingDir: '/custom/dir' });
   });
 
   it('should sort workspaces using the specified compare function', async () => {
@@ -105,5 +109,15 @@ describe('monorepoPackagesList', () => {
       filterFn: workspace => workspace.name !== 'pkg-a',
     });
     expect(result).toBe('1 package:\n\n- pkg-b');
+  });
+
+  it('should reject outside of a monorepo', async () => {
+    readPackages.mockResolvedValueOnce({ path: '/single', monorepo: false, packages: [] });
+    await expect(monorepoPackagesList({ workingDir: '/single' })).rejects.toThrow('No monorepo found from /single.');
+  });
+
+  it('should reject without a package', async () => {
+    readPackages.mockResolvedValueOnce(undefined);
+    await expect(monorepoPackagesList({ workingDir: '/none' })).rejects.toThrow('No monorepo found from /none.');
   });
 });
