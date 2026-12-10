@@ -177,3 +177,89 @@ export interface PackageRoot {
    */
   monorepo: boolean;
 }
+
+/**
+ * Options for finding the package paths.
+ */
+export interface FindPackagePathsOptions {
+  /**
+   * The directory to start the search from.
+   * Defaults to the current working directory.
+   *
+   * @default process.cwd()
+   */
+  workingDir?: string;
+
+  /**
+   * Whether to include the root package of a monorepo in front of its
+   * workspaces. Outside of a monorepo, the root package is always included.
+   *
+   * @default false
+   */
+  includeRoot?: boolean;
+}
+
+/**
+ * The path of a package.
+ */
+export interface PackagePath {
+  /**
+   * The path relative to the root; an empty string for the root itself.
+   */
+  relativePath: string;
+
+  /**
+   * The absolute path.
+   */
+  absolutePath: string;
+
+  /**
+   * Whether the package is the root package.
+   */
+  isRoot: boolean;
+}
+
+/**
+ * The root of a monorepo or of a single package, and the paths of its packages.
+ */
+export interface PackagePaths extends PackageRoot {
+  /**
+   * The paths of the packages: in a monorepo its workspaces, sorted by path,
+   * and with `includeRoot` the root package in front of them; outside of a
+   * monorepo only the root package.
+   */
+  packages: PackagePath[];
+}
+
+/**
+ * Options for reading the packages.
+ */
+export interface ReadPackagesOptions extends FindPackagePathsOptions {
+  /**
+   * The number of packages to read at the same time: a positive integer or `Infinity`.
+   * If not specified, it will default to 10 in non-CI environments and 5 in CI environments.
+   *
+   * @default process.env.CI ? 5 : 10
+   */
+  concurrency?: number;
+}
+
+/**
+ * The metadata of a package.
+ */
+export interface PackageInfo extends WorkspaceMetadata {
+  /**
+   * Whether the package is the root package.
+   */
+  isRoot: boolean;
+}
+
+/**
+ * The root of a monorepo or of a single package, and the metadata of its packages.
+ */
+export interface RepositoryPackages extends PackageRoot {
+  /**
+   * The metadata of the packages, in the order of `PackagePaths.packages`.
+   */
+  packages: PackageInfo[];
+}

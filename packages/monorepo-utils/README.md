@@ -15,6 +15,9 @@ and resolving workspace paths.
 
 - Find the root of a monorepo or, outside of one, the nearest package
 
+- Find or read the packages of a monorepo or a single package in one call,
+  optionally with the root package
+
 - Detect workspaces with
   [`@manypkg/get-packages`](https://github.com/Thinkmill/manypkg), which
   supports npm, pnpm, Yarn, Bun, Lerna, and Rush
@@ -79,6 +82,48 @@ import { findPackageRoot } from '@simbo/monorepo-utils';
 
 const root = await findPackageRoot({ workingDir: 'packages/a/src' });
 // { path: '/path/to/repo', monorepo: true }
+```
+
+#### Find the Package Paths
+
+Find the packages of the repository that contains the current working directory,
+without reading them: in a monorepo its workspaces, sorted by path, and with
+`includeRoot` the root package in front of them; outside of a monorepo the
+nearest package at or above the directory.
+
+Returns the root as by `findPackageRoot()` and the `relativePath`,
+`absolutePath`, and `isRoot` of each package, or `undefined` if no monorepo and
+no package contains the directory. The `relativePath` of the root is an empty
+string.
+
+```ts
+import { findPackagePaths } from '@simbo/monorepo-utils';
+
+const result = await findPackagePaths({ includeRoot: true });
+// {
+//   path: '/path/to/repo',
+//   monorepo: true,
+//   packages: [
+//     { relativePath: '', absolutePath: '/path/to/repo', isRoot: true },
+//     { relativePath: 'packages/a', absolutePath: '/path/to/repo/packages/a', isRoot: false },
+//   ],
+// }
+```
+
+#### Read the Packages
+
+Concurrently read the packages of `findPackagePaths()`, in the same order and
+for monorepos and single packages alike.
+
+Returns the root and a [`WorkspaceMetadata`] object with `isRoot` for each
+package, or `undefined` if no monorepo and no package contains the directory. If
+packages cannot be read, it rejects with an error that names every one of them.
+
+```ts
+import { readPackages } from '@simbo/monorepo-utils';
+
+const result = await readPackages({ includeRoot: true, concurrency: 4 });
+const publicPackages = result?.packages.filter(pkg => !pkg.private) ?? [];
 ```
 
 #### Read All Workspaces
