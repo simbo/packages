@@ -14,11 +14,13 @@ export class MissingHistoryError extends Error {
    * Creates an error for a missing merge base.
    *
    * @param ref - The ref whose merge base is missing.
+   * @param options - The options of the error, such as its `cause`.
    */
-  public constructor(ref: string) {
+  public constructor(ref: string, options?: ErrorOptions) {
     super(
       `Cannot find the merge base of HEAD and "${ref}" because the Git history is incomplete. ` +
         'Fetch the full history, for example with "fetch-depth: 0" for actions/checkout.',
+      options,
     );
     this.name = 'MissingHistoryError';
     this.ref = ref;
