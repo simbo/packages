@@ -18,7 +18,7 @@ import process from 'node:process';
 import { promisify } from 'node:util';
 
 // A relative import, because a root dependency on a library would break the Turbo boundaries.
-import { readWorkspaces } from '../packages/monorepo-utils/dist/index.js';
+import { readPackages } from '../packages/monorepo-utils/dist/index.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -65,7 +65,7 @@ async function readVersionAt(root, base, path) {
  * @throws {Error} If workspaces cannot be read or Git fails.
  */
 export async function getVersionBumps({ base = 'HEAD', root = process.cwd() } = {}) {
-  const workspaces = await readWorkspaces({ workingDir: root });
+  const { packages: workspaces } = await readPackages({ workingDir: root, requireMonorepo: true });
   const bumps = await Promise.all(
     workspaces.map(async workspace => {
       const dir = workspace.relativePath.split(sep).join(posix.sep);

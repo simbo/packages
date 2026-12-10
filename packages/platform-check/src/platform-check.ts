@@ -1,7 +1,7 @@
 import { access, readFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
-import { getWorkspacePaths } from '@simbo/monorepo-utils';
+import { displayPath, findPackagePaths, type PackagePath } from '@simbo/monorepo-utils';
 import semver from 'semver';
 
 import { compareTargets } from './compare-targets.js';
@@ -44,7 +44,6 @@ import type {
   PresetOption,
   RegistryPackage,
 } from './platform-check.types.js';
-import { resolveRoot } from './resolve-root.js';
 import { formatTarget, loadTypeScriptLibs } from './typescript-libs.js';
 
 const TSCONFIG_FILES = ['tsconfig.json', 'tsconfig.build.json'];
@@ -85,11 +84,11 @@ export async function platformCheck(options: Options = {}): Promise<PlatformChec
   // Compared by value, as configurations such as from `loadConfig` carry the defaults.
   const defaultPresets = isDefaultPresets(presets);
 
-  const repositoryRoot = await resolveRoot({ workingDir });
-  if (repositoryRoot === undefined) throw new Error(`No package.json found in ${workingDir} or above`);
-  const root = repositoryRoot.path;
+  const packagePaths = await findPackagePaths({ workingDir, includeRoot: true });
+  if (packagePaths === undefined) throw new Error(`No package.json found in ${workingDir} or above`);
+  const root = packagePaths.path;
   const context: DependencyContext = dependencies === 'repository' ? { source: 'repository', root } : { source: 'own' };
-  const manifests = await readManifests(root, repositoryRoot.monorepo);
+  const manifests = await readManifests(packagePaths.packages);
   const minVersions = getMinVersions(manifests);
   // The environments to check decide which data packages the check loads; the
   // Node.js schedule and TypeScript do not wait for them.
@@ -512,22 +511,23 @@ function createExpectedTargets(
 }
 
 /**
- * Reads the root manifest and, in a monorepo, the manifests of all workspaces,
- * private ones included.
+ * Reads the manifests of the root and, in a monorepo, of all workspaces,
+ * private ones included; packages without a manifest are skipped.
  *
- * @param root - The repository root.
- * @param isMonorepo - Whether the root is a monorepo root.
+ * @param packages - The packages, the root first.
  * @returns The manifests.
  */
-async function readManifests(root: string, isMonorepo: boolean): Promise<Manifest[]> {
-  const paths = isMonorepo ? await getWorkspacePaths({ workingDir: root }) : [];
+async function readManifests(packages: PackagePath[]): Promise<Manifest[]> {
   const manifests = await Promise.all(
-    ['.', ...paths.filter(path => path !== '.' && path !== '')].map(async path => {
-      const absolutePath = join(root, path);
+    packages.map(async ({ relativePath, absolutePath }) => {
       const content = await readOptional(join(absolutePath, 'package.json'));
       return content === undefined
         ? undefined
-        : { path, absolutePath, packageJson: JSON.parse(content) as Record<string, unknown> };
+        : {
+            path: displayPath(relativePath),
+            absolutePath,
+            packageJson: JSON.parse(content) as Record<string, unknown>,
+          };
     }),
   );
   return manifests.filter(manifest => manifest !== undefined);

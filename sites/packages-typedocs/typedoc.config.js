@@ -1,8 +1,8 @@
-import { readWorkspaces } from '@simbo/monorepo-utils';
+import { readPackages } from '@simbo/monorepo-utils';
 
 import { customHeadScripts } from './typedoc-scripts.js';
 
-const workspaces = await readWorkspaces({ workingDir: import.meta.dirname });
+const { packages: workspaces } = await readPackages({ workingDir: import.meta.dirname, requireMonorepo: true });
 const dependencies = workspaces.find(workspace => workspace.absolutePath === import.meta.dirname)?.packageJson
   .dependencies;
 

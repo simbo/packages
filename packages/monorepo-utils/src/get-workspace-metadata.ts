@@ -6,6 +6,7 @@ import { readPackageJson } from '@simbo/package-json';
 import { stringifyError } from '@simbo/stringify-error';
 import type { PackageJson } from 'type-fest';
 
+import { displayPath } from './display-path.js';
 import { getDisplayTitle } from './get-display-title.js';
 import type { GetWorkspaceMetadataOptions, ValidatedPackageJson, WorkspaceMetadata } from './monorepo-utils.types.js';
 
@@ -28,9 +29,11 @@ export async function getWorkspaceMetadata(
   const relativePath = relative(workingDir, absolutePath);
   const folderName = basename(absolutePath);
 
-  const { packageJson, name, version, description } = await aggregatePackageJsonData(absolutePath, relativePath);
+  const shownPath = displayPath(relativePath);
 
-  const { readme, title } = await aggregateReadmeData(absolutePath, relativePath);
+  const { packageJson, name, version, description } = await aggregatePackageJsonData(absolutePath, shownPath);
+
+  const { readme, title } = await aggregateReadmeData(absolutePath, shownPath);
 
   return {
     name,
@@ -50,12 +53,12 @@ export async function getWorkspaceMetadata(
  * Aggregates data from the package.json file.
  *
  * @param absolutePath - The absolute path to the workspace.
- * @param relativePath - The relative path to the workspace.
+ * @param shownPath - The relative path to the workspace for messages.
  * @returns The aggregated package.json data.
  */
 async function aggregatePackageJsonData(
   absolutePath: string,
-  relativePath: string,
+  shownPath: string,
 ): Promise<{ packageJson: ValidatedPackageJson; name: string; version: string; description: string }> {
   const unvalidated = await readPackageJson(absolutePath);
 
@@ -63,7 +66,7 @@ async function aggregatePackageJsonData(
 
   for (const field of fields) {
     if (typeof unvalidated[field] !== 'string' || unvalidated[field].trim() === '') {
-      throw new Error(`Invalid package.json at ${relativePath}: ${field} is required`);
+      throw new Error(`Invalid package.json at ${shownPath}: ${field} is required`);
     }
   }
 
@@ -77,12 +80,12 @@ async function aggregatePackageJsonData(
  * Aggregates data from the README.md file.
  *
  * @param absolutePath - The absolute path to the workspace.
- * @param relativePath - The relative path to the workspace.
+ * @param shownPath - The relative path to the workspace for messages.
  * @returns The aggregated README data.
  */
 async function aggregateReadmeData(
   absolutePath: string,
-  relativePath: string,
+  shownPath: string,
 ): Promise<{ readme: string; title: string }> {
   let readme: string | undefined;
   let title: string | undefined;
@@ -92,11 +95,11 @@ async function aggregateReadmeData(
     const heading = /^#\s+(.+)$/m.exec(readme)?.[1];
     title = heading === undefined ? undefined : getDisplayTitle(heading);
   } catch (error) {
-    throw new Error(`Failed to read README.md at ${relativePath}: ${stringifyError(error)}`, { cause: error });
+    throw new Error(`Failed to read README.md at ${shownPath}: ${stringifyError(error)}`, { cause: error });
   }
 
   if (typeof title !== 'string' || title.length === 0) {
-    throw new Error(`Failed to extract the title from README.md at ${relativePath}.`);
+    throw new Error(`Failed to extract the title from README.md at ${shownPath}.`);
   }
 
   return { readme, title };
