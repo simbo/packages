@@ -1,8 +1,9 @@
 import { cwd, env } from 'node:process';
 
 import { getMonorepo } from './get-monorepo.js';
+import { getWorkspaceMetadata } from './get-workspace-metadata.js';
 import type { ReadWorkspacesOptions, WorkspaceMetadata } from './monorepo-utils.types.js';
-import { CONCURRENCY, CONCURRENCY_CI, readMetadata } from './read-metadata.js';
+import { CONCURRENCY, CONCURRENCY_CI, readAll } from './read-all.js';
 
 /**
  * Read the metadata of all workspaces of the monorepo, sorted by path.
@@ -19,10 +20,10 @@ export async function readWorkspaces(options: ReadWorkspacesOptions = {}): Promi
 
   const { rootDir, packages } = await getMonorepo(workingDir);
 
-  return readMetadata(
-    rootDir,
-    packages.map(({ relativeDir }) => relativeDir),
-    concurrency,
-    'workspace',
+  return readAll(
+    packages,
+    async ({ relativeDir }) => getWorkspaceMetadata(relativeDir, { workingDir: rootDir }),
+    ({ relativeDir }) => relativeDir,
+    { concurrency, noun: 'workspace' },
   );
 }

@@ -126,6 +126,18 @@ const result = await readPackages({ includeRoot: true, concurrency: 4 });
 const publicPackages = result?.packages.filter(pkg => !pkg.private) ?? [];
 ```
 
+#### Display a Relative Path
+
+Show a path relative to the root for display; the root itself, whose relative
+path is an empty string, is shown as `.`.
+
+```ts
+import { displayPath } from '@simbo/monorepo-utils';
+
+displayPath(''); // '.'
+displayPath('packages/a'); // 'packages/a'
+```
+
 #### Read All Workspaces
 
 Concurrently read all workspaces of the monorepo, sorted by path.

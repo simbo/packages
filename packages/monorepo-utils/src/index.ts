@@ -1,3 +1,4 @@
+export * from './display-path.js';
 export * from './find-monorepo-root.js';
 export * from './find-package-paths.js';
 export * from './find-package-root.js';

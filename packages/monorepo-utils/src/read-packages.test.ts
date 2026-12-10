@@ -1,5 +1,5 @@
 import { rm } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -95,8 +95,16 @@ describe('readPackages()', () => {
     await rm(join(fixture.root, 'packages/a/README.md'));
 
     await expect(readPackages({ workingDir: fixture.root, includeRoot: true })).rejects.toThrow(
-      /^Failed to read packages: \. \(.+\), packages\/a \(.+\)$/,
+      /^Failed to read packages: \. \(Invalid package\.json at \.: version is required\), packages\/a \(.+\)$/,
     );
+  });
+
+  it('reads from the current working directory by default', async () => {
+    const result = await readPackages();
+
+    expect(result?.path).toBe(resolve(import.meta.dirname, '../../..'));
+    expect(result?.monorepo).toBe(true);
+    expect(result?.packages).toContainEqual(expect.objectContaining({ name: '@simbo/monorepo-utils', isRoot: false }));
   });
 
   it('rejects an invalid concurrency', async () => {

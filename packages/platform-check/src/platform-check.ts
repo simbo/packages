@@ -1,7 +1,7 @@
 import { access, readFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
-import { findPackagePaths, type PackagePath } from '@simbo/monorepo-utils';
+import { displayPath, findPackagePaths, type PackagePath } from '@simbo/monorepo-utils';
 import semver from 'semver';
 
 import { compareTargets } from './compare-targets.js';
@@ -523,7 +523,11 @@ async function readManifests(packages: PackagePath[]): Promise<Manifest[]> {
       const content = await readOptional(join(absolutePath, 'package.json'));
       return content === undefined
         ? undefined
-        : { path: relativePath || '.', absolutePath, packageJson: JSON.parse(content) as Record<string, unknown> };
+        : {
+            path: displayPath(relativePath),
+            absolutePath,
+            packageJson: JSON.parse(content) as Record<string, unknown>,
+          };
     }),
   );
   return manifests.filter(manifest => manifest !== undefined);

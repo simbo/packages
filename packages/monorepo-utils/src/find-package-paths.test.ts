@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -99,6 +99,18 @@ describe('findPackagePaths()', () => {
     await expect(findPackagePaths({ workingDir: fixture.root })).rejects.toThrow(
       `No workspaces found in ${fixture.root}.`,
     );
+  });
+
+  it('searches from the current working directory by default', async () => {
+    const result = await findPackagePaths();
+
+    expect(result?.path).toBe(resolve(import.meta.dirname, '../../..'));
+    expect(result?.monorepo).toBe(true);
+    expect(result?.packages).toContainEqual({
+      relativePath: 'packages/monorepo-utils',
+      absolutePath: resolve(import.meta.dirname, '..'),
+      isRoot: false,
+    });
   });
 
   it('returns undefined if no package contains the directory', async () => {

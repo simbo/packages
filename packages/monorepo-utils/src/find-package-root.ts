@@ -1,8 +1,6 @@
 import { cwd } from 'node:process';
 
-import { findUpPackage } from '@simbo/find-up-package';
-
-import { findMonorepoRoot } from './find-monorepo-root.js';
+import { locateRoot } from './locate-root.js';
 import type { FindPackageRootOptions, PackageRoot } from './monorepo-utils.types.js';
 
 /**
@@ -15,8 +13,6 @@ import type { FindPackageRootOptions, PackageRoot } from './monorepo-utils.types
  */
 export async function findPackageRoot(options: FindPackageRootOptions = {}): Promise<PackageRoot | undefined> {
   const { workingDir = cwd() } = options;
-  const monorepoRoot = await findMonorepoRoot({ workingDir });
-  if (monorepoRoot !== undefined) return { path: monorepoRoot, monorepo: true };
-  const packagePath = (await findUpPackage({ workingDir }))?.path;
-  return packagePath === undefined ? undefined : { path: packagePath, monorepo: false };
+  const root = await locateRoot(workingDir);
+  return root === undefined ? undefined : { path: root.path, monorepo: root.monorepo !== undefined };
 }

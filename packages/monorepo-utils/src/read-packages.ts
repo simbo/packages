@@ -1,8 +1,10 @@
 import { cwd, env } from 'node:process';
 
+import { displayPath } from './display-path.js';
 import { findPackagePaths } from './find-package-paths.js';
-import type { ReadPackagesOptions, RepositoryPackages } from './monorepo-utils.types.js';
-import { CONCURRENCY, CONCURRENCY_CI, readMetadata } from './read-metadata.js';
+import { getWorkspaceMetadata } from './get-workspace-metadata.js';
+import type { PackageInfo, ReadPackagesOptions, RepositoryPackages } from './monorepo-utils.types.js';
+import { CONCURRENCY, CONCURRENCY_CI, readAll } from './read-all.js';
 
 /**
  * Reads the metadata of the packages of the repository that contains the
@@ -24,16 +26,15 @@ export async function readPackages(options: ReadPackagesOptions = {}): Promise<R
   const packagePaths = await findPackagePaths({ workingDir, includeRoot });
   if (packagePaths === undefined) return undefined;
 
-  const { path, monorepo, packages } = packagePaths;
-  const metadata = await readMetadata(
-    path,
-    packages.map(({ relativePath }) => relativePath),
-    concurrency,
-    'package',
+  const { path, monorepo } = packagePaths;
+  const packages = await readAll(
+    packagePaths.packages,
+    async ({ relativePath, isRoot }): Promise<PackageInfo> => ({
+      ...(await getWorkspaceMetadata(relativePath, { workingDir: path })),
+      isRoot,
+    }),
+    ({ relativePath }) => displayPath(relativePath),
+    { concurrency, noun: 'package' },
   );
-  return {
-    path,
-    monorepo,
-    packages: metadata.map((workspace, index) => ({ ...workspace, isRoot: packages[index]?.isRoot ?? false })),
-  };
+  return { path, monorepo, packages };
 }

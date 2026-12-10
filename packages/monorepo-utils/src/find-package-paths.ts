@@ -1,9 +1,8 @@
 import { relative } from 'node:path';
 import { cwd } from 'node:process';
 
-import { findUpPackage } from '@simbo/find-up-package';
-
-import { assertWorkspaces, findMonorepo } from './get-monorepo.js';
+import { assertWorkspaces } from './get-monorepo.js';
+import { locateRoot } from './locate-root.js';
 import type { FindPackagePathsOptions, PackagePath, PackagePaths } from './monorepo-utils.types.js';
 
 /**
@@ -22,23 +21,18 @@ import type { FindPackagePathsOptions, PackagePath, PackagePaths } from './monor
 export async function findPackagePaths(options: FindPackagePathsOptions = {}): Promise<PackagePaths | undefined> {
   const { workingDir = cwd(), includeRoot = false } = options;
 
-  const monorepo = await findMonorepo(workingDir);
-  if (monorepo === undefined) {
-    const path = (await findUpPackage({ workingDir }))?.path;
-    return path === undefined
-      ? undefined
-      : { path, monorepo: false, packages: [{ relativePath: '', absolutePath: path, isRoot: true }] };
-  }
+  const root = await locateRoot(workingDir);
+  if (root === undefined) return undefined;
+
+  const { path, monorepo } = root;
+  const rootPackage: PackagePath = { relativePath: '', absolutePath: path, isRoot: true };
+  if (monorepo === undefined) return { path, monorepo: false, packages: [rootPackage] };
 
   assertWorkspaces(monorepo);
-  const { rootDir } = monorepo;
-  const workspaces = monorepo.packages.map(({ dir }): PackagePath => ({
-    relativePath: relative(rootDir, dir),
-    absolutePath: dir,
-    isRoot: dir === rootDir,
-  }));
-  const packages = includeRoot
-    ? [{ relativePath: '', absolutePath: rootDir, isRoot: true }, ...workspaces.filter(({ isRoot }) => !isRoot)]
-    : workspaces;
-  return { path: rootDir, monorepo: true, packages };
+  const workspaces = monorepo.packages.map(({ dir }): PackagePath => {
+    const relativePath = relative(path, dir);
+    return { relativePath, absolutePath: dir, isRoot: relativePath === '' };
+  });
+  const packages = includeRoot ? [rootPackage, ...workspaces.filter(({ isRoot }) => !isRoot)] : workspaces;
+  return { path, monorepo: true, packages };
 }
