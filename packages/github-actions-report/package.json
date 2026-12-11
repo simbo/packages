@@ -1,7 +1,7 @@
 {
   "name": "@simbo/github-actions-report",
   "description": "Write job summaries and annotations of JavaScript GitHub Actions: escaping, status lines, table headers, short lists, and file annotations.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "keywords": [
     "github-actions",
     "job-summary",
