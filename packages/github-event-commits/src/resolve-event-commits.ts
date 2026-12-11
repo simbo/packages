@@ -1,13 +1,14 @@
 import { cwd } from 'node:process';
 
+import { git } from '@simbo/git-exec';
 import {
-  countCommits,
   GitRepositoryError,
   isShallowRepository,
   listRemoteBranches,
   resolveCommit,
   toRevisionArguments,
   type CommitSelection,
+  type RemoteBranch,
 } from '@simbo/git-repository';
 import type { EventRange } from '@simbo/github-actions-utils';
 
@@ -51,31 +52,26 @@ const BRANCH_REF_PREFIX = 'refs/heads/';
  */
 export async function resolveEventCommits(range: EventRange, options: EventCommitsOptions = {}): Promise<EventCommits> {
   const { cwd: directory = cwd() } = options;
-  const shallow = await isShallowRepository({ cwd: directory });
-  const head = await findCommit(range.head, directory);
+  const { base: baseSha, head: headSha } = range;
+  const [shallow, head, base] = await Promise.all([
+    isShallowRepository({ cwd: directory }),
+    findCommit(headSha, directory),
+    baseSha === undefined ? undefined : findCommit(baseSha, directory),
+  ]);
   if (head instanceof GitRepositoryError) {
-    throw missingCommit(range, 'missing-head', range.head, shallow, head);
+    throw missingCommit(range, 'missing-head', headSha, shallow, head);
   }
-  if (range.base === undefined) {
-    return resolveFallback(range, head, 'new-ref', directory);
+  if (baseSha === undefined || base === undefined) {
+    return resolveFallback(range, head, 'new-ref', shallow, directory);
   }
-  const base = await findCommit(range.base, directory);
   if (base instanceof GitRepositoryError) {
     // A complete clone lacks the base of a push only if a force push removed it.
     if (shallow || range.event !== 'push') {
-      throw missingCommit(range, 'missing-base', range.base, shallow, base);
+      throw missingCommit(range, 'missing-base', baseSha, shallow, base);
     }
-    return resolveFallback(range, head, 'force-push', directory);
+    return resolveFallback(range, head, 'force-push', shallow, directory);
   }
-  const selection: CommitSelection = { include: [head], exclude: [base] };
-  return {
-    kind: 'range',
-    reason: undefined,
-    range,
-    selection,
-    revisionArguments: toRevisionArguments(selection, []),
-    count: await countCommits({ cwd: directory, ...selection }),
-  };
+  return selectCommits(range, 'range', undefined, { include: [head], exclude: [base] }, [], shallow, directory);
 }
 
 /**
@@ -85,6 +81,7 @@ export async function resolveEventCommits(range: EventRange, options: EventCommi
  * @param range - The range of the event.
  * @param head - The full SHA of the head.
  * @param reason - Why the base cannot be used.
+ * @param shallow - Whether the repository is a shallow clone.
  * @param directory - The directory of the repository.
  * @returns A promise that resolves to the commits.
  */
@@ -92,22 +89,46 @@ async function resolveFallback(
   range: EventRange,
   head: string,
   reason: EventCommitsReason,
+  shallow: boolean,
   directory: string,
 ): Promise<EventCommits> {
   const branch = range.ref?.startsWith(BRANCH_REF_PREFIX) ? range.ref.slice(BRANCH_REF_PREFIX.length) : undefined;
   const remoteBranches = await listRemoteBranches({ cwd: directory });
-  const hasOtherBranches = remoteBranches.some(remoteBranch => remoteBranch.name !== branch);
-  const selection: CommitSelection = hasOtherBranches
-    ? { include: [head], excludeRemoteBranches: branch === undefined ? true : { except: [branch] } }
-    : { include: [head] };
-  return {
-    kind: hasOtherBranches ? 'unseen' : 'history',
-    reason,
-    range,
-    selection,
-    revisionArguments: toRevisionArguments(selection, remoteBranches),
-    count: await countCommits({ cwd: directory, ...selection }),
+  if (remoteBranches.every(remoteBranch => remoteBranch.name === branch)) {
+    return selectCommits(range, 'history', reason, { include: [head] }, [], shallow, directory);
+  }
+  const selection: CommitSelection = {
+    include: [head],
+    excludeRemoteBranches: branch === undefined ? true : { except: [branch] },
   };
+  return selectCommits(range, 'unseen', reason, selection, remoteBranches, shallow, directory);
+}
+
+/**
+ * Builds the result for a selection and counts its commits with the same
+ * revision arguments.
+ *
+ * @param range - The range of the event.
+ * @param kind - How the commits are selected.
+ * @param reason - Why the base cannot be used, if it cannot.
+ * @param selection - The selection, with full SHAs.
+ * @param remoteBranches - The remote-tracking branches, for `except`.
+ * @param shallow - Whether the repository is a shallow clone.
+ * @param directory - The directory of the repository.
+ * @returns A promise that resolves to the commits.
+ */
+async function selectCommits(
+  range: EventRange,
+  kind: EventCommits['kind'],
+  reason: EventCommitsReason | undefined,
+  selection: CommitSelection,
+  remoteBranches: readonly RemoteBranch[],
+  shallow: boolean,
+  directory: string,
+): Promise<EventCommits> {
+  const revisionArguments = toRevisionArguments(selection, remoteBranches);
+  const count = Number(await git(['rev-list', '--count', ...revisionArguments], { cwd: directory }));
+  return { kind, reason, range, selection, revisionArguments, count, shallow };
 }
 
 /**

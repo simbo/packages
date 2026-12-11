@@ -1257,6 +1257,9 @@ importers:
 
   packages/github-event-commits:
     dependencies:
+      '@simbo/git-exec':
+        specifier: workspace:*
+        version: link:../git-exec
       '@simbo/git-repository':
         specifier: workspace:*
         version: link:../git-repository

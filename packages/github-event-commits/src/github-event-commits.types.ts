@@ -25,54 +25,23 @@ export interface EventCommitsOptions {
 export type EventCommitsReason = 'new-ref' | 'force-push';
 
 /**
- * The commits of an event, from its base to its head.
+ * The commits a workflow event introduces.
  */
-export interface RangeEventCommits extends EventCommitsResult {
+export interface EventCommits {
   /**
-   * The commits reachable from the head but not from the base.
-   */
-  kind: 'range';
-
-  /**
-   * Always `undefined` for a range.
-   */
-  reason: undefined;
-}
-
-/**
- * The commits of an event without a usable base.
- */
-export interface FallbackEventCommits extends EventCommitsResult {
-  /**
+   * How the commits are selected:
+   *
+   * - `range`: the commits reachable from the head but not from the base
    * - `unseen`: the commits reachable from the head but not from any other
    *   remote-tracking branch; the pushed branch itself does not count
    * - `history`: all commits reachable from the head, if there is no other
    *   remote-tracking branch to compare with
    */
-  kind: 'unseen' | 'history';
-
-  /**
-   * Why the base cannot be used.
-   */
-  reason: EventCommitsReason;
-}
-
-/**
- * The commits a workflow event introduces.
- */
-export type EventCommits = RangeEventCommits | FallbackEventCommits;
-
-/**
- * The fields of every result of `resolveEventCommits()`.
- */
-export interface EventCommitsResult {
-  /**
-   * How the commits were selected.
-   */
   kind: 'range' | 'unseen' | 'history';
 
   /**
-   * Why the commits are not the range, if they are not.
+   * Why the base cannot be used: set for `unseen` and `history`, `undefined`
+   * for `range`.
    */
   reason: EventCommitsReason | undefined;
 
@@ -98,6 +67,12 @@ export interface EventCommitsResult {
    * The number of selected commits; in a shallow clone, only the fetched ones.
    */
   count: number;
+
+  /**
+   * Whether the repository is a shallow clone. The selection then ends at the
+   * commits that were fetched, so `unseen` and `history` may miss commits.
+   */
+  shallow: boolean;
 }
 
 /**

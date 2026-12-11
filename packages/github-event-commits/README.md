@@ -19,8 +19,8 @@ such as sign-offs, commit messages, changesets or secrets.
   remote-tracking branch contains, or the whole history if there is none
 
 - The result is data: the kind of selection, the reason for a fallback, the
-  selection with full SHAs, the number of commits, and arguments for `git log`
-  or `git rev-list`
+  selection with full SHAs, the number of commits, whether the clone is shallow,
+  and arguments for `git log` or `git rev-list`
 
 - A commit missing from the repository fails with its own reason and tells
   whether the clone is shallow, so the caller can ask for the full history
@@ -29,7 +29,7 @@ such as sign-offs, commit messages, changesets or secrets.
 
 ## Requirements
 
-Requires Node.js `^24.15.0 || >=26.0.0` and Git 2.24 or later.
+Requires Node.js `^24.15.0 || >=26.0.0` and Git 2.30 or later.
 
 ## Installation
 
@@ -62,6 +62,11 @@ if (commits === undefined) {
 } else {
   if (commits.kind === 'history') {
     warning('No other remote branch to compare with; checking all commits.');
+  }
+  if (commits.shallow) {
+    warning(
+      'Shallow clone; commits before the fetched history are not checked.',
+    );
   }
   const shas = await git(['rev-list', ...commits.revisionArguments]);
   info(`Checking ${commits.count} commits.`);
@@ -96,14 +101,15 @@ first and resolves to `undefined` for events without one, such as
 
 ### The Result
 
-| Field               | Description                                                                            |
-| ------------------- | -------------------------------------------------------------------------------------- |
-| `kind`              | `range`, `unseen` or `history`, as above.                                              |
-| `reason`            | `new-ref` or `force-push` for `unseen` and `history`, otherwise `undefined`.           |
-| `range`             | The range as passed in, with `event`, `base`, `head` and `ref`.                        |
-| `selection`         | The `CommitSelection` of `@simbo/git-repository`, with full SHAs.                      |
-| `revisionArguments` | Arguments for Git commands that walk the history, such as `git log` or `git rev-list`. |
-| `count`             | The number of selected commits; in a shallow clone, only the fetched ones.             |
+| Field               | Description                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| `kind`              | `range`, `unseen` or `history`, as above.                                               |
+| `reason`            | `new-ref` or `force-push` for `unseen` and `history`, otherwise `undefined`.            |
+| `range`             | The range as passed in, with `event`, `base`, `head` and `ref`.                         |
+| `selection`         | The `CommitSelection` of `@simbo/git-repository`, with full SHAs.                       |
+| `revisionArguments` | Arguments for Git commands that walk the history, such as `git log` or `git rev-list`.  |
+| `count`             | The number of selected commits; in a shallow clone, only the fetched ones.              |
+| `shallow`           | Whether the repository is a shallow clone, whose selection ends at the fetched commits. |
 
 `revisionArguments` end with `--end-of-options`, followed by the SHAs, so Git
 never reads them as options. Append paths only after `--`. For `unseen`, they

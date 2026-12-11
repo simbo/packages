@@ -84,6 +84,7 @@ describe('resolveEventCommits', () => {
         selection: { include: [third], exclude: [first] },
         revisionArguments: ['--end-of-options', third, `^${first}`],
         count: 2,
+        shallow: false,
       });
       await expect(revList(clone, commits.revisionArguments)).resolves.toEqual([third, second]);
     });
@@ -194,6 +195,18 @@ describe('resolveEventCommits', () => {
         selection: { include: [third] },
         revisionArguments: ['--end-of-options', third],
         count: 3,
+      });
+    });
+
+    it('marks the whole history of a shallow clone as shallow', async () => {
+      await using clone = await cloneGitFixture(`file://${origin.dir}`, {
+        args: ['--depth', '1', '--single-branch', '--branch', 'login'],
+      });
+
+      await expect(resolveEventCommits(push(undefined, third), { cwd: clone.dir })).resolves.toMatchObject({
+        kind: 'history',
+        count: 1,
+        shallow: true,
       });
     });
 
