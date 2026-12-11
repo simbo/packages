@@ -25,8 +25,6 @@ Built on `getOctokit` from `@actions/github` and the official plugin
 - `ignoreNotFound()` resolves a request that fails with 404 Not Found to
   `undefined`, for resources that may be missing
 
-- `RepositoryParams` types the `owner` and `repo` that REST requests take
-
 ## Requirements
 
 Requires Node.js `^24.15.0 || >=26.0.0`. Meant for JavaScript actions, since it
@@ -52,11 +50,10 @@ import {
   hasStatus,
   HTTP_STATUS,
   ignoreNotFound,
-  type RepositoryParams,
 } from '@simbo/github-actions-octokit';
 
 const octokit = createOctokit(getInput('token', { required: true }));
-const repository: RepositoryParams = { owner: 'simbo', repo: 'packages' };
+const repository = { owner: 'simbo', repo: 'packages' };
 
 const tag = await ignoreNotFound(
   octokit.rest.git.getRef({ ...repository, ref: 'tags/v1.0.0' }),
