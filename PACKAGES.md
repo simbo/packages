@@ -246,7 +246,7 @@ There are currently _**55**_ packages managed in this repository:
 
   📦
   [`@simbo/github-actions-octokit`](https://www.npmjs.com/package/@simbo/github-actions-octokit)
-  @ `1.0.3`
+  @ `1.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-octokit/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-octokit/CHANGELOG.md)  • 
@@ -682,7 +682,7 @@ There are currently _**55**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.46`
+  📦 `packages-typedocs` @ `1.0.47`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)

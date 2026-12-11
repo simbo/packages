@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.47
+
+### Patch Changes
+
+- Updated dependencies [c3564b6]
+  - @simbo/github-actions-octokit@1.1.0
+
 ## 1.0.46
 
 ### Patch Changes
