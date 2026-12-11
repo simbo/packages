@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**58**_ packages managed in this repository:
+There are currently _**59**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -635,6 +635,20 @@ There are currently _**58**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/rollup-github-actions-config/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/rollup-github-actions-config/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_rollup-github-actions-config/)
+
+- ### **SARIF**
+
+  > Read the results of a SARIF 2.1.0 report into a flat, typed list of
+  > findings.
+
+  📂
+  [**`./packages/sarif`**](https://github.com/simbo/packages/tree/main/packages/sarif/)
+
+  📦 [`@simbo/sarif`](https://www.npmjs.com/package/@simbo/sarif) @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/sarif/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/sarif/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_sarif/)
 
 - ### **Simbo's Browserslist Configuration**
 
