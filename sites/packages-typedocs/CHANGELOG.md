@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.50
+
+### Patch Changes
+
+- Updated dependencies [b49ac80]
+  - @simbo/github-actions-report@1.0.0
+
 ## 1.0.49
 
 ### Patch Changes
