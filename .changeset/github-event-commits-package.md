@@ -1,0 +1,20 @@
+---
+'@simbo/github-event-commits': major
+---
+
+Add package `@simbo/github-event-commits` to resolve the commits a GitHub
+workflow event introduces in a Git repository.
+
+- `getEventCommits()` resolves the commits of a `pull_request`,
+  `pull_request_target`, `merge_group` or `push` event from its name and
+  payload; `resolveEventCommits()` resolves a range of `getEventRange()`.
+- With a base in the repository, it selects the commits from the base to the
+  head.
+- For a new branch or tag, or a push whose base a force push removed from a
+  complete clone, it selects the commits that no other remote-tracking branch
+  contains, or the whole history if there is no other one.
+- The result holds the kind of selection, the reason for a fallback, the
+  selection with full SHAs, the number of commits, and revision arguments for
+  `git log` or `git rev-list` that end with `--end-of-options`.
+- A missing commit rejects with `EventCommitsError`, which names the commit and
+  tells whether the clone is shallow.

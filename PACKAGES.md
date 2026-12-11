@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**54**_ packages managed in this repository:
+There are currently _**55**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -255,7 +255,7 @@ There are currently _**54**_ packages managed in this repository:
 - ### **GitHub Actions Utils**
 
   > Run a GitHub Action, parse its inputs strictly, and read the event payload
-  > of the workflow run.
+  > and the range of commits of the workflow run.
 
   📂
   [**`./packages/github-actions-utils`**](https://github.com/simbo/packages/tree/main/packages/github-actions-utils/)
@@ -267,6 +267,23 @@ There are currently _**54**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_github-actions-utils/)
+
+- ### **GitHub Event Commits**
+
+  > Resolve the commits a GitHub workflow event introduces in a Git repository:
+  > the commits of a pull request, merge group or push, with fallbacks for new
+  > branches and force pushes.
+
+  📂
+  [**`./packages/github-event-commits`**](https://github.com/simbo/packages/tree/main/packages/github-event-commits/)
+
+  📦
+  [`@simbo/github-event-commits`](https://www.npmjs.com/package/@simbo/github-event-commits)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/github-event-commits/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-event-commits/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_github-event-commits/)
 
 - ### **GitHub Repository**
 
