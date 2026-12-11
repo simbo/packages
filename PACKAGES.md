@@ -12,7 +12,8 @@ There are currently _**59**_ packages managed in this repository:
 - ### **Accessible**
 
   > A set of helper functions to check if files or directories are existing,
-  > readable, writable, or executable.
+  > readable, writable, or executable, and to detect symbolic links and other
+  > path types.
 
   📂
   [**`./packages/accessible`**](https://github.com/simbo/packages/tree/main/packages/accessible/)
