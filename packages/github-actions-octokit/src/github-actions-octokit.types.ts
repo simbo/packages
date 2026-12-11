@@ -30,3 +30,19 @@ export interface RateLimitedRequest {
    */
   url: string;
 }
+
+/**
+ * Identifies a repository in the parameters of REST requests, so that it can
+ * be spread into them: `octokit.rest.repos.get({ ...repository })`.
+ */
+export interface RepositoryParams {
+  /**
+   * The owner of the repository, a user or an organization.
+   */
+  owner: string;
+
+  /**
+   * The name of the repository, without the owner.
+   */
+  repo: string;
+}
