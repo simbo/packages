@@ -1,5 +1,16 @@
 # packages-changelog
 
+## 1.8.47
+
+### Patch Changes
+
+- fb00e59: Describe the publish preview of `publish-initial` in
+  `NPM_PUBLISHING.md`.
+
+  - Explain that the `Skip publishing … (dry run)` warning of
+    `pnpm publish --dry-run` refers to the preview only, and that the real
+    publish follows the confirmation.
+
 ## 1.8.46
 
 ### Patch Changes

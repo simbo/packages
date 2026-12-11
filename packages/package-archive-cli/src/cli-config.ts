@@ -13,7 +13,7 @@ export const CLI_CONFIG: ClirkOptions = {
   description: [
     'Downloads the package archive and SHA256SUMS of a published stable GitHub release with the GitHub CLI, verifies the archive against the tag, and publishes it.',
     ' ',
-    'check verifies only. publish verifies, shows where pnpm would publish, asks for confirmation, and runs pnpm publish with the verified archive, without rebuilding or repacking. It needs an interactive terminal; private packages are verified, not published.',
+    'check verifies only. publish verifies, previews the publish with pnpm publish --dry-run, which shows the registry, asks whether to publish for real, and then runs pnpm publish with the verified archive, without rebuilding or repacking. It needs an interactive terminal; private packages are verified, not published.',
     ' ',
     'The download stays in a temporary directory for inspection. Requires the GitHub CLI, logged in, pnpm and tar.',
   ],
