@@ -644,7 +644,7 @@ There are currently _**59**_ packages managed in this repository:
   📂
   [**`./packages/sarif`**](https://github.com/simbo/packages/tree/main/packages/sarif/)
 
-  📦 [`@simbo/sarif`](https://www.npmjs.com/package/@simbo/sarif) @ `0.0.0`
+  📦 [`@simbo/sarif`](https://www.npmjs.com/package/@simbo/sarif) @ `1.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/sarif/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/sarif/CHANGELOG.md)  • 
@@ -743,7 +743,7 @@ There are currently _**59**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.53`
+  📦 `packages-typedocs` @ `1.0.54`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)

@@ -1,7 +1,7 @@
 {
   "name": "@simbo/sarif",
   "description": "Read the results of a SARIF 2.1.0 report into a flat, typed list of findings.",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "keywords": [
     "sarif",
     "static-analysis",
