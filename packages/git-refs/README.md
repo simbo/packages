@@ -12,7 +12,7 @@ Git would reject, before running Git.
 ## Features
 
 - The rules of `git check-ref-format`, with the options `allowOneLevel` and
-  `branch`, tested against Git itself
+  `branch`, and the rules of `git tag` with `tag`, tested against Git itself
 
 - A machine-readable `reason` and a readable message for every problem
 
@@ -49,6 +49,7 @@ import {
 
 isValidRefName('refs/tags/v1.2.3'); // true
 isValidRefName('main', { branch: true }); // true
+isValidRefName('v1.2.3', { tag: true }); // true
 isValidRefName('HEAD', { allowOneLevel: true }); // true
 
 findRefNameProblem(`${GIT_REFS_TAGS_PREFIX}v1..2`);
@@ -80,8 +81,8 @@ parseRef('refs/pull/123/merge');
 | `component-leading-dot` | a path component that starts with `.`                            |
 | `component-lock-suffix` | a path component that ends with `.lock`                          |
 | `one-level`             | a name without `/`, unless `allowOneLevel` is set                |
-| `leading-dash`          | a branch name that starts with `-` (`branch`)                    |
-| `head`                  | the branch name `HEAD` (`branch`)                                |
+| `leading-dash`          | a branch or tag name that starts with `-` (`branch`, `tag`)      |
+| `head`                  | the branch or tag name `HEAD` (`branch`, `tag`)                  |
 
 The options follow `git check-ref-format`:
 
@@ -91,12 +92,10 @@ The options follow `git check-ref-format`:
 - `branch`, like `--branch`, checks a short branch name such as `main` as
   `refs/heads/<name>`; it must neither start with `-` nor be `HEAD`. Unlike
   `git check-ref-format --branch`, it does not expand `@{-1}`.
-
-To check a tag name such as `v1.2.3`, check the full ref:
-
-```ts
-isValidRefName(`${GIT_REFS_TAGS_PREFIX}${tag}`);
-```
+- `tag` checks a short tag name such as `v1.2.3` as `refs/tags/<name>`, like
+  `git tag` does; it must neither start with `-` nor be `HEAD`.
+  `git check-ref-format` has no such option, and `tag` cannot be combined with
+  `branch`.
 
 ### Refs
 

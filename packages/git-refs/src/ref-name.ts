@@ -8,6 +8,7 @@ import type { RefNameOptions } from './git-refs.types.js';
  * @param name - The ref name.
  * @param options - Options like those of `git check-ref-format`.
  * @returns Whether Git allows the name.
+ * @throws {TypeError} If both `branch` and `tag` are set.
  */
 export function isValidRefName(name: string, options: RefNameOptions = {}): boolean {
   return findRefNameProblem(name, options) === undefined;
@@ -20,6 +21,7 @@ export function isValidRefName(name: string, options: RefNameOptions = {}): bool
  * @param name - The ref name.
  * @param options - Options like those of `git check-ref-format`.
  * @throws {GitRefNameError} With the reason of the first problem.
+ * @throws {TypeError} If both `branch` and `tag` are set.
  */
 export function assertRefName(name: string, options: RefNameOptions = {}): void {
   const problem = findRefNameProblem(name, options);

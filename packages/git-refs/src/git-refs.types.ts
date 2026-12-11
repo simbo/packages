@@ -13,8 +13,8 @@
  * - `component-leading-dot`: a path component starts with `.`
  * - `component-lock-suffix`: a path component ends with `.lock`
  * - `one-level`: the name has no `/`, and one-level names are not allowed
- * - `leading-dash`: a branch name starts with `-`
- * - `head`: the branch name is `HEAD`
+ * - `leading-dash`: a branch or tag name starts with `-`
+ * - `head`: the branch or tag name is `HEAD`
  */
 export type RefNameProblemReason =
   | 'empty'
@@ -55,7 +55,7 @@ export interface RefNameProblem {
 export interface RefNameOptions {
   /**
    * Whether to accept names without `/`, such as `HEAD`, like
-   * `--allow-onelevel`. Ignored for branches.
+   * `--allow-onelevel`. Ignored for branches and tags.
    *
    * @default false
    */
@@ -66,11 +66,21 @@ export interface RefNameOptions {
    * it is checked as `refs/heads/<name>`, and must neither start with `-` nor
    * be `HEAD`. Unlike `git check-ref-format --branch`, shorthands such as
    * `@{-1}` are not expanded, because that needs a repository, so they are
-   * invalid.
+   * invalid. Cannot be combined with `tag`.
    *
    * @default false
    */
   branch?: boolean;
+
+  /**
+   * Whether the name is a short tag name, such as `v1.2.3`, like `git tag`
+   * checks it: it is checked as `refs/tags/<name>`, and must neither start
+   * with `-` nor be `HEAD`. `git check-ref-format` has no such option. Cannot
+   * be combined with `branch`.
+   *
+   * @default false
+   */
+  tag?: boolean;
 }
 
 /**
