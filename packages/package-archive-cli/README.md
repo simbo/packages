@@ -45,10 +45,10 @@ npx @simbo/package-archive-cli check @scope/name/v1.2.3
 package-archive <check|publish> <TAG> [OPTIONS]
 ```
 
-| Command   | Description                                                                         |
-| --------- | ----------------------------------------------------------------------------------- |
-| `check`   | Downloads and verifies the archive of the release; publishes nothing.               |
-| `publish` | Downloads and verifies the archive, shows a dry run, asks, and publishes it to npm. |
+| Command   | Description                                                                       |
+| --------- | --------------------------------------------------------------------------------- |
+| `check`   | Downloads and verifies the archive of the release; publishes nothing.             |
+| `publish` | Downloads and verifies the archive, previews the publish, asks, and publishes it. |
 
 | Option                  | Description                                                                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -73,10 +73,14 @@ Both commands:
 
 - refuses to run without an interactive terminal;
 - verifies private packages, but does not publish them;
-- runs `pnpm publish <archive> --access public --no-git-checks --dry-run`, which
+- previews the publish with
+  `pnpm publish <archive> --access public --no-git-checks --dry-run`, which
   shows the registry that pnpm publishes to, as configured by `.npmrc` files and
-  `publishConfig`;
-- asks `Publish this verified archive? [y/N]`;
+  `publishConfig`; its `Skip publishing … (dry run)` warning refers to this
+  preview only;
+- asks `Publish <name>@<version> to <registry> for real? [y/N]`, with the
+  `--registry` value without credentials or, without it,
+  `the registry shown above`;
 - runs `pnpm publish <archive> --access public --no-git-checks` with the
   terminal, so that login and one-time password prompts work.
 

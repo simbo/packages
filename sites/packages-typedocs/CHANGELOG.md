@@ -1,5 +1,71 @@
 # packages-typedocs
 
+## 1.0.50
+
+### Patch Changes
+
+- Updated dependencies [b49ac80]
+  - @simbo/github-actions-report@1.0.0
+
+## 1.0.49
+
+### Patch Changes
+
+- Updated dependencies [60a7e04]
+  - @simbo/github-tags@1.0.1
+
+## 1.0.48
+
+### Patch Changes
+
+- Updated dependencies [0a53c67]
+- Updated dependencies [0a53c67]
+  - @simbo/github-tags@1.0.0
+  - @simbo/github-actions-octokit@1.2.0
+
+## 1.0.47
+
+### Patch Changes
+
+- Updated dependencies [c3564b6]
+  - @simbo/github-actions-octokit@1.1.0
+
+## 1.0.46
+
+### Patch Changes
+
+- Updated dependencies [fb00e59]
+  - @simbo/package-archive-cli@1.0.8
+
+## 1.0.45
+
+### Patch Changes
+
+- Updated dependencies [29c7e87]
+  - @simbo/github-event-commits@1.0.1
+
+## 1.0.44
+
+### Patch Changes
+
+- Updated dependencies [e15d69f]
+- Updated dependencies [e15d69f]
+  - @simbo/github-actions-utils@1.3.0
+  - @simbo/github-event-commits@1.0.0
+
+## 1.0.43
+
+### Patch Changes
+
+- Updated dependencies [aa68f8e]
+- Updated dependencies [aa68f8e]
+  - @simbo/git-repository@2.1.0
+  - @simbo/changesets-utils@1.2.1
+  - @simbo/git-changes@4.1.9
+  - @simbo/github-repository@1.0.3
+  - @simbo/github-actions-utils@1.2.2
+  - @simbo/package-archive-cli@1.0.7
+
 ## 1.0.42
 
 ### Patch Changes
