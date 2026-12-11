@@ -62,9 +62,15 @@ if (await isSymbolicLink(path)) {
   throw new Error(`Symbolic links are not supported: ${path}`);
 }
 if (await isFile(path)) {
-  // a regular file, not a link to one
+  // a file, and the path itself is not a link
 }
 ```
+
+`isSymbolicLink()` checks only the last component of the path: links in parent
+directories are followed, and a trailing slash resolves the link. To keep a path
+inside a directory, compare real paths as well. The checks are separate calls,
+so the file system can change between them; where that matters, call `lstat()`
+once and use its result.
 
 ## License
 
