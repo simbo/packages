@@ -4,7 +4,8 @@ import type { GitRepositoryErrorReason } from './git-repository.types.js';
  * An error thrown when a query on a Git repository fails for a reason the
  * caller can act on.
  *
- * The failed Git command is the `cause`, a `GitError` of `@simbo/git-exec`.
+ * The failed Git command, if any, is the `cause`, a `GitError` of
+ * `@simbo/git-exec`.
  */
 export class GitRepositoryError extends Error {
   public override readonly name = 'GitRepositoryError';

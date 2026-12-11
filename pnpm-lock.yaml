@@ -1122,6 +1122,9 @@ importers:
       '@simbo/git-exec':
         specifier: workspace:*
         version: link:../git-exec
+      '@simbo/git-refs':
+        specifier: workspace:*
+        version: link:../git-refs
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
