@@ -1,5 +1,11 @@
 # @simbo/monorepo-packages-list
 
+## 3.0.13
+
+### Patch Changes
+
+- @simbo/monorepo-utils@5.0.1
+
 ## 3.0.12
 
 ### Patch Changes

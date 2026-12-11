@@ -1,5 +1,11 @@
 # @simbo/changesets-utils
 
+## 1.2.3
+
+### Patch Changes
+
+- @simbo/git-repository@2.1.2
+
 ## 1.2.2
 
 ### Patch Changes

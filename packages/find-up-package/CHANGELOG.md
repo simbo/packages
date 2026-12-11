@@ -1,5 +1,12 @@
 # @simbo/find-up-package
 
+## 4.0.1
+
+### Patch Changes
+
+- Updated dependencies [72bc537]
+  - @simbo/accessible@3.1.0
+
 ## 4.0.0
 
 ### Major Changes

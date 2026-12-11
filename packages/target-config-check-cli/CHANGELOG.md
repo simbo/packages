@@ -1,5 +1,12 @@
 # @simbo/target-config-check-cli
 
+## 1.0.6
+
+### Patch Changes
+
+- @simbo/clirk@3.1.1
+  - @simbo/target-config-check@1.0.6
+
 ## 1.0.5
 
 ### Patch Changes

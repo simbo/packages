@@ -1,5 +1,13 @@
 # @simbo/platform-check
 
+## 2.0.3
+
+### Patch Changes
+
+- @simbo/find-up-package@4.0.1
+  - @simbo/yaml-config@1.0.3
+  - @simbo/monorepo-utils@5.0.1
+
 ## 2.0.2
 
 ### Patch Changes

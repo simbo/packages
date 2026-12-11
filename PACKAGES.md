@@ -18,7 +18,7 @@ There are currently _**59**_ packages managed in this repository:
   [**`./packages/accessible`**](https://github.com/simbo/packages/tree/main/packages/accessible/)
 
   📦 [`@simbo/accessible`](https://www.npmjs.com/package/@simbo/accessible) @
-  `3.0.1`
+  `3.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/accessible/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/accessible/CHANGELOG.md)  • 
@@ -34,7 +34,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/call-prettier`](https://www.npmjs.com/package/@simbo/call-prettier) @
-  `3.1.1`
+  `3.1.2`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/call-prettier/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/call-prettier/CHANGELOG.md)  • 
@@ -66,7 +66,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/changesets-utils`](https://www.npmjs.com/package/@simbo/changesets-utils)
-  @ `1.2.2`
+  @ `1.2.3`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/changesets-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/changesets-utils/CHANGELOG.md)  • 
@@ -95,7 +95,7 @@ There are currently _**59**_ packages managed in this repository:
   📂
   [**`./packages/clirk`**](https://github.com/simbo/packages/tree/main/packages/clirk/)
 
-  📦 [`@simbo/clirk`](https://www.npmjs.com/package/@simbo/clirk) @ `3.1.0`
+  📦 [`@simbo/clirk`](https://www.npmjs.com/package/@simbo/clirk) @ `3.1.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/clirk/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/clirk/CHANGELOG.md)  • 
@@ -154,7 +154,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/find-up-package`](https://www.npmjs.com/package/@simbo/find-up-package)
-  @ `4.0.0`
+  @ `4.0.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/find-up-package/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/find-up-package/CHANGELOG.md)  • 
@@ -169,7 +169,7 @@ There are currently _**59**_ packages managed in this repository:
   [**`./packages/git-changes`**](https://github.com/simbo/packages/tree/main/packages/git-changes/)
 
   📦 [`@simbo/git-changes`](https://www.npmjs.com/package/@simbo/git-changes) @
-  `4.1.10`
+  `4.1.11`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-changes/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-changes/CHANGELOG.md)  • 
@@ -230,7 +230,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/git-repository`](https://www.npmjs.com/package/@simbo/git-repository)
-  @ `2.1.1`
+  @ `2.1.2`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-repository/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-repository/CHANGELOG.md)  • 
@@ -294,7 +294,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/github-actions-utils`](https://www.npmjs.com/package/@simbo/github-actions-utils)
-  @ `1.3.1`
+  @ `1.3.2`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/CHANGELOG.md)  • 
@@ -311,7 +311,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/github-event-commits`](https://www.npmjs.com/package/@simbo/github-event-commits)
-  @ `1.0.2`
+  @ `1.0.3`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-event-commits/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-event-commits/CHANGELOG.md)  • 
@@ -327,7 +327,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/github-repository`](https://www.npmjs.com/package/@simbo/github-repository)
-  @ `1.0.4`
+  @ `1.0.5`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-repository/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-repository/CHANGELOG.md)  • 
@@ -342,7 +342,7 @@ There are currently _**59**_ packages managed in this repository:
   [**`./packages/github-tags`**](https://github.com/simbo/packages/tree/main/packages/github-tags/)
 
   📦 [`@simbo/github-tags`](https://www.npmjs.com/package/@simbo/github-tags) @
-  `1.0.2`
+  `1.0.3`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-tags/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-tags/CHANGELOG.md)  • 
@@ -417,7 +417,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/monorepo-packages-list`](https://www.npmjs.com/package/@simbo/monorepo-packages-list)
-  @ `3.0.12`
+  @ `3.0.13`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/monorepo-packages-list/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/monorepo-packages-list/CHANGELOG.md)  • 
@@ -433,7 +433,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/monorepo-packages-list-cli`](https://www.npmjs.com/package/@simbo/monorepo-packages-list-cli)
-  @ `3.0.15`
+  @ `3.0.16`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/monorepo-packages-list-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/monorepo-packages-list-cli/CHANGELOG.md)  • 
@@ -448,7 +448,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/monorepo-utils`](https://www.npmjs.com/package/@simbo/monorepo-utils)
-  @ `5.0.0`
+  @ `5.0.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/monorepo-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/monorepo-utils/CHANGELOG.md)  • 
@@ -464,7 +464,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/package-archive`](https://www.npmjs.com/package/@simbo/package-archive)
-  @ `1.0.4`
+  @ `1.0.5`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/package-archive/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/package-archive/CHANGELOG.md)  • 
@@ -480,7 +480,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/package-archive-cli`](https://www.npmjs.com/package/@simbo/package-archive-cli)
-  @ `1.0.9`
+  @ `1.0.10`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/package-archive-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/package-archive-cli/CHANGELOG.md)  • 
@@ -524,7 +524,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/platform-check`](https://www.npmjs.com/package/@simbo/platform-check)
-  @ `2.0.2`
+  @ `2.0.3`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/platform-check/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/platform-check/CHANGELOG.md)  • 
@@ -540,7 +540,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/platform-check-cli`](https://www.npmjs.com/package/@simbo/platform-check-cli)
-  @ `2.0.2`
+  @ `2.0.3`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/platform-check-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/platform-check-cli/CHANGELOG.md)  • 
@@ -583,7 +583,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/pnpm-license-check`](https://www.npmjs.com/package/@simbo/pnpm-license-check)
-  @ `1.0.2`
+  @ `1.0.3`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check/CHANGELOG.md)  • 
@@ -599,7 +599,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/pnpm-license-check-cli`](https://www.npmjs.com/package/@simbo/pnpm-license-check-cli)
-  @ `1.0.7`
+  @ `1.0.8`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/pnpm-license-check-cli/CHANGELOG.md)  • 
@@ -743,7 +743,7 @@ There are currently _**59**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.57`
+  📦 `packages-typedocs` @ `1.0.58`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
@@ -802,7 +802,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/target-config-check`](https://www.npmjs.com/package/@simbo/target-config-check)
-  @ `1.0.5`
+  @ `1.0.6`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/target-config-check/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/target-config-check/CHANGELOG.md)  • 
@@ -818,7 +818,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/target-config-check-cli`](https://www.npmjs.com/package/@simbo/target-config-check-cli)
-  @ `1.0.5`
+  @ `1.0.6`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/target-config-check-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/target-config-check-cli/CHANGELOG.md)  • 
@@ -881,7 +881,7 @@ There are currently _**59**_ packages managed in this repository:
   [**`./packages/yaml-config`**](https://github.com/simbo/packages/tree/main/packages/yaml-config/)
 
   📦 [`@simbo/yaml-config`](https://www.npmjs.com/package/@simbo/yaml-config) @
-  `1.0.2`
+  `1.0.3`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/yaml-config/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/yaml-config/CHANGELOG.md)  • 

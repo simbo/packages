@@ -1,5 +1,16 @@
 # @simbo/monorepo-packages-list-cli
 
+## 3.0.16
+
+### Patch Changes
+
+- Updated dependencies [72bc537]
+  - @simbo/accessible@3.1.0
+  - @simbo/call-prettier@3.1.2
+  - @simbo/clirk@3.1.1
+  - @simbo/monorepo-utils@5.0.1
+  - @simbo/monorepo-packages-list@3.0.13
+
 ## 3.0.15
 
 ### Patch Changes

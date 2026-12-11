@@ -1,5 +1,12 @@
 # @simbo/yaml-config
 
+## 1.0.3
+
+### Patch Changes
+
+- Updated dependencies [72bc537]
+  - @simbo/accessible@3.1.0
+
 ## 1.0.2
 
 ### Patch Changes

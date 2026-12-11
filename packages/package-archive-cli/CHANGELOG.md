@@ -1,5 +1,13 @@
 # @simbo/package-archive-cli
 
+## 1.0.10
+
+### Patch Changes
+
+- @simbo/clirk@3.1.1
+  - @simbo/github-repository@1.0.5
+  - @simbo/package-archive@1.0.5
+
 ## 1.0.9
 
 ### Patch Changes

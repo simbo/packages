@@ -1,5 +1,14 @@
 # @simbo/pnpm-license-check-cli
 
+## 1.0.8
+
+### Patch Changes
+
+- @simbo/find-up-package@4.0.1
+  - @simbo/clirk@3.1.1
+  - @simbo/monorepo-utils@5.0.1
+  - @simbo/pnpm-license-check@1.0.3
+
 ## 1.0.7
 
 ### Patch Changes

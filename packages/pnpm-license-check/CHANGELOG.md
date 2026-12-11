@@ -1,5 +1,11 @@
 # @simbo/pnpm-license-check
 
+## 1.0.3
+
+### Patch Changes
+
+- @simbo/yaml-config@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes
