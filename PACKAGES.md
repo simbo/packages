@@ -262,7 +262,7 @@ There are currently _**57**_ packages managed in this repository:
 
   📦
   [`@simbo/github-actions-report`](https://www.npmjs.com/package/@simbo/github-actions-report)
-  @ `1.0.0`
+  @ `1.0.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-report/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-report/CHANGELOG.md)  • 
@@ -713,7 +713,7 @@ There are currently _**57**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.50`
+  📦 `packages-typedocs` @ `1.0.51`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
