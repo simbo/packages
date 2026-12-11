@@ -13,8 +13,8 @@
  * - `component-leading-dot`: a path component starts with `.`
  * - `component-lock-suffix`: a path component ends with `.lock`
  * - `one-level`: the name has no `/`, and one-level names are not allowed
- * - `leading-dash`: a branch name starts with `-`
- * - `head`: the branch name is `HEAD`
+ * - `leading-dash`: a branch or tag name starts with `-`
+ * - `head`: the branch or tag name is `HEAD`
  */
 export type RefNameProblemReason =
   | 'empty'
@@ -49,18 +49,22 @@ export interface RefNameProblem {
 }
 
 /**
- * The options for checking a ref name, like the options of
- * `git check-ref-format`.
+ * The options for checking a ref name that apply to every kind of name.
  */
-export interface RefNameOptions {
+export interface RefNameBaseOptions {
   /**
    * Whether to accept names without `/`, such as `HEAD`, like
-   * `--allow-onelevel`. Ignored for branches.
+   * `--allow-onelevel`. Ignored for branches and tags.
    *
    * @default false
    */
   allowOneLevel?: boolean;
+}
 
+/**
+ * The options for checking a ref name that may be a short branch name.
+ */
+export interface BranchRefNameOptions extends RefNameBaseOptions {
   /**
    * Whether the name is a short branch name, such as `main`, like `--branch`:
    * it is checked as `refs/heads/<name>`, and must neither start with `-` nor
@@ -71,7 +75,37 @@ export interface RefNameOptions {
    * @default false
    */
   branch?: boolean;
+
+  /**
+   * Cannot be combined with `branch`.
+   */
+  tag?: false;
 }
+
+/**
+ * The options for checking a ref name that may be a short tag name.
+ */
+export interface TagRefNameOptions extends RefNameBaseOptions {
+  /**
+   * Cannot be combined with `tag`.
+   */
+  branch?: false;
+
+  /**
+   * Whether the name is a short tag name, such as `v1.2.3`, like `git tag`
+   * checks it: it is checked as `refs/tags/<name>`, and must neither start
+   * with `-` nor be `HEAD`. `git check-ref-format` has no such option.
+   *
+   * @default false
+   */
+  tag?: boolean;
+}
+
+/**
+ * The options for checking a ref name, like the options of
+ * `git check-ref-format`: `branch` and `tag` cannot be combined.
+ */
+export type RefNameOptions = BranchRefNameOptions | TagRefNameOptions;
 
 /**
  * The type of a ref, by its prefix.
