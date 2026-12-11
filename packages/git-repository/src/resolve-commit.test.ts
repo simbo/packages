@@ -104,6 +104,17 @@ describe('resolveCommit', () => {
     await expect(resolveCommit('--short', { cwd: repo.dir })).rejects.toMatchObject({ reason: 'unknown-ref' });
   });
 
+  it('rejects with the reason unknown-ref for a negated ref', async () => {
+    const rejection = await resolveCommit('^HEAD', { cwd: repo.dir }).catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(GitRepositoryError);
+    expect(rejection).toMatchObject({
+      reason: 'unknown-ref',
+      message: 'Cannot resolve the Git ref "^HEAD" to a commit.',
+      cause: undefined,
+    });
+  });
+
   it('rejects with the reason unknown-ref for a ref that Git fails on fatally', async () => {
     const rejection = await resolveCommit('HEAD@{99}', { cwd: repo.dir }).catch((error: unknown) => error);
 

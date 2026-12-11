@@ -1,7 +1,7 @@
 {
   "name": "@simbo/github-actions-utils",
-  "description": "Run a GitHub Action, parse its inputs strictly, and read the event payload of the workflow run.",
-  "version": "1.2.1",
+  "description": "Run a GitHub Action, parse its inputs strictly, and read the event payload and the range of commits of the workflow run.",
+  "version": "1.3.0",
   "keywords": [
     "github-actions",
     "actions",
@@ -11,6 +11,8 @@
     "boolean",
     "event",
     "payload",
+    "commits",
+    "sha",
     "setfailed",
     "utility",
     "typescript"

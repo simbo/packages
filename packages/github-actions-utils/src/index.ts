@@ -1,3 +1,5 @@
+export * from './commit-sha.js';
+export * from './get-event-range.js';
 export type * from './github-actions-utils.types.js';
 export * from './parse-boolean.js';
 export * from './parse-option.js';
