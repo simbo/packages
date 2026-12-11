@@ -4,6 +4,18 @@
 export type ReportStatus = 'success' | 'info' | 'warning' | 'failure';
 
 /**
+ * A custom icon in front of a status line, for a result that none of the
+ * statuses fits, such as 🧪 for a dry run.
+ */
+export interface CustomStatusIcon {
+  /**
+   * The icon, such as an emoji; it is not escaped. An empty icon leaves out
+   * the icon and the space.
+   */
+  icon: string;
+}
+
+/**
  * A header cell of a table in the job summary, compatible with the cells that
  * `summary.addTable()` of `@actions/core` takes.
  */

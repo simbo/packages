@@ -1,5 +1,11 @@
 # @simbo/git-changes
 
+## 4.1.10
+
+### Patch Changes
+
+- @simbo/git-repository@2.1.1
+
 ## 4.1.9
 
 ### Patch Changes
