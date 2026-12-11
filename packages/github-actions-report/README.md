@@ -91,8 +91,9 @@ as a warning otherwise, with the given `title`. Relative files are resolved
 against `rootDir`, which defaults to `workspace`.
 
 GitHub shows an annotation at its file only with a path relative to the
-workspace. A file outside of the workspace gets no location; its absolute path
-and line are appended to the message instead:
+workspace; `annotationPath()` returns it with forward slashes, also on Windows.
+A file outside of the workspace gets no location; its absolute path and line are
+appended to the message instead:
 
 ```text
 Potential secret. (/home/runner/work/_temp/config.yml:12)

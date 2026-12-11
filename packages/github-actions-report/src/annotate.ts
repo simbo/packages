@@ -4,23 +4,24 @@ import { error, warning } from '@actions/core';
 import isPathInside from 'is-path-inside';
 
 import type { AnnotateOptions, Annotation } from './github-actions-report.types.js';
+import { toPosixPath } from './to-posix-path.js';
 
 /**
  * Returns the path of a file relative to the workspace, for an annotation.
  *
  * GitHub shows an annotation at its file only if the path is relative to the
- * workspace. The paths are compared as they are, so pass the workspace and
- * the root with symbolic links resolved.
+ * workspace, with forward slashes also on Windows. The paths are compared as
+ * they are, so pass the workspace and the root with symbolic links resolved.
  *
  * @param workspace - The absolute directory of the checkout.
  * @param rootDir - The absolute directory the file is relative to.
  * @param file - The file, relative to the root or absolute.
- * @returns The path relative to the workspace, or `undefined` if the file is
- * not inside the workspace.
+ * @returns The path relative to the workspace with forward slashes, or
+ * `undefined` if the file is not inside the workspace.
  */
 export function annotationPath(workspace: string, rootDir: string, file: string): string | undefined {
   const path = resolve(rootDir, file);
-  return isPathInside(path, workspace) ? relative(workspace, path) : undefined;
+  return isPathInside(path, workspace) ? toPosixPath(relative(workspace, path)) : undefined;
 }
 
 /**

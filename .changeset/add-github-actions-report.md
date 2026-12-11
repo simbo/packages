@@ -14,5 +14,5 @@ annotations of JavaScript GitHub Actions.
   `a.ts, b.ts, and 3 more`.
 - `annotate()` reports annotations as errors or warnings at their file and line;
   a file outside of the workspace is named in the message instead.
-- `annotationPath()` returns the path of a file relative to the workspace, or
-  `undefined` if it is outside.
+- `annotationPath()` returns the path of a file relative to the workspace with
+  forward slashes, also on Windows runners, or `undefined` if it is outside.

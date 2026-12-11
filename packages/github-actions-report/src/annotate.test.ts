@@ -44,7 +44,7 @@ afterEach(async () => {
 describe('annotationPath', () => {
   it('returns the path of a file inside the workspace relative to it', () => {
     expect(annotationPath(workspace, join(workspace, 'packages', 'core'), 'src/index.ts')).toBe(
-      join('packages', 'core', 'src', 'index.ts'),
+      'packages/core/src/index.ts',
     );
   });
 
