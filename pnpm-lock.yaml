@@ -1206,6 +1206,46 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/github-actions-tool-install:
+    dependencies:
+      '@actions/tool-cache':
+        specifier: ^4.0.0
+        version: 4.0.0
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      '@vitest/ui':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
   packages/github-actions-utils:
     dependencies:
       '@actions/core':
@@ -2803,6 +2843,9 @@ importers:
       '@simbo/github-actions-octokit':
         specifier: workspace:*
         version: link:../../packages/github-actions-octokit
+      '@simbo/github-actions-tool-install':
+        specifier: workspace:*
+        version: link:../../packages/github-actions-tool-install
       '@simbo/github-actions-utils':
         specifier: workspace:*
         version: link:../../packages/github-actions-utils
@@ -2947,6 +2990,9 @@ packages:
 
   '@actions/io@3.0.2':
     resolution: {integrity: sha512-nRBchcMM+QK1pdjO7/idu86rbJI5YHUKCvKs0KxnSYbVe3F51UfGxuZX4Qy/fWlp6l7gWFwIkrOzN+oUK03kfw==}
+
+  '@actions/tool-cache@4.0.0':
+    resolution: {integrity: sha512-L8P9HbXvpvqjZDveb/fdsa55IVC0trfPgQ4ZwGo6r5af6YDVdM9vMGPZ7rgY2fAT9gGj4PSYd6bYlg3p3jD78A==}
 
   '@andrewbranch/untar.js@1.0.4':
     resolution: {integrity: sha512-pVXSwPsLuw8IGLo2Di0EaOfsk+ntVvpkk942J/sHYIkwvtKUakEcPh7HBgZ6tuimgzKSEHgCvO4XgQ05DEbwDw==}
@@ -6112,6 +6158,14 @@ snapshots:
       undici: 6.29.1
 
   '@actions/io@3.0.2': {}
+
+  '@actions/tool-cache@4.0.0':
+    dependencies:
+      '@actions/core': 3.0.1
+      '@actions/exec': 3.0.0
+      '@actions/http-client': 4.0.1
+      '@actions/io': 3.0.2
+      semver: 7.8.6
 
   '@andrewbranch/untar.js@1.0.4': {}
 
