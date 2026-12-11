@@ -183,8 +183,9 @@ creates for it. `base` is `undefined` if GitHub sends the zero SHA for it, such
 as for the push of a new branch or tag. `getEventRange()` returns `undefined`
 for other events, for a push that deletes a ref, whose `head` is the zero SHA,
 and for a payload without full commit SHAs. It does not check whether the
-commits exist; `@simbo/github-event-commits` resolves the range in a Git
-repository.
+commits exist;
+[`@simbo/github-event-commits`](https://npmjs.com/package/@simbo/github-event-commits)
+resolves the range in a Git repository.
 
 ```ts
 import { env } from 'node:process';

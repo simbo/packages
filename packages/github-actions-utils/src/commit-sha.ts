@@ -17,7 +17,7 @@ const ZERO_SHA_PATTERN = /^0{40}$/;
  * @param value - The value.
  * @returns `true` if the value is a full commit SHA.
  */
-export function isCommitSha(value: unknown): value is string {
+export function isCommitSha(value: unknown): boolean {
   return typeof value === 'string' && COMMIT_SHA_PATTERN.test(value);
 }
 
