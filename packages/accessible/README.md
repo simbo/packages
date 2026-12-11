@@ -16,6 +16,8 @@ It helps you determine whether files or directories are **existing**,
 
 - Detect **symbolic links**, which all other checks follow
 
+- Get the **type** of a path with a single `lstat`
+
 - Minimal and dependency-free
 
 - Fully typed TypeScript API
@@ -71,6 +73,33 @@ directories are followed, and a trailing slash resolves the link. To keep a path
 inside a directory, compare real paths as well. The checks are separate calls,
 so the file system can change between them; where that matters, call `lstat()`
 once and use its result.
+
+To learn what a path is with a single call, use `getPathType()`. It does not
+follow the last path component, like `isSymbolicLink()`, and returns `'file'`,
+`'directory'`, `'symlink'`, `'fifo'`, `'socket'`, `'block-device'`, or
+`'character-device'`:
+
+```ts
+import { getPathType } from '@simbo/accessible';
+
+switch (await getPathType(path)) {
+  case 'file': {
+    // a regular file, and the path itself is not a link
+    break;
+  }
+  case undefined: {
+    // the path does not exist
+    break;
+  }
+  default: {
+    throw new Error(`Not a regular file: ${path}`);
+  }
+}
+```
+
+Unlike the other checks, `getPathType()` does not hide errors: it returns
+`undefined` only for a missing path (`ENOENT`, `ENOTDIR`) and rethrows every
+other error, such as `EACCES`.
 
 ## License
 

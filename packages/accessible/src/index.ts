@@ -1,3 +1,4 @@
+export * from './get-path-type.js';
 export * from './is-accessible.js';
 export * from './is-directory.js';
 export * from './is-executable-directory.js';
@@ -8,3 +9,4 @@ export * from './is-readable-file.js';
 export * from './is-symbolic-link.js';
 export * from './is-writable-directory.js';
 export * from './is-writable-file.js';
+export type * from './path-type.types.js';
