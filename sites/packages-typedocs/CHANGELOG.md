@@ -1,5 +1,14 @@
 # packages-typedocs
 
+## 1.0.48
+
+### Patch Changes
+
+- Updated dependencies [0a53c67]
+- Updated dependencies [0a53c67]
+  - @simbo/github-tags@1.0.0
+  - @simbo/github-actions-octokit@1.2.0
+
 ## 1.0.47
 
 ### Patch Changes

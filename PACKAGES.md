@@ -246,7 +246,7 @@ There are currently _**56**_ packages managed in this repository:
 
   📦
   [`@simbo/github-actions-octokit`](https://www.npmjs.com/package/@simbo/github-actions-octokit)
-  @ `1.1.0`
+  @ `1.2.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-octokit/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-octokit/CHANGELOG.md)  • 
@@ -310,7 +310,7 @@ There are currently _**56**_ packages managed in this repository:
   [**`./packages/github-tags`**](https://github.com/simbo/packages/tree/main/packages/github-tags/)
 
   📦 [`@simbo/github-tags`](https://www.npmjs.com/package/@simbo/github-tags) @
-  `0.0.0`
+  `1.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-tags/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-tags/CHANGELOG.md)  • 
@@ -697,7 +697,7 @@ There are currently _**56**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.47`
+  📦 `packages-typedocs` @ `1.0.48`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)

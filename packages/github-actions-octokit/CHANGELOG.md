@@ -1,5 +1,16 @@
 # @simbo/github-actions-octokit
 
+## 1.2.0
+
+### Minor Changes
+
+- 0a53c67: Add helpers for expected failures of GitHub API requests.
+
+  - `ignoreNotFound()` resolves a request that fails with 404 Not Found to
+    `undefined` and rejects with every other error.
+  - `HTTP_STATUS` names the statuses `NOT_FOUND` (404) and
+    `UNPROCESSABLE_ENTITY` (422) for `hasStatus()`.
+
 ## 1.1.0
 
 ### Minor Changes
