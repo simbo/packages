@@ -1206,6 +1206,55 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/github-actions-report:
+    dependencies:
+      '@actions/core':
+        specifier: ^3.0.1
+        version: 3.0.1
+      escape-html:
+        specifier: ^1.0.3
+        version: 1.0.3
+      is-path-inside:
+        specifier: ^4.0.0
+        version: 4.0.0
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/escape-html':
+        specifier: ^1.0.4
+        version: 1.0.4
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      '@vitest/ui':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
   packages/github-actions-utils:
     dependencies:
       '@actions/core':
@@ -2803,6 +2852,9 @@ importers:
       '@simbo/github-actions-octokit':
         specifier: workspace:*
         version: link:../../packages/github-actions-octokit
+      '@simbo/github-actions-report':
+        specifier: workspace:*
+        version: link:../../packages/github-actions-report
       '@simbo/github-actions-utils':
         specifier: workspace:*
         version: link:../../packages/github-actions-utils
@@ -4125,6 +4177,9 @@ packages:
   '@types/deep-eql@4.0.2':
     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
 
+  '@types/escape-html@1.0.4':
+    resolution: {integrity: sha512-qZ72SFTgUAZ5a7Tj6kf2SHLetiH5S6f8G5frB2SPQ3EyF02kxdyBFf4Tz4banE3xCgGnKgWLt//a6VuYHKYJTg==}
+
   '@types/esrecurse@4.3.1':
     resolution: {integrity: sha512-xJBAbDifo5hpffDBuHl0Y8ywswbiAp/Wi7Y/GtAgSlZyIABppyurxVueOPE8LUQOxdlgi6Zqce7uoEpqNTeiUw==}
 
@@ -4726,6 +4781,9 @@ packages:
   escalade@3.2.0:
     resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
     engines: {node: '>=6'}
+
+  escape-html@1.0.3:
+    resolution: {integrity: sha512-NiSupZ4OeuGwr68lGIeym/ksIZMJodUGOSCZ/FSnTxcrekbvqrgdUxlJOMpijaKZVjAJrWrGs/6Jy8OMuyj9ow==}
 
   escape-string-regexp@4.0.0:
     resolution: {integrity: sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==}
@@ -7248,6 +7306,8 @@ snapshots:
 
   '@types/deep-eql@4.0.2': {}
 
+  '@types/escape-html@1.0.4': {}
+
   '@types/esrecurse@4.3.1': {}
 
   '@types/estree@1.0.11': {}
@@ -7877,6 +7937,8 @@ snapshots:
   es-toolkit@1.53.2: {}
 
   escalade@3.2.0: {}
+
+  escape-html@1.0.3: {}
 
   escape-string-regexp@4.0.0: {}
 

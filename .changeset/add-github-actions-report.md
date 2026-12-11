@@ -1,0 +1,18 @@
+---
+'@simbo/github-actions-report': major
+---
+
+Add package `@simbo/github-actions-report` to write job summaries and
+annotations of JavaScript GitHub Actions.
+
+- `escapeHtml()` escapes plain text for HTML, and `code()` wraps it in `<code>`.
+- `statusLine()` prefixes HTML with the icon of a status: `success`, `info`,
+  `warning` or `failure`.
+- `headerRow()` builds the header row of a table for `summary.addTable()` of
+  `@actions/core`, with escaped labels.
+- `truncateList()` shortens a list to a maximum number of items, such as
+  `a.ts, b.ts, and 3 more`.
+- `annotate()` reports annotations as errors or warnings at their file and line;
+  a file outside of the workspace is named in the message instead.
+- `annotationPath()` returns the path of a file relative to the workspace, or
+  `undefined` if it is outside.

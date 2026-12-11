@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**54**_ packages managed in this repository:
+There are currently _**55**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -251,6 +251,22 @@ There are currently _**54**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-octokit/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-octokit/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_github-actions-octokit/)
+
+- ### **GitHub Actions Report**
+
+  > Write job summaries and annotations of JavaScript GitHub Actions: escaping,
+  > status lines, table headers, short lists, and file annotations.
+
+  📂
+  [**`./packages/github-actions-report`**](https://github.com/simbo/packages/tree/main/packages/github-actions-report/)
+
+  📦
+  [`@simbo/github-actions-report`](https://www.npmjs.com/package/@simbo/github-actions-report)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-report/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-report/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_github-actions-report/)
 
 - ### **GitHub Actions Utils**
 
