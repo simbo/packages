@@ -1,5 +1,11 @@
 # @simbo/monorepo-utils
 
+## 5.0.2
+
+### Patch Changes
+
+- @simbo/find-up-package@4.0.2
+
 ## 5.0.1
 
 ### Patch Changes

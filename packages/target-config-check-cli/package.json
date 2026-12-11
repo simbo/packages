@@ -1,7 +1,7 @@
 {
   "name": "@simbo/target-config-check-cli",
   "description": "A CLI that checks whether every package of a repository is configured for the environment it targets.",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "keywords": [
     "target",
     "node",

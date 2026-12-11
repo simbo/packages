@@ -1,7 +1,7 @@
 {
   "name": "@simbo/github-repository",
   "description": "Parses, reads and formats the identity of a GitHub repository: host, owner and name, from options, Git remotes and workflow environments.",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "keywords": [
     "github",
     "repository",

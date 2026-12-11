@@ -1,5 +1,11 @@
 # @simbo/target-config-check
 
+## 1.0.7
+
+### Patch Changes
+
+- @simbo/monorepo-utils@5.0.2
+
 ## 1.0.6
 
 ### Patch Changes

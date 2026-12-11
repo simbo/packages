@@ -1,7 +1,7 @@
 {
   "name": "@simbo/package-archive",
   "description": "Verifies a package archive of a release against its checksum and tag, and writes checksums for it.",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "keywords": [
     "package",
     "archive",

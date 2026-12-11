@@ -1,5 +1,34 @@
 # packages-typedocs
 
+## 1.0.59
+
+### Patch Changes
+
+- Updated dependencies [c9005b5]
+  - @simbo/accessible@3.2.0
+  - @simbo/call-prettier@3.1.3
+  - @simbo/find-up-package@4.0.2
+  - @simbo/git-repository@2.1.3
+  - @simbo/monorepo-packages-list-cli@3.0.17
+  - @simbo/yaml-config@1.0.4
+  - @simbo/clirk@3.1.2
+  - @simbo/monorepo-utils@5.0.2
+  - @simbo/platform-check@2.0.4
+  - @simbo/pnpm-license-check-cli@1.0.9
+  - @simbo/changesets-utils@1.2.4
+  - @simbo/git-changes@4.1.12
+  - @simbo/github-event-commits@1.0.4
+  - @simbo/github-repository@1.0.6
+  - @simbo/pnpm-license-check@1.0.4
+  - @simbo/package-archive-cli@1.0.11
+  - @simbo/platform-check-cli@2.0.4
+  - @simbo/target-config-check-cli@1.0.7
+  - @simbo/monorepo-packages-list@3.0.14
+  - @simbo/package-archive@1.0.6
+  - @simbo/target-config-check@1.0.7
+  - @simbo/github-actions-utils@1.3.3
+  - @simbo/github-tags@1.0.4
+
 ## 1.0.58
 
 ### Patch Changes

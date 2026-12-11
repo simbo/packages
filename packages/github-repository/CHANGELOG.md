@@ -1,5 +1,11 @@
 # @simbo/github-repository
 
+## 1.0.6
+
+### Patch Changes
+
+- @simbo/git-repository@2.1.3
+
 ## 1.0.5
 
 ### Patch Changes

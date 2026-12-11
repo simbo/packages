@@ -1,5 +1,11 @@
 # @simbo/package-archive
 
+## 1.0.6
+
+### Patch Changes
+
+- @simbo/monorepo-utils@5.0.2
+
 ## 1.0.5
 
 ### Patch Changes

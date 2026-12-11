@@ -1,5 +1,12 @@
 # @simbo/git-repository
 
+## 2.1.3
+
+### Patch Changes
+
+- Updated dependencies [c9005b5]
+  - @simbo/accessible@3.2.0
+
 ## 2.1.2
 
 ### Patch Changes

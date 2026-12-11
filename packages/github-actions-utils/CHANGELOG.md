@@ -1,5 +1,11 @@
 # @simbo/github-actions-utils
 
+## 1.3.3
+
+### Patch Changes
+
+- @simbo/github-repository@1.0.6
+
 ## 1.3.2
 
 ### Patch Changes

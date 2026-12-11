@@ -1,5 +1,11 @@
 # @simbo/github-tags
 
+## 1.0.4
+
+### Patch Changes
+
+- @simbo/github-actions-utils@1.3.3
+
 ## 1.0.3
 
 ### Patch Changes

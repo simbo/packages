@@ -1,5 +1,12 @@
 # @simbo/platform-check-cli
 
+## 2.0.4
+
+### Patch Changes
+
+- @simbo/clirk@3.1.2
+  - @simbo/platform-check@2.0.4
+
 ## 2.0.3
 
 ### Patch Changes
