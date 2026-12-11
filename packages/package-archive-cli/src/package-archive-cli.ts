@@ -71,16 +71,24 @@ export async function packageArchiveCli(runtime: Partial<CliRuntime> = {}): Prom
     '--no-git-checks',
     ...(registry === undefined ? [] : ['--registry', registry]),
   ];
+  const packageId = `${release.name}@${release.version}`;
+  log('🔍 Previewing the publish with pnpm publish --dry-run (nothing is published yet):');
   await toUserFacingAsync(
     async () => runInteractive('pnpm', [...publishArgs, '--dry-run'], workingDir),
     'The dry run of pnpm publish failed',
   );
-  if (!(await confirm('Publish this verified archive? [y/N] '))) {
+  // pnpm ends the dry run with "Skip publishing … (dry run)", which reads as if the whole command skips publishing.
+  log(dim('Preview done. Its "Skip publishing" warning refers to the preview only.'));
+  const target = registry ?? 'the registry shown above';
+  if (!(await confirm(`Publish ${packageId} to ${target} for real? [y/N] `))) {
     log(`Cancelled. Nothing published; the archive stays in ${directory}.`);
     return 0;
   }
   await toUserFacingAsync(async () => runInteractive('pnpm', publishArgs, workingDir), 'pnpm publish failed');
-  log(success(`Published ${release.name}@${release.version}.`));
+  log(
+    success(`Published ${packageId}${registry === undefined ? '' : ` to ${registry}`}.`),
+    `\n  ${dim('The registry may take a few minutes to show the new version.')}`,
+  );
   return 0;
 }
 

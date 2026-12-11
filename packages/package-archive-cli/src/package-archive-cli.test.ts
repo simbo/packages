@@ -60,7 +60,7 @@ describe('packageArchiveCli()', () => {
     fixture = await createReleaseFixture();
     releaseDir = await fixture.release({ name: '@scope/name', version: '1.2.3' });
     release = STABLE;
-    log.mockClear();
+    log.mockReset();
     run = vi.fn<CliRuntime['run']>(async (_, args) => {
       if (args[0] === 'api') return JSON.stringify(release);
       const patterns = args.filter((_arg, index) => args[index - 1] === '--pattern');
@@ -279,8 +279,34 @@ describe('packageArchiveCli()', () => {
         ['pnpm', [...args, '--dry-run'], fixture.root],
         ['pnpm', args, fixture.root],
       ]);
-      expect(confirm).toHaveBeenCalledWith('Publish this verified archive? [y/N] ');
+      expect(confirm).toHaveBeenCalledWith('Publish @scope/name@1.2.3 to the registry shown above for real? [y/N] ');
       expect(output()).toContain('✔ Published @scope/name@1.2.3.');
+    });
+
+    it('announces the dry run as a preview and ends it before asking', async () => {
+      const events: string[] = [];
+      log.mockImplementation((...parts: unknown[]) => {
+        events.push(`log: ${stripVTControlCharacters(String(parts[0]))}`);
+      });
+      runInteractive.mockImplementation(async (_, args) => {
+        events.push(args.includes('--dry-run') ? 'dry run' : 'publish');
+      });
+      confirm.mockImplementation(async () => {
+        events.push('confirm');
+        return true;
+      });
+
+      await packageArchiveCli(runtime);
+
+      const dryRun = events.indexOf('dry run');
+      expect(events[dryRun - 1]).toBe(
+        'log: 🔍 Previewing the publish with pnpm publish --dry-run (nothing is published yet):',
+      );
+      expect(events.slice(dryRun + 1, dryRun + 4)).toEqual([
+        'log: Preview done. Its "Skip publishing" warning refers to the preview only.',
+        'confirm',
+        'publish',
+      ]);
     });
 
     it('leaves the access to the publishConfig of the archive', async () => {
@@ -305,6 +331,10 @@ describe('packageArchiveCli()', () => {
       for (const [, args] of runInteractive.mock.calls) {
         expect(args).toEqual(expect.arrayContaining(['--registry', 'https://registry.example.com/']));
       }
+      expect(confirm).toHaveBeenCalledWith(
+        'Publish @scope/name@1.2.3 to https://registry.example.com/ for real? [y/N] ',
+      );
+      expect(output()).toContain('✔ Published @scope/name@1.2.3 to https://registry.example.com/.');
     });
 
     it('publishes nothing if the user declines', async () => {

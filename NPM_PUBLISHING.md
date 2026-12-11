@@ -53,11 +53,13 @@ The script builds
 `package-archive publish`. It downloads the published stable release with the
 GitHub CLI from the repository of the `origin` remote, on its host, and verifies
 the archive against `SHA256SUMS` and the tag: name, version, and no `workspace:`
-ranges. Private packages are verified, not published. A dry run of
-`pnpm publish` shows the package, version and registry; confirm with `y` to
-publish that exact archive. Login and 2FA stay interactive. No checkout,
-rebuild, repack, or repository dispatch is needed. Downloaded files remain in a
-temporary directory for inspection or recovery.
+ranges. Private packages are verified, not published. A preview with
+`pnpm publish --dry-run` shows the package, version and registry; its
+`Skip publishing … (dry run)` warning refers to the preview only. Answer `y` to
+the question that follows to publish that exact archive for real. Login and 2FA
+stay interactive. No checkout, rebuild, repack, or repository dispatch is
+needed. Downloaded files remain in a temporary directory for inspection or
+recovery.
 
 Check and download without publishing:
 
