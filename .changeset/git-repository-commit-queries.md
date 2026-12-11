@@ -17,9 +17,12 @@ query remote-tracking branches and count commits.
   unknown revisions reject with `unknown-ref`, or `missing-history` in a shallow
   clone, and ranges or revisions that start with a dash are never read as such.
 - `toRevisionArguments()` builds the arguments of a selection for other Git
-  commands, such as `git log`. Excepted branches are excluded by exact
-  `--exclude=<remote>/<branch>` patterns, since `*/<branch>` would also match
-  `origin/feature/<branch>`; all revisions follow `--end-of-options`.
+  commands, such as `git log`. With `except`, `<remote>/HEAD` and the excepted
+  branches are excluded by exact `--exclude=<remote>/<branch>` patterns, since a
+  glob such as `*/<branch>` would also match `origin/feature/<branch>`; all
+  revisions follow `--end-of-options`. With `except`, it throws a `TypeError`
+  for a remote-tracking branch whose ref is invalid or does not match its remote
+  and name.
 - New types `RemoteBranch`, `RemoteBranchesOptions`, `CommitSelection` and
   `CountCommitsOptions`.
 - `listRemoteBranches()` rejects with `missing-remote` for a remote that is not

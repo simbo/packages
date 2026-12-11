@@ -117,12 +117,12 @@ The options take `cwd`, a directory inside the repository, which defaults to
 base with, which defaults to `HEAD`. `getRemoteUrl()` also takes `remote`, which
 defaults to `origin`.
 
-`resolveCommit()` resolves annotated tags to their commit and never reads a ref
-that starts with a dash as an option, so the SHA is safe to pass on to other Git
-commands. `findMergeBase()` resolves both refs with `resolveCommit()` before it
-runs `git merge-base`. `getRemoteUrl()` never reads a remote name that starts
-with a dash as an option, and applies `url.<base>.insteadOf` rewrites from the
-Git configuration.
+`resolveCommit()` resolves annotated tags to their commit, rejects negated refs
+such as `^HEAD` and never reads a ref that starts with a dash as an option, so
+the SHA is safe to pass on to other Git commands. `findMergeBase()` resolves
+both refs with `resolveCommit()` before it runs `git merge-base`.
+`getRemoteUrl()` never reads a remote name that starts with a dash as an option,
+and applies `url.<base>.insteadOf` rewrites from the Git configuration.
 
 ### Remote Branches and Commit Counts
 
@@ -169,20 +169,23 @@ refspec, is split after its first path segment.
 | `excludeRemoteBranches` | `true` to leave out the commits on remote-tracking branches, or `{ except }` to keep the branches with these names, such as `main` for every `<remote>/main`. | `false` |
 
 `countCommits()` resolves every revision with `resolveCommit()` first, so it
-rejects ranges such as `a..b` and never reads a revision that starts with a dash
-as an option. The symbolic `<remote>/HEAD` never counts as a remote-tracking
-branch, so it does not keep an excepted branch out. In a shallow clone, only the
-fetched commits are counted.
+rejects ranges such as `a..b` and negated refs such as `^HEAD` and never reads a
+revision that starts with a dash as an option. The symbolic `<remote>/HEAD`
+never counts as a remote-tracking branch, so it does not keep an excepted branch
+out. In a shallow clone, only the fetched commits are counted.
 
 `toRevisionArguments()` builds the arguments that `countCommits()` passes to
 `git rev-list --count`: the pseudo-options for the remote-tracking branches,
 then `--end-of-options`, the included revisions and the excluded revisions with
-a leading `^`. The excepted branches are excluded by exact patterns built from
-the remote-tracking branches it gets, since a pattern such as `*/main` would
-also match `origin/feature/main`; pass all of them, as `listRemoteBranches()`
-returns them. It passes revisions on as given, so resolve untrusted revisions
-with `resolveCommit()` first. Without included revisions, both functions throw a
-`TypeError`.
+a leading `^`. With `except`, it excludes `<remote>/HEAD` of every remote and
+the excepted branches by exact patterns built from the remote-tracking branches
+it gets, since a pattern such as `*/main` would also match
+`origin/feature/main`; pass all of them, as `listRemoteBranches()` returns them.
+It passes revisions on as given, so resolve untrusted revisions with
+`resolveCommit()` first. Without included revisions, both functions throw a
+`TypeError`. `toRevisionArguments()` also throws one, with `except`, for a
+remote-tracking branch whose ref is invalid or does not match its remote and
+name, so that no value can widen a pattern.
 
 ### Errors
 

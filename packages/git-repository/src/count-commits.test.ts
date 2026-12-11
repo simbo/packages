@@ -94,6 +94,15 @@ describe('countCommits', () => {
     ).resolves.toBe(2);
   });
 
+  it('keeps a branch named HEAD below a path out, unlike the symbolic HEAD', async () => {
+    await repo.git(['branch', 'release/HEAD', 'feature']);
+    await clone.git(['fetch', '--quiet', 'origin']);
+
+    await expect(
+      countCommits({ cwd: clone.dir, include: ['HEAD'], excludeRemoteBranches: { except: ['feature'] } }),
+    ).resolves.toBe(2);
+  });
+
   it('excepts a branch on every remote, also one whose name contains a slash', async () => {
     await clone.git(['remote', 'add', 'team/upstream', `file://${repo.dir}`]);
     await clone.git(['fetch', '--quiet', 'team/upstream']);

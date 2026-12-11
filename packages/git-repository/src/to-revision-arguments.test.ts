@@ -22,7 +22,13 @@ describe('toRevisionArguments', () => {
   it('excludes all remote-tracking branches', () => {
     expect(toRevisionArguments({ include: ['HEAD'], excludeRemoteBranches: true }, remoteBranches)).toEqual([
       '--not',
-      '--exclude=*/HEAD',
+      '--remotes',
+      '--not',
+      '--end-of-options',
+      'HEAD',
+    ]);
+    expect(toRevisionArguments({ include: ['HEAD'], excludeRemoteBranches: { except: [] } }, remoteBranches)).toEqual([
+      '--not',
       '--remotes',
       '--not',
       '--end-of-options',
@@ -30,14 +36,42 @@ describe('toRevisionArguments', () => {
     ]);
   });
 
-  it('excepts branches by their exact name on every remote', () => {
+  it('excepts branches and the HEAD of every remote by exact patterns', () => {
     expect(
       toRevisionArguments({ include: ['HEAD'], excludeRemoteBranches: { except: ['main', '*'] } }, remoteBranches),
     ).toEqual([
       '--not',
-      '--exclude=*/HEAD',
+      '--exclude=origin/HEAD',
+      '--exclude=team/upstream/HEAD',
       '--exclude=origin/main',
       '--exclude=team/upstream/main',
+      '--remotes',
+      '--not',
+      '--end-of-options',
+      'HEAD',
+    ]);
+  });
+
+  it('throws a TypeError for a remote-tracking branch that could widen a pattern', () => {
+    const except = { except: ['main'] };
+
+    expect(() =>
+      toRevisionArguments({ include: ['HEAD'], excludeRemoteBranches: except }, [
+        { remote: 'origin', name: '*', ref: 'refs/remotes/origin/*' },
+      ]),
+    ).toThrow(new TypeError('Invalid remote-tracking branch "refs/remotes/origin/*".'));
+    expect(() =>
+      toRevisionArguments({ include: ['HEAD'], excludeRemoteBranches: except }, [
+        { remote: '*', name: 'main', ref: 'refs/remotes/origin/main' },
+      ]),
+    ).toThrow(TypeError);
+  });
+
+  it('ignores the remote-tracking branches without except', () => {
+    const invalid: RemoteBranch[] = [{ remote: '*', name: '*', ref: '*' }];
+
+    expect(toRevisionArguments({ include: ['HEAD'], excludeRemoteBranches: true }, invalid)).toEqual([
+      '--not',
       '--remotes',
       '--not',
       '--end-of-options',
