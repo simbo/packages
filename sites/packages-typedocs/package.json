@@ -60,6 +60,7 @@
     "@simbo/github-actions-utils": "workspace:*",
     "@simbo/github-event-commits": "workspace:*",
     "@simbo/github-repository": "workspace:*",
+    "@simbo/github-tags": "workspace:*",
     "@simbo/globby-has-matches": "workspace:*",
     "@simbo/graceful-exit": "workspace:*",
     "@simbo/ico": "workspace:*",
