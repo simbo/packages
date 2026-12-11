@@ -157,8 +157,9 @@ function findComponent(
  *
  * @param rules - The rule descriptors of the tool component.
  * @param index - The index of the rule descriptor, if given.
- * @param ruleId - The rule ID, if given; a hierarchical ID such as `C2001/a`
- * also matches the descriptor `C2001` (SARIF 2.1.0, section 3.27.5).
+ * @param ruleId - The rule ID, if given; without an exact match, a
+ * hierarchical ID such as `C2001/a/b` matches the descriptor of its longest
+ * leading component, `C2001/a` before `C2001` (SARIF 2.1.0, section 3.27.5).
  * @returns The rule descriptor, if found.
  */
 function findRule(
@@ -173,13 +174,20 @@ function findRule(
     return undefined;
   }
   const descriptors = rules.map(value => asRecord(value));
-  return (
-    descriptors.find(rule => rule?.id === ruleId) ??
-    descriptors.find(rule => {
-      const id = asString(rule?.id);
-      return id !== undefined && ruleId.startsWith(`${id}/`);
-    })
-  );
+  let parent: Record<string, unknown> | undefined;
+  let parentLength = 0;
+  for (const rule of descriptors) {
+    const id = asString(rule?.id);
+    if (id === ruleId) {
+      return rule;
+    }
+    if (id === undefined || id.length <= parentLength || !ruleId.startsWith(`${id}/`)) {
+      continue;
+    }
+    parent = rule;
+    parentLength = id.length;
+  }
+  return parent;
 }
 
 /**

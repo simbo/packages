@@ -179,6 +179,25 @@ describe('parseSarif', () => {
     expect(parseSarif(content)[0]?.level).toBe('error');
   });
 
+  it('matches a hierarchical rule ID to the rule descriptor of its longest leading component', () => {
+    const content = report({
+      tool: {
+        driver: {
+          name: 'Compiler',
+          rules: [
+            { id: 'C2001', defaultConfiguration: { level: 'note' } },
+            { id: 'C2001/a', defaultConfiguration: { level: 'error' } },
+            { id: 'C2001/a/b/c', defaultConfiguration: { level: 'none' } },
+            { id: 'C20', defaultConfiguration: { level: 'none' } },
+          ],
+        },
+      },
+      results: [{ ruleId: 'C2001/a/b' }, { ruleId: 'C2001/x' }, { ruleId: 'C2001/a' }, { ruleId: 'C3000/a' }],
+    });
+
+    expect(parseSarif(content).map(({ level }) => level)).toEqual(['error', 'note', 'error', 'warning']);
+  });
+
   it('uses the level none for results whose kind is not fail', () => {
     const content = report({
       tool: { driver: { name: 'Checker', rules: [{ id: 'R1', defaultConfiguration: { level: 'error' } }] } },
