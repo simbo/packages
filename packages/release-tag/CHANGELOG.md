@@ -1,5 +1,12 @@
 # @simbo/release-tag
 
+## 1.2.1
+
+### Patch Changes
+
+- Updated dependencies [f1a14ee]
+  - @simbo/git-refs@1.1.0
+
 ## 1.2.0
 
 ### Minor Changes

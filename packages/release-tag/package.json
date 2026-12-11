@@ -1,7 +1,7 @@
 {
   "name": "@simbo/release-tag",
   "description": "Builds release tags from package name and version by a tag template, and parses them back.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "keywords": [
     "release",
     "tag",
