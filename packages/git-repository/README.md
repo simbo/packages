@@ -4,9 +4,9 @@
 [**`@simbo/git-repository`**](https://npmjs.com/package/@simbo/git-repository)
 
 Query a Git repository: find and check the **root of a working tree**, resolve
-refs to commits, find merge bases, detect shallow clones and read remote URLs.
-Each query runs Git, so the results match what Git itself sees, including linked
-worktrees and submodules.
+refs to commits, find merge bases, list remote-tracking branches, count commits,
+detect shallow clones and read remote URLs. Each query runs Git, so the results
+match what Git itself sees, including linked worktrees and submodules.
 
 ## Features
 
@@ -27,6 +27,17 @@ worktrees and submodules.
   the caller can ask for the full history
 
 - `getRemoteUrl()` reads the URL of a remote, by default `origin`
+
+- `listRemoteBranches()` lists the remote-tracking branches, split into remote
+  and branch name, also for remote names that contain `/`
+
+- `countCommits()` counts the commits of a selection of revisions, optionally
+  without those already on remote-tracking branches
+
+- `toRevisionArguments()` builds the same selection as arguments for other Git
+  commands, such as `git log`
+
+- Caller values are never read as options by Git
 
 - Errors the caller can act on are a `GitRepositoryError` with a `reason`
 
@@ -113,11 +124,72 @@ runs `git merge-base`. `getRemoteUrl()` never reads a remote name that starts
 with a dash as an option, and applies `url.<base>.insteadOf` rewrites from the
 Git configuration.
 
+### Remote Branches and Commit Counts
+
+```ts
+import {
+  countCommits,
+  listRemoteBranches,
+  toRevisionArguments,
+} from '@simbo/git-repository';
+
+const branches = await listRemoteBranches();
+// [{ remote: 'origin', name: 'main', ref: 'refs/remotes/origin/main' }, ...]
+
+const originBranches = await listRemoteBranches({ remote: 'origin' });
+
+// commits of a push that are not on any remote-tracking branch yet,
+// except the pushed branch itself
+const count = await countCommits({
+  include: ['HEAD'],
+  excludeRemoteBranches: { except: ['feature/login'] },
+});
+
+// the same selection for another Git command
+const args = toRevisionArguments(
+  { include: [headSha], exclude: [baseSha] },
+  branches,
+);
+```
+
+`listRemoteBranches()` lists the remote-tracking branches of all remotes, or of
+`remote` only, sorted by ref. It leaves out the symbolic `<remote>/HEAD`. Remote
+names may contain `/`, so it splits a ref such as `refs/remotes/a/b/main` by the
+configured remotes into the remote `a/b` and the branch `main`. Git does not
+allow a remote name that is a prefix of another one, so the split is
+unambiguous. A ref of no configured remote, such as one created by a custom
+refspec, is split after its first path segment.
+
+`countCommits()` takes a commit selection and `cwd`:
+
+| Option                  | Description                                                                                                                                                   | Default |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `include`               | The revisions whose history to count; at least one.                                                                                                           | none    |
+| `exclude`               | The revisions whose history to leave out.                                                                                                                     | `[]`    |
+| `excludeRemoteBranches` | `true` to leave out the commits on remote-tracking branches, or `{ except }` to keep the branches with these names, such as `main` for every `<remote>/main`. | `false` |
+
+`countCommits()` resolves every revision with `resolveCommit()` first, so it
+rejects ranges such as `a..b` and never reads a revision that starts with a dash
+as an option. The symbolic `<remote>/HEAD` never counts as a remote-tracking
+branch, so it does not keep an excepted branch out. In a shallow clone, only the
+fetched commits are counted.
+
+`toRevisionArguments()` builds the arguments that `countCommits()` passes to
+`git rev-list --count`: the pseudo-options for the remote-tracking branches,
+then `--end-of-options`, the included revisions and the excluded revisions with
+a leading `^`. The excepted branches are excluded by exact patterns built from
+the remote-tracking branches it gets, since a pattern such as `*/main` would
+also match `origin/feature/main`; pass all of them, as `listRemoteBranches()`
+returns them. It passes revisions on as given, so resolve untrusted revisions
+with `resolveCommit()` first. Without included revisions, both functions throw a
+`TypeError`.
+
 ### Errors
 
-`resolveCommit()`, `findMergeBase()`, `isShallowRepository()` and
-`getRemoteUrl()` reject with a `GitRepositoryError` whose `reason` tells what
-went wrong. The failed Git command is its `cause`.
+`resolveCommit()`, `findMergeBase()`, `isShallowRepository()`, `getRemoteUrl()`,
+`listRemoteBranches()` and `countCommits()` reject with a `GitRepositoryError`
+whose `reason` tells what went wrong. The failed Git command, if any, is its
+`cause`.
 
 | `reason`          | Meaning                                                               |
 | ----------------- | --------------------------------------------------------------------- |
@@ -125,14 +197,14 @@ went wrong. The failed Git command is its `cause`.
 | `unknown-ref`     | The ref does not exist or does not point to a commit.                 |
 | `no-merge-base`   | The refs have no history in common.                                   |
 | `missing-history` | `unknown-ref` or `no-merge-base`, but in a shallow clone (see below). |
-| `missing-remote`  | The remote does not exist.                                            |
+| `missing-remote`  | The remote does not exist and has no remote-tracking branches.        |
 
 In a shallow clone, a ref or a merge base may be missing only because the
 history was not fetched. Git cannot tell this apart from a ref that does not
-exist, so `resolveCommit()` and `findMergeBase()` check whether the clone is
-shallow and then reject with `missing-history` instead. Fetch the full history,
-for example with `fetch-depth: 0` for `actions/checkout`, or treat it like
-`unknown-ref`.
+exist, so `resolveCommit()`, `findMergeBase()` and `countCommits()` check
+whether the clone is shallow and then reject with `missing-history` instead.
+Fetch the full history, for example with `fetch-depth: 0` for
+`actions/checkout`, or treat it like `unknown-ref`.
 
 Every function rejects with the `GitError` of
 [`@simbo/git-exec`](https://npmjs.com/package/@simbo/git-exec) if Git cannot be
