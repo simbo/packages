@@ -35,6 +35,72 @@ export interface MergeBaseOptions extends GitRepositoryOptions {
 }
 
 /**
+ * The options of `listRemoteBranches()`.
+ */
+export interface RemoteBranchesOptions extends GitRepositoryOptions {
+  /**
+   * The name of the remote whose branches to list.
+   *
+   * @default all remotes
+   */
+  remote?: string;
+}
+
+/**
+ * A remote-tracking branch, such as `refs/remotes/origin/main`.
+ */
+export interface RemoteBranch {
+  /**
+   * The name of the remote, such as `origin`.
+   */
+  remote: string;
+
+  /**
+   * The name of the branch on the remote, such as `main` or `feature/login`.
+   */
+  name: string;
+
+  /**
+   * The full ref, such as `refs/remotes/origin/main`.
+   */
+  ref: string;
+}
+
+/**
+ * Selects commits by the revisions they are reachable from.
+ */
+export interface CommitSelection {
+  /**
+   * The revisions whose history to select, such as branches, tags or SHAs; at
+   * least one.
+   */
+  include: string[];
+
+  /**
+   * The revisions whose history to leave out.
+   *
+   * @default []
+   */
+  exclude?: string[];
+
+  /**
+   * Leaves out the commits on remote-tracking branches: `true` for all of them,
+   * or `{ except }` for all but the branches with these names on any remote,
+   * such as `main` for `origin/main` and `upstream/main`. The symbolic
+   * `<remote>/HEAD` never counts as a branch, so it does not keep an excepted
+   * branch out.
+   *
+   * @default false
+   */
+  excludeRemoteBranches?: boolean | { except: string[] };
+}
+
+/**
+ * The options of `countCommits()`.
+ */
+export type CountCommitsOptions = CommitSelection & GitRepositoryOptions;
+
+/**
  * Why a query on a Git repository failed.
  *
  * - `no-repository`: the directory is missing or Git cannot open a repository
