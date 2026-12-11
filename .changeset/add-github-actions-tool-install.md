@@ -11,6 +11,8 @@ to the tool cache.
   its name, and returns the path of the executable binary.
 - The release is downloaded and verified on every call, so a tool cache that
   outlives a job on self-hosted runners is never trusted blindly.
+- Invalid options, such as a `binary` that is absolute or leaves the archive,
+  throw a `TypeError` before anything is downloaded.
 - A checksum mismatch throws a `ChecksumMismatchError` with the URL, the
   expected and the actual checksum before anything is extracted or cached.
 - `selectPlatform()` picks the entry of a pinned table by `<platform>_<arch>`

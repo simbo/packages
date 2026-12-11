@@ -69,6 +69,24 @@ async function install(fileName: string, options: Omit<InstallToolOptions, 'url'
 }
 
 /**
+ * Reads a release file for a request of the local release server. Only files
+ * that exist in the releases directory are served, by their listed name, so a
+ * request path cannot reach other files.
+ *
+ * @param url - The request URL, such as `/tool.tar.gz`.
+ * @returns The content of the release file.
+ * @throws {Error} if there is no release file with that name.
+ */
+async function readRelease(url: string): Promise<Buffer> {
+  const requested = decodeURIComponent(new URL(url, 'http://localhost').pathname.slice(1));
+  const file = (await readdir(releases)).find(name => name === requested);
+  if (file === undefined) {
+    throw new Error(`No release file ${requested}.`);
+  }
+  return readFile(join(releases, file));
+}
+
+/**
  * Checks whether a file is executable for its owner.
  *
  * @param path - The file path.
@@ -91,7 +109,7 @@ beforeEach(async () => {
   requests = [];
   server = createServer((request, response) => {
     requests.push(request.url ?? '');
-    readFile(join(releases, request.url ?? ''))
+    readRelease(request.url ?? '')
       .then(content => {
         response.writeHead(200, { 'content-type': 'application/octet-stream' });
         response.end(content);
@@ -232,6 +250,14 @@ describe('installTool', () => {
     ['a checksum with non-hexadecimal characters', { sha256: 'g'.repeat(64) }, 'Invalid SHA-256 checksum'],
     ['an unsupported archive format', { archive: 'tar.xz' }, 'Unsupported archive format'],
     ['a binary path without an archive', { archive: 'none', binary: 'bin/tool' }, 'must be a file name'],
+    ['a binary path that leaves the archive', { binary: '../tool' }, 'must be a relative path inside'],
+    [
+      'a nested binary path that leaves the archive',
+      { binary: String.raw`bin\..\..\tool` },
+      'must be a relative path inside',
+    ],
+    ['an absolute binary path', { binary: '/usr/bin/tool' }, 'must be a relative path inside'],
+    ['an empty binary', { binary: '' }, 'must be a relative path inside'],
   ])('rejects %s before downloading', async (_, override, message) => {
     const options = { name: 'tool', version: '1.2.3', sha256: 'a'.repeat(64), archive: 'tar.gz', ...override };
 

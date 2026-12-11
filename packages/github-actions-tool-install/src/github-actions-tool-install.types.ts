@@ -35,8 +35,9 @@ export interface InstallToolOptions {
   archive: ToolArchive;
 
   /**
-   * The path of the binary inside the archive, or the file name of the binary
-   * for `archive: 'none'`. Defaults to `name`.
+   * The relative path of the binary inside the archive, or the file name of
+   * the binary for `archive: 'none'`. Defaults to `name`; on Windows runners,
+   * pass the full file name, such as `tool.exe`.
    */
   binary?: string;
 

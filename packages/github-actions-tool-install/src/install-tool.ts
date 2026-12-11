@@ -1,5 +1,5 @@
 import { chmod, rm, stat } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, isAbsolute, join } from 'node:path';
 import process from 'node:process';
 
 import { cacheDir, cacheFile, downloadTool, extractTar, extractZip } from '@actions/tool-cache';
@@ -38,7 +38,8 @@ const BINARY_MODE = 0o755;
  *
  * @param options - The tool, its release and the expected checksum.
  * @returns The absolute path of the binary in the tool cache.
- * @throws {TypeError} if `sha256`, `archive` or `binary` is invalid.
+ * @throws {TypeError} if `sha256`, `archive` or `binary` is invalid, such as
+ *   a `binary` that is absolute or leaves the archive with `..`.
  * @throws {ChecksumMismatchError} if the checksum of the download does not
  *   match; nothing is extracted or cached then.
  * @throws {Error} if the download fails or the archive does not contain the
@@ -46,15 +47,7 @@ const BINARY_MODE = 0o755;
  */
 export async function installTool(options: InstallToolOptions): Promise<string> {
   const { name, version, url, archive, binary = name, arch = process.arch } = options;
-  if (!SHA256_PATTERN.test(options.sha256)) {
-    throw new TypeError(`Invalid SHA-256 checksum for ${url}: ${options.sha256}.`);
-  }
-  if (!TOOL_ARCHIVES.includes(archive)) {
-    throw new TypeError(`Unsupported archive format for ${url}: ${archive}.`);
-  }
-  if (archive === 'none' && basename(binary) !== binary) {
-    throw new TypeError(`The binary of ${url} must be a file name without an archive: ${binary}.`);
-  }
+  assertValidOptions(url, options.sha256, archive, binary);
   const expected = options.sha256.toLowerCase();
 
   const download = await downloadTool(url);
@@ -84,6 +77,30 @@ export async function installTool(options: InstallToolOptions): Promise<string> 
     if (extracted !== undefined) {
       await rm(extracted, { recursive: true, force: true });
     }
+  }
+}
+
+/**
+ * Checks the options of `installTool()` before anything is downloaded.
+ *
+ * @param url - The URL of the release file, for messages.
+ * @param sha256 - The expected SHA-256 checksum.
+ * @param archive - The format of the release file.
+ * @param binary - The path of the binary inside the archive.
+ * @throws {TypeError} if an option is invalid.
+ */
+function assertValidOptions(url: string, sha256: string, archive: ToolArchive, binary: string): void {
+  if (!SHA256_PATTERN.test(sha256)) {
+    throw new TypeError(`Invalid SHA-256 checksum for ${url}: ${sha256}.`);
+  }
+  if (!TOOL_ARCHIVES.includes(archive)) {
+    throw new TypeError(`Unsupported archive format for ${url}: ${archive}.`);
+  }
+  if (binary === '' || isAbsolute(binary) || binary.split(/[/\\]/).includes('..')) {
+    throw new TypeError(`The binary of ${url} must be a relative path inside the archive: ${binary}.`);
+  }
+  if (archive === 'none' && basename(binary) !== binary) {
+    throw new TypeError(`The binary of ${url} must be a file name without an archive: ${binary}.`);
   }
 }
 

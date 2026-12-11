@@ -102,7 +102,11 @@ addPath(dirname(syft));
 | `arch`    | The CPU architecture under which the tool is cached.                               | `process.arch` |
 
 A raw binary (`archive: 'none'`) is cached under the name `binary`. The binary
-is made executable in every case.
+is made executable in every case. `binary` must stay inside the archive: an
+absolute path or a path with `..` is rejected.
+
+The default `binary` is `name` without a file extension. On Windows runners,
+pass the full file name, such as `binary: 'gitleaks.exe'`.
 
 ### Errors
 
@@ -111,7 +115,8 @@ is made executable in every case.
 - `UnsupportedPlatformError`: `selectPlatform()` found no entry; it has `key`
   and `supported`.
 - `TypeError`: `sha256` is not a SHA-256 checksum, `archive` is not supported,
-  or `binary` is a path for `archive: 'none'`. Nothing is downloaded.
+  `binary` is empty, absolute or leaves the archive with `..`, or `binary` is a
+  path for `archive: 'none'`. Nothing is downloaded.
 - Other errors: the download failed (`HTTPError` of `@actions/tool-cache`) or
   the archive does not contain the binary.
 
