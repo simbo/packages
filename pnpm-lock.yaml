@@ -1122,6 +1122,9 @@ importers:
       '@simbo/git-exec':
         specifier: workspace:*
         version: link:../git-exec
+      '@simbo/git-refs':
+        specifier: workspace:*
+        version: link:../git-refs
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
@@ -1224,6 +1227,55 @@ importers:
       '@simbo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
+      '@simbo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      '@vitest/ui':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      eslint:
+        specifier: ^10.16.0
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
+  packages/github-event-commits:
+    dependencies:
+      '@simbo/git-exec':
+        specifier: workspace:*
+        version: link:../git-exec
+      '@simbo/git-repository':
+        specifier: workspace:*
+        version: link:../git-repository
+      '@simbo/github-actions-utils':
+        specifier: workspace:*
+        version: link:../github-actions-utils
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: ^0.18.5
+        version: 0.18.5
+      '@simbo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@simbo/git-fixture':
+        specifier: workspace:*
+        version: link:../git-fixture
       '@simbo/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -2846,6 +2898,9 @@ importers:
       '@simbo/github-actions-utils':
         specifier: workspace:*
         version: link:../../packages/github-actions-utils
+      '@simbo/github-event-commits':
+        specifier: workspace:*
+        version: link:../../packages/github-event-commits
       '@simbo/github-repository':
         specifier: workspace:*
         version: link:../../packages/github-repository

@@ -1,5 +1,34 @@
 # packages-typedocs
 
+## 1.0.45
+
+### Patch Changes
+
+- Updated dependencies [29c7e87]
+  - @simbo/github-event-commits@1.0.1
+
+## 1.0.44
+
+### Patch Changes
+
+- Updated dependencies [e15d69f]
+- Updated dependencies [e15d69f]
+  - @simbo/github-actions-utils@1.3.0
+  - @simbo/github-event-commits@1.0.0
+
+## 1.0.43
+
+### Patch Changes
+
+- Updated dependencies [aa68f8e]
+- Updated dependencies [aa68f8e]
+  - @simbo/git-repository@2.1.0
+  - @simbo/changesets-utils@1.2.1
+  - @simbo/git-changes@4.1.9
+  - @simbo/github-repository@1.0.3
+  - @simbo/github-actions-utils@1.2.2
+  - @simbo/package-archive-cli@1.0.7
+
 ## 1.0.42
 
 ### Patch Changes
