@@ -1,0 +1,353 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>@simbo/platform-check - v2.0.4 | Documentation for Simbo&#39;s Packages</title><meta name="description" content="Documentation for Documentation for Simbo's Packages"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../../assets/style.css"/><link rel="stylesheet" href="../../assets/highlight.css"/><script defer src="../../assets/main.js"></script><script async src="../../assets/icons.js" id="tsd-icons-script"></script><script async src="../../assets/search.js" id="tsd-search-script"></script><script async src="../../assets/navigation.js" id="tsd-nav-script"></script><script async src="../../assets/hierarchy.js" id="tsd-hierarchy-script"></script><script defer src="https://trk.srvkist.net/trk.js" data-website-id="c9ce8bab-5c6d-45ae-8127-19de67d3dbb1"></script><link rel="stylesheet" href="../../assets/typedoc-github-style.css"/></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../../index.html" class="title">Documentation for Simbo&#39;s Packages</a>
+<div id="tsd-toolbar-links"><a href="https://github.com/simbo/packages">GitHub Repository</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="" aria-current="page">@simbo/platform-check</a></li></ul>
+<h1>Module @simbo/platform-check - v2.0.4</h1></div>
+<section class="tsd-panel tsd-typography"><h1 id="platform-check" class="tsd-anchor-link">Platform Check<a href="#platform-check" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>📦
+<a href="https://npmjs.com/package/@simbo/platform-check"><strong><code>@simbo/platform-check</code></strong></a></p>
+<p>A utility library that checks whether a repository's <strong>Node.js and ECMAScript
+platform targets are still current</strong>: <code>engines</code>, <code>@types/node</code> and <code>.nvmrc</code>
+against the Node.js release schedule, and <code>lib</code>, <code>target</code> and
+<code>resolveJsonModule</code> of TypeScript configurations against what the supported
+environments provide.</p>
+<p>See
+<a href="https://npmjs.com/package/@simbo/platform-check-cli">@simbo/platform-check-cli</a>
+for the corresponding CLI.</p>
+<h2 id="features" class="tsd-anchor-link">Features<a href="#features" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>
+<p>Follows the release lines that Node.js maintains, from the
+<a href="https://github.com/nodejs/Release">Node.js release schedule</a></p>
+</li>
+<li>
+<p>Derives the TypeScript sub-libs, the <code>target</code> and JSON module support of
+Node.js from
+<a href="https://github.com/mdn/browser-compat-data">MDN browser-compat-data</a> and of
+browsers from <a href="https://github.com/web-platform-dx/web-features">web-features</a>
+(Baseline Widely Available)</p>
+</li>
+<li>
+<p>Checks shared TypeScript presets and the configurations of every workspace,
+private ones included</p>
+</li>
+<li>
+<p>Reports whether a setting can be raised or must be lowered</p>
+</li>
+<li>
+<p>Reports outdated data packages: its own and those of Browserslist</p>
+</li>
+</ul>
+<h2 id="requirements" class="tsd-anchor-link">Requirements<a href="#requirements" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Requires Node.js <code>^24.15.0 || &gt;=26.0.0</code>. TypeScript 6 and the data packages are
+optional peer dependencies that belong to the repository that keeps them
+current. The check always loads TypeScript, and only the data packages it needs:</p>
+<ul>
+<li><code>@mdn/browser-compat-data</code> 8 for the TypeScript settings of any environment,
+since it also has the Node.js support data.</li>
+<li><code>web-features</code> 3 in addition for <code>browser</code> and <code>universal</code> environments.</li>
+<li>Neither if no preset resolves and workspaces are not checked.</li>
+</ul>
+<p>Install them alongside the library, or load all of them from the checked
+repository with <code>dependencies: 'repository'</code> (see <a href="#bundling">Bundling</a>). A
+Node.js-only repository that depends on <code>@simbo/tsconfig</code> limits <code>presets</code> to
+the Node.js preset, since the default presets for <code>browser</code> and <code>universal</code>
+resolve as well.</p>
+<p>The check fetches data from GitHub and the npm registry. Run it on demand or on
+a schedule, not as part of builds or pull request checks: the data changes over
+time.</p>
+<h2 id="installation" class="tsd-anchor-link">Installation<a href="#installation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Install <code>@simbo/platform-check</code> from the npm registry:</p>
+<pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">i</span><span class="hl-1"> [-D] @simbo/platform-check typescript@6 @mdn/browser-compat-data@8 [web-features@3]</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="usage" class="tsd-anchor-link">Usage<a href="#usage" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><a href="https://simbo.de/packages/functions/_simbo_platform-check.platformCheck/"><code>platformCheck()</code></a>
+returns all findings; no findings mean that everything is current.</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">platformCheck</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@simbo/platform-check&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> { </span><span class="hl-7">findings</span><span class="hl-1"> } = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">platformCheck</span><span class="hl-1">({</span><br/><span class="hl-1">  </span><span class="hl-4">droppedNodeLines:</span><span class="hl-1"> [{ </span><span class="hl-4">major:</span><span class="hl-1"> </span><span class="hl-9">22</span><span class="hl-1">, </span><span class="hl-4">reason:</span><span class="hl-1"> </span><span class="hl-2">&#39;Dropped before its end of life.&#39;</span><span class="hl-1"> }],</span><br/><span class="hl-1">});</span><br/><br/><span class="hl-3">for</span><span class="hl-1"> (</span><span class="hl-5">const</span><span class="hl-1"> { </span><span class="hl-7">subject</span><span class="hl-1">, </span><span class="hl-7">message</span><span class="hl-1">, </span><span class="hl-7">change</span><span class="hl-1"> } </span><span class="hl-5">of</span><span class="hl-1"> </span><span class="hl-4">findings</span><span class="hl-1">) {</span><br/><span class="hl-1">  </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">log</span><span class="hl-1">(</span><span class="hl-2">`</span><span class="hl-5">${</span><span class="hl-4">subject</span><span class="hl-5">}</span><span class="hl-2">: </span><span class="hl-5">${</span><span class="hl-4">message</span><span class="hl-5">}</span><span class="hl-2"> (</span><span class="hl-5">${</span><span class="hl-4">change</span><span class="hl-5">}</span><span class="hl-2">)`</span><span class="hl-1">);</span><br/><span class="hl-1">}</span>
+</code><button type="button">Copy</button></pre>
+
+<p>For a complete API reference, see the
+<a href="https://simbo.de/packages/modules/_simbo_platform-check/">documentation</a>.</p>
+<h3 id="what-is-checked" class="tsd-anchor-link">What Is Checked<a href="#what-is-checked" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>The environments follow from each <code>package.json</code>, like in
+<a href="https://npmjs.com/package/@simbo/tsconfig"><code>@simbo/tsconfig</code></a>: <code>engines.node</code>
+alone is <code>node</code>, <code>browserslist</code> alone is <code>browser</code>, both are <code>universal</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>engines</code></td>
+<td><code>engines.node</code> of every manifest covers exactly the maintained Node.js release lines.</td>
+</tr>
+<tr>
+<td><code>types-node</code></td>
+<td>The <code>@types/node</code> major is the lowest maintained release line.</td>
+</tr>
+<tr>
+<td><code>nvmrc</code></td>
+<td><code>.nvmrc</code> holds a version of the Active LTS release line, or of the highest supported LTS line.</td>
+</tr>
+<tr>
+<td><code>lib</code></td>
+<td>The ECMAScript sub-libs whose APIs all supported environments have.</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td>The highest ECMAScript version whose syntax all supported environments support.</td>
+</tr>
+<tr>
+<td><code>resolve-json-module</code></td>
+<td>Enabled where all supported environments support standard JSON modules.</td>
+</tr>
+<tr>
+<td><code>mapping</code></td>
+<td>The mapping covers the installed TypeScript, and the data knows every key of the mapping.</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td><code>droppedNodeLines</code> names only maintained release lines, <code>libExceptions</code> only existing workspaces.</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td>Data packages are not older than <code>maxDataAge</code> days while a newer version exists, in or outside range.</td>
+</tr>
+</tbody>
+</table>
+<p>Node.js support means the lowest minimum version of all <code>engines.node</code> ranges,
+without flags or partial implementations; presets serve the lowest supported
+version of the repository. Browser support means
+<a href="https://web.dev/baseline">Baseline Widely Available</a> on the date of the check:
+30 months after a feature became Baseline Newly Available. Every workspace with
+<code>browserslist</code> counts as targeting Baseline Widely Available, as
+<a href="https://npmjs.com/package/@simbo/browserslist-config"><code>@simbo/browserslist-config</code></a>
+does; the query itself is not evaluated. <code>universal</code> requires both. Features
+without data count as unsupported and are reported as <code>mapping</code> findings.</p>
+<p>Presets are compared in both directions. Workspaces report only settings that
+are ahead of their environment, since raising them is the job of the presets.
+For workspaces, the check reads <code>tsconfig.json</code> and <code>tsconfig.build.json</code> and
+follows their project references. Solution files that only reference other
+configurations are not compared themselves. In browser workspaces,
+configurations with <code>node</code> in <code>types</code>, such as the one for <code>vite.config.ts</code>, are
+compared with Node.js. Only ECMAScript libs are compared; <code>DOM</code>, <code>WebWorker</code> and
+similar libs are not checked.</p>
+<p><code>.nvmrc</code> follows the Active LTS release line unless <code>droppedNodeLines</code> drops it,
+such as for a repository that targets an older runtime. Then it follows the
+highest supported line with LTS status, Active or Maintenance. Without an Active
+LTS line or without such a line, <code>.nvmrc</code> is not checked.</p>
+<p>Presets given as package specifiers resolve from the repository root, else from
+the first workspace that resolves them, such as when only the workspaces depend
+on <code>@simbo/tsconfig</code>. Paths resolve from the root, with or without <code>.json</code>. A
+preset does not resolve if its file or package is missing; a package without the
+configuration fails the check. The default presets, also when a configuration
+file fills them in, are skipped if nothing resolves them and are listed in
+<code>skippedPresets</code> of the result; other presets must resolve.</p>
+<p>An <code>engines</code> range may have an open upper bound; its minimum patch version is
+not checked. <code>@types/node</code> specifiers with a protocol, such as <code>catalog:</code> or
+<code>workspace:</code>, are skipped.</p>
+<p>Data packages are compared with the newest version within the range of the
+package that depends on them, which a lockfile update installs. A newer major
+outside that range is reported for the dependent, such as this package for
+<code>web-features</code> or <code>browserslist</code> for <code>caniuse-lite</code>.</p>
+<h3 id="api" class="tsd-anchor-link">API<a href="#api" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Besides
+<a href="https://simbo.de/packages/functions/_simbo_platform-check.platformCheck/"><code>platformCheck()</code></a>,
+the package exports <code>loadConfig()</code>, <code>configSchema</code> and <code>validateConfig()</code> for
+configuration files (see below), <code>optionsSchema</code>, <code>validateOptions()</code> and
+<code>DEFAULT_PRESETS</code> for other configuration sources, <code>resolveRoot()</code> for the root
+that the check runs from, <code>formatLibs()</code>, <code>formatTarget()</code> and <code>groupFindings()</code>
+for reports, the errors <code>MissingDependencyError</code> and
+<code>UnsupportedDependencyError</code>, and the types. The result contains the installed
+TypeScript version, the directory it was loaded from and the ECMAScript sub-libs
+it knows, so reports need nothing else.</p>
+<p><code>resolveRoot({ workingDir })</code> returns the monorepo root, else the nearest
+package at or above <code>workingDir</code>, with <code>monorepo</code> telling which; <code>undefined</code>
+without a package. <code>groupFindings()</code> groups findings with the same check, change
+and message, keeping their subjects in order.</p>
+<h3 id="bundling" class="tsd-anchor-link">Bundling<a href="#bundling" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>TypeScript decides which ECMAScript libs exist, and <code>web-features</code> and
+<code>@mdn/browser-compat-data</code> decide what is Baseline Widely Available. The library
+loads them on use, never by a static import, so that a bundler, such as for a
+GitHub Action, does not include them. With <code>dependencies: 'repository'</code>, the
+check loads them from the repository root instead of from the library:</p>
+<pre><code class="ts"><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">result</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">platformCheck</span><span class="hl-1">({</span><br/><span class="hl-1">  </span><span class="hl-4">workingDir:</span><span class="hl-1"> </span><span class="hl-4">rootPath</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">dependencies:</span><span class="hl-1"> </span><span class="hl-2">&#39;repository&#39;</span><span class="hl-1">,</span><br/><span class="hl-1">});</span>
+</code><button type="button">Copy</button></pre>
+
+<p>The results then match those of the CLI in that repository, and its own
+dependency updates keep the data current; data findings name the repository as
+the dependent. The repository root must depend on <code>typescript</code> 6 and the data
+packages that its environments need (see <a href="#requirements">Requirements</a>). A
+missing package throws a <code>MissingDependencyError</code>, a version outside the
+supported majors an <code>UnsupportedDependencyError</code>; both have <code>packageName</code>,
+<code>range</code> and <code>directory</code> and say what to install. A missing data package also has
+<code>purpose</code>, such as <code>browser targets</code>.</p>
+<h3 id="options" class="tsd-anchor-link">Options<a href="#options" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>workingDir</code></td>
+<td><code>process.cwd()</code></td>
+<td>A directory inside the repository; the check runs from the monorepo root, or from the nearest package without a monorepo.</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td><code>new Date()</code></td>
+<td>The date to check against.</td>
+</tr>
+<tr>
+<td><code>nvmrc</code></td>
+<td><code>'.nvmrc'</code></td>
+<td>The <code>.nvmrc</code> path relative to the root, or <code>false</code>; a missing file is not checked.</td>
+</tr>
+<tr>
+<td><code>droppedNodeLines</code></td>
+<td><code>[]</code></td>
+<td>Maintained release lines that are deliberately not supported, with a reason.</td>
+</tr>
+<tr>
+<td><code>presets</code></td>
+<td><code>node</code>, <code>browser</code>, <code>universal</code> of <code>@simbo/tsconfig</code></td>
+<td>Shared configurations with their environment, as paths or package specifiers; default presets that nothing resolves are skipped.</td>
+</tr>
+<tr>
+<td><code>workspaces</code></td>
+<td><code>true</code></td>
+<td>Whether to check <code>tsconfig.json</code> and <code>tsconfig.build.json</code> of every workspace.</td>
+</tr>
+<tr>
+<td><code>libExceptions</code></td>
+<td><code>[]</code></td>
+<td>Libs that a workspace may provide beyond its environment, such as for polyfills.</td>
+</tr>
+<tr>
+<td><code>maxDataAge</code></td>
+<td><code>60</code></td>
+<td>Days after which an outdated data package is a finding.</td>
+</tr>
+<tr>
+<td><code>fetch</code></td>
+<td><code>globalThis.fetch</code></td>
+<td>The function to fetch the release schedule and registry data.</td>
+</tr>
+<tr>
+<td><code>dependencies</code></td>
+<td><code>'own'</code></td>
+<td>Where TypeScript and the data packages come from: <code>'own'</code> from the library, <code>'repository'</code> from the repository root.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="loading-the-configuration" class="tsd-anchor-link">Loading the Configuration<a href="#loading-the-configuration" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://simbo.de/packages/functions/_simbo_platform-check.loadConfig/"><code>loadConfig()</code></a>
+loads the YAML configuration file that
+<a href="https://npmjs.com/package/@simbo/platform-check-cli"><code>@simbo/platform-check-cli</code></a>
+uses, so that other tools, such as a GitHub Action, can read the same file:</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">loadConfig</span><span class="hl-1">, </span><span class="hl-4">platformCheck</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@simbo/platform-check&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> { </span><span class="hl-7">config</span><span class="hl-1">, </span><span class="hl-7">path</span><span class="hl-1"> } = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">loadConfig</span><span class="hl-1">({ </span><span class="hl-4">cwd:</span><span class="hl-1"> </span><span class="hl-4">rootPath</span><span class="hl-1"> });</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">result</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">platformCheck</span><span class="hl-1">({ ...</span><span class="hl-4">config</span><span class="hl-1">, </span><span class="hl-4">workingDir:</span><span class="hl-1"> </span><span class="hl-4">rootPath</span><span class="hl-1"> });</span>
+</code><button type="button">Copy</button></pre>
+
+<p>It searches <code>platform-check.config.yml</code> and then <code>platform-check.config.yaml</code> in
+<code>cwd</code> (default: <code>process.cwd()</code>), or loads <code>file</code> relative to <code>cwd</code>. The file
+may contain all options except <code>workingDir</code>, <code>date</code>, <code>fetch</code> and <code>dependencies</code>
+(<code>configSchema</code>). It returns the validated configuration with defaults and the
+path of the file relative to <code>cwd</code>, such as <code>./platform-check.config.yml</code>.
+Without a configuration file, it returns the defaults and <code>path</code> is <code>undefined</code>;
+a file without options, such as one with only comments, also yields the
+defaults.</p>
+<p>It throws a <code>ConfigError</code> from
+<a href="https://npmjs.com/package/@simbo/yaml-config"><code>@simbo/yaml-config</code></a> with the
+<code>path</code> of the file if <code>file</code> is not a <code>.yml</code> or <code>.yaml</code> file or does not exist,
+or if the file cannot be read, parsed or validated; the error from reading,
+parsing or validation is the <code>cause</code>.</p>
+<h3 id="mapping" class="tsd-anchor-link">Mapping<a href="#mapping" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>TypeScript groups APIs into sub-libs such as <code>ES2024.Promise</code>. The package maps
+each sub-lib from ES2022 on to the
+<a href="https://github.com/mdn/browser-compat-data">browser-compat-data</a> keys of its
+APIs, and each ECMAScript version to the keys of the syntax that <code>target</code>
+transpiles or rejects. Sub-libs and syntax of older versions are assumed to be
+supported. When TypeScript adds a sub-lib or version, or when updated data no
+longer knows a key, the <code>mapping</code> check reports it until a new version of this
+package covers it.</p>
+<h2 id="related-packages" class="tsd-anchor-link">Related Packages<a href="#related-packages" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li><a href="https://npmjs.com/package/@simbo/platform-check-cli"><code>@simbo/platform-check-cli</code></a></li>
+<li><a href="https://npmjs.com/package/@simbo/tsconfig"><code>@simbo/tsconfig</code></a></li>
+<li><a href="https://npmjs.com/package/@simbo/browserslist-config"><code>@simbo/browserslist-config</code></a></li>
+</ul>
+<h2 id="license" class="tsd-anchor-link">License<a href="#license" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><a href="https://simbo.mit-license.org/2026/">MIT © Simon Lepel</a></p>
+</section>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Classes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="classes">Classes<a href="#classes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="configerror"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><a href="../../classes/_simbo_platform-check.ConfigError/">ConfigError</a><a href="#configerror" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="missingdependencyerror"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><a href="../../classes/_simbo_platform-check.MissingDependencyError/">MissingDependencyError</a><a href="#missingdependencyerror" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="unsupporteddependencyerror"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><a href="../../classes/_simbo_platform-check.UnsupportedDependencyError/">UnsupportedDependencyError</a><a href="#unsupporteddependencyerror" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Interfaces"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="interfaces">Interfaces<a href="#interfaces" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="baselinestatus"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.BaselineStatus/">BaselineStatus</a><a href="#baselinestatus" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="comparetargetsoptions"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.CompareTargetsOptions/">CompareTargetsOptions</a><a href="#comparetargetsoptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="compatdata"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.CompatData/">CompatData</a><a href="#compatdata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="configerrordetails"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.ConfigErrorDetails/">ConfigErrorDetails</a><a href="#configerrordetails" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="datapackage"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.DataPackage/">DataPackage</a><a href="#datapackage" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="dependencyerrordetails"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.DependencyErrorDetails/">DependencyErrorDetails</a><a href="#dependencyerrordetails" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="droppednodeline"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.DroppedNodeLine/">DroppedNodeLine</a><a href="#droppednodeline" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="finding"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.Finding/">Finding</a><a href="#finding" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="findinggroup"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.FindingGroup/">FindingGroup</a><a href="#findinggroup" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="installedpackage"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.InstalledPackage/">InstalledPackage</a><a href="#installedpackage" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="libexception"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.LibException/">LibException</a><a href="#libexception" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="loadconfigoptions"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.LoadConfigOptions/">LoadConfigOptions</a><a href="#loadconfigoptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="loadedconfig"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.LoadedConfig/">LoadedConfig</a><a href="#loadedconfig" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="missingdependencyerrordetails"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.MissingDependencyErrorDetails/">MissingDependencyErrorDetails</a><a href="#missingdependencyerrordetails" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="nodescheduleentry"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.NodeScheduleEntry/">NodeScheduleEntry</a><a href="#nodescheduleentry" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="nodesupport"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.NodeSupport/">NodeSupport</a><a href="#nodesupport" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="options-1"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.Options/">Options</a><a href="#options-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="platformcheckresult"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.PlatformCheckResult/">PlatformCheckResult</a><a href="#platformcheckresult" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="platformtargets"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.PlatformTargets/">PlatformTargets</a><a href="#platformtargets" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="presetoption"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.PresetOption/">PresetOption</a><a href="#presetoption" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="registrypackage"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.RegistryPackage/">RegistryPackage</a><a href="#registrypackage" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="unsupporteddependencyerrordetails"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_platform-check.UnsupportedDependencyErrorDetails/">UnsupportedDependencyErrorDetails</a><a href="#unsupporteddependencyerrordetails" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Type Aliases"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="type-aliases">Type Aliases<a href="#type-aliases" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="config"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_platform-check.Config/">Config</a><a href="#config" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="dependencysource"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_platform-check.DependencySource/">DependencySource</a><a href="#dependencysource" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="fetchfn"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_platform-check.FetchFn/">FetchFn</a><a href="#fetchfn" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="findingchange"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_platform-check.FindingChange/">FindingChange</a><a href="#findingchange" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="findingcheck"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_platform-check.FindingCheck/">FindingCheck</a><a href="#findingcheck" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="nodeschedule"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_platform-check.NodeSchedule/">NodeSchedule</a><a href="#nodeschedule" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="platform"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_platform-check.Platform/">Platform</a><a href="#platform" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="repositoryroot"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_platform-check.RepositoryRoot/">RepositoryRoot</a><a href="#repositoryroot" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="resolverootoptions"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_platform-check.ResolveRootOptions/">ResolveRootOptions</a><a href="#resolverootoptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="validatedconfig"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_platform-check.ValidatedConfig/">ValidatedConfig</a><a href="#validatedconfig" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="webfeatures"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_platform-check.WebFeatures/">WebFeatures</a><a href="#webfeatures" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Variables"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="variables">Variables<a href="#variables" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="configschema"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../../assets/icons.svg#icon-32"></use></svg><a href="../../variables/_simbo_platform-check.configSchema/">configSchema</a><a href="#configschema" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="default_presets"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../../assets/icons.svg#icon-32"></use></svg><a href="../../variables/_simbo_platform-check.DEFAULT_PRESETS/">DEFAULT_PRESETS</a><a href="#default_presets" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="optionsschema"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../../assets/icons.svg#icon-32"></use></svg><a href="../../variables/_simbo_platform-check.optionsSchema/">optionsSchema</a><a href="#optionsschema" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="validateconfig"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../../assets/icons.svg#icon-32"></use></svg><a href="../../variables/_simbo_platform-check.validateConfig/">validateConfig</a><a href="#validateconfig" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="validateoptions"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../../assets/icons.svg#icon-32"></use></svg><a href="../../variables/_simbo_platform-check.validateOptions/">validateOptions</a><a href="#validateoptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Functions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="functions">Functions<a href="#functions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="formatlibs"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_platform-check.formatLibs/">formatLibs</a><a href="#formatlibs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="formattarget"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_platform-check.formatTarget/">formatTarget</a><a href="#formattarget" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="groupfindings"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_platform-check.groupFindings/">groupFindings</a><a href="#groupfindings" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="loadconfig"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_platform-check.loadConfig/">loadConfig</a><a href="#loadconfig" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="platformcheck"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_platform-check.platformCheck/">platformCheck</a><a href="#platformcheck" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="resolveroot"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_platform-check.resolveRoot/">resolveRoot</a><a href="#resolveroot" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#platform-check"><span>Platform <wbr/>Check</span></a>
+<ul>
+<li><a href="#features"><span>Features</span></a></li>
+<li><a href="#requirements"><span>Requirements</span></a></li>
+<li><a href="#installation"><span>Installation</span></a></li>
+<li><a href="#usage"><span>Usage</span></a></li>
+<li>
+<ul>
+<li><a href="#what-is-checked"><span>What <wbr/>Is <wbr/>Checked</span></a></li>
+<li><a href="#api"><span>API</span></a></li>
+<li><a href="#bundling"><span>Bundling</span></a></li>
+<li><a href="#options"><span>Options</span></a></li>
+<li><a href="#loading-the-configuration"><span>Loading the <wbr/>Configuration</span></a></li>
+<li><a href="#mapping"><span>Mapping</span></a></li></ul></li>
+<li><a href="#related-packages"><span>Related <wbr/>Packages</span></a></li>
+<li><a href="#license"><span>License</span></a></li></ul>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Classes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Classes</summary>
+<div><a href="#configerror"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><span>Config<wbr/>Error</span></a><a href="#missingdependencyerror"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><span>Missing<wbr/>Dependency<wbr/>Error</span></a><a href="#unsupporteddependencyerror"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><span>Unsupported<wbr/>Dependency<wbr/>Error</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Interfaces"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Interfaces</summary>
+<div><a href="#baselinestatus"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Baseline<wbr/>Status</span></a><a href="#comparetargetsoptions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Compare<wbr/>Targets<wbr/>Options</span></a><a href="#compatdata"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Compat<wbr/>Data</span></a><a href="#configerrordetails"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Config<wbr/>Error<wbr/>Details</span></a><a href="#datapackage"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Data<wbr/>Package</span></a><a href="#dependencyerrordetails"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Dependency<wbr/>Error<wbr/>Details</span></a><a href="#droppednodeline"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Dropped<wbr/>Node<wbr/>Line</span></a><a href="#finding"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Finding</span></a><a href="#findinggroup"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Finding<wbr/>Group</span></a><a href="#installedpackage"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Installed<wbr/>Package</span></a><a href="#libexception"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Lib<wbr/>Exception</span></a><a href="#loadconfigoptions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Load<wbr/>Config<wbr/>Options</span></a><a href="#loadedconfig"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Loaded<wbr/>Config</span></a><a href="#missingdependencyerrordetails"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Missing<wbr/>Dependency<wbr/>Error<wbr/>Details</span></a><a href="#nodescheduleentry"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Node<wbr/>Schedule<wbr/>Entry</span></a><a href="#nodesupport"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Node<wbr/>Support</span></a><a href="#options-1"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Options</span></a><a href="#platformcheckresult"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Platform<wbr/>Check<wbr/>Result</span></a><a href="#platformtargets"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Platform<wbr/>Targets</span></a><a href="#presetoption"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Preset<wbr/>Option</span></a><a href="#registrypackage"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Registry<wbr/>Package</span></a><a href="#unsupporteddependencyerrordetails"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Unsupported<wbr/>Dependency<wbr/>Error<wbr/>Details</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Type Aliases"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Type Aliases</summary>
+<div><a href="#config"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Config</span></a><a href="#dependencysource"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Dependency<wbr/>Source</span></a><a href="#fetchfn"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Fetch<wbr/>Fn</span></a><a href="#findingchange"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Finding<wbr/>Change</span></a><a href="#findingcheck"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Finding<wbr/>Check</span></a><a href="#nodeschedule"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Node<wbr/>Schedule</span></a><a href="#platform"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Platform</span></a><a href="#repositoryroot"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Repository<wbr/>Root</span></a><a href="#resolverootoptions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Resolve<wbr/>Root<wbr/>Options</span></a><a href="#validatedconfig"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Validated<wbr/>Config</span></a><a href="#webfeatures"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Web<wbr/>Features</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Variables"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Variables</summary>
+<div><a href="#configschema"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../../assets/icons.svg#icon-32"></use></svg><span>config<wbr/>Schema</span></a><a href="#default_presets"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../../assets/icons.svg#icon-32"></use></svg><span>DEFAULT_<wbr/>PRESETS</span></a><a href="#optionsschema"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../../assets/icons.svg#icon-32"></use></svg><span>options<wbr/>Schema</span></a><a href="#validateconfig"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../../assets/icons.svg#icon-32"></use></svg><span>validate<wbr/>Config</span></a><a href="#validateoptions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../../assets/icons.svg#icon-32"></use></svg><span>validate<wbr/>Options</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Functions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Functions</summary>
+<div><a href="#formatlibs"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>format<wbr/>Libs</span></a><a href="#formattarget"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>format<wbr/>Target</span></a><a href="#groupfindings"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>group<wbr/>Findings</span></a><a href="#loadconfig"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>load<wbr/>Config</span></a><a href="#platformcheck"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>platform<wbr/>Check</span></a><a href="#resolveroot"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>resolve<wbr/>Root</span></a></div></details></div></details></div>
+<div class="site-menu">
+<nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://github.com/simbo/packages" class="tsd-nav-link">GitHub Repository</a></nav>
+<nav class="tsd-navigation"><a href="../../modules.html">Documentation for Simbo&#39;s Packages</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p><small><a style='color:#808080' href='https://simbo.mit-license.org/2025/'>MIT &copy; Simon Lepel</a></small> — <small><a style='color:#808080' href='https://simbo.de/'>simbo.de</a></small> — <small><a style='color:#808080' href='https://github.com/simbo'>github.com/simbo</a></small></p></footer>
+<div class="overlay"></div></body></html>

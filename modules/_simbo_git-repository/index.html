@@ -1,0 +1,299 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>@simbo/git-repository - v2.1.3 | Documentation for Simbo&#39;s Packages</title><meta name="description" content="Documentation for Documentation for Simbo's Packages"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../../assets/style.css"/><link rel="stylesheet" href="../../assets/highlight.css"/><script defer src="../../assets/main.js"></script><script async src="../../assets/icons.js" id="tsd-icons-script"></script><script async src="../../assets/search.js" id="tsd-search-script"></script><script async src="../../assets/navigation.js" id="tsd-nav-script"></script><script async src="../../assets/hierarchy.js" id="tsd-hierarchy-script"></script><script defer src="https://trk.srvkist.net/trk.js" data-website-id="c9ce8bab-5c6d-45ae-8127-19de67d3dbb1"></script><link rel="stylesheet" href="../../assets/typedoc-github-style.css"/></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../../index.html" class="title">Documentation for Simbo&#39;s Packages</a>
+<div id="tsd-toolbar-links"><a href="https://github.com/simbo/packages">GitHub Repository</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="" aria-current="page">@simbo/git-repository</a></li></ul>
+<h1>Module @simbo/git-repository - v2.1.3</h1></div>
+<section class="tsd-panel tsd-typography"><h1 id="git-repository" class="tsd-anchor-link">Git Repository<a href="#git-repository" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>📦
+<a href="https://npmjs.com/package/@simbo/git-repository"><strong><code>@simbo/git-repository</code></strong></a></p>
+<p>Query a Git repository: find and check the <strong>root of a working tree</strong>, resolve
+refs to commits, find merge bases, list remote-tracking branches, count commits,
+detect shallow clones and read remote URLs. Each query runs Git, so the results
+match what Git itself sees, including linked worktrees and submodules.</p>
+<h2 id="features" class="tsd-anchor-link">Features<a href="#features" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>
+<p><code>findGitRepositoryRoot()</code> finds the root of the working tree that contains a
+directory, with symbolic links resolved</p>
+</li>
+<li>
+<p><code>isGitRepositoryRoot()</code> checks whether a directory is the root of a working
+tree</p>
+</li>
+<li>
+<p><code>resolveCommit()</code> resolves a ref, such as a branch, a tag or <code>HEAD~1</code>, to the
+full SHA of its commit</p>
+</li>
+<li>
+<p><code>findMergeBase()</code> finds the merge base of a ref and <code>HEAD</code></p>
+</li>
+<li>
+<p><code>isShallowRepository()</code> checks whether a clone has an incomplete history</p>
+</li>
+<li>
+<p>A ref or merge base missing from a shallow clone fails with its own reason, so
+the caller can ask for the full history</p>
+</li>
+<li>
+<p><code>getRemoteUrl()</code> reads the URL of a remote, by default <code>origin</code></p>
+</li>
+<li>
+<p><code>listRemoteBranches()</code> lists the remote-tracking branches, split into remote
+and branch name, also for remote names that contain <code>/</code></p>
+</li>
+<li>
+<p><code>countCommits()</code> counts the commits of a selection of revisions, optionally
+without those already on remote-tracking branches</p>
+</li>
+<li>
+<p><code>toRevisionArguments()</code> builds the same selection as arguments for other Git
+commands, such as <code>git log</code></p>
+</li>
+<li>
+<p>Caller values are never read as options by Git</p>
+</li>
+<li>
+<p>Errors the caller can act on are a <code>GitRepositoryError</code> with a <code>reason</code></p>
+</li>
+<li>
+<p>Async and Promise-based API, fully typed with TypeScript</p>
+</li>
+</ul>
+<h2 id="requirements" class="tsd-anchor-link">Requirements<a href="#requirements" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Requires Node.js <code>^24.15.0 || &gt;=26.0.0</code> and Git on the <code>PATH</code>.</p>
+<h2 id="installation" class="tsd-anchor-link">Installation<a href="#installation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Install <code>@simbo/git-repository</code> from the npm registry:</p>
+<pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">i</span><span class="hl-1"> [-D] @simbo/git-repository</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="usage" class="tsd-anchor-link">Usage<a href="#usage" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>For a complete API reference, see the
+<a href="https://simbo.de/packages/modules/_simbo_git-repository/">documentation</a>.</p>
+<h3 id="repository-root" class="tsd-anchor-link">Repository Root<a href="#repository-root" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> {</span><br/><span class="hl-1">  </span><span class="hl-4">findGitRepositoryRoot</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">isGitRepositoryRoot</span><span class="hl-1">,</span><br/><span class="hl-1">} </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@simbo/git-repository&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-6">// Default: start from the current working directory</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">root</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">findGitRepositoryRoot</span><span class="hl-1">();</span><br/><br/><span class="hl-6">// Or specify a starting directory</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">rootFromPath</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">findGitRepositoryRoot</span><span class="hl-1">(</span><span class="hl-2">&#39;/path/to/subdir&#39;</span><span class="hl-1">);</span><br/><br/><span class="hl-3">if</span><span class="hl-1"> (</span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">isGitRepositoryRoot</span><span class="hl-1">(</span><span class="hl-2">&#39;/path/to/dir&#39;</span><span class="hl-1">)) {</span><br/><span class="hl-1">  </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">log</span><span class="hl-1">(</span><span class="hl-2">&#39;That directory is a Git repository root.&#39;</span><span class="hl-1">);</span><br/><span class="hl-1">}</span>
+</code><button type="button">Copy</button></pre>
+
+<p>Both functions take a directory and default to <code>process.cwd()</code>. They never
+reject for a directory that is not inside a working tree:</p>
+<table>
+<thead>
+<tr>
+<th>Directory</th>
+<th><code>findGitRepositoryRoot()</code></th>
+<th><code>isGitRepositoryRoot()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root of a repository, worktree or submodule</td>
+<td>the root</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td>Symbolic link to such a root</td>
+<td>the canonical root</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td>Subdirectory of a working tree</td>
+<td>the root</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>Bare repository or <code>.git</code> directory</td>
+<td><code>undefined</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>Outside a repository, even with a <code>.git</code> folder</td>
+<td><code>undefined</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>Missing path or file</td>
+<td><code>undefined</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>Git cannot be started</td>
+<td>rejects (<code>GitError</code>)</td>
+<td>rejects (<code>GitError</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="commits-shallow-clones-and-remotes" class="tsd-anchor-link">Commits, Shallow Clones and Remotes<a href="#commits-shallow-clones-and-remotes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> {</span><br/><span class="hl-1">  </span><span class="hl-4">findMergeBase</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">getRemoteUrl</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">isShallowRepository</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">resolveCommit</span><span class="hl-1">,</span><br/><span class="hl-1">} </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@simbo/git-repository&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">sha</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">resolveCommit</span><span class="hl-1">(</span><span class="hl-2">&#39;v1.0.0&#39;</span><span class="hl-1">, { </span><span class="hl-4">cwd:</span><span class="hl-1"> </span><span class="hl-2">&#39;/path/to/repo&#39;</span><span class="hl-1"> });</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">base</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">findMergeBase</span><span class="hl-1">(</span><span class="hl-2">&#39;origin/main&#39;</span><span class="hl-1">);</span><br/><br/><span class="hl-3">if</span><span class="hl-1"> (</span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">isShallowRepository</span><span class="hl-1">()) {</span><br/><span class="hl-1">  </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">log</span><span class="hl-1">(</span><span class="hl-2">&#39;Fetch the full history first.&#39;</span><span class="hl-1">);</span><br/><span class="hl-1">}</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">url</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">getRemoteUrl</span><span class="hl-1">({ </span><span class="hl-4">remote:</span><span class="hl-1"> </span><span class="hl-2">&#39;upstream&#39;</span><span class="hl-1"> });</span>
+</code><button type="button">Copy</button></pre>
+
+<p>The options take <code>cwd</code>, a directory inside the repository, which defaults to
+<code>process.cwd()</code>. <code>findMergeBase()</code> also takes <code>head</code>, the ref to find the merge
+base with, which defaults to <code>HEAD</code>. <code>getRemoteUrl()</code> also takes <code>remote</code>, which
+defaults to <code>origin</code>.</p>
+<p><code>resolveCommit()</code> resolves annotated tags to their commit, rejects negated refs
+such as <code>^HEAD</code> and never reads a ref that starts with a dash as an option, so
+the SHA is safe to pass on to other Git commands. <code>findMergeBase()</code> resolves
+both refs with <code>resolveCommit()</code> before it runs <code>git merge-base</code>.
+<code>getRemoteUrl()</code> never reads a remote name that starts with a dash as an option,
+and applies <code>url.&lt;base&gt;.insteadOf</code> rewrites from the Git configuration.</p>
+<h3 id="remote-branches-and-commit-counts" class="tsd-anchor-link">Remote Branches and Commit Counts<a href="#remote-branches-and-commit-counts" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> {</span><br/><span class="hl-1">  </span><span class="hl-4">countCommits</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">listRemoteBranches</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">toRevisionArguments</span><span class="hl-1">,</span><br/><span class="hl-1">} </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@simbo/git-repository&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">branches</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">listRemoteBranches</span><span class="hl-1">();</span><br/><span class="hl-6">// [{ remote: &#39;origin&#39;, name: &#39;main&#39;, ref: &#39;refs/remotes/origin/main&#39; }, ...]</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">originBranches</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">listRemoteBranches</span><span class="hl-1">({ </span><span class="hl-4">remote:</span><span class="hl-1"> </span><span class="hl-2">&#39;origin&#39;</span><span class="hl-1"> });</span><br/><br/><span class="hl-6">// commits of a push that are not on any remote-tracking branch yet,</span><br/><span class="hl-6">// except the pushed branch itself</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">count</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">countCommits</span><span class="hl-1">({</span><br/><span class="hl-1">  </span><span class="hl-4">include:</span><span class="hl-1"> [</span><span class="hl-2">&#39;HEAD&#39;</span><span class="hl-1">],</span><br/><span class="hl-1">  </span><span class="hl-4">excludeRemoteBranches:</span><span class="hl-1"> { </span><span class="hl-4">except:</span><span class="hl-1"> [</span><span class="hl-2">&#39;feature/login&#39;</span><span class="hl-1">] },</span><br/><span class="hl-1">});</span><br/><br/><span class="hl-6">// the same selection for another Git command</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">args</span><span class="hl-1"> = </span><span class="hl-0">toRevisionArguments</span><span class="hl-1">(</span><br/><span class="hl-1">  { </span><span class="hl-4">include:</span><span class="hl-1"> [</span><span class="hl-4">headSha</span><span class="hl-1">], </span><span class="hl-4">exclude:</span><span class="hl-1"> [</span><span class="hl-4">baseSha</span><span class="hl-1">] },</span><br/><span class="hl-1">  </span><span class="hl-4">branches</span><span class="hl-1">,</span><br/><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+<p><code>listRemoteBranches()</code> lists the remote-tracking branches of all remotes, or of
+<code>remote</code> only, sorted by ref. It leaves out the symbolic <code>&lt;remote&gt;/HEAD</code>. Remote
+names may contain <code>/</code>, so it splits a ref such as <code>refs/remotes/a/b/main</code> by the
+configured remotes into the remote <code>a/b</code> and the branch <code>main</code>. Git does not
+allow a remote name that is a prefix of another one, so the split is
+unambiguous. A ref of no configured remote, such as one created by a custom
+refspec, is split after its first path segment.</p>
+<p><code>countCommits()</code> takes a commit selection and <code>cwd</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>include</code></td>
+<td>The revisions whose history to count; at least one.</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>exclude</code></td>
+<td>The revisions whose history to leave out.</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td><code>excludeRemoteBranches</code></td>
+<td><code>true</code> to leave out the commits on remote-tracking branches, or <code>{ except }</code> to keep the branches with these names, such as <code>main</code> for every <code>&lt;remote&gt;/main</code>.</td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>countCommits()</code> resolves every revision with <code>resolveCommit()</code> first, so it
+rejects ranges such as <code>a..b</code> and negated refs such as <code>^HEAD</code> and never reads a
+revision that starts with a dash as an option. The symbolic <code>&lt;remote&gt;/HEAD</code>
+never counts as a remote-tracking branch, so it does not keep an excepted branch
+out. In a shallow clone, only the fetched commits are counted.</p>
+<p><code>toRevisionArguments()</code> builds the arguments that <code>countCommits()</code> passes to
+<code>git rev-list --count</code>: the pseudo-options for the remote-tracking branches,
+then <code>--end-of-options</code>, the included revisions and the excluded revisions with
+a leading <code>^</code>. With <code>except</code>, it excludes <code>&lt;remote&gt;/HEAD</code> of every remote and
+the excepted branches by exact patterns built from the remote-tracking branches
+it gets, since a pattern such as <code>*/main</code> would also match
+<code>origin/feature/main</code>; pass all of them, as <code>listRemoteBranches()</code> returns them.
+It passes revisions on as given, so resolve untrusted revisions with
+<code>resolveCommit()</code> first. Without included revisions, both functions throw a
+<code>TypeError</code>. <code>toRevisionArguments()</code> also throws one, with <code>except</code>, for a
+remote-tracking branch whose ref is invalid or does not match its remote and
+name, so that no value can widen a pattern.</p>
+<h3 id="errors" class="tsd-anchor-link">Errors<a href="#errors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><code>resolveCommit()</code>, <code>findMergeBase()</code>, <code>isShallowRepository()</code>, <code>getRemoteUrl()</code>,
+<code>listRemoteBranches()</code> and <code>countCommits()</code> reject with a <code>GitRepositoryError</code>
+whose <code>reason</code> tells what went wrong. The failed Git command, if any, is its
+<code>cause</code>.</p>
+<table>
+<thead>
+<tr>
+<th><code>reason</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>no-repository</code></td>
+<td>The directory is missing or Git cannot open a repository from it.</td>
+</tr>
+<tr>
+<td><code>unknown-ref</code></td>
+<td>The ref does not exist or does not point to a commit.</td>
+</tr>
+<tr>
+<td><code>no-merge-base</code></td>
+<td>The refs have no history in common.</td>
+</tr>
+<tr>
+<td><code>missing-history</code></td>
+<td><code>unknown-ref</code> or <code>no-merge-base</code>, but in a shallow clone (see below).</td>
+</tr>
+<tr>
+<td><code>missing-remote</code></td>
+<td>The remote does not exist and has no remote-tracking branches.</td>
+</tr>
+</tbody>
+</table>
+<p>In a shallow clone, a ref or a merge base may be missing only because the
+history was not fetched. Git cannot tell this apart from a ref that does not
+exist, so <code>resolveCommit()</code>, <code>findMergeBase()</code> and <code>countCommits()</code> check
+whether the clone is shallow and then reject with <code>missing-history</code> instead.
+Fetch the full history, for example with <code>fetch-depth: 0</code> for
+<code>actions/checkout</code>, or treat it like <code>unknown-ref</code>.</p>
+<p>Every function rejects with the <code>GitError</code> of
+<a href="https://npmjs.com/package/@simbo/git-exec"><code>@simbo/git-exec</code></a> if Git cannot be
+started, is terminated, or fails for another reason.</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">GitRepositoryError</span><span class="hl-1">, </span><span class="hl-4">resolveCommit</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@simbo/git-repository&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-3">try</span><span class="hl-1"> {</span><br/><span class="hl-1">  </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">resolveCommit</span><span class="hl-1">(</span><span class="hl-2">&#39;main&#39;</span><span class="hl-1">);</span><br/><span class="hl-1">} </span><span class="hl-3">catch</span><span class="hl-1"> (</span><span class="hl-4">error</span><span class="hl-1">) {</span><br/><span class="hl-1">  </span><span class="hl-3">if</span><span class="hl-1"> (</span><br/><span class="hl-1">    </span><span class="hl-4">error</span><span class="hl-1"> </span><span class="hl-5">instanceof</span><span class="hl-1"> </span><span class="hl-10">GitRepositoryError</span><span class="hl-1"> &amp;&amp;</span><br/><span class="hl-1">    (</span><span class="hl-4">error</span><span class="hl-1">.</span><span class="hl-4">reason</span><span class="hl-1"> === </span><span class="hl-2">&#39;unknown-ref&#39;</span><span class="hl-1"> || </span><span class="hl-4">error</span><span class="hl-1">.</span><span class="hl-4">reason</span><span class="hl-1"> === </span><span class="hl-2">&#39;missing-history&#39;</span><span class="hl-1">)</span><br/><span class="hl-1">  ) {</span><br/><span class="hl-1">    </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">error</span><span class="hl-1">(</span><span class="hl-4">error</span><span class="hl-1">.</span><span class="hl-4">message</span><span class="hl-1">);</span><br/><span class="hl-1">  } </span><span class="hl-3">else</span><span class="hl-1"> {</span><br/><span class="hl-1">    </span><span class="hl-3">throw</span><span class="hl-1"> </span><span class="hl-4">error</span><span class="hl-1">;</span><br/><span class="hl-1">  }</span><br/><span class="hl-1">}</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="license" class="tsd-anchor-link">License<a href="#license" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><a href="https://simbo.mit-license.org/2026/">MIT © Simon Lepel</a></p>
+</section>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Classes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="classes">Classes<a href="#classes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="gitrepositoryerror"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><a href="../../classes/_simbo_git-repository.GitRepositoryError/">GitRepositoryError</a><a href="#gitrepositoryerror" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Interfaces"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="interfaces">Interfaces<a href="#interfaces" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="commitselection"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_git-repository.CommitSelection/">CommitSelection</a><a href="#commitselection" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="gitrepositoryoptions"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_git-repository.GitRepositoryOptions/">GitRepositoryOptions</a><a href="#gitrepositoryoptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="mergebaseoptions"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_git-repository.MergeBaseOptions/">MergeBaseOptions</a><a href="#mergebaseoptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="remotebranch"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_git-repository.RemoteBranch/">RemoteBranch</a><a href="#remotebranch" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="remotebranchesoptions"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_git-repository.RemoteBranchesOptions/">RemoteBranchesOptions</a><a href="#remotebranchesoptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="remoteurloptions"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_git-repository.RemoteUrlOptions/">RemoteUrlOptions</a><a href="#remoteurloptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Type Aliases"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="type-aliases">Type Aliases<a href="#type-aliases" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="countcommitsoptions"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_git-repository.CountCommitsOptions/">CountCommitsOptions</a><a href="#countcommitsoptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="gitrepositoryerrorreason"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_git-repository.GitRepositoryErrorReason/">GitRepositoryErrorReason</a><a href="#gitrepositoryerrorreason" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Functions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="functions">Functions<a href="#functions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="countcommits"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_git-repository.countCommits/">countCommits</a><a href="#countcommits" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="findgitrepositoryroot"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_git-repository.findGitRepositoryRoot/">findGitRepositoryRoot</a><a href="#findgitrepositoryroot" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="findmergebase"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_git-repository.findMergeBase/">findMergeBase</a><a href="#findmergebase" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="getremoteurl"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_git-repository.getRemoteUrl/">getRemoteUrl</a><a href="#getremoteurl" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="isgitrepositoryroot"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_git-repository.isGitRepositoryRoot/">isGitRepositoryRoot</a><a href="#isgitrepositoryroot" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="isshallowrepository"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_git-repository.isShallowRepository/">isShallowRepository</a><a href="#isshallowrepository" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="listremotebranches"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_git-repository.listRemoteBranches/">listRemoteBranches</a><a href="#listremotebranches" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="resolvecommit"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_git-repository.resolveCommit/">resolveCommit</a><a href="#resolvecommit" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="torevisionarguments"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_git-repository.toRevisionArguments/">toRevisionArguments</a><a href="#torevisionarguments" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#git-repository"><span>Git <wbr/>Repository</span></a>
+<ul>
+<li><a href="#features"><span>Features</span></a></li>
+<li><a href="#requirements"><span>Requirements</span></a></li>
+<li><a href="#installation"><span>Installation</span></a></li>
+<li><a href="#usage"><span>Usage</span></a></li>
+<li>
+<ul>
+<li><a href="#repository-root"><span>Repository <wbr/>Root</span></a></li>
+<li><a href="#commits-shallow-clones-and-remotes"><span>Commits, <wbr/>Shallow <wbr/>Clones and <wbr/>Remotes</span></a></li>
+<li><a href="#remote-branches-and-commit-counts"><span>Remote <wbr/>Branches and <wbr/>Commit <wbr/>Counts</span></a></li>
+<li><a href="#errors"><span>Errors</span></a></li></ul></li>
+<li><a href="#license"><span>License</span></a></li></ul>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Classes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Classes</summary>
+<div><a href="#gitrepositoryerror"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><span>Git<wbr/>Repository<wbr/>Error</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Interfaces"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Interfaces</summary>
+<div><a href="#commitselection"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Commit<wbr/>Selection</span></a><a href="#gitrepositoryoptions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Git<wbr/>Repository<wbr/>Options</span></a><a href="#mergebaseoptions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Merge<wbr/>Base<wbr/>Options</span></a><a href="#remotebranch"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Remote<wbr/>Branch</span></a><a href="#remotebranchesoptions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Remote<wbr/>Branches<wbr/>Options</span></a><a href="#remoteurloptions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Remote<wbr/>Url<wbr/>Options</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Type Aliases"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Type Aliases</summary>
+<div><a href="#countcommitsoptions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Count<wbr/>Commits<wbr/>Options</span></a><a href="#gitrepositoryerrorreason"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Git<wbr/>Repository<wbr/>Error<wbr/>Reason</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Functions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Functions</summary>
+<div><a href="#countcommits"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>count<wbr/>Commits</span></a><a href="#findgitrepositoryroot"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>find<wbr/>Git<wbr/>Repository<wbr/>Root</span></a><a href="#findmergebase"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>find<wbr/>Merge<wbr/>Base</span></a><a href="#getremoteurl"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>get<wbr/>Remote<wbr/>Url</span></a><a href="#isgitrepositoryroot"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>is<wbr/>Git<wbr/>Repository<wbr/>Root</span></a><a href="#isshallowrepository"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>is<wbr/>Shallow<wbr/>Repository</span></a><a href="#listremotebranches"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>list<wbr/>Remote<wbr/>Branches</span></a><a href="#resolvecommit"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>resolve<wbr/>Commit</span></a><a href="#torevisionarguments"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>to<wbr/>Revision<wbr/>Arguments</span></a></div></details></div></details></div>
+<div class="site-menu">
+<nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://github.com/simbo/packages" class="tsd-nav-link">GitHub Repository</a></nav>
+<nav class="tsd-navigation"><a href="../../modules.html">Documentation for Simbo&#39;s Packages</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p><small><a style='color:#808080' href='https://simbo.mit-license.org/2025/'>MIT &copy; Simon Lepel</a></small> — <small><a style='color:#808080' href='https://simbo.de/'>simbo.de</a></small> — <small><a style='color:#808080' href='https://github.com/simbo'>github.com/simbo</a></small></p></footer>
+<div class="overlay"></div></body></html>

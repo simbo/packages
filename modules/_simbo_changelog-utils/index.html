@@ -1,0 +1,229 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>@simbo/changelog-utils - v1.1.0 | Documentation for Simbo&#39;s Packages</title><meta name="description" content="Documentation for Documentation for Simbo's Packages"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../../assets/style.css"/><link rel="stylesheet" href="../../assets/highlight.css"/><script defer src="../../assets/main.js"></script><script async src="../../assets/icons.js" id="tsd-icons-script"></script><script async src="../../assets/search.js" id="tsd-search-script"></script><script async src="../../assets/navigation.js" id="tsd-nav-script"></script><script async src="../../assets/hierarchy.js" id="tsd-hierarchy-script"></script><script defer src="https://trk.srvkist.net/trk.js" data-website-id="c9ce8bab-5c6d-45ae-8127-19de67d3dbb1"></script><link rel="stylesheet" href="../../assets/typedoc-github-style.css"/></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../../index.html" class="title">Documentation for Simbo&#39;s Packages</a>
+<div id="tsd-toolbar-links"><a href="https://github.com/simbo/packages">GitHub Repository</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="" aria-current="page">@simbo/changelog-utils</a></li></ul>
+<h1>Module @simbo/changelog-utils - v1.1.0</h1></div>
+<section class="tsd-panel tsd-typography"><h1 id="changelog-utilities" class="tsd-anchor-link">Changelog Utilities<a href="#changelog-utilities" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>📦
+<a href="https://npmjs.com/package/@simbo/changelog-utils"><strong><code>@simbo/changelog-utils</code></strong></a></p>
+<p>Utilities for Markdown changelogs, such as reading the section of one version as
+release notes.</p>
+<p>Made for release workflows that publish the changelog entry of a version, in the
+formats of the common changelog generators, without a Markdown parser.</p>
+<h2 id="features" class="tsd-anchor-link">Features<a href="#features" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>
+<p>Reads the section of a version or <code>Unreleased</code> from changelogs of
+<a href="https://github.com/changesets/changesets">Changesets</a>,
+<a href="https://keepachangelog.com/">Keep a Changelog</a>,
+<a href="https://github.com/googleapis/release-please">release-please</a>,
+<a href="https://github.com/conventional-changelog/standard-version">standard-version</a>,
+<a href="https://git-cliff.org/">git-cliff</a> and plain headings like <code>## v1.2.3</code></p>
+</li>
+<li>
+<p>Matches versions exactly: <code>1.2.3</code> matches neither <code>1.2.3-rc.1</code> nor <code>1.2.30</code></p>
+</li>
+<li>
+<p>Ignores headings in fenced code blocks and HTML comments</p>
+</li>
+<li>
+<p>Returns the body as written, without the heading and surrounding blank lines</p>
+</li>
+<li>
+<p>Fails clearly on missing, empty, and duplicate sections</p>
+</li>
+</ul>
+<h2 id="requirements" class="tsd-anchor-link">Requirements<a href="#requirements" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Requires Node.js <code>^24.15.0 || &gt;=26.0.0</code>.</p>
+<h2 id="installation" class="tsd-anchor-link">Installation<a href="#installation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Install <code>@simbo/changelog-utils</code> from the npm registry:</p>
+<pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">i</span><span class="hl-1"> </span><span class="hl-2">@simbo/changelog-utils</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="usage" class="tsd-anchor-link">Usage<a href="#usage" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>For a complete API reference, see the
+<a href="https://simbo.de/packages/modules/_simbo_changelog-utils/">documentation</a>.</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">readFile</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;node:fs/promises&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-3">import</span><span class="hl-1"> {</span><br/><span class="hl-1">  </span><span class="hl-4">findChangelogSection</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">getChangelogSection</span><span class="hl-1">,</span><br/><span class="hl-1">} </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@simbo/changelog-utils&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">changelog</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">readFile</span><span class="hl-1">(</span><span class="hl-2">&#39;CHANGELOG.md&#39;</span><span class="hl-1">, </span><span class="hl-2">&#39;utf8&#39;</span><span class="hl-1">);</span><br/><br/><span class="hl-6">// fails if the section is missing or empty</span><br/><span class="hl-5">const</span><span class="hl-1"> { </span><span class="hl-7">body</span><span class="hl-1"> } = </span><span class="hl-0">getChangelogSection</span><span class="hl-1">(</span><span class="hl-4">changelog</span><span class="hl-1">, </span><span class="hl-2">&#39;v1.2.3&#39;</span><span class="hl-1">);</span><br/><br/><span class="hl-6">// undefined if the section is missing, an empty body if it is empty</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">unreleased</span><span class="hl-1"> = </span><span class="hl-0">findChangelogSection</span><span class="hl-1">(</span><span class="hl-4">changelog</span><span class="hl-1">, </span><span class="hl-2">&#39;Unreleased&#39;</span><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+<p>Both functions return the section as <code>{ heading, level, version, body, line }</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>heading</code></td>
+<td>The heading text without <code>#</code></td>
+<td><code>[1.2.3] - 2026-01-01</code></td>
+</tr>
+<tr>
+<td><code>level</code></td>
+<td>The heading level</td>
+<td><code>2</code></td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>The version as written, without brackets or a <code>Version </code> prefix</td>
+<td><code>1.2.3</code>, <code>v1.2.3</code></td>
+</tr>
+<tr>
+<td><code>body</code></td>
+<td>The content without the heading, with LF line endings</td>
+<td></td>
+</tr>
+<tr>
+<td><code>line</code></td>
+<td>The 1-based line number of the heading</td>
+<td><code>9</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="version-headings" class="tsd-anchor-link">Version Headings<a href="#version-headings" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>A version heading is an ATX heading (<code>#</code> to <code>######</code>) whose text starts with the
+version, optionally after <code>v</code>, <code>Version </code> or <code>Release </code> in any case, and
+optionally as link text or link (<code>[1.2.3]</code>, <code>[1.2.3](url)</code>). The version is
+followed by the end of the text or a separator: whitespace, <code>–</code>, <code>—</code>, <code>(</code> or
+<code>:</code>. A hyphen right after the version belongs to it, so <code>1.2.3-rc.1!</code> is no
+heading for <code>1.2.3</code>. Examples:</p>
+<pre><code class="md"><span class="hl-8">## 1.2.3</span><br/><br/><span class="hl-8">## [</span><span class="hl-2">1.2.3</span><span class="hl-8">] - 2026-01-01</span><br/><br/><span class="hl-8">## [</span><span class="hl-2">1.2.3</span><span class="hl-8">](</span><span class="hl-8">https://github.com/owner/repo/compare/v1.2.2...v1.2.3</span><span class="hl-8">) (2026-01-01)</span><br/><br/><span class="hl-8">## v1.2.3</span><br/><br/><span class="hl-8">## Unreleased</span>
+</code><button type="button">Copy</button></pre>
+
+<p>The requested version is a version token, such as <code>1.2.3</code>, <code>1.2.3-rc.1</code> or
+<code>2026.11</code>, or <code>Unreleased</code>. It matches exactly; a leading <code>v</code> of the requested
+or the written version is ignored, and <code>Unreleased</code> matches in any case.</p>
+<p>With the option <code>headingLevel</code> set to a number, only version headings of that
+level count. The default <code>auto</code> accepts every level.</p>
+<h3 id="sections" class="tsd-anchor-link">Sections<a href="#sections" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>A section ends at the next version heading of any level, at the next heading of
+a higher level, at the next heading of the same level, or at the end of the
+changelog. Headings of lower levels, such as <code>### Patch Changes</code>, stay inside.</p>
+<p>A nested version heading continues over headings of its own level. This covers
+patch releases of standard-version (<code>### [9.3.2]</code>) and conventional-changelog
+(<code>## [1.0.1]</code>), whose sections have headings like <code>### Bug Fixes</code> at the level
+of the patch heading. A version heading is nested if:</p>
+<ul>
+<li>the closest version heading of another level before it has a lower level, such
+as <code>## [9.4.0]</code> before <code>### [9.3.2]</code>; or</li>
+<li>the closest version heading of another level after it has a lower level and
+the same major and minor version, such as <code>## [9.3.0]</code> after <code>### [9.3.2]</code>.</li>
+</ul>
+<p>Other version headings, such as <code>## 2.0.0</code> before <code># 1.0.0</code>, end at the next
+heading of their level.</p>
+<p>The body is normalized: a byte order mark is removed, CRLF and CR become LF, and
+blank lines at both ends are removed. Inner blank lines, indentation, and
+trailing whitespace stay. At the end of the changelog, a block of link reference
+definitions (<code>[1.2.3]: https://…</code>) is removed, since it belongs to the whole
+file. Nothing else is changed; links are not rewritten.</p>
+<p>Headings in fenced code blocks and HTML comments are content, not headings, and
+do not end a section. Fenced code blocks use backticks or tildes, as in
+CommonMark. HTML comments are HTML blocks as in CommonMark: they start at the
+beginning of a line with up to three spaces of indentation and <code>&lt;!--</code>, and end
+with the first line that contains <code>--&gt;</code>, which may be the same line. An unclosed
+fence or comment runs to the end of the changelog. Whichever starts first wins:
+<code>&lt;!--</code> in a fenced code block is code, and a fence in a comment is part of the
+comment. A commented out section therefore does not count:</p>
+<pre><code class="md"><span class="hl-6">&lt;!--</span><br/><span class="hl-6">## 1.2.3</span><br/><span class="hl-6">- Draft</span><br/><span class="hl-6">--&gt;</span>
+</code><button type="button">Copy</button></pre>
+
+<p>Comments in a section stay in its body, and a section with only comments is not
+empty. Containers are not parsed, so fences and comments in list items or block
+quotes, such as <code>- &lt;!--</code>, are not recognized. Setext headings (underlined with
+<code>===</code> or <code>---</code>) are not recognized either.</p>
+<h3 id="errors" class="tsd-anchor-link">Errors<a href="#errors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Both functions throw a <code>ChangelogSectionError</code> with <code>reason</code>, the requested
+<code>version</code>, and the line numbers in <code>lines</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Thrown by</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>invalid-version</code></td>
+<td>both</td>
+<td>The requested version is not a version</td>
+</tr>
+<tr>
+<td><code>duplicate</code></td>
+<td>both</td>
+<td>More than one section matches, with <code>lines</code></td>
+</tr>
+<tr>
+<td><code>missing</code></td>
+<td><code>getChangelogSection()</code> only</td>
+<td>No section matches</td>
+</tr>
+<tr>
+<td><code>empty</code></td>
+<td><code>getChangelogSection()</code> only</td>
+<td>The section has no content, with its <code>lines</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="license" class="tsd-anchor-link">License<a href="#license" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><a href="https://simbo.mit-license.org/2026/">MIT © Simon Lepel</a></p>
+</section>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Classes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="classes">Classes<a href="#classes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="changelogsectionerror"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><a href="../../classes/_simbo_changelog-utils.ChangelogSectionError/">ChangelogSectionError</a><a href="#changelogsectionerror" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Interfaces"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="interfaces">Interfaces<a href="#interfaces" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="changelogsection"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_changelog-utils.ChangelogSection/">ChangelogSection</a><a href="#changelogsection" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="changelogsectionerrordetails"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_changelog-utils.ChangelogSectionErrorDetails/">ChangelogSectionErrorDetails</a><a href="#changelogsectionerrordetails" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="changelogsectionoptions"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_changelog-utils.ChangelogSectionOptions/">ChangelogSectionOptions</a><a href="#changelogsectionoptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Type Aliases"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="type-aliases">Type Aliases<a href="#type-aliases" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="changelogheadinglevel"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_changelog-utils.ChangelogHeadingLevel/">ChangelogHeadingLevel</a><a href="#changelogheadinglevel" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="changelogsectionerrorreason"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_changelog-utils.ChangelogSectionErrorReason/">ChangelogSectionErrorReason</a><a href="#changelogsectionerrorreason" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Functions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="functions">Functions<a href="#functions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="findchangelogsection"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_changelog-utils.findChangelogSection/">findChangelogSection</a><a href="#findchangelogsection" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="getchangelogsection"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_changelog-utils.getChangelogSection/">getChangelogSection</a><a href="#getchangelogsection" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#changelog-utilities"><span>Changelog <wbr/>Utilities</span></a>
+<ul>
+<li><a href="#features"><span>Features</span></a></li>
+<li><a href="#requirements"><span>Requirements</span></a></li>
+<li><a href="#installation"><span>Installation</span></a></li>
+<li><a href="#usage"><span>Usage</span></a></li>
+<li>
+<ul>
+<li><a href="#version-headings"><span>Version <wbr/>Headings</span></a></li>
+<li><a href="#sections"><span>Sections</span></a></li>
+<li><a href="#errors"><span>Errors</span></a></li></ul></li>
+<li><a href="#license"><span>License</span></a></li></ul>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Classes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Classes</summary>
+<div><a href="#changelogsectionerror"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><span>Changelog<wbr/>Section<wbr/>Error</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Interfaces"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Interfaces</summary>
+<div><a href="#changelogsection"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Changelog<wbr/>Section</span></a><a href="#changelogsectionerrordetails"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Changelog<wbr/>Section<wbr/>Error<wbr/>Details</span></a><a href="#changelogsectionoptions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Changelog<wbr/>Section<wbr/>Options</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Type Aliases"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Type Aliases</summary>
+<div><a href="#changelogheadinglevel"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Changelog<wbr/>Heading<wbr/>Level</span></a><a href="#changelogsectionerrorreason"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Changelog<wbr/>Section<wbr/>Error<wbr/>Reason</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Functions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Functions</summary>
+<div><a href="#findchangelogsection"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>find<wbr/>Changelog<wbr/>Section</span></a><a href="#getchangelogsection"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>get<wbr/>Changelog<wbr/>Section</span></a></div></details></div></details></div>
+<div class="site-menu">
+<nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://github.com/simbo/packages" class="tsd-nav-link">GitHub Repository</a></nav>
+<nav class="tsd-navigation"><a href="../../modules.html">Documentation for Simbo&#39;s Packages</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p><small><a style='color:#808080' href='https://simbo.mit-license.org/2025/'>MIT &copy; Simon Lepel</a></small> — <small><a style='color:#808080' href='https://simbo.de/'>simbo.de</a></small> — <small><a style='color:#808080' href='https://github.com/simbo'>github.com/simbo</a></small></p></footer>
+<div class="overlay"></div></body></html>

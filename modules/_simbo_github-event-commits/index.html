@@ -1,0 +1,244 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>@simbo/github-event-commits - v1.0.4 | Documentation for Simbo&#39;s Packages</title><meta name="description" content="Documentation for Documentation for Simbo's Packages"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../../assets/style.css"/><link rel="stylesheet" href="../../assets/highlight.css"/><script defer src="../../assets/main.js"></script><script async src="../../assets/icons.js" id="tsd-icons-script"></script><script async src="../../assets/search.js" id="tsd-search-script"></script><script async src="../../assets/navigation.js" id="tsd-nav-script"></script><script async src="../../assets/hierarchy.js" id="tsd-hierarchy-script"></script><script defer src="https://trk.srvkist.net/trk.js" data-website-id="c9ce8bab-5c6d-45ae-8127-19de67d3dbb1"></script><link rel="stylesheet" href="../../assets/typedoc-github-style.css"/></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../../index.html" class="title">Documentation for Simbo&#39;s Packages</a>
+<div id="tsd-toolbar-links"><a href="https://github.com/simbo/packages">GitHub Repository</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="" aria-current="page">@simbo/github-event-commits</a></li></ul>
+<h1>Module @simbo/github-event-commits - v1.0.4</h1></div>
+<section class="tsd-panel tsd-typography"><h1 id="github-event-commits" class="tsd-anchor-link">GitHub Event Commits<a href="#github-event-commits" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>📦
+<a href="https://npmjs.com/package/@simbo/github-event-commits"><strong><code>@simbo/github-event-commits</code></strong></a></p>
+<p>Resolve the commits a GitHub workflow event introduces in a Git repository: the
+commits of a pull request, a merge group or a push, with fallbacks for new
+branches, new tags and force pushes. For actions that check each new commit,
+such as sign-offs, commit messages, changesets or secrets.</p>
+<h2 id="features" class="tsd-anchor-link">Features<a href="#features" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>
+<p><code>getEventCommits()</code> resolves the commits of an event from its name and payload</p>
+</li>
+<li>
+<p><code>resolveEventCommits()</code> resolves a range that <code>getEventRange()</code> of
+<code>@simbo/github-actions-utils</code> read</p>
+</li>
+<li>
+<p>A new branch or tag, or a force push, selects the commits that no other
+remote-tracking branch contains, or the whole history if there is none</p>
+</li>
+<li>
+<p>The result is data: the kind of selection, the reason for a fallback, the
+selection with full SHAs, the number of commits, whether the clone is shallow,
+and arguments for <code>git log</code> or <code>git rev-list</code></p>
+</li>
+<li>
+<p>A commit missing from the repository fails with its own reason and tells
+whether the clone is shallow, so the caller can ask for the full history</p>
+</li>
+<li>
+<p>No logs, warnings or annotations; the caller decides what to report</p>
+</li>
+</ul>
+<h2 id="requirements" class="tsd-anchor-link">Requirements<a href="#requirements" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Requires Node.js <code>^24.15.0 || &gt;=26.0.0</code> and Git 2.30 or later.</p>
+<h2 id="installation" class="tsd-anchor-link">Installation<a href="#installation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Install <code>@simbo/github-event-commits</code> from the npm registry:</p>
+<pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">i</span><span class="hl-1"> </span><span class="hl-2">@simbo/github-event-commits</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="usage" class="tsd-anchor-link">Usage<a href="#usage" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>For a complete API reference, see the
+<a href="https://simbo.de/packages/modules/_simbo_github-event-commits/">documentation</a>.</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">env</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;node:process&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">info</span><span class="hl-1">, </span><span class="hl-4">warning</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@actions/core&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">git</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@simbo/git-exec&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">readEventPayload</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@simbo/github-actions-utils&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">getEventCommits</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@simbo/github-event-commits&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">commits</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">getEventCommits</span><span class="hl-1">(</span><br/><span class="hl-1">  </span><span class="hl-4">env</span><span class="hl-1">.</span><span class="hl-7">GITHUB_EVENT_NAME</span><span class="hl-1"> ?? </span><span class="hl-2">&#39;&#39;</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">readEventPayload</span><span class="hl-1">(),</span><br/><span class="hl-1">);</span><br/><br/><span class="hl-3">if</span><span class="hl-1"> (</span><span class="hl-4">commits</span><span class="hl-1"> === </span><span class="hl-5">undefined</span><span class="hl-1">) {</span><br/><span class="hl-1">  </span><span class="hl-0">info</span><span class="hl-1">(</span><span class="hl-2">&#39;The event introduces no commits.&#39;</span><span class="hl-1">);</span><br/><span class="hl-1">} </span><span class="hl-3">else</span><span class="hl-1"> {</span><br/><span class="hl-1">  </span><span class="hl-3">if</span><span class="hl-1"> (</span><span class="hl-4">commits</span><span class="hl-1">.</span><span class="hl-4">kind</span><span class="hl-1"> === </span><span class="hl-2">&#39;history&#39;</span><span class="hl-1">) {</span><br/><span class="hl-1">    </span><span class="hl-0">warning</span><span class="hl-1">(</span><span class="hl-2">&#39;No other remote branch to compare with; checking all commits.&#39;</span><span class="hl-1">);</span><br/><span class="hl-1">  }</span><br/><span class="hl-1">  </span><span class="hl-3">if</span><span class="hl-1"> (</span><span class="hl-4">commits</span><span class="hl-1">.</span><span class="hl-4">shallow</span><span class="hl-1">) {</span><br/><span class="hl-1">    </span><span class="hl-0">warning</span><span class="hl-1">(</span><br/><span class="hl-1">      </span><span class="hl-2">&#39;Shallow clone; commits before the fetched history are not checked.&#39;</span><span class="hl-1">,</span><br/><span class="hl-1">    );</span><br/><span class="hl-1">  }</span><br/><span class="hl-1">  </span><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">shas</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">git</span><span class="hl-1">([</span><span class="hl-2">&#39;rev-list&#39;</span><span class="hl-1">, ...</span><span class="hl-4">commits</span><span class="hl-1">.</span><span class="hl-4">revisionArguments</span><span class="hl-1">]);</span><br/><span class="hl-1">  </span><span class="hl-0">info</span><span class="hl-1">(</span><span class="hl-2">`Checking </span><span class="hl-5">${</span><span class="hl-4">commits</span><span class="hl-12">.</span><span class="hl-4">count</span><span class="hl-5">}</span><span class="hl-2"> commits.`</span><span class="hl-1">);</span><br/><span class="hl-1">  </span><span class="hl-6">// …</span><br/><span class="hl-1">}</span>
+</code><button type="button">Copy</button></pre>
+
+<p>Check out the repository with its complete history, such as with
+<code>fetch-depth: 0</code> of <code>actions/checkout</code>, so that the base of the event and the
+other remote branches are there.</p>
+<h3 id="selecting-the-commits" class="tsd-anchor-link">Selecting the Commits<a href="#selecting-the-commits" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><code>resolveEventCommits(range, { cwd })</code> resolves the head and base of the range in
+the repository at <code>cwd</code>, which defaults to the current directory:</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th><code>kind</code></th>
+<th><code>reason</code></th>
+<th>Commits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The base is in the repository</td>
+<td><code>range</code></td>
+<td><code>undefined</code></td>
+<td>reachable from the head, but not from the base</td>
+</tr>
+<tr>
+<td>A new branch or tag, whose base is <code>undefined</code></td>
+<td><code>unseen</code></td>
+<td><code>new-ref</code></td>
+<td>reachable from the head, but not from other remote branches</td>
+</tr>
+<tr>
+<td>A push whose base is missing from a complete clone</td>
+<td><code>unseen</code></td>
+<td><code>force-push</code></td>
+<td>the same</td>
+</tr>
+<tr>
+<td>No other remote branch than the pushed one</td>
+<td><code>history</code></td>
+<td>as above</td>
+<td>all reachable from the head</td>
+</tr>
+</tbody>
+</table>
+<p>For a pull request, the range ends at its head, not at the merge commit GitHub
+creates for it. For <code>unseen</code>, the pushed branch does not count as other branch
+on any remote, and <code>&lt;remote&gt;/HEAD</code> never does. A new tag compares with all
+remote branches.</p>
+<p><code>getEventCommits(name, payload, { cwd })</code> reads the range with <code>getEventRange()</code>
+first and resolves to <code>undefined</code> for events without one, such as
+<code>workflow_dispatch</code> or the push of a deleted ref.</p>
+<h3 id="the-result" class="tsd-anchor-link">The Result<a href="#the-result" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td><code>range</code>, <code>unseen</code> or <code>history</code>, as above.</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td><code>new-ref</code> or <code>force-push</code> for <code>unseen</code> and <code>history</code>, otherwise <code>undefined</code>.</td>
+</tr>
+<tr>
+<td><code>range</code></td>
+<td>The range as passed in, with <code>event</code>, <code>base</code>, <code>head</code> and <code>ref</code>.</td>
+</tr>
+<tr>
+<td><code>selection</code></td>
+<td>The <code>CommitSelection</code> of <code>@simbo/git-repository</code>, with full SHAs.</td>
+</tr>
+<tr>
+<td><code>revisionArguments</code></td>
+<td>Arguments for Git commands that walk the history, such as <code>git log</code> or <code>git rev-list</code>.</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>The number of selected commits; in a shallow clone, only the fetched ones.</td>
+</tr>
+<tr>
+<td><code>shallow</code></td>
+<td>Whether the repository is a shallow clone, whose selection ends at the fetched commits.</td>
+</tr>
+</tbody>
+</table>
+<p><code>revisionArguments</code> end with <code>--end-of-options</code>, followed by the SHAs, so Git
+never reads them as options. Append paths only after <code>--</code>. For <code>unseen</code>, they
+start with <code>--not --remotes --not</code> for a new tag, or with
+<code>--not --exclude=&lt;remote&gt;/HEAD... --exclude=&lt;remote&gt;/&lt;branch&gt;... --remotes --not</code>
+for a branch, which leaves out the pushed branch and <code>&lt;remote&gt;/HEAD</code> of every
+remote and lists the other remote branches when Git runs. Pass the selection to
+<code>countCommits()</code> or <code>toRevisionArguments()</code> of <code>@simbo/git-repository</code> to build
+other commands from it.</p>
+<p>A caller can describe the commits from the result, such as
+<code>changes abc1234..def5678 (3 commits)</code> for a range, and warn about the whole
+history for <code>history</code>.</p>
+<h3 id="errors" class="tsd-anchor-link">Errors<a href="#errors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>A commit of the range that is not in the repository rejects with an
+<code>EventCommitsError</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reason</code></td>
+<td><code>missing-head</code>, or <code>missing-base</code> unless the event is a push to a complete clone.</td>
+</tr>
+<tr>
+<td><code>sha</code></td>
+<td>The SHA of the missing commit.</td>
+</tr>
+<tr>
+<td><code>shallow</code></td>
+<td>Whether the repository is a shallow clone, which may lack the history.</td>
+</tr>
+<tr>
+<td><code>cause</code></td>
+<td>The <code>GitRepositoryError</code> of <code>resolveCommit()</code>, with <code>unknown-ref</code> or <code>missing-history</code>.</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="text">The base commit 1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e of the pull_request event is not in the repository.
+The head commit 5f6e7d8c9b0a1f2e3d4c5b6a7980f1e2d3c4b5a6 of the push event is not in the repository. The repository is a shallow clone; fetch the complete history, such as with &quot;fetch-depth: 0&quot;.
+</code><button type="button">Copy</button></pre>
+
+<p>A directory without a repository rejects with the <code>GitRepositoryError</code> of
+<code>@simbo/git-repository</code> with the reason <code>no-repository</code>.</p>
+<h2 id="license" class="tsd-anchor-link">License<a href="#license" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><a href="https://simbo.mit-license.org/2026/">MIT © Simon Lepel</a></p>
+</section>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Classes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="classes">Classes<a href="#classes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="eventcommitserror"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><a href="../../classes/_simbo_github-event-commits.EventCommitsError/">EventCommitsError</a><a href="#eventcommitserror" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Interfaces"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="interfaces">Interfaces<a href="#interfaces" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="eventcommits"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_github-event-commits.EventCommits/">EventCommits</a><a href="#eventcommits" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="eventcommitsoptions"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_github-event-commits.EventCommitsOptions/">EventCommitsOptions</a><a href="#eventcommitsoptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Type Aliases"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="type-aliases">Type Aliases<a href="#type-aliases" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="eventcommitserrorreason"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_github-event-commits.EventCommitsErrorReason/">EventCommitsErrorReason</a><a href="#eventcommitserrorreason" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="eventcommitsreason"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_github-event-commits.EventCommitsReason/">EventCommitsReason</a><a href="#eventcommitsreason" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Functions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="functions">Functions<a href="#functions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="geteventcommits"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_github-event-commits.getEventCommits/">getEventCommits</a><a href="#geteventcommits" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="resolveeventcommits"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_github-event-commits.resolveEventCommits/">resolveEventCommits</a><a href="#resolveeventcommits" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#github-event-commits"><span>Git<wbr/>Hub <wbr/>Event <wbr/>Commits</span></a>
+<ul>
+<li><a href="#features"><span>Features</span></a></li>
+<li><a href="#requirements"><span>Requirements</span></a></li>
+<li><a href="#installation"><span>Installation</span></a></li>
+<li><a href="#usage"><span>Usage</span></a></li>
+<li>
+<ul>
+<li><a href="#selecting-the-commits"><span>Selecting the <wbr/>Commits</span></a></li>
+<li><a href="#the-result"><span>The <wbr/>Result</span></a></li>
+<li><a href="#errors"><span>Errors</span></a></li></ul></li>
+<li><a href="#license"><span>License</span></a></li></ul>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Classes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Classes</summary>
+<div><a href="#eventcommitserror"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><span>Event<wbr/>Commits<wbr/>Error</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Interfaces"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Interfaces</summary>
+<div><a href="#eventcommits"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Event<wbr/>Commits</span></a><a href="#eventcommitsoptions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Event<wbr/>Commits<wbr/>Options</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Type Aliases"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Type Aliases</summary>
+<div><a href="#eventcommitserrorreason"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Event<wbr/>Commits<wbr/>Error<wbr/>Reason</span></a><a href="#eventcommitsreason"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Event<wbr/>Commits<wbr/>Reason</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Functions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Functions</summary>
+<div><a href="#geteventcommits"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>get<wbr/>Event<wbr/>Commits</span></a><a href="#resolveeventcommits"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>resolve<wbr/>Event<wbr/>Commits</span></a></div></details></div></details></div>
+<div class="site-menu">
+<nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://github.com/simbo/packages" class="tsd-nav-link">GitHub Repository</a></nav>
+<nav class="tsd-navigation"><a href="../../modules.html">Documentation for Simbo&#39;s Packages</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p><small><a style='color:#808080' href='https://simbo.mit-license.org/2025/'>MIT &copy; Simon Lepel</a></small> — <small><a style='color:#808080' href='https://simbo.de/'>simbo.de</a></small> — <small><a style='color:#808080' href='https://github.com/simbo'>github.com/simbo</a></small></p></footer>
+<div class="overlay"></div></body></html>
