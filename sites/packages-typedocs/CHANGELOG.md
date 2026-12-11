@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.49
+
+### Patch Changes
+
+- Updated dependencies [60a7e04]
+  - @simbo/github-tags@1.0.1
+
 ## 1.0.48
 
 ### Patch Changes

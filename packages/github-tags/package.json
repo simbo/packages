@@ -1,7 +1,7 @@
 {
   "name": "@simbo/github-tags",
   "description": "Read, list, create and move Git tags of a GitHub repository through the API, with annotated tags and idempotent creation.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "github-actions",
     "github",
