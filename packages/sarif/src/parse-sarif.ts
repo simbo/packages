@@ -1,5 +1,5 @@
 import { SarifError } from './sarif-error.js';
-import type { SarifLevel, SarifResult } from './sarif.types.js';
+import type { ParseSarifOptions, SarifLevel, SarifResult } from './sarif.types.js';
 
 /**
  * The levels of a result defined by SARIF 2.1.0, section 3.27.10.
@@ -37,16 +37,19 @@ const PLACEHOLDER_PATTERN = /\{\{|\}\}|\{(\d+)\}/gu;
  *   message strings looked up by ID; a placeholder without an argument stays.
  * - The file is the `uri` of the artifact location, else that of the artifact
  *   it refers to by `index` (section 3.4).
+ * - Only the partial fingerprints named in `options.fingerprints` are read;
+ *   none by default, since tools such as Gitleaks put personal data there.
  *
  * Missing or malformed optional parts are skipped, not reported.
  *
  * @param content - The SARIF report as JSON.
+ * @param options - The partial fingerprints to read.
  * @returns The results of all runs.
  * @throws {SarifError} if the report is no valid JSON, no object, or has no
  * `runs` array.
  * @see https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os-complete.html
  */
-export function parseSarif(content: string): SarifResult[] {
+export function parseSarif(content: string, options: ParseSarifOptions = {}): SarifResult[] {
   let report: unknown;
   try {
     report = JSON.parse(content);
@@ -60,16 +63,18 @@ export function parseSarif(content: string): SarifResult[] {
   if (!Array.isArray(root.runs)) {
     throw new SarifError('The SARIF report has no "runs" array.');
   }
-  return root.runs.flatMap(run => readRun(asRecord(run) ?? {}));
+  const fingerprints = options.fingerprints ?? [];
+  return root.runs.flatMap(run => readRun(asRecord(run) ?? {}, fingerprints));
 }
 
 /**
  * Reads the results of a run.
  *
  * @param run - The run.
+ * @param fingerprints - The names of the partial fingerprints to read.
  * @returns The results.
  */
-function readRun(run: Record<string, unknown>): SarifResult[] {
+function readRun(run: Record<string, unknown>, fingerprints: readonly string[]): SarifResult[] {
   const tool = asRecord(run.tool);
   const driver = asRecord(tool?.driver);
   const extensions = asArray(tool?.extensions);
@@ -90,7 +95,7 @@ function readRun(run: Record<string, unknown>): SarifResult[] {
       level: readLevel(result, rule),
       message: readMessage(asRecord(result.message), rule, component),
       ...readLocation(asRecord(location?.physicalLocation), artifacts),
-      partialFingerprints: readFingerprints(asRecord(result.partialFingerprints)),
+      partialFingerprints: readFingerprints(asRecord(result.partialFingerprints), fingerprints),
     };
   });
 }
@@ -265,14 +270,21 @@ function readFile(location: Record<string, unknown> | undefined, artifacts: unkn
 }
 
 /**
- * Reads the partial fingerprints with string values.
+ * Reads the named partial fingerprints that have string values.
  *
- * @param fingerprints - The partial fingerprints, if any.
+ * @param values - The partial fingerprints of the result, if any.
+ * @param names - The names of the partial fingerprints to read.
  * @returns The fingerprints.
  */
-function readFingerprints(fingerprints: Record<string, unknown> | undefined): Record<string, string> {
+function readFingerprints(
+  values: Record<string, unknown> | undefined,
+  names: readonly string[],
+): Record<string, string> {
   return Object.fromEntries(
-    Object.entries(fingerprints ?? {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+    names.flatMap(name => {
+      const value = values && Object.hasOwn(values, name) ? values[name] : undefined;
+      return typeof value === 'string' ? [[name, value]] : [];
+    }),
   );
 }
 

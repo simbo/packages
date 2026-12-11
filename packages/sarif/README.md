@@ -50,7 +50,9 @@ import { readFile } from 'node:fs/promises';
 
 import { parseSarif } from '@simbo/sarif';
 
-const results = parseSarif(await readFile('gitleaks.sarif', 'utf8'));
+const results = parseSarif(await readFile('gitleaks.sarif', 'utf8'), {
+  fingerprints: ['commitSha'],
+});
 
 for (const { tool, ruleId, level, message, file, startLine } of results) {
   console.log(
@@ -70,15 +72,19 @@ Each result has these fields:
 | `file`                     | The artifact URI of the first location, as given in the report                         |
 | `startLine`, `endLine`     | The lines of the region of the first location, if given                                |
 | `startColumn`, `endColumn` | The columns of the region of the first location, if given                              |
-| `partialFingerprints`      | The partial fingerprints with string values, such as `commitSha` from Gitleaks         |
+| `partialFingerprints`      | The partial fingerprints named in `fingerprints` with string values; empty by default  |
 
 The file is not resolved: a relative URI is relative to its `uriBaseId`, such as
 `%SRCROOT%`, or to the scanned directory. Region defaults, such as `endLine`
 equal to `startLine`, are not filled in.
 
-Partial fingerprints are copied as given. Some tools put more than hashes there;
-Gitleaks, for example, adds the commit author and date. Pick the fingerprints
-you need instead of printing all of them.
+### Partial Fingerprints
+
+No partial fingerprints are read by default. Some tools put personal data there:
+Gitleaks, for example, adds the commit author, email and date next to the
+commit. Name the fingerprints you need with the option `fingerprints`, such as
+`['commitSha']` for Gitleaks or `['primaryLocationLineHash']` for CodeQL. Only
+own string values are read; others are left out.
 
 ### Levels
 

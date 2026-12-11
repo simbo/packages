@@ -51,13 +51,18 @@ describe('parseSarif', () => {
               },
             },
           ],
-          partialFingerprints: { commitSha: '0123456789abcdef', date: '2026-12-01T10:00:00Z' },
+          partialFingerprints: {
+            commitSha: '0123456789abcdef',
+            author: 'Jane Doe',
+            email: 'jane@example.com',
+            date: '2026-12-01T10:00:00Z',
+          },
           properties: { tags: [] },
         },
       ],
     });
 
-    expect(parseSarif(content)).toEqual<SarifResult[]>([
+    expect(parseSarif(content, { fingerprints: ['commitSha'] })).toEqual<SarifResult[]>([
       {
         tool: 'gitleaks',
         ruleId: 'github-pat',
@@ -68,9 +73,32 @@ describe('parseSarif', () => {
         endLine: 12,
         startColumn: 15,
         endColumn: 55,
-        partialFingerprints: { commitSha: '0123456789abcdef', date: '2026-12-01T10:00:00Z' },
+        partialFingerprints: { commitSha: '0123456789abcdef' },
       },
     ]);
+  });
+
+  it('reads no partial fingerprints by default', () => {
+    const content = report({
+      tool: { driver: { name: 'gitleaks' } },
+      results: [{ partialFingerprints: { commitSha: '0123456789abcdef', email: 'jane@example.com' } }],
+    });
+
+    expect(parseSarif(content)[0]?.partialFingerprints).toEqual({});
+    expect(parseSarif(content, { fingerprints: [] })[0]?.partialFingerprints).toEqual({});
+  });
+
+  it('reads only named partial fingerprints that exist as own string values', () => {
+    const content = report({
+      tool: { driver: { name: 'scanner' } },
+      results: [{ partialFingerprints: { hash: 'abc', count: 1 } }, {}],
+    });
+
+    expect(
+      parseSarif(content, { fingerprints: ['hash', 'count', 'missing', 'toString', '__proto__'] }).map(
+        ({ partialFingerprints }) => partialFingerprints,
+      ),
+    ).toEqual([{ hash: 'abc' }, {}]);
   });
 
   it('takes the level from the default configuration of the rule', () => {
@@ -273,7 +301,7 @@ describe('parseSarif', () => {
       ],
     });
 
-    expect(parseSarif(content)).toEqual<SarifResult[]>([
+    expect(parseSarif(content, { fingerprints: ['valid', 'number', 'nested'] })).toEqual<SarifResult[]>([
       { tool: '', ...empty },
       { tool: '', ...empty },
       { tool: '', ...empty, partialFingerprints: { valid: 'abc' } },

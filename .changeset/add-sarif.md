@@ -7,6 +7,8 @@ flat, typed list.
 
 - `parseSarif()` returns one `SarifResult` per result of all runs, with tool,
   rule ID, level, message, file, region and partial fingerprints.
+- Partial fingerprints are read only when named in the option `fingerprints`,
+  since tools such as Gitleaks put personal data there.
 - Levels follow SARIF 2.1.0: the result level, `none` for results whose kind is
   not `fail`, the default level of the rule, or `warning`.
 - Messages as plain text, also from message strings of the rule or the tool

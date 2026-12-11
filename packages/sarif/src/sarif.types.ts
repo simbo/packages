@@ -56,8 +56,23 @@ export interface SarifResult {
   endColumn: number | undefined;
 
   /**
-   * The partial fingerprints of the result with string values, such as
-   * `commitSha` from Gitleaks or `primaryLocationLineHash` from CodeQL.
+   * The partial fingerprints of the result that the `fingerprints` option
+   * names and that have string values, such as `commitSha` from Gitleaks or
+   * `primaryLocationLineHash` from CodeQL; empty by default.
    */
   partialFingerprints: Record<string, string>;
+}
+
+/**
+ * The options of `parseSarif()`.
+ */
+export interface ParseSarifOptions {
+  /**
+   * The names of the partial fingerprints to read, such as `['commitSha']`.
+   * None are read by default, since some tools put personal data there, such
+   * as the commit author and email of Gitleaks.
+   *
+   * @default []
+   */
+  fingerprints?: readonly string[];
 }
