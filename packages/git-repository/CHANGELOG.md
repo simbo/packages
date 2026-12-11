@@ -1,5 +1,12 @@
 # @simbo/git-repository
 
+## 2.1.1
+
+### Patch Changes
+
+- Updated dependencies [f1a14ee]
+  - @simbo/git-refs@1.1.0
+
 ## 2.1.0
 
 ### Minor Changes

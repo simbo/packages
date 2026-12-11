@@ -1,7 +1,7 @@
 {
   "name": "@simbo/changesets-utils",
   "description": "Read changesets, their release plan, and the packages that require changesets, with the rules of Changesets.",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "keywords": [
     "changesets",
     "changeset",
