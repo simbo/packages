@@ -5,5 +5,6 @@ export * from './is-executable-file.js';
 export * from './is-file.js';
 export * from './is-readable-directory.js';
 export * from './is-readable-file.js';
+export * from './is-symbolic-link.js';
 export * from './is-writable-directory.js';
 export * from './is-writable-file.js';

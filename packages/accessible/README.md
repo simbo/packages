@@ -14,6 +14,8 @@ It helps you determine whether files or directories are **existing**,
 
 - Verify if a path is **readable**, **writable**, or **executable**
 
+- Detect **symbolic links**, which all other checks follow
+
 - Minimal and dependency-free
 
 - Fully typed TypeScript API
@@ -46,6 +48,21 @@ if (await isReadableFile('path/to/file')) {
 
 if (await isWritableDirectory('path/to/directory')) {
   console.log('Directory is writable');
+}
+```
+
+All checks follow symbolic links: `isFile()` is `true` for a link to a file. To
+reject or skip links, check them first with `isSymbolicLink()`, which does not
+follow them:
+
+```ts
+import { isFile, isSymbolicLink } from '@simbo/accessible';
+
+if (await isSymbolicLink(path)) {
+  throw new Error(`Symbolic links are not supported: ${path}`);
+}
+if (await isFile(path)) {
+  // a regular file, not a link to one
 }
 ```
 
