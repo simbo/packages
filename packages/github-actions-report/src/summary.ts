@@ -28,12 +28,12 @@ export function headerRow(...labels: string[]): HeaderCell[] {
  *
  * @param status - The status: `success` (✅), `info` (ℹ️), `warning` (⚠️), or
  * `failure` (❌), or a custom icon such as `{ icon: '🧪' }`; a custom icon is
- * not escaped.
+ * not escaped, and an empty one leaves out the icon and the space.
  * @param html - The content as HTML; it is not escaped, so escape any plain
  * text in it, for example with `escapeHtml()` or `code()`.
  * @returns The status line, such as `✅ No problems found.`.
  */
 export function statusLine(status: ReportStatus | CustomStatusIcon, html: string): string {
   const icon = typeof status === 'string' ? STATUS_ICONS[status] : status.icon;
-  return `${icon} ${html}`;
+  return icon === '' ? html : `${icon} ${html}`;
 }

@@ -9,7 +9,8 @@ export type ReportStatus = 'success' | 'info' | 'warning' | 'failure';
  */
 export interface CustomStatusIcon {
   /**
-   * The icon, such as an emoji; it is not escaped.
+   * The icon, such as an emoji; it is not escaped. An empty icon leaves out
+   * the icon and the space.
    */
   icon: string;
 }

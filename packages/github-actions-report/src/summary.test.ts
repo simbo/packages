@@ -47,6 +47,10 @@ describe('statusLine', () => {
     expect(statusLine({ icon: '🧪' }, 'Dry run: nothing changed.')).toBe('🧪 Dry run: nothing changed.');
   });
 
+  it('leaves out an empty custom icon', () => {
+    expect(statusLine({ icon: '' }, 'Done.')).toBe('Done.');
+  });
+
   it('keeps a custom icon as HTML', () => {
     expect(statusLine({ icon: '<b>!</b>' }, 'Done.')).toBe('<b>!</b> Done.');
   });
