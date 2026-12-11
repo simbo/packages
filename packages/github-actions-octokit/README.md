@@ -20,7 +20,10 @@ Built on `getOctokit` from `@actions/github` and the official plugin
 - Every retry and the final failure are logged as warnings in the workflow run
 
 - `hasStatus()` checks whether a failed request has a given HTTP status, such as
-  404 or 422
+  `HTTP_STATUS.NOT_FOUND` (404) or `HTTP_STATUS.UNPROCESSABLE_ENTITY` (422)
+
+- `ignoreNotFound()` resolves a request that fails with 404 Not Found to
+  `undefined`, for resources that may be missing
 
 ## Requirements
 
@@ -42,21 +45,34 @@ For a complete API reference, see the
 
 ```ts
 import { getInput } from '@actions/core';
-import { createOctokit, hasStatus } from '@simbo/github-actions-octokit';
+import {
+  createOctokit,
+  hasStatus,
+  HTTP_STATUS,
+  ignoreNotFound,
+} from '@simbo/github-actions-octokit';
 
 const octokit = createOctokit(getInput('token', { required: true }));
+const repository = { owner: 'simbo', repo: 'packages' };
+
+const tag = await ignoreNotFound(
+  octokit.rest.git.getRef({ ...repository, ref: 'tags/v1.0.0' }),
+);
+if (!tag) {
+  // the tag does not exist
+}
 
 try {
-  await octokit.rest.git.getRef({
-    owner: 'simbo',
-    repo: 'packages',
-    ref: 'tags/v1.0.0',
+  await octokit.rest.git.createRef({
+    ...repository,
+    ref: 'refs/tags/v1.0.0',
+    sha: 'f1d2d2f924e986ac86fdf7b36c94bcdf32beec15',
   });
 } catch (error) {
-  if (!hasStatus(error, 404)) {
+  if (!hasStatus(error, HTTP_STATUS.UNPROCESSABLE_ENTITY)) {
     throw error;
   }
-  // the tag does not exist
+  // the tag exists meanwhile, or a ruleset forbids it
 }
 ```
 
