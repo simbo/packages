@@ -95,7 +95,8 @@ describe('getPathType', () => {
         break;
       }
     }
-    if (!device && process.platform !== 'linux') {
+    // CI runners have block devices; containers often do not.
+    if (!device && !process.env.CI) {
       skip('no block device found');
       return;
     }

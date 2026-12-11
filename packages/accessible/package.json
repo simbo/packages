@@ -1,6 +1,6 @@
 {
   "name": "@simbo/accessible",
-  "description": "A set of helper functions to check if files or directories are existing, readable, writable, or executable.",
+  "description": "A set of helper functions to check if files or directories are existing, readable, writable, or executable, and to detect symbolic links and other path types.",
   "version": "3.1.0",
   "keywords": [
     "fs",
@@ -10,6 +10,10 @@
     "readable",
     "writable",
     "executable",
+    "symlink",
+    "lstat",
+    "fifo",
+    "socket",
     "exists",
     "check",
     "utility",
