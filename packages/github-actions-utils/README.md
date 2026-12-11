@@ -3,8 +3,8 @@
 📦
 [**`@simbo/github-actions-utils`**](https://npmjs.com/package/@simbo/github-actions-utils)
 
-Run a GitHub Action, parse its inputs strictly, and read the event payload of
-the workflow run.
+Run a GitHub Action, parse its inputs strictly, and read the event payload and
+the range of commits of the workflow run.
 
 Built on `@actions/core`, for JavaScript and TypeScript actions.
 
@@ -29,6 +29,10 @@ Built on `@actions/core`, for JavaScript and TypeScript actions.
 
 - `readEventValue()` and `readEventString()` read nested values of the payload,
   safely for any structure
+
+- `getEventRange()` reads the range of commits that a pull request, merge group,
+  or push event introduces, and `isCommitSha()` and `isZeroSha()` check the SHAs
+  of a payload
 
 ## Requirements
 
@@ -162,6 +166,49 @@ path:
 Cannot read the event payload from "/home/runner/work/_temp/_github_workflow/event.json".
 Invalid event payload in "/home/runner/work/_temp/_github_workflow/event.json" (expected a JSON object).
 ```
+
+### Reading the Range of Commits
+
+`getEventRange(name, payload)` reads the range of commits a workflow event
+introduces:
+
+| Event                                 | `base`                  | `head`                  | `ref`              |
+| ------------------------------------- | ----------------------- | ----------------------- | ------------------ |
+| `pull_request`, `pull_request_target` | `pull_request.base.sha` | `pull_request.head.sha` | `undefined`        |
+| `merge_group`                         | `merge_group.base_sha`  | `merge_group.head_sha`  | `undefined`        |
+| `push`                                | `before`, if not zero   | `after`                 | `ref`, if a string |
+
+The range of a pull request ends at its head, not at the merge commit GitHub
+creates for it. `base` is `undefined` if GitHub sends the zero SHA for it, such
+as for the push of a new branch or tag. `getEventRange()` returns `undefined`
+for other events, for a push that deletes a ref, whose `head` is the zero SHA,
+and for a payload without full commit SHAs. It does not check whether the
+commits exist; `@simbo/github-event-commits` resolves the range in a Git
+repository.
+
+```ts
+import { env } from 'node:process';
+
+import { info } from '@actions/core';
+import { getEventRange, readEventPayload } from '@simbo/github-actions-utils';
+
+const range = getEventRange(
+  env.GITHUB_EVENT_NAME ?? '',
+  await readEventPayload(),
+);
+
+if (range === undefined) {
+  info('The event introduces no commits.');
+} else if (range.base === undefined) {
+  info(`New ref ${range.ref} at ${range.head}.`);
+} else {
+  info(`Commits ${range.base}..${range.head} of the ${range.event} event.`);
+}
+```
+
+`isCommitSha(value)` checks for a full commit SHA as GitHub sends it, 40
+lowercase hexadecimal characters, and `isZeroSha(value)` for the zero SHA that
+stands for a commit that does not exist.
 
 ## License
 
