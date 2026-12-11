@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**57**_ packages managed in this repository:
+There are currently _**58**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -267,6 +267,22 @@ There are currently _**57**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-report/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-report/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_github-actions-report/)
+
+- ### **GitHub Actions Tool Install**
+
+  > Download a pinned release of a command line tool in a GitHub Action, verify
+  > its SHA-256 checksum and add it to the tool cache.
+
+  📂
+  [**`./packages/github-actions-tool-install`**](https://github.com/simbo/packages/tree/main/packages/github-actions-tool-install/)
+
+  📦
+  [`@simbo/github-actions-tool-install`](https://www.npmjs.com/package/@simbo/github-actions-tool-install)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-tool-install/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-tool-install/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_github-actions-tool-install/)
 
 - ### **GitHub Actions Utils**
 

@@ -58,6 +58,7 @@
     "@simbo/git-repository": "workspace:*",
     "@simbo/github-actions-octokit": "workspace:*",
     "@simbo/github-actions-report": "workspace:*",
+    "@simbo/github-actions-tool-install": "workspace:*",
     "@simbo/github-actions-utils": "workspace:*",
     "@simbo/github-event-commits": "workspace:*",
     "@simbo/github-repository": "workspace:*",
