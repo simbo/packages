@@ -8,7 +8,10 @@ is idempotent, so a re-run completes the tags of an interrupted run instead of
 failing.
 
 Built on the Octokit client of
-[`@simbo/github-actions-octokit`](https://npmjs.com/package/@simbo/github-actions-octokit).
+[`@simbo/github-actions-octokit`](https://npmjs.com/package/@simbo/github-actions-octokit);
+the repository is a `Repository` of
+[`@simbo/github-actions-utils`](https://npmjs.com/package/@simbo/github-actions-utils),
+such as the result of `parseRepository()`.
 
 ## Features
 
@@ -49,10 +52,11 @@ For a complete API reference, see the
 ```ts
 import { getInput } from '@actions/core';
 import { createOctokit } from '@simbo/github-actions-octokit';
+import { parseRepository } from '@simbo/github-actions-utils';
 import { createTag, moveTag, readTag } from '@simbo/github-tags';
 
 const octokit = createOctokit(getInput('token', { required: true }));
-const repository = { owner: 'simbo', repo: 'packages' };
+const repository = parseRepository();
 const commit = 'f1d2d2f924e986ac86fdf7b36c94bcdf32beec15';
 
 // creates the tag, or accepts it if it exists as requested

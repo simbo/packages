@@ -1352,6 +1352,9 @@ importers:
       '@simbo/github-actions-octokit':
         specifier: workspace:*
         version: link:../github-actions-octokit
+      '@simbo/github-actions-utils':
+        specifier: workspace:*
+        version: link:../github-actions-utils
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5

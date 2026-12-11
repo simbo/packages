@@ -1,4 +1,5 @@
-import { ignoreNotFound, type Octokit, type RepositoryParams } from '@simbo/github-actions-octokit';
+import { ignoreNotFound, type Octokit } from '@simbo/github-actions-octokit';
+import type { Repository } from '@simbo/github-actions-utils';
 
 import { GitHubTagError } from './github-tag-error.js';
 import { MAX_TAG_DEPTH } from './github-tags-constants.js';
@@ -14,11 +15,7 @@ import type { TagInfo } from './github-tags.types.js';
  * @returns The tag, or `undefined` if it does not exist.
  * @throws {GitHubTagError} with reason `not-a-commit` if the tag does not point to a commit.
  */
-export async function readTag(
-  octokit: Octokit,
-  repository: RepositoryParams,
-  tag: string,
-): Promise<TagInfo | undefined> {
+export async function readTag(octokit: Octokit, repository: Repository, tag: string): Promise<TagInfo | undefined> {
   const response = await ignoreNotFound(octokit.rest.git.getRef({ ...repository, ref: `tags/${tag}` }));
   if (!response) {
     return undefined;

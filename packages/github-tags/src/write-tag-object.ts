@@ -1,4 +1,5 @@
-import type { Octokit, RepositoryParams } from '@simbo/github-actions-octokit';
+import type { Octokit } from '@simbo/github-actions-octokit';
+import type { Repository } from '@simbo/github-actions-utils';
 
 import type { CreateTagOptions } from './github-tags.types.js';
 
@@ -12,7 +13,7 @@ import type { CreateTagOptions } from './github-tags.types.js';
  */
 export async function writeTagObject(
   octokit: Octokit,
-  repository: RepositoryParams,
+  repository: Repository,
   options: CreateTagOptions,
 ): Promise<string> {
   if (options.message === undefined) {

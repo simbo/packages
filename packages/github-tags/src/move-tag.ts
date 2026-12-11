@@ -1,4 +1,5 @@
-import type { Octokit, RepositoryParams } from '@simbo/github-actions-octokit';
+import type { Octokit } from '@simbo/github-actions-octokit';
+import type { Repository } from '@simbo/github-actions-utils';
 
 import type { MoveTagOptions } from './github-tags.types.js';
 import { writeTagObject } from './write-tag-object.js';
@@ -15,7 +16,7 @@ import { writeTagObject } from './write-tag-object.js';
  * @param repository - The repository.
  * @param options - The tag, its commit, its message, and whether it exists.
  */
-export async function moveTag(octokit: Octokit, repository: RepositoryParams, options: MoveTagOptions): Promise<void> {
+export async function moveTag(octokit: Octokit, repository: Repository, options: MoveTagOptions): Promise<void> {
   const sha = await writeTagObject(octokit, repository, options);
   await (options.exists
     ? octokit.rest.git.updateRef({ ...repository, ref: `tags/${options.tag}`, sha, force: true })

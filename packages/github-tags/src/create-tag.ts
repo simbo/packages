@@ -1,4 +1,5 @@
-import { hasStatus, HTTP_STATUS, type Octokit, type RepositoryParams } from '@simbo/github-actions-octokit';
+import { hasStatus, HTTP_STATUS, type Octokit } from '@simbo/github-actions-octokit';
+import type { Repository } from '@simbo/github-actions-utils';
 
 import { GitHubTagError } from './github-tag-error.js';
 import type { CreateTagOptions, CreateTagResult, TagInfo } from './github-tags.types.js';
@@ -55,7 +56,7 @@ function assertSameTag(existing: TagInfo, options: CreateTagOptions): void {
  */
 export async function createTag(
   octokit: Octokit,
-  repository: RepositoryParams,
+  repository: Repository,
   options: CreateTagOptions,
 ): Promise<CreateTagResult> {
   const existing = await readTag(octokit, repository, options.tag);
