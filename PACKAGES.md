@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**55**_ packages managed in this repository:
+There are currently _**56**_ packages managed in this repository:
 
 - ### **Accessible**
 
