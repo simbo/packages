@@ -42,4 +42,12 @@ describe('statusLine', () => {
   it('keeps the content as HTML', () => {
     expect(statusLine('failure', '<strong>2 problems found.</strong>')).toBe('❌ <strong>2 problems found.</strong>');
   });
+
+  it('prefixes a custom icon', () => {
+    expect(statusLine({ icon: '🧪' }, 'Dry run: nothing changed.')).toBe('🧪 Dry run: nothing changed.');
+  });
+
+  it('keeps a custom icon as HTML', () => {
+    expect(statusLine({ icon: '<b>!</b>' }, 'Done.')).toBe('<b>!</b> Done.');
+  });
 });

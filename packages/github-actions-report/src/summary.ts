@@ -1,4 +1,4 @@
-import type { HeaderCell, ReportStatus } from './github-actions-report.types.js';
+import type { CustomStatusIcon, HeaderCell, ReportStatus } from './github-actions-report.types.js';
 import { escapeHtml } from './html.js';
 
 /**
@@ -23,15 +23,17 @@ export function headerRow(...labels: string[]): HeaderCell[] {
 }
 
 /**
- * Builds a status line for the job summary: the icon of the status, followed
- * by the content.
+ * Builds a status line for the job summary: the icon of the status or a custom
+ * icon, followed by the content.
  *
  * @param status - The status: `success` (✅), `info` (ℹ️), `warning` (⚠️), or
- * `failure` (❌).
+ * `failure` (❌), or a custom icon such as `{ icon: '🧪' }`; a custom icon is
+ * not escaped.
  * @param html - The content as HTML; it is not escaped, so escape any plain
  * text in it, for example with `escapeHtml()` or `code()`.
  * @returns The status line, such as `✅ No problems found.`.
  */
-export function statusLine(status: ReportStatus, html: string): string {
-  return `${STATUS_ICONS[status]} ${html}`;
+export function statusLine(status: ReportStatus | CustomStatusIcon, html: string): string {
+  const icon = typeof status === 'string' ? STATUS_ICONS[status] : status.icon;
+  return `${icon} ${html}`;
 }

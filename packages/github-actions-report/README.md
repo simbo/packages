@@ -13,7 +13,8 @@ Built on `summary`, `error`, and `warning` from `@actions/core`.
 
 - `escapeHtml()` and `code()` turn plain text into safe HTML for the job summary
 
-- `statusLine()` prefixes a result with ✅, ℹ️, ⚠️, or ❌
+- `statusLine()` prefixes a result with ✅, ℹ️, ⚠️, or ❌, or with a custom icon
+  such as 🧪
 
 - `headerRow()` builds the header row of a table for `summary.addTable()`
 
@@ -81,8 +82,8 @@ annotate(problems, { workspace, failing: true, title: 'Package Check' });
 ### Escaping
 
 `escapeHtml()`, `code()`, and `headerRow()` escape their text. `statusLine()`
-takes HTML and `truncateList()` joins its items as they are, so escape plain
-text before passing it to them.
+takes HTML, also for a custom icon, and `truncateList()` joins its items as they
+are, so escape plain text before passing it to them.
 
 ### Annotations
 
