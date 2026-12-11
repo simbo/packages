@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**54**_ packages managed in this repository:
+There are currently _**55**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -283,6 +283,21 @@ There are currently _**54**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-repository/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-repository/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_github-repository/)
+
+- ### **GitHub Tags**
+
+  > Read, list, create and move Git tags of a GitHub repository through the API,
+  > with annotated tags and idempotent creation.
+
+  📂
+  [**`./packages/github-tags`**](https://github.com/simbo/packages/tree/main/packages/github-tags/)
+
+  📦 [`@simbo/github-tags`](https://www.npmjs.com/package/@simbo/github-tags) @
+  `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/github-tags/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-tags/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_github-tags/)
 
 - ### **Globby Has Matches**
 

@@ -1,0 +1,15 @@
+---
+'@simbo/github-tags': major
+---
+
+Add package `@simbo/github-tags` to read, list, create and move Git tags of a
+GitHub repository through the API.
+
+- `readTag()` resolves a tag to its commit, following annotated tag objects,
+  with its kind and message.
+- `listTagNames()` lists the tags with a prefix across all pages.
+- `createTag()` creates lightweight or annotated tags and accepts an existing
+  tag of the same kind on the same commit, also after a race.
+- `moveTag()` creates a tag or moves it with a forced update.
+- `GitHubTagError` reports conflicts, tags that are not allowed, and tags that
+  do not point to a commit.
