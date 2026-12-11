@@ -79,7 +79,8 @@ Both commands:
   `publishConfig`; its `Skip publishing … (dry run)` warning refers to this
   preview only;
 - asks `Publish <name>@<version> to <registry> for real? [y/N]`, with the
-  `--registry` value or, without it, `the registry shown above`;
+  `--registry` value without credentials or, without it,
+  `the registry shown above`;
 - runs `pnpm publish <archive> --access public --no-git-checks` with the
   terminal, so that login and one-time password prompts work.
 

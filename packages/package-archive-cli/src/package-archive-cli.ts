@@ -77,19 +77,34 @@ export async function packageArchiveCli(runtime: Partial<CliRuntime> = {}): Prom
     async () => runInteractive('pnpm', [...publishArgs, '--dry-run'], workingDir),
     'The dry run of pnpm publish failed',
   );
-  // pnpm ends the dry run with "Skip publishing … (dry run)", which reads as if the whole command skips publishing.
-  log(dim('Preview done. Its "Skip publishing" warning refers to the preview only.'));
-  const target = registry ?? 'the registry shown above';
+  // pnpm ends the dry run with a warning that it skips publishing, which reads as if the whole command does.
+  log(dim('Preview done; nothing has been published yet.'));
+  const target = registry === undefined ? 'the registry shown above' : redactCredentials(registry);
   if (!(await confirm(`Publish ${packageId} to ${target} for real? [y/N] `))) {
     log(`Cancelled. Nothing published; the archive stays in ${directory}.`);
     return 0;
   }
   await toUserFacingAsync(async () => runInteractive('pnpm', publishArgs, workingDir), 'pnpm publish failed');
   log(
-    success(`Published ${packageId}${registry === undefined ? '' : ` to ${registry}`}.`),
+    success(`Published ${packageId} to ${target}.`),
     `\n  ${dim('The registry may take a few minutes to show the new version.')}`,
   );
   return 0;
+}
+
+/**
+ * Removes the user name and password from a registry URL before it is shown.
+ *
+ * @param registry - The registry URL.
+ * @returns The URL without credentials, or the value unchanged if it is no URL.
+ */
+function redactCredentials(registry: string): string {
+  if (!URL.canParse(registry)) return registry;
+  const url = new URL(registry);
+  if (url.username === '' && url.password === '') return registry;
+  url.username = '';
+  url.password = '';
+  return url.href;
 }
 
 /**
