@@ -1,5 +1,14 @@
 # packages-typedocs
 
+## 1.0.44
+
+### Patch Changes
+
+- Updated dependencies [e15d69f]
+- Updated dependencies [e15d69f]
+  - @simbo/github-actions-utils@1.3.0
+  - @simbo/github-event-commits@1.0.0
+
 ## 1.0.43
 
 ### Patch Changes

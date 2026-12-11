@@ -1,7 +1,7 @@
 {
   "name": "@simbo/github-event-commits",
   "description": "Resolve the commits a GitHub workflow event introduces in a Git repository: the commits of a pull request, merge group or push, with fallbacks for new branches and force pushes.",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "keywords": [
     "github-actions",
     "actions",
