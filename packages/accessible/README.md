@@ -71,13 +71,13 @@ if (await isFile(path)) {
 `isSymbolicLink()` checks only the last component of the path: links in parent
 directories are followed, and a trailing slash resolves the link. To keep a path
 inside a directory, compare real paths as well. The checks are separate calls,
-so the file system can change between them; where that matters, call `lstat()`
-once and use its result.
+so the file system can change between them; where that matters, use
+`getPathType()`, which checks a path with a single call.
 
 To learn what a path is with a single call, use `getPathType()`. It does not
 follow the last path component, like `isSymbolicLink()`, and returns `'file'`,
-`'directory'`, `'symlink'`, `'fifo'`, `'socket'`, `'block-device'`, or
-`'character-device'`:
+`'directory'`, `'symlink'`, `'fifo'`, `'socket'`, `'block-device'`,
+`'character-device'`, or `'unknown'` for a type that Node.js cannot name:
 
 ```ts
 import { getPathType } from '@simbo/accessible';
@@ -99,7 +99,8 @@ switch (await getPathType(path)) {
 
 Unlike the other checks, `getPathType()` does not hide errors: it returns
 `undefined` only for a missing path (`ENOENT`, `ENOTDIR`) and rethrows every
-other error, such as `EACCES`.
+other error, such as `EACCES`. A trailing slash after a file is a missing path,
+like `test -e file/`.
 
 ## License
 

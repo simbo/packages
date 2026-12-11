@@ -12,7 +12,8 @@ const MISSING_PATH_CODES = new Set(['ENOENT', 'ENOTDIR']);
  * `EACCES` or `ELOOP`.
  *
  * Only the last component of the path is not followed: links in parent
- * directories are followed, and a trailing slash resolves the link.
+ * directories are followed, and a trailing slash resolves the link. A trailing
+ * slash after a file is a missing path (`ENOTDIR`), like `test -e`.
  *
  * @param path - The path to check.
  * @returns A promised path type, or `undefined` if the path does not exist.
@@ -36,5 +37,5 @@ export async function getPathType(path: string): Promise<PathType | undefined> {
   if (stats.isSocket()) return 'socket';
   if (stats.isBlockDevice()) return 'block-device';
   if (stats.isCharacterDevice()) return 'character-device';
-  throw new Error(`Unknown file type: ${path}`);
+  return 'unknown';
 }

@@ -74,7 +74,10 @@ describe('getPathType', () => {
   it.skipIf(isWindows)('returns socket for a Unix domain socket', async () => {
     const path = join(root, 'socket');
     server = createServer();
-    await new Promise<void>(resolve => server?.listen(path, resolve));
+    await new Promise<void>((resolve, reject) => {
+      server?.once('error', reject);
+      server?.listen(path, resolve);
+    });
     expect(await getPathType(path)).toBe('socket');
   });
 
@@ -92,11 +95,12 @@ describe('getPathType', () => {
         break;
       }
     }
-    if (!device) {
+    if (!device && process.platform !== 'linux') {
       skip('no block device found');
       return;
     }
-    expect(await getPathType(device)).toBe('block-device');
+    expect(device).toBeDefined();
+    expect(await getPathType(device as string)).toBe('block-device');
   });
 
   it('rethrows errors other than a missing path', async () => {
