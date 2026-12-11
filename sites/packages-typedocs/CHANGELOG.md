@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.53
+
+### Patch Changes
+
+- Updated dependencies [2f7847b]
+  - @simbo/github-actions-tool-install@1.0.1
+
 ## 1.0.52
 
 ### Patch Changes

@@ -1,7 +1,7 @@
 {
   "name": "@simbo/github-actions-tool-install",
   "description": "Download a pinned release of a command line tool in a GitHub Action, verify its SHA-256 checksum and add it to the tool cache.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "github-actions",
     "tool-cache",
