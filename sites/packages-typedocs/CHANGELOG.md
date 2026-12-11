@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.55
+
+### Patch Changes
+
+- Updated dependencies [037a03f]
+  - @simbo/sarif@1.0.1
+
 ## 1.0.54
 
 ### Patch Changes
