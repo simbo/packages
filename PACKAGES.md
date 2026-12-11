@@ -279,7 +279,7 @@ There are currently _**55**_ packages managed in this repository:
 
   📦
   [`@simbo/github-event-commits`](https://www.npmjs.com/package/@simbo/github-event-commits)
-  @ `1.0.0`
+  @ `1.0.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-event-commits/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-event-commits/CHANGELOG.md)  • 
@@ -682,7 +682,7 @@ There are currently _**55**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.44`
+  📦 `packages-typedocs` @ `1.0.45`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
