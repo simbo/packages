@@ -115,7 +115,7 @@ jobs:
       # Creates a draft, uploads the assets, and publishes the release only when
       # it is complete. A re-run after publishing ends without changes.
       - name: 🎁 Create GitHub Release
-        uses: simbo-actions/staged-release@b1c5e18e0e8cfa6a79ab99ada45b87706356b99b # v1.0.8
+        uses: simbo-actions/staged-release@8fc9b0fa11a7f56494be0baa7da3fef9f3275552 # v1.0.9
         with:
           token: ${{ steps.app-token.outputs.token }}
           tag: ${{ env.RELEASE_TAG }}
