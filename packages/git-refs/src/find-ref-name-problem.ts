@@ -22,16 +22,14 @@ const FORBIDDEN_CHARACTER = /[\u{0}-\u{20}\u{7F}~^:?*[\\]/u;
  * @throws {TypeError} If both `branch` and `tag` are set.
  */
 export function findRefNameProblem(name: string, options: RefNameOptions = {}): RefNameProblem | undefined {
-  if (options.branch === true && options.tag === true) {
+  // The types do not allow both, but JavaScript callers may pass them.
+  const { branch, tag }: { branch?: boolean; tag?: boolean } = options;
+  if (branch === true && tag === true) {
     throw new TypeError('The options "branch" and "tag" cannot be combined.');
   }
-  if (options.branch === true) {
-    return (
-      findShortNameProblem(name) ?? findRefNameProblem(`${GIT_REFS_HEADS_PREFIX}${name}`, { allowOneLevel: false })
-    );
-  }
-  if (options.tag === true) {
-    return findShortNameProblem(name) ?? findRefNameProblem(`${GIT_REFS_TAGS_PREFIX}${name}`, { allowOneLevel: false });
+  const prefix = getShortNamePrefix(options);
+  if (prefix !== undefined) {
+    return findShortNameProblem(name) ?? findRefNameProblem(`${prefix}${name}`, { allowOneLevel: false });
   }
   const forbidden = FORBIDDEN_CHARACTER.exec(name)?.[0];
   const components = name.split('/');
@@ -59,6 +57,18 @@ export function findRefNameProblem(name: string, options: RefNameOptions = {}): 
   ];
   const problem = checks.find(([failed]) => failed);
   return problem === undefined ? undefined : { reason: problem[1], message: problem[2] };
+}
+
+/**
+ * Returns the prefix that a short branch or tag name is checked with.
+ *
+ * @param options - The options.
+ * @returns The prefix, or `undefined` for a full ref name.
+ */
+function getShortNamePrefix(options: RefNameOptions): string | undefined {
+  if (options.branch === true) return GIT_REFS_HEADS_PREFIX;
+  if (options.tag === true) return GIT_REFS_TAGS_PREFIX;
+  return undefined;
 }
 
 /**

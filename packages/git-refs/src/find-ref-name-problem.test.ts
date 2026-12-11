@@ -1,7 +1,8 @@
 import { execFile } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { devNull, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import process from 'node:process';
 import { promisify } from 'node:util';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -34,14 +35,33 @@ async function gitAccepts(name: string, options: RefNameOptions): Promise<boolea
 
 let repository: string;
 
+/**
+ * Runs Git in the temporary repository, without the global and system
+ * configuration, so that settings such as `tag.gpgSign` do not apply.
+ *
+ * @param args - The Git arguments.
+ */
+async function git(args: string[]): Promise<void> {
+  await execFileAsync('git', args, {
+    cwd: repository,
+    env: { ...process.env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' },
+  });
+}
+
 beforeAll(async () => {
   repository = await mkdtemp(join(tmpdir(), 'git-refs-'));
-  await execFileAsync('git', ['init', '--quiet'], { cwd: repository });
-  await execFileAsync(
-    'git',
-    ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--quiet', '--allow-empty', '-m', 'init'],
-    { cwd: repository },
-  );
+  await git(['init', '--quiet']);
+  await git([
+    '-c',
+    'user.name=Test',
+    '-c',
+    'user.email=test@example.com',
+    'commit',
+    '--quiet',
+    '--allow-empty',
+    '-m',
+    'init',
+  ]);
 });
 
 afterAll(async () => {
@@ -57,11 +77,11 @@ afterAll(async () => {
  */
 async function gitAcceptsTag(name: string): Promise<boolean> {
   try {
-    await execFileAsync('git', ['tag', '--', name], { cwd: repository });
+    await git(['tag', '--', name]);
   } catch {
     return false;
   }
-  await execFileAsync('git', ['tag', '--delete', '--', name], { cwd: repository });
+  await git(['tag', '--delete', '--', name]);
   return true;
 }
 
@@ -122,7 +142,6 @@ describe('findRefNameProblem()', () => {
     ['a.lock', BRANCH, 'component-lock-suffix'],
     ['', TAG, 'empty'],
     ['-x', TAG, 'leading-dash'],
-    ['HEAD', TAG, 'head'],
     ['v1..2', TAG, 'double-dot'],
     ['v1.lock', TAG, 'component-lock-suffix'],
   ])('rejects %j with %j as %s like Git', async (name, options, reason) => {
@@ -135,7 +154,13 @@ describe('findRefNameProblem()', () => {
     expect(findRefNameProblem('refs/a b')?.message).toBe('contains " "');
   });
 
+  it('rejects the tag name HEAD', () => {
+    // Older Git versions accept it, so it is not compared with Git.
+    expect(findRefNameProblem('HEAD', TAG)).toEqual({ reason: 'head', message: 'is "HEAD"' });
+  });
+
   it('rejects branch and tag combined', () => {
+    // @ts-expect-error -- the types do not allow both
     expect(() => findRefNameProblem('main', { branch: true, tag: true })).toThrow(TypeError);
   });
 });

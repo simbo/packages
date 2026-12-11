@@ -84,7 +84,7 @@ parseRef('refs/pull/123/merge');
 | `leading-dash`          | a branch or tag name that starts with `-` (`branch`, `tag`)      |
 | `head`                  | the branch or tag name `HEAD` (`branch`, `tag`)                  |
 
-The options follow `git check-ref-format`:
+The options follow `git check-ref-format`, and `tag` follows `git tag`:
 
 - Without options, the name is a full ref name such as `refs/heads/main`, which
   must contain a `/`.
@@ -95,7 +95,7 @@ The options follow `git check-ref-format`:
 - `tag` checks a short tag name such as `v1.2.3` as `refs/tags/<name>`, like
   `git tag` does; it must neither start with `-` nor be `HEAD`.
   `git check-ref-format` has no such option, and `tag` cannot be combined with
-  `branch`.
+  `branch`. Older Git versions accept `HEAD` as a tag name.
 
 ### Refs
 

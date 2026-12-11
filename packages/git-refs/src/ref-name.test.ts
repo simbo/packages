@@ -13,6 +13,8 @@ describe('isValidRefName()', () => {
     expect(isValidRefName('HEAD')).toBe(false);
     expect(isValidRefName('HEAD', { allowOneLevel: true })).toBe(true);
     expect(isValidRefName('HEAD', { branch: true })).toBe(false);
+    expect(isValidRefName('v1.2.3', { tag: true })).toBe(true);
+    expect(isValidRefName('-v1', { tag: true })).toBe(false);
   });
 });
 
