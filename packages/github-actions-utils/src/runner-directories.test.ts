@@ -1,11 +1,10 @@
 import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { cwd } from 'node:process';
 
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { assertInRunnerDirectory, findRunnerDirectories, isInRunnerDirectory } from './runner-directories.js';
+import { assertInRunnerDirectory, findRunnerDirectories, resolveInRunnerDirectory } from './runner-directories.js';
 
 let root: string;
 let workspace: string;
@@ -29,6 +28,7 @@ beforeAll(async () => {
   await symlink(outside, join(workspace, 'directory-link'));
   await symlink(join(temp, 'notes.md'), join(workspace, 'notes-link'));
   await symlink(workspace, join(root, 'workspace-link'));
+  await symlink(temp, join(root, 'temp-link'));
 });
 
 afterAll(async () => {
@@ -57,13 +57,13 @@ describe('findRunnerDirectories', () => {
   });
 
   it('resolves symbolic links', async () => {
-    stubRunner(join(root, 'workspace-link'), temp);
+    stubRunner(join(root, 'workspace-link'), join(root, 'temp-link'));
     expect(await findRunnerDirectories()).toEqual([workspace, temp]);
   });
 
-  it('falls back to the current working directory without GITHUB_WORKSPACE', async () => {
-    stubRunner(undefined, temp);
-    expect(await findRunnerDirectories()).toEqual([await realpath(cwd()), temp]);
+  it('lists a directory that both variables lead to once', async () => {
+    stubRunner(workspace, join(root, 'workspace-link'));
+    expect(await findRunnerDirectories()).toEqual([workspace]);
   });
 
   it('leaves out the temporary directory without RUNNER_TEMP', async () => {
@@ -77,18 +77,23 @@ describe('findRunnerDirectories', () => {
     stubRunner(join(root, 'missing'), temp);
     expect(await findRunnerDirectories()).toEqual([temp]);
   });
+
+  it.each([undefined, ''])('rejects GITHUB_WORKSPACE set to %j', async value => {
+    stubRunner(value, temp);
+    await expect(findRunnerDirectories()).rejects.toThrow('GITHUB_WORKSPACE is not set.');
+  });
 });
 
-describe('isInRunnerDirectory', () => {
+describe('resolveInRunnerDirectory', () => {
   it.each([
-    ['a file in the workspace', ['workspace', 'dist', 'a.tgz']],
-    ['a directory in the workspace', ['workspace', 'dist']],
-    ['a file in the temporary directory', ['temp', 'notes.md']],
-    ['a link to a file in the temporary directory', ['workspace', 'notes-link']],
-    ['a file through a link to the workspace', ['workspace-link', 'dist', 'a.tgz']],
-  ])('returns true for %s', async (_, segments) => {
+    ['a file in the workspace', ['workspace', 'dist', 'a.tgz'], ['workspace', 'dist', 'a.tgz']],
+    ['a directory in the workspace', ['workspace', 'dist'], ['workspace', 'dist']],
+    ['a file in the temporary directory', ['temp', 'notes.md'], ['temp', 'notes.md']],
+    ['a link to a file in the temporary directory', ['workspace', 'notes-link'], ['temp', 'notes.md']],
+    ['a file through a link to the workspace', ['workspace-link', 'dist', 'a.tgz'], ['workspace', 'dist', 'a.tgz']],
+  ])('returns the resolved path for %s', async (_, segments, resolvedSegments) => {
     stubRunner(workspace, temp);
-    expect(await isInRunnerDirectory(join(root, ...segments))).toBe(true);
+    expect(await resolveInRunnerDirectory(join(root, ...segments))).toBe(join(root, ...resolvedSegments));
   });
 
   it.each([
@@ -98,45 +103,53 @@ describe('isInRunnerDirectory', () => {
     ['the workspace itself', ['workspace']],
     ['the temporary directory itself', ['temp']],
     ['the parent of the workspace', []],
-  ])('returns false for %s', async (_, segments) => {
+  ])('returns undefined for %s', async (_, segments) => {
     stubRunner(workspace, temp);
-    expect(await isInRunnerDirectory(join(root, ...segments))).toBe(false);
+    expect(await resolveInRunnerDirectory(join(root, ...segments))).toBeUndefined();
   });
 
-  it('returns false for a file in the temporary directory without RUNNER_TEMP', async () => {
+  it('returns undefined for a file in the temporary directory without RUNNER_TEMP', async () => {
     stubRunner(workspace, undefined);
-    expect(await isInRunnerDirectory(join(temp, 'notes.md'))).toBe(false);
+    expect(await resolveInRunnerDirectory(join(temp, 'notes.md'))).toBeUndefined();
   });
 
-  it('uses the given directories', async () => {
-    stubRunner(outside, undefined);
-    const directories = [workspace];
-    expect(await isInRunnerDirectory(join(workspace, 'dist', 'a.tgz'), directories)).toBe(true);
-    expect(await isInRunnerDirectory(join(outside, 'secret.txt'), directories)).toBe(false);
-  });
-
-  it('rejects a path that does not exist', async () => {
+  it('rejects a relative path', async () => {
     stubRunner(workspace, temp);
-    await expect(isInRunnerDirectory(join(workspace, 'missing.tgz'))).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(resolveInRunnerDirectory('dist/a.tgz')).rejects.toThrow(
+      'Cannot resolve the path "dist/a.tgz" (expected an absolute path).',
+    );
+  });
+
+  it('rejects a path that does not exist and keeps the cause', async () => {
+    stubRunner(workspace, temp);
+    const path = join(workspace, 'missing.tgz');
+    await expect(resolveInRunnerDirectory(path)).rejects.toThrow(`Cannot resolve the path "${path}".`);
+    await expect(resolveInRunnerDirectory(path)).rejects.toHaveProperty('cause.code', 'ENOENT');
+  });
+
+  it('rejects without GITHUB_WORKSPACE', async () => {
+    stubRunner(undefined, temp);
+    await expect(resolveInRunnerDirectory(join(temp, 'notes.md'))).rejects.toThrow('GITHUB_WORKSPACE is not set.');
   });
 });
 
 describe('assertInRunnerDirectory', () => {
-  it('resolves for a path inside', async () => {
+  it('returns the resolved path for a path inside', async () => {
     stubRunner(workspace, temp);
-    await expect(assertInRunnerDirectory(join(workspace, 'dist', 'a.tgz'))).resolves.toBeUndefined();
+    expect(await assertInRunnerDirectory(join(workspace, 'notes-link'))).toBe(join(temp, 'notes.md'));
   });
 
   it('rejects a path outside and names it', async () => {
     stubRunner(workspace, temp);
     const path = join(workspace, 'file-link');
-    await expect(assertInRunnerDirectory(path, [workspace, temp])).rejects.toThrow(
+    await expect(assertInRunnerDirectory(path)).rejects.toThrow(
       `Path is outside of the workspace and the temporary directory of the runner: ${path}`,
     );
   });
 
   it('rejects a path that does not exist', async () => {
     stubRunner(workspace, temp);
-    await expect(assertInRunnerDirectory(join(workspace, 'missing.tgz'))).rejects.toMatchObject({ code: 'ENOENT' });
+    const path = join(workspace, 'missing.tgz');
+    await expect(assertInRunnerDirectory(path)).rejects.toThrow(`Cannot resolve the path "${path}".`);
   });
 });

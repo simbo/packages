@@ -32,6 +32,11 @@ describe('parseList', () => {
     expect(parseList('assets')).toEqual(['a.tgz', 'b.tgz']);
   });
 
+  it('splits lines that end with CR', () => {
+    vi.stubEnv('INPUT_ASSETS', 'a.tgz\rb.tgz\r\rc.tgz');
+    expect(parseList('assets')).toEqual(['a.tgz', 'b.tgz', 'c.tgz']);
+  });
+
   it('keeps duplicates and the order of the lines', () => {
     vi.stubEnv('INPUT_ASSETS', 'b.tgz\na.tgz\nb.tgz');
     expect(parseList('assets')).toEqual(['b.tgz', 'a.tgz', 'b.tgz']);

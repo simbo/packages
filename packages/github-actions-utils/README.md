@@ -27,9 +27,9 @@ Built on `@actions/core`, for JavaScript and TypeScript actions.
 
 - Errors name the input, the value, and what is expected
 
-- `isInRunnerDirectory()` and `assertInRunnerDirectory()` check that a path is
-  inside the workspace or the temporary directory of the runner, with symbolic
-  links resolved
+- `resolveInRunnerDirectory()` and `assertInRunnerDirectory()` resolve a path
+  and check that it is inside the workspace or the temporary directory of the
+  runner, with symbolic links resolved
 
 - `readEventPayload()` reads the event payload of the workflow run without
   `@actions/github` and Octokit
@@ -127,10 +127,10 @@ Invalid input "repository": "my-repo" (expected "owner/repo").
 Input required: "repository" (GITHUB_REPOSITORY is not set either).
 ```
 
-`parseList()` splits the input at `\n` and `\r\n`, trims each line, and drops
-empty lines, also lines of only whitespace, unlike `core.getMultilineInput`. It
-keeps duplicates and the order of the lines, and never throws; check the values
-as needed:
+`parseList()` splits the input at `\n`, `\r\n`, and `\r`, trims each line, and
+drops empty lines, also lines of only whitespace, unlike
+`core.getMultilineInput`. It keeps duplicates and the order of the lines, and
+never throws; check the values as needed:
 
 ```ts
 import { parseList } from '@simbo/github-actions-utils';
@@ -145,44 +145,55 @@ const assetPatterns = parseList('assets'); // ['dist/*.tgz', 'SHA256SUMS']
 
 An action that reads or uploads files from a path input should not reach other
 files of the runner, such as credentials in the home directory.
-`isInRunnerDirectory(path, directories?)` returns `true` if an existing path is
-inside the workspace from `GITHUB_WORKSPACE` or the temporary directory from
-`RUNNER_TEMP`. Symbolic links are resolved first, so a link in the workspace to
-a file outside of it is outside as well. The directories themselves are not
-inside. A relative path is resolved against the current working directory, and a
-path that cannot be resolved, such as a missing path, rejects with the error of
-`realpath`.
+`resolveInRunnerDirectory(path)` resolves the symbolic links of an existing,
+absolute path and returns it if it is inside the workspace from
+`GITHUB_WORKSPACE` or the temporary directory from `RUNNER_TEMP`, and
+`undefined` otherwise. A link in the workspace to a file outside of it is
+outside as well, and the directories themselves are not inside.
 
-`findRunnerDirectories()` returns the directories with symbolic links resolved.
-Without `GITHUB_WORKSPACE`, it uses the current working directory; without
-`RUNNER_TEMP`, only the workspace. A directory that does not exist is left out.
-Pass its result to check many paths without resolving the directories each time:
+Use the returned path for all further access, not the original one. Otherwise
+the original path could be replaced by a link to another file after the check.
 
 ```ts
+import { resolve } from 'node:path';
+
+import { getInput } from '@actions/core';
 import {
   assertInRunnerDirectory,
-  findRunnerDirectories,
-  isInRunnerDirectory,
+  resolveInRunnerDirectory,
 } from '@simbo/github-actions-utils';
 
-const directories = await findRunnerDirectories();
-for (const path of paths) {
-  if (!(await isInRunnerDirectory(path, directories))) {
-    throw new Error(
-      `Assets must be inside of the workspace or the temporary directory of the runner: ${path}`,
-    );
-  }
+const workingDirectory = resolve(getInput('working-directory') || '.');
+
+const asset = await resolveInRunnerDirectory(
+  resolve(workingDirectory, 'a.tgz'),
+);
+if (asset === undefined) {
+  throw new Error('Assets must be inside of the runner directories.');
 }
 
-await assertInRunnerDirectory(bodyFile);
+const bodyFile = await assertInRunnerDirectory(
+  resolve(workingDirectory, getInput('body-file')),
+);
 ```
 
-`assertInRunnerDirectory(path, directories?)` rejects a path outside with an
-error that names it:
+`assertInRunnerDirectory(path)` returns the resolved path as well and rejects a
+path outside with an error that names it. Both functions reject a relative path,
+so resolve it against the directory the action works in first, and a path that
+cannot be resolved, such as a missing path, with the error of `realpath` as the
+cause:
 
 ```text
 Path is outside of the workspace and the temporary directory of the runner: /home/runner/.ssh/id_ed25519
+Cannot resolve the path "dist/a.tgz" (expected an absolute path).
+Cannot resolve the path "/home/runner/work/repo/repo/missing.tgz".
 ```
+
+`findRunnerDirectories()` returns the directories with symbolic links resolved,
+each once. A directory that does not exist is left out, and so is the temporary
+directory if `RUNNER_TEMP` is not set. All three functions throw if
+`GITHUB_WORKSPACE` is empty or not set, instead of falling back to the current
+working directory, which may be any directory.
 
 ### Reading the Event Payload
 
