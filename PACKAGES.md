@@ -287,8 +287,9 @@ There are currently _**59**_ packages managed in this repository:
 
 - ### **GitHub Actions Utils**
 
-  > Run a GitHub Action, parse its inputs strictly, and read the event payload
-  > and the range of commits of the workflow run.
+  > Run a GitHub Action, parse its inputs strictly, keep paths inside the runner
+  > directories, and read the event payload and the range of commits of the
+  > workflow run.
 
   📂
   [**`./packages/github-actions-utils`**](https://github.com/simbo/packages/tree/main/packages/github-actions-utils/)
