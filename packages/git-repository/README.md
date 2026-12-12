@@ -5,8 +5,9 @@
 
 Query a Git repository: find and check the **root of a working tree**, resolve
 refs to commits, find merge bases, list remote-tracking branches, count commits,
-detect shallow clones and read remote URLs. Each query runs Git, so the results
-match what Git itself sees, including linked worktrees and submodules.
+list deleted paths and the files at a commit, detect shallow clones and read
+remote URLs. Each query runs Git, so the results match what Git itself sees,
+including linked worktrees and submodules.
 
 ## Features
 
@@ -36,6 +37,11 @@ match what Git itself sees, including linked worktrees and submodules.
 
 - `toRevisionArguments()` builds the same selection as arguments for other Git
   commands, such as `git log`
+
+- `listDeletedPaths()` lists the paths that a commit of a selection deleted,
+  also behind merges
+
+- `listTreeFiles()` lists the files at a commit
 
 - Caller values are never read as options by Git
 
@@ -187,12 +193,56 @@ It passes revisions on as given, so resolve untrusted revisions with
 remote-tracking branch whose ref is invalid or does not match its remote and
 name, so that no value can widen a pattern.
 
+### Deleted Paths and Files at a Commit
+
+```ts
+import { listDeletedPaths, listTreeFiles } from '@simbo/git-repository';
+
+// paths below .changeset that any commit on main or release deleted
+const deleted = await listDeletedPaths({
+  include: ['main', 'release'],
+  paths: ['.changeset'],
+});
+// ['.changeset/brave-cats-dance.md', ...]
+
+// only the deletions since v1.0.0
+const recent = await listDeletedPaths({
+  include: ['HEAD'],
+  exclude: ['v1.0.0'],
+});
+
+const files = await listTreeFiles('origin/main', { paths: ['.changeset'] });
+```
+
+`listDeletedPaths()` takes the same commit selection as `countCommits()`, and
+both functions take `paths` and `cwd`. The paths are relative to `cwd`, with `/`
+as separator, and are matched literally, so `*` is no wildcard; a directory
+matches everything below it. Without `paths`, both functions cover the whole
+directory `cwd`; an empty list returns no paths. Both return paths relative to
+`cwd`, sorted by their bytes as Git sorts them, and reject with a `GitError` for
+a path outside the repository.
+
+`listDeletedPaths()` runs `git log --diff-filter=D` over the selection and
+returns each deleted path once. It follows all parents of merges, so a merge
+that drops a path of one of its parents counts as deleting it, and a merge that
+brings a path back does not hide the commit that deleted it. Renames count as
+deletions, whatever `diff.renames` or `log.follow` say. Mind its limits:
+
+- A path that was deleted and added again later still counts as deleted.
+- In a shallow clone, the commits that were not fetched and the oldest fetched
+  commits do not count, so their deletions are missed without an error. Check
+  with `isShallowRepository()` and fetch the full history if that matters.
+
+`listTreeFiles()` resolves the ref with `resolveCommit()` and lists the files
+stored at that commit with `git ls-tree -r`, regardless of the working tree.
+Symbolic links count as files; submodules do not.
+
 ### Errors
 
 `resolveCommit()`, `findMergeBase()`, `isShallowRepository()`, `getRemoteUrl()`,
-`listRemoteBranches()` and `countCommits()` reject with a `GitRepositoryError`
-whose `reason` tells what went wrong. The failed Git command, if any, is its
-`cause`.
+`listRemoteBranches()`, `countCommits()`, `listDeletedPaths()` and
+`listTreeFiles()` reject with a `GitRepositoryError` whose `reason` tells what
+went wrong. The failed Git command, if any, is its `cause`.
 
 | `reason`          | Meaning                                                               |
 | ----------------- | --------------------------------------------------------------------- |
@@ -204,10 +254,10 @@ whose `reason` tells what went wrong. The failed Git command, if any, is its
 
 In a shallow clone, a ref or a merge base may be missing only because the
 history was not fetched. Git cannot tell this apart from a ref that does not
-exist, so `resolveCommit()`, `findMergeBase()` and `countCommits()` check
-whether the clone is shallow and then reject with `missing-history` instead.
-Fetch the full history, for example with `fetch-depth: 0` for
-`actions/checkout`, or treat it like `unknown-ref`.
+exist, so `resolveCommit()`, `findMergeBase()` and every function that resolves
+refs with it check whether the clone is shallow and then reject with
+`missing-history` instead. Fetch the full history, for example with
+`fetch-depth: 0` for `actions/checkout`, or treat it like `unknown-ref`.
 
 Every function rejects with the `GitError` of
 [`@simbo/git-exec`](https://npmjs.com/package/@simbo/git-exec) if Git cannot be
