@@ -13,7 +13,7 @@ such as sign-offs, commit messages, changesets or secrets.
 - `getEventCommits()` resolves the commits of an event from its name and payload
 
 - `resolveEventCommits()` resolves a range that `getEventRange()` of
-  `@simbo/github-actions-utils` read
+  [`@simbo/github-utils`](https://npmjs.com/package/@simbo/github-utils) read
 
 - A new branch or tag, or a force push, selects the commits that no other
   remote-tracking branch contains, or the whole history if there is none
