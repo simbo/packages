@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**59**_ packages managed in this repository:
+There are currently _**60**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -349,6 +349,21 @@ There are currently _**59**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-tags/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-tags/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_github-tags/)
+
+- ### **GitHub Utils**
+
+  > Pure helpers and types for GitHub data formats: commit SHAs, event payloads
+  > and event ranges.
+
+  📂
+  [**`./packages/github-utils`**](https://github.com/simbo/packages/tree/main/packages/github-utils/)
+
+  📦 [`@simbo/github-utils`](https://www.npmjs.com/package/@simbo/github-utils)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/github-utils/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-utils/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_github-utils/)
 
 - ### **Globby Has Matches**
 

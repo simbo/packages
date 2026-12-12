@@ -6,7 +6,7 @@
 
 <!-- PACKAGES -->
 
-There are currently _**59**_ packages managed in this repository.
+There are currently _**60**_ packages managed in this repository.
 
 <!-- /PACKAGES -->
 
