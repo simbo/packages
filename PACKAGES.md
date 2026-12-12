@@ -287,15 +287,16 @@ There are currently _**59**_ packages managed in this repository:
 
 - ### **GitHub Actions Utils**
 
-  > Run a GitHub Action, parse its inputs strictly, and read the event payload
-  > and the range of commits of the workflow run.
+  > Run a GitHub Action, parse its inputs strictly, keep paths inside the runner
+  > directories, and read the event payload and the range of commits of the
+  > workflow run.
 
   📂
   [**`./packages/github-actions-utils`**](https://github.com/simbo/packages/tree/main/packages/github-actions-utils/)
 
   📦
   [`@simbo/github-actions-utils`](https://www.npmjs.com/package/@simbo/github-actions-utils)
-  @ `1.3.3`
+  @ `1.4.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/CHANGELOG.md)  • 
@@ -312,7 +313,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/github-event-commits`](https://www.npmjs.com/package/@simbo/github-event-commits)
-  @ `1.0.4`
+  @ `1.0.5`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-event-commits/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-event-commits/CHANGELOG.md)  • 
@@ -343,7 +344,7 @@ There are currently _**59**_ packages managed in this repository:
   [**`./packages/github-tags`**](https://github.com/simbo/packages/tree/main/packages/github-tags/)
 
   📦 [`@simbo/github-tags`](https://www.npmjs.com/package/@simbo/github-tags) @
-  `1.0.4`
+  `1.0.5`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-tags/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-tags/CHANGELOG.md)  • 
@@ -744,7 +745,7 @@ There are currently _**59**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.59`
+  📦 `packages-typedocs` @ `1.0.60`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
