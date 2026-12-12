@@ -86,20 +86,14 @@ jobs:
           cache: true
           install: false
 
-      # Installs only the root and the workspaces that this workflow runs, not
+      # Each step installs only the root and the workspaces that it runs, not
       # the dependencies of every package and site.
-      - name: 📥 Install Release Tools
-        run: |
-          set -euo pipefail
-          pnpm install --frozen-lockfile \
-            --filter='@simbo/prettier-config...' \
-            --filter='@simbo/monorepo-packages-list-cli...'
-
       - name: 🔄 Integrate Changesets and Sync Versions
         run: |
           set -euo pipefail
 
           # changesets need a working prettier config
+          pnpm install --frozen-lockfile --filter='@simbo/prettier-config...'
           pnpm exec turbo run build --filter='@simbo/prettier-config'
 
           # integrate changesets
@@ -117,7 +111,10 @@ jobs:
           tag-format: '{name}/v{version}'
 
       - name: 📝 Update Packages List Docs
-        run: pnpm run packages-list
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile --filter='@simbo/monorepo-packages-list-cli...'
+          pnpm run packages-list
 
       # Fails if main has moved since the checked commit, instead of releasing
       # unchecked changes. Tags are annotated, with the app as tagger and the
