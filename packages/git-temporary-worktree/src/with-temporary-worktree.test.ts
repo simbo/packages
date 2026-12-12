@@ -1,4 +1,4 @@
-import { access, chmod, mkdtemp, readdir, readFile, realpath, rm, symlink } from 'node:fs/promises';
+import { access, chmod, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chdir, cwd } from 'node:process';
@@ -26,25 +26,17 @@ async function worktrees(repo: GitFixture): Promise<string[]> {
 }
 
 /**
- * Lists the temporary directories of this package.
- *
- * @returns The names of the directories.
- */
-async function tempDirs(): Promise<string[]> {
-  const entries = await readdir(await realpath(tmpdir()));
-  return entries.filter(entry => entry.startsWith('git-temporary-worktree-'));
-}
-
-/**
  * Integration tests running against temporary Git repositories.
  * The neutral configuration of the fixture is set for the process, so that
- * results do not depend on the host.
+ * results do not depend on the host. `TMPDIR` points to a directory of each
+ * test, so that its temporary directories can be checked apart from others.
  */
 describe('withTemporaryWorktree', () => {
   let repo: GitFixture;
   let first: string;
   let second: string;
-  let tempDirsBefore: string[];
+  let testDir: string;
+  let tempDir: string;
 
   beforeEach(async () => {
     repo = await createGitFixture({ files: { 'README.md': 'first\n', 'src/index.ts': 'export {};\n' } });
@@ -53,20 +45,25 @@ describe('withTemporaryWorktree', () => {
     }
     first = await repo.git(['rev-parse', 'HEAD']);
     second = await repo.commit('second', { 'README.md': 'second\n', 'lib/index.ts': 'export {};\n' });
-    tempDirsBefore = await tempDirs();
+    const systemTempDir = await realpath(tmpdir());
+    testDir = await mkdtemp(join(systemTempDir, 'git-temporary-worktree-test-'));
+    tempDir = join(testDir, 'tmp');
+    await mkdir(tempDir);
+    vi.stubEnv('TMPDIR', tempDir);
   });
 
   afterEach(async () => {
     vi.unstubAllEnvs();
     await repo.cleanup();
+    await rm(testDir, { recursive: true, force: true });
   });
 
   /**
-   * Expects that the worktree is unregistered and its directory removed.
+   * Expects that the worktree is unregistered and its temporary directory removed.
    */
   async function expectCleanedUp(): Promise<void> {
     expect(await worktrees(repo)).toEqual([repo.dir]);
-    expect(await tempDirs()).toEqual(tempDirsBefore);
+    await expect(readdir(tempDir)).resolves.toEqual([]);
   }
 
   it('checks out the commit of the ref and returns the result of the callback', async () => {
@@ -139,23 +136,33 @@ describe('withTemporaryWorktree', () => {
   });
 
   it('keeps the symbolic links of cwd in mapped paths', async () => {
-    const tempRoot = await realpath(tmpdir());
-    const linkDir = await mkdtemp(join(tempRoot, 'git-temporary-worktree-test-'));
-    try {
-      const link = join(linkDir, 'repo');
-      await symlink(repo.dir, link);
+    const link = join(testDir, 'repo');
+    await symlink(repo.dir, link);
 
-      await withTemporaryWorktree(
-        'HEAD',
-        async worktree => {
-          expect(worktree.cwd).toBe(join(worktree.root, 'src'));
-          expect(worktree.toOriginalPath(join(worktree.cwd, 'index.ts'))).toBe(join(link, 'src/index.ts'));
-        },
-        { cwd: join(link, 'src') },
-      );
-    } finally {
-      await rm(linkDir, { recursive: true, force: true });
-    }
+    await withTemporaryWorktree(
+      'HEAD',
+      async worktree => {
+        expect(worktree.cwd).toBe(join(worktree.root, 'src'));
+        expect(worktree.toOriginalPath(join(worktree.cwd, 'index.ts'))).toBe(join(link, 'src/index.ts'));
+      },
+      { cwd: join(link, 'src') },
+    );
+    await expectCleanedUp();
+  });
+
+  it('rejects paths outside the worktree in toOriginalPath', async () => {
+    await withTemporaryWorktree(
+      'HEAD',
+      async worktree => {
+        expect(() => worktree.toOriginalPath('src/index.ts')).toThrow(RangeError);
+        expect(() => worktree.toOriginalPath(repo.path('src/index.ts'))).toThrow(
+          `The path "${repo.path('src/index.ts')}" is not an absolute path in the temporary worktree.`,
+        );
+        expect(() => worktree.toOriginalPath(join(worktree.root, '..'))).toThrow(RangeError);
+        expect(worktree.toOriginalPath(join(worktree.root, '..dir'))).toBe(repo.path('..dir'));
+      },
+      { cwd: repo.dir },
+    );
     await expectCleanedUp();
   });
 
@@ -195,6 +202,30 @@ describe('withTemporaryWorktree', () => {
     await expectCleanedUp();
   });
 
+  it('keeps the error of the callback when the temporary directory cannot be removed', async () => {
+    const error = new Error('from the callback');
+    let locked = '';
+
+    try {
+      await expect(
+        withTemporaryWorktree(
+          'HEAD',
+          async worktree => {
+            // A file in a read-only directory can be removed neither by Git nor by `rm()`.
+            locked = join(worktree.root, 'locked');
+            await mkdir(locked);
+            await writeFile(join(locked, 'file'), '');
+            await chmod(locked, 0o555);
+            throw error;
+          },
+          { cwd: repo.dir },
+        ),
+      ).rejects.toBe(error);
+    } finally {
+      await chmod(locked, 0o755);
+    }
+  });
+
   it('does not run the hooks of the repository', async () => {
     // A failing post-checkout hook fails `git worktree add`.
     await repo.write('.git/hooks/post-checkout', '#!/bin/sh\nexit 1\n');
@@ -203,6 +234,20 @@ describe('withTemporaryWorktree', () => {
     await expect(withTemporaryWorktree('HEAD', async worktree => worktree.commit, { cwd: repo.dir })).resolves.toBe(
       second,
     );
+    await expectCleanedUp();
+  });
+
+  it('does not run the file system monitor of the repository', async () => {
+    const marker = join(testDir, 'fsmonitor-called');
+    await repo.write('.git/fsmonitor.sh', `#!/bin/sh\ntouch '${marker}'\nexit 1\n`);
+    await chmod(repo.path('.git/fsmonitor.sh'), 0o755);
+    await repo.git(['config', 'core.fsmonitor', repo.path('.git/fsmonitor.sh')]);
+
+    await expect(withTemporaryWorktree('HEAD', async worktree => worktree.commit, { cwd: repo.dir })).resolves.toBe(
+      second,
+    );
+
+    await expect(access(marker)).rejects.toThrow();
     await expectCleanedUp();
   });
 
@@ -229,7 +274,30 @@ describe('withTemporaryWorktree', () => {
         cwd: bare.dir,
       }),
     ).resolves.toBe('second\n');
+    await withTemporaryWorktree(
+      'HEAD',
+      async worktree => {
+        expect(worktree.cwd).toBe(worktree.root);
+        expect(worktree.toOriginalPath(worktree.root)).toBe(bare.dir);
+      },
+      { cwd: join(bare.dir, 'refs') },
+    );
     expect(await bare.git(['worktree', 'list', '--porcelain'])).toBe(`worktree ${bare.dir}\nbare`);
+  });
+
+  it('throws a TemporaryWorktreeError if cwd is inside the Git directory of a working tree', async () => {
+    const callback = vi.fn<() => Promise<void>>();
+
+    for (const dir of [repo.path('.git'), repo.path('.git/hooks')]) {
+      await expect(withTemporaryWorktree('HEAD', callback, { cwd: dir })).rejects.toMatchObject({
+        name: 'TemporaryWorktreeError',
+        reason: 'outside-working-tree',
+        message: `The directory "${dir}" is inside the Git directory, not in the working tree.`,
+        commit: second,
+      });
+    }
+    expect(callback).not.toHaveBeenCalled();
+    await expectCleanedUp();
   });
 
   it('throws a TemporaryWorktreeError if Git cannot create the worktree', async () => {
@@ -242,7 +310,10 @@ describe('withTemporaryWorktree', () => {
     await expect(result).rejects.toBeInstanceOf(TemporaryWorktreeError);
     await expect(result).rejects.toMatchObject({
       name: 'TemporaryWorktreeError',
-      message: 'Cannot create a temporary worktree of "HEAD".',
+      reason: 'checkout-failed',
+      message: expect.stringMatching(
+        /^Cannot create a temporary worktree of "HEAD": fatal: could not create leading directories/u,
+      ) as string,
       commit: second,
       cause: expect.objectContaining({
         name: 'GitError',
@@ -250,7 +321,7 @@ describe('withTemporaryWorktree', () => {
       }) as GitError,
     });
     expect(callback).not.toHaveBeenCalled();
-    expect(await tempDirs()).toEqual(tempDirsBefore);
+    await expect(readdir(tempDir)).resolves.toEqual([]);
   });
 
   it('throws a GitRepositoryError for an unknown ref', async () => {
@@ -280,15 +351,9 @@ describe('withTemporaryWorktree', () => {
   });
 
   it('throws a GitRepositoryError outside a repository', async () => {
-    const tempRoot = await realpath(tmpdir());
-    const dir = await mkdtemp(join(tempRoot, 'git-temporary-worktree-test-'));
-    try {
-      await expect(withTemporaryWorktree('HEAD', vi.fn(), { cwd: dir })).rejects.toMatchObject({
-        name: 'GitRepositoryError',
-        reason: 'no-repository',
-      });
-    } finally {
-      await rm(dir, { recursive: true, force: true });
-    }
+    await expect(withTemporaryWorktree('HEAD', vi.fn(), { cwd: tempDir })).rejects.toMatchObject({
+      name: 'GitRepositoryError',
+      reason: 'no-repository',
+    });
   });
 });

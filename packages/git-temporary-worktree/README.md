@@ -5,9 +5,9 @@
 
 Run code against a **temporary detached Git worktree** of a ref, such as a
 branch, a tag or `HEAD~1`, and remove the worktree afterwards, also if the code
-throws. The checkout runs no hooks of the repository and no Git LFS filter, so
-it needs no network access, and it leaves the working tree of the caller
-untouched.
+throws. The checkout runs no hooks of the repository, no Git LFS filter and no
+file system monitor, so it needs no network access, and it leaves the working
+tree of the caller untouched.
 
 ## Features
 
@@ -18,13 +18,13 @@ untouched.
   function that maps worktree paths back to the working tree of `cwd`, with the
   symbolic links of `cwd` kept
 
-- No hooks, such as `post-checkout`, and no Git LFS filter run; LFS files stay
-  pointer files
+- No hooks, such as `post-checkout`, no Git LFS filter and no file system
+  monitor run; LFS files stay pointer files
 
 - The worktree is always removed with `git worktree remove --force`; other
   worktree registrations of the repository are never pruned
 
-- An error of the callback is rethrown unchanged
+- An error of the callback is rethrown unchanged, also if the cleanup fails
 
 - The ref is resolved with `resolveCommit()` of `@simbo/git-repository`, so it
   is never read as an option and a ref missing from a shallow clone fails with
@@ -83,28 +83,52 @@ in the worktree beyond that; map them with `toOriginalPath()` instead.
 | `cwd`            | The directory in the worktree that matches `cwd`. It does not exist if the commit lacks it.      |
 | `toOriginalPath` | Maps an absolute path in the worktree to the same path in the working tree of `cwd`, unresolved. |
 
-`cwd` defaults to the current working directory. From a bare repository, `cwd`
-and `root` are the same.
+`cwd` defaults to the current working directory. It must be in the working tree
+of the repository or in a bare repository, not in a `.git` directory. From a
+bare repository, `cwd` is always `root`, and `toOriginalPath()` maps `root` to
+the repository directory.
+
+`toOriginalPath()` throws a `RangeError` for a relative path and for a path
+outside the worktree.
+
+### What Runs During the Checkout
+
+The checkout overrides the configuration of the repository, so that its hooks
+(`core.hooksPath`), the Git LFS filter (`filter.lfs.*`) and the file system
+monitor (`core.fsmonitor`) do not run. Other filters that the configuration of
+the repository defines for `.gitattributes`, such as `git-crypt`, still run,
+since their names are not known in advance. Git commands that the callback runs
+in the worktree use the configuration of the repository as usual.
 
 ### Cleanup
 
 The worktree is registered in the repository while the callback runs, so it
 appears in `git worktree list`. Afterwards, `git worktree remove --force` drops
-it, and its temporary directory is deleted. If the removal fails, for example
-because the process is killed, the stale registration stays until the next
-`git worktree prune` or `git gc`.
+it, and its temporary directory is deleted. The removal fails if the process is
+killed, or if the callback initialized submodules in the worktree, which Git
+refuses to remove. The stale registration then stays until the next
+`git worktree prune` or `git gc`; this package never prunes, since that would
+drop all stale registrations of the repository. A temporary directory that
+cannot be deleted is left to the system.
 
 ### Errors
 
 | Error                    | When                                                                                                                                                                          |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GitRepositoryError`     | Of `@simbo/git-repository`, with the reason `unknown-ref` if the ref does not resolve to a commit, `missing-history` if it is missing in a shallow clone, or `no-repository`. |
-| `TemporaryWorktreeError` | Git cannot create the worktree. `commit` holds the SHA, `cause` the `GitError` of `@simbo/git-exec`.                                                                          |
+| `TemporaryWorktreeError` | With the reason `outside-working-tree` if `cwd` is inside a `.git` directory, or `checkout-failed` if Git cannot create the worktree. `commit` holds the SHA.                 |
 | `GitError`               | Of `@simbo/git-exec`, if Git cannot be started or is terminated.                                                                                                              |
 
+For `checkout-failed`, the message ends with the reason Git reports, and `cause`
+holds the `GitError` of `@simbo/git-exec`:
+
+```text
+Cannot create a temporary worktree of "main": fatal: could not create leading directories of '…'
+```
+
 The callback is not called if one of these errors occurs. An error of the
-callback is rethrown as it is, so a `TemporaryWorktreeError` always means that
-the checkout failed.
+callback is rethrown as it is, so a `TemporaryWorktreeError` always comes from
+creating the worktree.
 
 ## License
 
