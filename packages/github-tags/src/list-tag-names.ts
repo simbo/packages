@@ -1,5 +1,5 @@
 import type { Octokit } from '@simbo/github-actions-octokit';
-import type { Repository } from '@simbo/github-actions-utils';
+import type { Repository } from '@simbo/github-utils';
 
 /**
  * Lists the names of all tags that start with a prefix, across all pages.

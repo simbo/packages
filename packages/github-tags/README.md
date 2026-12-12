@@ -10,8 +10,9 @@ failing.
 Built on the Octokit client of
 [`@simbo/github-actions-octokit`](https://npmjs.com/package/@simbo/github-actions-octokit);
 the repository is a `Repository` of
-[`@simbo/github-actions-utils`](https://npmjs.com/package/@simbo/github-actions-utils),
-such as the result of `parseRepository()`.
+[`@simbo/github-utils`](https://npmjs.com/package/@simbo/github-utils), such as
+the result of `parseRepository()` of
+[`@simbo/github-actions-utils`](https://npmjs.com/package/@simbo/github-actions-utils).
 
 ## Features
 
@@ -48,6 +49,9 @@ npm i @simbo/github-tags
 
 For a complete API reference, see the
 [documentation](https://simbo.de/packages/modules/_simbo_github-tags/).
+
+The example reads its inputs with `@actions/core` and
+`@simbo/github-actions-utils`; install both next to this package to run it.
 
 ```ts
 import { getInput } from '@actions/core';
