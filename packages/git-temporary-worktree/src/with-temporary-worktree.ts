@@ -3,11 +3,12 @@ import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { cwd as processCwd } from 'node:process';
 
-import { git, GitError } from '@simbo/git-exec';
+import { git } from '@simbo/git-exec';
 import { resolveCommit } from '@simbo/git-repository';
 
 import type { TemporaryWorktree, TemporaryWorktreeOptions } from './git-temporary-worktree.types.js';
 import { TemporaryWorktreeError } from './temporary-worktree-error.js';
+import { toCheckoutError } from './to-checkout-error.js';
 
 /**
  * The configuration that keeps commands of the repository from running during
@@ -118,25 +119,6 @@ async function locate(cwd: string, commit: string): Promise<readonly [topLevel: 
     commit,
     undefined,
   );
-}
-
-/**
- * Turns a failed `git worktree add` into a `TemporaryWorktreeError` with the
- * reason that Git reports.
- *
- * @param error - The error of the Git command.
- * @param ref - The Git ref.
- * @param commit - The full SHA of the commit.
- * @returns The error to throw; errors of Git that cannot run unchanged.
- */
-function toCheckoutError(error: unknown, ref: string, commit: string): unknown {
-  if (!(error instanceof GitError) || error.exitCode === undefined) return error;
-  const reason = error.stderr
-    .split('\n')
-    .map(line => line.trim())
-    .findLast(Boolean);
-  const message = `Cannot create a temporary worktree of "${ref}"`;
-  return new TemporaryWorktreeError(reason ? `${message}: ${reason}` : `${message}.`, 'checkout-failed', commit, error);
 }
 
 /**
