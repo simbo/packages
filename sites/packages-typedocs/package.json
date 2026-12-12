@@ -56,6 +56,7 @@
     "@simbo/git-fixture": "workspace:*",
     "@simbo/git-refs": "workspace:*",
     "@simbo/git-repository": "workspace:*",
+    "@simbo/git-temporary-worktree": "workspace:*",
     "@simbo/github-actions-octokit": "workspace:*",
     "@simbo/github-actions-report": "workspace:*",
     "@simbo/github-actions-tool-install": "workspace:*",
