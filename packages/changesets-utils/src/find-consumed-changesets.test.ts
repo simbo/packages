@@ -3,8 +3,16 @@ import { rm } from 'node:fs/promises';
 import { cloneGitFixture } from '@simbo/git-fixture';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { changeset, createRepository, json, monorepoFiles, singlePackageFiles } from '../tests/repository.js';
+import {
+  changeset,
+  containing,
+  createRepository,
+  json,
+  monorepoFiles,
+  singlePackageFiles,
+} from '../tests/repository.js';
 
+import { MissingHistoryError } from './errors.js';
 import { findConsumedChangesets } from './find-consumed-changesets.js';
 
 afterEach(() => {
@@ -54,6 +62,22 @@ describe('findConsumedChangesets()', () => {
     await expect(
       findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/released.md'], refs: ['HEAD'] }),
     ).resolves.toEqual(['.changeset/released.md']);
+  });
+
+  it('finds changesets that a merge dropped', async () => {
+    await using repo = await createRepository(monorepoFiles());
+    await repo.git(['switch', '--quiet', '--create', 'side']);
+    await repo.commit('side', { 'packages/a/index.js': 'export const a = 2;\n' });
+    await repo.git(['switch', '--quiet', 'main']);
+    await repo.commit('add', { '.changeset/dropped.md': changeset({ a: 'patch' }) });
+    await repo.git(['merge', '--quiet', '--no-commit', 'side']);
+    await repo.git(['rm', '--quiet', '.changeset/dropped.md']);
+    await repo.commit('merge side and drop the changeset');
+
+    await expect(repo.git(['log', '--format=%s', '--diff-filter=D', '--', '.changeset/dropped.md'])).resolves.toBe('');
+    await expect(
+      findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/dropped.md'], refs: ['main'] }),
+    ).resolves.toEqual(['.changeset/dropped.md']);
   });
 
   it('checks every ref and keeps the order of the files', async () => {
@@ -136,17 +160,22 @@ describe('findConsumedChangesets()', () => {
     await using repo = await createRepository(monorepoFiles());
     await rm(repo.path('.git'), { recursive: true });
 
-    await expect(findConsumedChangesets({ cwd: repo.dir, files: [], refs: ['main'] })).rejects.toThrow();
+    await expect(findConsumedChangesets({ cwd: repo.dir, files: [], refs: ['main'] })).rejects.toThrow(
+      'Git cannot open a repository',
+    );
   });
 
-  it('names the shallow clone for a ref outside its history', async () => {
+  it('throws a MissingHistoryError for a ref outside the history of a shallow clone', async () => {
     await using origin = await createRepository(monorepoFiles());
     await origin.commit('second');
     await using clone = await cloneGitFixture(`file://${origin.dir}`, { args: ['--depth=1'] });
 
-    await expect(
-      findConsumedChangesets({ cwd: clone.dir, files: ['.changeset/a.md'], refs: ['HEAD~1'] }),
-    ).rejects.toThrow('The clone is shallow');
+    const rejection = await findConsumedChangesets({ cwd: clone.dir, files: [], refs: ['HEAD~1'] }).catch(
+      (error: unknown) => error,
+    );
+
+    expect(rejection).toBeInstanceOf(MissingHistoryError);
+    expect(rejection).toMatchObject({ ref: 'HEAD~1', message: containing('the commit of "HEAD~1"') });
   });
 
   it.each([

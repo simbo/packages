@@ -1,6 +1,6 @@
-import { findMergeBase, GitRepositoryError } from '@simbo/git-repository';
+import { findMergeBase } from '@simbo/git-repository';
 
-import { MissingHistoryError } from './errors.js';
+import { toChangesetsError } from './to-changesets-error.js';
 
 /**
  * Finds the merge base of `HEAD` and a ref with `findMergeBase()` of
@@ -9,8 +9,8 @@ import { MissingHistoryError } from './errors.js';
  * Changesets passes the ref to `git merge-base` and reports only that it
  * failed. `findMergeBase()` tells a shallow clone without the merge base apart
  * from an unknown ref, and the resolved commit keeps a ref from being read as
- * an option by the Git calls of Changesets. This function turns its reasons
- * into the errors of this package.
+ * an option by the Git calls of Changesets. Its reasons become the errors of
+ * this package.
  *
  * @param rootDir - A directory inside the repository.
  * @param ref - The Git ref.
@@ -24,21 +24,6 @@ export async function resolveMergeBase(rootDir: string, ref: string): Promise<st
   try {
     return await findMergeBase(ref, { cwd: rootDir });
   } catch (error) {
-    if (!(error instanceof GitRepositoryError)) throw error;
-    switch (error.reason) {
-      case 'missing-history': {
-        throw new MissingHistoryError(ref, { cause: error });
-      }
-      case 'unknown-ref': {
-        // The message names the ref that is unknown, which may also be `HEAD`.
-        throw new Error(error.message, { cause: error });
-      }
-      case 'no-merge-base': {
-        throw new Error(`HEAD and "${ref}" have no history in common.`, { cause: error });
-      }
-      default: {
-        throw error;
-      }
-    }
+    throw toChangesetsError(error, ref, 'merge-base');
   }
 }

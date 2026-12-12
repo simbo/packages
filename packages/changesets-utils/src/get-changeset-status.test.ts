@@ -1,4 +1,6 @@
-import { chmod } from 'node:fs/promises';
+import { chmod, mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { cloneGitFixture, type GitFixture } from '@simbo/git-fixture';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -13,6 +15,7 @@ import {
   singlePackageFiles,
 } from '../tests/repository.js';
 
+import { MissingHistoryError } from './errors.js';
 import { getChangesetStatus } from './get-changeset-status.js';
 
 afterEach(() => {
@@ -456,6 +459,55 @@ describe('getChangesetStatus()', () => {
       });
     });
 
+    it('finds the root from a cwd that does not exist at the ref', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/on-main.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', { 'packages/d/package.json': json({ name: 'd', version: '1.0.0' }) });
+
+      await expect(getChangesetStatus({ cwd: repo.path('packages/d'), ref: 'main' })).resolves.toMatchObject({
+        rootDir: repo.dir,
+        files: ['.changeset/on-main.md'],
+      });
+    });
+
+    it('keeps the symbolic links of cwd in rootDir, as without a ref', async () => {
+      await using repo = await createRepository(monorepoFiles());
+      const tempRoot = await realpath(tmpdir());
+      const linkDir = await mkdtemp(join(tempRoot, 'changesets-utils-test-'));
+      try {
+        const link = join(linkDir, 'repo');
+        await symlink(repo.dir, link);
+
+        const withoutRef = await getChangesetStatus({ cwd: join(link, 'packages/a') });
+        const withRef = await getChangesetStatus({ cwd: join(link, 'packages/a'), ref: 'main' });
+
+        expect(withoutRef.rootDir).toBe(link);
+        expect(withRef.rootDir).toBe(link);
+      } finally {
+        await rm(linkDir, { recursive: true, force: true });
+      }
+    });
+
+    it('does not run the Git LFS filter', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.gitattributes': '*.bin filter=lfs\n',
+        'packages/a/data.bin': 'pointer\n',
+        '.changeset/fix.md': changeset({ a: 'patch' }),
+      });
+      // A failing required filter fails the checkout, as Git LFS without network access would.
+      await repo.git(['config', 'filter.lfs.smudge', 'exit 1']);
+      await repo.git(['config', 'filter.lfs.process', 'exit 1']);
+      await repo.git(['config', 'filter.lfs.required', 'true']);
+
+      await expect(getChangesetStatus({ cwd: repo.dir, ref: 'main' })).resolves.toMatchObject({
+        files: ['.changeset/fix.md'],
+      });
+    });
+
     it('does not run the hooks of the repository', async () => {
       await using repo = await createRepository({ ...monorepoFiles(), '.changeset/fix.md': changeset({ a: 'patch' }) });
       // A failing post-checkout hook fails `git worktree add`.
@@ -497,12 +549,12 @@ describe('getChangesetStatus()', () => {
       expect(await worktrees(repo)).toEqual([repo.dir]);
     });
 
-    it('names the shallow clone for a ref outside its history', async () => {
+    it('throws a MissingHistoryError for a ref outside the history of a shallow clone', async () => {
       await using origin = await createRepository(monorepoFiles());
       await origin.commit('second');
       await using clone = await cloneGitFixture(`file://${origin.dir}`, { args: ['--depth=1'] });
 
-      await expect(getChangesetStatus({ cwd: clone.dir, ref: 'HEAD~1' })).rejects.toThrow('The clone is shallow');
+      await expect(getChangesetStatus({ cwd: clone.dir, ref: 'HEAD~1' })).rejects.toBeInstanceOf(MissingHistoryError);
     });
   });
 

@@ -32,8 +32,8 @@ Actions, command line tools, and Git hooks.
 - `getPackagesRequiringChangesets()` returns the changed packages that
   Changesets would version, with the files that make them count as changed
 
-- A shallow clone without the merge base fails with a `MissingHistoryError` that
-  names the missing history
+- A shallow clone without the merge base or a ref fails with a
+  `MissingHistoryError` that names the missing history
 
 ## Requirements
 
@@ -144,11 +144,12 @@ const head = await getChangesetStatus({ ref: 'HEAD', since: 'origin/main' });
 With `ref`, `getChangesetStatus()` and `readChangesetFiles()` read the
 changesets, the configuration, the pre mode state, and the packages as they are
 at that commit, for example to check that the base branch has no unreleased
-changesets. They check the commit out into a temporary detached Git worktree,
-without running hooks, and always remove it again. Uncommitted and untracked
-files do not count. `since` then compares the merge base of `ref` and `since`
-with `ref`. All paths stay relative to the root of `cwd`, and `rootDir` is that
-root, not the temporary worktree.
+changesets. They check the whole commit out into a temporary detached Git
+worktree and always remove it again. Hooks of the repository and the Git LFS
+filter do not run, so LFS files stay pointer files and no network access is
+needed. Uncommitted and untracked files do not count. `since` then compares the
+merge base of `ref` and `since` with `ref`. All paths stay relative to the root
+of `cwd`, and `rootDir` is that root, not the temporary worktree.
 
 ### Release Plan
 
@@ -195,14 +196,18 @@ already, in their order and format:
   `changeset version` does (`git log --diff-filter=D <ref> -- <file>`). Merges
   do not hide the deletion, so a changeset that a stacked branch still held when
   its base was squash merged and released counts as consumed after the next
-  merge.
+  merge. A merge that drops a file of one of its parents, such as in a conflict
+  resolution, also counts.
 - In pre mode, `.changeset/pre.json` at one of the refs lists its Changesets ID
   in `changesets`.
 
 A changeset added again under the name of a released one also counts as
 consumed; give it a new name. The check needs the full history of the refs: in a
 shallow clone, it misses deletions in the commits that were not fetched. A ref
-that does not exist throws an error.
+that does not exist throws an error, a `MissingHistoryError` in a shallow clone.
+
+Pass `files` in the format of the status, such as `status.added`: relative to
+the root, with `/` as separator and without `./`. Other spellings never match.
 
 ### Packages Requiring Changesets
 
@@ -240,11 +245,11 @@ such as `..config/`, never make a package count as changed. They still appear in
 
 ### Errors
 
-| Error                    | Thrown when                                                                              |
-| ------------------------ | ---------------------------------------------------------------------------------------- |
-| `MissingHistoryError`    | The clone is shallow and lacks the ref or the merge base; `ref` names the ref.           |
-| `InvalidChangesetsError` | `getReleasePlan()` finds problems, or the configuration is invalid; see `problems`.      |
-| `Error`                  | `.changeset/`, the packages, or `pre.json` at a ref cannot be read, or a ref is unknown. |
+| Error                    | Thrown when                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| `MissingHistoryError`    | The clone is shallow and lacks the ref, its commit, or the merge base; `ref` names the ref. |
+| `InvalidChangesetsError` | `getReleasePlan()` finds problems, or the configuration is invalid; see `problems`.         |
+| `Error`                  | `.changeset/`, the packages, or `pre.json` at a ref cannot be read, or a ref is unknown.    |
 
 In GitHub Actions, fetch the full history for refs such as `origin/main`:
 

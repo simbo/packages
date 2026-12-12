@@ -26,7 +26,7 @@ import { withRevision } from './with-revision.js';
  *
  * @param options - The options.
  * @returns The status of the changesets.
- * @throws {MissingHistoryError} if the merge base with `since` is missing from a shallow clone.
+ * @throws {MissingHistoryError} if the merge base with `since` or the commit of `ref` is missing from a shallow clone.
  * @throws {Error} if the packages or `.changeset/` cannot be read, or `since` or `ref` is unknown.
  */
 export async function getChangesetStatus(options: ChangesetsSinceOptions = {}): Promise<ChangesetStatus> {
@@ -60,7 +60,7 @@ async function readChangesetStatus(cwd: string, since: string | undefined): Prom
     const changedIds = new Set(await changedChangesetIds(rootDir, mergeBase));
     changesets = changesets.filter(changeset => changedIds.has(changeset.id));
     files = files.filter(file => changedIds.has(file.slice('.changeset/'.length, -'.md'.length)));
-    existing = await changesetFilesAt(rootDir, mergeBase);
+    if (files.length > 0) existing = await changesetFilesAt(rootDir, mergeBase);
   }
   files.sort(compareStrings);
   const added = files.filter(file => !existing.has(file));

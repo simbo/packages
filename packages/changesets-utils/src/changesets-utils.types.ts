@@ -60,6 +60,19 @@ export interface FindConsumedChangesetsOptions extends ChangesetsOptions {
 }
 
 /**
+ * Options of a `MissingHistoryError`.
+ */
+export interface MissingHistoryErrorOptions extends ErrorOptions {
+  /**
+   * What is missing: the merge base of `HEAD` and the ref, or the commit of
+   * the ref itself.
+   *
+   * @default 'merge-base'
+   */
+  missing?: 'merge-base' | 'commit';
+}
+
+/**
  * A version type that a changeset can request for a package.
  */
 export type ChangesetVersionType = 'major' | 'minor' | 'patch' | 'none';

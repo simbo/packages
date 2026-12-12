@@ -17,7 +17,7 @@ import { withRevision } from './with-revision.js';
  *
  * @param options - The options.
  * @returns The changeset files, sorted by ID.
- * @throws {MissingHistoryError} if the merge base with `since` is missing from a shallow clone.
+ * @throws {MissingHistoryError} if the merge base with `since` or the commit of `ref` is missing from a shallow clone.
  * @throws {Error} if a changeset is invalid, `.changeset/` is missing, or `since` or `ref` is unknown.
  */
 export async function readChangesetFiles(options: ChangesetsSinceOptions = {}): Promise<ChangesetFile[]> {

@@ -14,9 +14,14 @@ import { resolveRef } from './resolve-ref.js';
  *
  * A file counts as consumed if a commit in the history of a ref deleted it
  * (`git log --diff-filter=D <ref> -- <file>`, following all parents of
- * merges), or if `.changeset/pre.json` at a ref lists its Changesets ID in
- * `changesets`, as pre mode keeps consumed changesets. A file that was
- * deleted and then added again under the same name still counts as consumed.
+ * merges and counting a merge that drops a file of one of its parents), or if
+ * `.changeset/pre.json` at a ref lists its Changesets ID in `changesets`, as
+ * pre mode keeps consumed changesets. A file that was deleted and then added
+ * again under the same name still counts as consumed.
+ *
+ * `files` must use the format of `ChangesetStatus.files`, such as
+ * `.changeset/brave-cats-dance.md`: relative to the root, with `/` as
+ * separator and without `./`. Other spellings never match.
  *
  * The check needs the full Git history of the refs. A shallow clone lacks the
  * older commits, so consumed changesets go unnoticed; fetch the full history,
@@ -24,41 +29,43 @@ import { resolveRef } from './resolve-ref.js';
  *
  * @param options - The options.
  * @returns The consumed files of `files`, in their order and format.
+ * @throws {MissingHistoryError} if a ref is missing from a shallow clone.
  * @throws {Error} if a ref is unknown, the packages cannot be read, or `.changeset/pre.json` at a ref is invalid.
  */
 export async function findConsumedChangesets(options: FindConsumedChangesetsOptions): Promise<string[]> {
   const { cwd = processCwd(), files, refs } = options;
   const { rootDir } = await getPackages(cwd);
-  const commits = new Map<string, string>();
-  for (const ref of refs) commits.set(await resolveRef(rootDir, ref), ref);
-  if (files.length === 0) return [];
+  const resolved = await Promise.all(refs.map(async ref => [await resolveRef(rootDir, ref), ref] as const));
+  const commits = new Map(resolved);
+  if (files.length === 0 || commits.size === 0) return [];
 
-  const consumed = new Set<string>();
-  for (const [commit, ref] of commits) {
-    const deleted = await deletedFiles(rootDir, commit, files);
-    const preModeIds = await preModeChangesetIds(rootDir, commit, ref);
-    for (const file of deleted) consumed.add(file);
-    for (const id of preModeIds) consumed.add(changesetFile(id));
-  }
+  const [deleted, ...preModeIds] = await Promise.all([
+    deletedFiles(rootDir, [...commits.keys()], files),
+    ...[...commits].map(async ([commit, ref]) => preModeChangesetIds(rootDir, commit, ref)),
+  ]);
+  const consumed = new Set([...deleted, ...preModeIds.flat().map(id => changesetFile(id))]);
   return files.filter(file => consumed.has(file));
 }
 
 /**
- * Returns the files that a commit in the history of a commit deleted.
+ * Returns the files that a commit in the history of the commits deleted.
  *
  * `--full-history` keeps a merge that brought a file back from hiding the
- * commit that deleted it, and `--no-renames` keeps a deletion from counting
- * as a rename.
+ * commit that deleted it, `--diff-merges=separate` compares a merge with
+ * each parent, so that a merge that drops a file counts, and `--no-renames`
+ * keeps a deletion from counting as a rename.
  *
  * @param rootDir - The root directory.
- * @param commit - The commit whose history counts.
+ * @param commits - The commits whose history counts.
  * @param files - The files relative to the root.
  * @returns The deleted files relative to the root.
  */
-async function deletedFiles(rootDir: string, commit: string, files: readonly string[]): Promise<string[]> {
+async function deletedFiles(rootDir: string, commits: readonly string[], files: readonly string[]): Promise<string[]> {
   const pathspecs = files.map(file => `:(literal)${file}`);
-  const args = ['log', '--full-history', '--no-renames', '--diff-filter=D', '--name-only', '--relative', '--format='];
-  const output = await git([...args, '-z', commit, '--', ...pathspecs], { cwd: rootDir });
+  const args = ['log', '--full-history', '--diff-merges=separate', '--no-renames', '--diff-filter=D', '--name-only'];
+  const output = await git([...args, '--relative', '--format=', '-z', ...commits, '--', ...pathspecs], {
+    cwd: rootDir,
+  });
   return output
     .split('\0')
     .map(file => file.trim())
