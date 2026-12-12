@@ -1,0 +1,162 @@
+import { rm } from 'node:fs/promises';
+
+import { cloneGitFixture } from '@simbo/git-fixture';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { changeset, createRepository, json, monorepoFiles, singlePackageFiles } from '../tests/repository.js';
+
+import { findConsumedChangesets } from './find-consumed-changesets.js';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+/**
+ * Creates a repository whose `main` released `.changeset/released.md`, and a
+ * stacked branch `feature` that still holds it from before the squash merge.
+ *
+ * @returns The fixture.
+ */
+async function createStackedRepository(): ReturnType<typeof createRepository> {
+  const repo = await createRepository(monorepoFiles());
+  await repo.git(['switch', '--quiet', '--create', 'feature']);
+  await repo.commit('first feature', { '.changeset/released.md': changeset({ a: 'patch' }) });
+  await repo.commit('second feature', { '.changeset/new.md': changeset({ b: 'patch' }) });
+  await repo.git(['switch', '--quiet', 'main']);
+  await repo.commit('squash merge of the first feature', { '.changeset/released.md': changeset({ a: 'patch' }) });
+  await repo.git(['rm', '--quiet', '.changeset/released.md']);
+  await repo.commit('release');
+  await repo.git(['switch', '--quiet', 'feature']);
+  return repo;
+}
+
+describe('findConsumedChangesets()', () => {
+  it('finds changesets that were deleted in the history of a ref', async () => {
+    await using repo = await createStackedRepository();
+
+    await expect(
+      findConsumedChangesets({
+        cwd: repo.path('packages/a'),
+        files: ['.changeset/new.md', '.changeset/released.md', '.changeset/unknown.md'],
+        refs: ['main'],
+      }),
+    ).resolves.toEqual(['.changeset/released.md']);
+    await expect(
+      findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/released.md'], refs: ['feature'] }),
+    ).resolves.toEqual([]);
+  });
+
+  it('finds a deletion behind a merge that brought the changeset back', async () => {
+    await using repo = await createStackedRepository();
+    await repo.git(['merge', '--quiet', '--no-edit', 'main']);
+
+    await expect(repo.gitSucceeds(['cat-file', '-e', 'HEAD:.changeset/released.md'])).resolves.toBe(true);
+    await expect(
+      findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/released.md'], refs: ['HEAD'] }),
+    ).resolves.toEqual(['.changeset/released.md']);
+  });
+
+  it('checks every ref and keeps the order of the files', async () => {
+    await using repo = await createRepository({
+      ...monorepoFiles(),
+      '.changeset/z.md': changeset({ a: 'patch' }),
+      '.changeset/a.md': changeset({ a: 'patch' }),
+    });
+    await repo.git(['switch', '--quiet', '--create', 'other']);
+    await repo.git(['rm', '--quiet', '.changeset/a.md']);
+    await repo.commit('release a');
+    await repo.git(['switch', '--quiet', 'main']);
+    await repo.git(['rm', '--quiet', '.changeset/z.md']);
+    await repo.commit('release z');
+
+    await expect(
+      findConsumedChangesets({
+        cwd: repo.dir,
+        files: ['.changeset/z.md', '.changeset/a.md'],
+        refs: ['main', 'other', 'main'],
+      }),
+    ).resolves.toEqual(['.changeset/z.md', '.changeset/a.md']);
+  });
+
+  it('finds changesets that pre mode consumed at a ref', async () => {
+    await using repo = await createRepository({
+      ...monorepoFiles(),
+      '.changeset/pre.json': json({
+        mode: 'pre',
+        tag: 'next',
+        initialVersions: { a: '1.0.0', b: '2.0.0', c: '3.0.0' },
+        changesets: ['consumed', 'pre/old'],
+      }),
+      '.changeset/consumed.md': changeset({ a: 'patch' }),
+      '.changeset/pending.md': changeset({ a: 'patch' }),
+    });
+
+    await expect(
+      findConsumedChangesets({
+        cwd: repo.dir,
+        files: ['.changeset/pending.md', '.changeset/consumed.md', '.changeset/pre/old.md'],
+        refs: ['main'],
+      }),
+    ).resolves.toEqual(['.changeset/consumed.md', '.changeset/pre/old.md']);
+  });
+
+  it('works when the root is a subdirectory of the Git repository', async () => {
+    const files = Object.fromEntries(
+      Object.entries({ ...singlePackageFiles(), '.changeset/released.md': changeset({ single: 'patch' }) }).map(
+        ([path, contents]) => [`project/${path}`, contents],
+      ),
+    );
+    await using repo = await createRepository(files);
+    await repo.git(['rm', '--quiet', 'project/.changeset/released.md']);
+    await repo.commit('release');
+
+    await expect(
+      findConsumedChangesets({ cwd: repo.path('project'), files: ['.changeset/released.md'], refs: ['main'] }),
+    ).resolves.toEqual(['.changeset/released.md']);
+  });
+
+  it('returns nothing without files, but still checks the refs', async () => {
+    await using repo = await createRepository(monorepoFiles());
+
+    await expect(findConsumedChangesets({ cwd: repo.dir, files: [], refs: ['main'] })).resolves.toEqual([]);
+    await expect(findConsumedChangesets({ cwd: repo.dir, files: [], refs: ['missing'] })).rejects.toThrow(
+      'Cannot resolve the Git ref "missing" to a commit.',
+    );
+  });
+
+  it('throws for an unknown ref', async () => {
+    await using repo = await createRepository(monorepoFiles());
+
+    await expect(
+      findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/a.md'], refs: ['main', 'missing'] }),
+    ).rejects.toThrow('Cannot resolve the Git ref "missing" to a commit.');
+  });
+
+  it('throws outside a Git repository', async () => {
+    await using repo = await createRepository(monorepoFiles());
+    await rm(repo.path('.git'), { recursive: true });
+
+    await expect(findConsumedChangesets({ cwd: repo.dir, files: [], refs: ['main'] })).rejects.toThrow();
+  });
+
+  it('names the shallow clone for a ref outside its history', async () => {
+    await using origin = await createRepository(monorepoFiles());
+    await origin.commit('second');
+    await using clone = await cloneGitFixture(`file://${origin.dir}`, { args: ['--depth=1'] });
+
+    await expect(
+      findConsumedChangesets({ cwd: clone.dir, files: ['.changeset/a.md'], refs: ['HEAD~1'] }),
+    ).rejects.toThrow('The clone is shallow');
+  });
+
+  it.each([
+    ['invalid JSON', '{ invalid', 'Cannot parse .changeset/pre.json at "main".'],
+    ['no list of IDs', json({ mode: 'pre', changesets: [1] }), 'are not a list of IDs'],
+  ])('throws for a pre mode state with %s', async (_, contents, message) => {
+    await using repo = await createRepository({ ...monorepoFiles(), '.changeset/pre.json': contents });
+
+    await expect(findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/a.md'], refs: ['main'] })).rejects.toThrow(
+      message,
+    );
+  });
+});

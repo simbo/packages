@@ -18,9 +18,18 @@ export interface ChangesetsSinceOptions extends ChangesetsOptions {
   /**
    * A Git ref, such as `origin/main`. Only changesets added or changed since
    * the merge base of `HEAD` and this ref count, as with `changeset status
-   * --since`.
+   * --since`. With `ref`, the merge base of `ref` and this ref.
    */
   since?: string;
+
+  /**
+   * A Git ref, such as `HEAD~1` or `origin/main`. The changesets, the
+   * configuration, the pre mode state, and the packages are read as they are
+   * at this commit instead of from the working tree, from a temporary detached
+   * Git worktree that is always removed again. Paths of the result stay
+   * relative to the root of `cwd`.
+   */
+  ref?: string;
 }
 
 /**
@@ -32,6 +41,22 @@ export interface ChangesetsBaseOptions extends ChangesetsOptions {
    * base of `HEAD` and this ref and the working tree.
    */
   base: string;
+}
+
+/**
+ * Options to find changesets that were consumed already.
+ */
+export interface FindConsumedChangesetsOptions extends ChangesetsOptions {
+  /**
+   * The changeset files to check, relative to the root with `.changeset/`,
+   * such as `.changeset/brave-cats-dance.md`.
+   */
+  files: string[];
+
+  /**
+   * The Git refs whose history counts, such as `origin/main`.
+   */
+  refs: string[];
 }
 
 /**
@@ -162,6 +187,18 @@ export interface ChangesetStatus extends ReleasePlan {
    * With `since`, only those added or changed since the merge base.
    */
   files: string[];
+
+  /**
+   * The part of `files` that is new: with `since`, the files that do not exist
+   * at the merge base; without `since`, all of `files`.
+   */
+  added: string[];
+
+  /**
+   * The part of `files` that exists at the merge base and was modified since;
+   * empty without `since`.
+   */
+  changed: string[];
 
   /**
    * All problems of all changesets, the configuration, and the pre mode state,

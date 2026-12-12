@@ -18,7 +18,13 @@ Actions, command line tools, and Git hooks.
 
 - `getChangesetStatus()` checks all changesets, the configuration, and the pre
   mode state, and assembles the release plan, collecting every problem with its
-  file instead of stopping at the first
+  file instead of stopping at the first; it tells added changesets from modified
+  ones
+
+- `findConsumedChangesets()` finds changesets that were released already, so
+  that a merge cannot bring them back and release them twice
+
+- Both reading functions can read a commit instead of the working tree
 
 - `getReleasePlan()` returns the packages that `changeset version` would release
   and the changeset files it would consume
@@ -56,7 +62,8 @@ Every function takes `cwd`, a directory inside the repository. The root with
 results are relative to that root, with `/` as separator. The changeset status
 and the release plan return the root as the absolute path `rootDir`, for example
 to make their paths relative to another directory. All functions read the
-working tree, not `HEAD`; run them right after the checkout.
+working tree, not `HEAD`; run them right after the checkout, or pass `ref` to
+`readChangesetFiles()` and `getChangesetStatus()`.
 
 ### Changeset Files
 
@@ -95,6 +102,8 @@ if (!status.releasing) {
 | ----------- | ---------------------------------------------------------------------------------------------------- |
 | `rootDir`   | The absolute path of the root with `.changeset/`; all paths are relative to it.                      |
 | `files`     | The changeset files, also invalid ones; with `since`, only those added or changed.                   |
+| `added`     | The part of `files` that is new: with `since`, missing at the merge base; otherwise all of `files`.  |
+| `changed`   | The part of `files` that exists at the merge base and was modified; empty without `since`.           |
 | `problems`  | Every problem as `{ file, message }`: changesets, `config.json`, and `pre.json`.                     |
 | `releases`  | The packages to release: `name`, `dir`, `type`, `oldVersion`, `newVersion`, `private`, `changesets`. |
 | `releasing` | Whether at least one package would be released.                                                      |
@@ -122,6 +131,25 @@ Use `pending` to tell whether a branch still has unreleased changesets: a
 changeset of an ignored package is never consumed and would otherwise count as
 unreleased forever.
 
+Use `added` to require a new changeset: a pull request that only edits a
+changeset of an earlier pull request lists it in `files`, but not in `added`.
+
+### Status at a Commit
+
+```ts
+const base = await getChangesetStatus({ ref: 'origin/main' });
+const head = await getChangesetStatus({ ref: 'HEAD', since: 'origin/main' });
+```
+
+With `ref`, `getChangesetStatus()` and `readChangesetFiles()` read the
+changesets, the configuration, the pre mode state, and the packages as they are
+at that commit, for example to check that the base branch has no unreleased
+changesets. They check the commit out into a temporary detached Git worktree,
+without running hooks, and always remove it again. Uncommitted and untracked
+files do not count. `since` then compares the merge base of `ref` and `since`
+with `ref`. All paths stay relative to the root of `cwd`, and `rootDir` is that
+root, not the temporary worktree.
+
 ### Release Plan
 
 ```ts
@@ -143,6 +171,38 @@ try {
 `getReleasePlan()` plans all changesets like `getChangesetStatus()` without
 `since` and returns `rootDir`, `releases`, and `pending`, but throws an
 `InvalidChangesetsError` with all problems and `rootDir` if there are any.
+
+### Consumed Changesets
+
+```ts
+import {
+  findConsumedChangesets,
+  getChangesetStatus,
+} from '@simbo/changesets-utils';
+
+const status = await getChangesetStatus({ since: 'origin/main' });
+const consumed = await findConsumedChangesets({
+  files: status.added,
+  refs: ['origin/main', 'HEAD'],
+});
+// ['.changeset/brave-cats-dance.md']
+```
+
+`findConsumedChangesets()` returns the files of `files` that were consumed
+already, in their order and format:
+
+- A commit in the history of one of `refs` deleted the file, as
+  `changeset version` does (`git log --diff-filter=D <ref> -- <file>`). Merges
+  do not hide the deletion, so a changeset that a stacked branch still held when
+  its base was squash merged and released counts as consumed after the next
+  merge.
+- In pre mode, `.changeset/pre.json` at one of the refs lists its Changesets ID
+  in `changesets`.
+
+A changeset added again under the name of a released one also counts as
+consumed; give it a new name. The check needs the full history of the refs: in a
+shallow clone, it misses deletions in the commits that were not fetched. A ref
+that does not exist throws an error.
 
 ### Packages Requiring Changesets
 
@@ -180,11 +240,11 @@ such as `..config/`, never make a package count as changed. They still appear in
 
 ### Errors
 
-| Error                    | Thrown when                                                                         |
-| ------------------------ | ----------------------------------------------------------------------------------- |
-| `MissingHistoryError`    | The clone is shallow and lacks the ref or the merge base; `ref` names the ref.      |
-| `InvalidChangesetsError` | `getReleasePlan()` finds problems, or the configuration is invalid; see `problems`. |
-| `Error`                  | `.changeset/` or the packages cannot be read, or a ref is unknown.                  |
+| Error                    | Thrown when                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `MissingHistoryError`    | The clone is shallow and lacks the ref or the merge base; `ref` names the ref.           |
+| `InvalidChangesetsError` | `getReleasePlan()` finds problems, or the configuration is invalid; see `problems`.      |
+| `Error`                  | `.changeset/`, the packages, or `pre.json` at a ref cannot be read, or a ref is unknown. |
 
 In GitHub Actions, fetch the full history for refs such as `origin/main`:
 

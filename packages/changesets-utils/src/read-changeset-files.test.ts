@@ -104,6 +104,22 @@ describe('readChangesetFiles()', () => {
     expect(rejection).toHaveProperty('cause.reason', 'missing-history');
   });
 
+  it('reads the changesets at a ref with ref', async () => {
+    await using repo = await createRepository({
+      ...monorepoFiles(),
+      '.changeset/on-main.md': changeset({ a: 'patch' }),
+    });
+    await repo.git(['switch', '--quiet', '--create', 'feature']);
+    await repo.commit('feature', { '.changeset/feature.md': changeset({ b: 'minor' }) });
+    await repo.git(['switch', '--quiet', 'main']);
+
+    const all = await readChangesetFiles({ cwd: repo.path('packages/a'), ref: 'feature' });
+    const added = await readChangesetFiles({ cwd: repo.dir, ref: 'feature', since: 'main' });
+
+    expect(all.map(file => file.file)).toEqual(['.changeset/feature.md', '.changeset/on-main.md']);
+    expect(added.map(file => file.file)).toEqual(['.changeset/feature.md']);
+  });
+
   it('throws a MissingHistoryError in a shallow clone without the ref', async () => {
     await using origin = await createRepository(monorepoFiles());
     await using clone = await cloneGitFixture(`file://${origin.dir}`, { args: ['--depth=1'] });
