@@ -44,6 +44,10 @@ npm i @simbo/github-event-commits
 For a complete API reference, see the
 [documentation](https://simbo.de/packages/modules/_simbo_github-event-commits/).
 
+The example reads the payload with
+[`@simbo/github-actions-utils`](https://npmjs.com/package/@simbo/github-actions-utils)
+and reports with `@actions/core`; install both next to this package to run it.
+
 ```ts
 import { env } from 'node:process';
 
