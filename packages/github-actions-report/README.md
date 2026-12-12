@@ -4,8 +4,8 @@
 [**`@simbo/github-actions-report`**](https://npmjs.com/package/@simbo/github-actions-report)
 
 Write job summaries and annotations of JavaScript GitHub Actions: escaping,
-status lines, table headers, short lists, and annotations at files that GitHub
-shows in the diff of a pull request.
+status lines, table headers, short lists, file sizes, and annotations at files
+that GitHub shows in the diff of a pull request.
 
 Built on `summary`, `error`, and `warning` from `@actions/core`.
 
@@ -19,6 +19,8 @@ Built on `summary`, `error`, and `warning` from `@actions/core`.
 - `headerRow()` builds the header row of a table for `summary.addTable()`
 
 - `truncateList()` shortens long lists, such as `a.ts, b.ts, and 3 more`
+
+- `formatSize()` shows file sizes with binary units, such as `3.5 KiB`
 
 - `annotate()` reports errors or warnings at their file and line, and names
   files outside of the workspace in the message instead
@@ -84,6 +86,26 @@ annotate(problems, { workspace, failing: true, title: 'Package Check' });
 `escapeHtml()`, `code()`, and `headerRow()` escape their text. `statusLine()`
 takes HTML, also for a custom icon, and `truncateList()` joins its items as they
 are, so escape plain text before passing it to them.
+
+### File Sizes
+
+`formatSize(bytes)` shows sizes below 1 KiB in bytes, such as `512 B`, and
+larger sizes with one decimal place in `KiB`, `MiB`, `GiB`, or `TiB`, such as
+`3.5 KiB` or `1.2 MiB`. It picks the largest unit that keeps the rounded value
+below 1024, so one byte less than 1 MiB is `1.0 MiB`, not `1024.0 KiB`. A size
+that is not a non-negative integer throws a `RangeError`.
+
+```ts
+import { summary } from '@actions/core';
+import { code, formatSize, headerRow } from '@simbo/github-actions-report';
+
+const assets = [{ name: 'app.tgz', size: 3584 }];
+
+summary.addTable([
+  headerRow('Asset', 'Size'),
+  ...assets.map(({ name, size }) => [code(name), formatSize(size)]),
+]);
+```
 
 ### Annotations
 

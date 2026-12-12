@@ -6,6 +6,8 @@ export { GitRepositoryError } from './git-repository-error.js';
 export type * from './git-repository.types.js';
 export { isGitRepositoryRoot } from './is-git-repository-root.js';
 export { isShallowRepository } from './is-shallow-repository.js';
+export { listDeletedPaths } from './list-deleted-paths.js';
 export { listRemoteBranches } from './list-remote-branches.js';
+export { listTreeFiles } from './list-tree-files.js';
 export { resolveCommit } from './resolve-commit.js';
 export { toRevisionArguments } from './to-revision-arguments.js';

@@ -101,6 +101,30 @@ export interface CommitSelection {
 export type CountCommitsOptions = CommitSelection & GitRepositoryOptions;
 
 /**
+ * Limits a query to paths in the directory of the repository.
+ */
+export interface PathOptions {
+  /**
+   * The paths to limit the query to, relative to `cwd` and with `/` as
+   * separator, such as `src/index.ts` or `.changeset`. They are matched
+   * literally, without wildcards; a directory matches everything below it.
+   *
+   * @default the whole directory `cwd`
+   */
+  paths?: string[];
+}
+
+/**
+ * The options of `listDeletedPaths()`.
+ */
+export type DeletedPathsOptions = CommitSelection & PathOptions & GitRepositoryOptions;
+
+/**
+ * The options of `listTreeFiles()`.
+ */
+export type TreeFilesOptions = PathOptions & GitRepositoryOptions;
+
+/**
  * Why a query on a Git repository failed.
  *
  * - `no-repository`: the directory is missing or Git cannot open a repository
