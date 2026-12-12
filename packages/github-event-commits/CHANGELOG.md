@@ -1,5 +1,13 @@
 # @simbo/github-event-commits
 
+## 1.0.6
+
+### Patch Changes
+
+- Updated dependencies [1a9458d]
+  - @simbo/git-repository@2.2.0
+  - @simbo/github-actions-utils@1.4.1
+
 ## 1.0.5
 
 ### Patch Changes
