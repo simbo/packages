@@ -1355,9 +1355,9 @@ importers:
       '@simbo/git-repository':
         specifier: workspace:*
         version: link:../git-repository
-      '@simbo/github-actions-utils':
+      '@simbo/github-utils':
         specifier: workspace:*
-        version: link:../github-actions-utils
+        version: link:../github-utils
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { cloneGitFixture, createGitFixture, type GitFixture } from '@simbo/git-fixture';
 import { GitRepositoryError } from '@simbo/git-repository';
-import type { EventRange } from '@simbo/github-actions-utils';
+import type { EventRange } from '@simbo/github-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EventCommitsError } from './event-commits-error.js';

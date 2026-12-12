@@ -10,7 +10,7 @@ import {
   type CommitSelection,
   type RemoteBranch,
 } from '@simbo/git-repository';
-import type { EventRange } from '@simbo/github-actions-utils';
+import type { EventRange } from '@simbo/github-utils';
 
 import { EventCommitsError } from './event-commits-error.js';
 import type {
@@ -40,7 +40,7 @@ const BRANCH_REF_PREFIX = 'refs/heads/';
  * that walk the history, and the number of commits.
  *
  * @param range - The range of the event, as `getEventRange()` of
- * `@simbo/github-actions-utils` reads it.
+ * `@simbo/github-utils` reads it.
  * @param options - The directory of the repository.
  * @returns A promise that resolves to the commits.
  * @throws {EventCommitsError} With the reason `missing-head` if the head commit

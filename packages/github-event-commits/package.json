@@ -57,7 +57,7 @@
   "dependencies": {
     "@simbo/git-exec": "workspace:*",
     "@simbo/git-repository": "workspace:*",
-    "@simbo/github-actions-utils": "workspace:*"
+    "@simbo/github-utils": "workspace:*"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
