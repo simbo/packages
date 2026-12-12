@@ -204,7 +204,7 @@ describe('withTemporaryWorktree', () => {
 
   it('keeps the error of the callback when the temporary directory cannot be removed', async () => {
     const error = new Error('from the callback');
-    let locked = '';
+    let locked: string | undefined;
 
     try {
       await expect(
@@ -221,8 +221,11 @@ describe('withTemporaryWorktree', () => {
           { cwd: repo.dir },
         ),
       ).rejects.toBe(error);
+      // Git drops the registration; the temporary directory with the locked file is left to the system.
+      expect(await worktrees(repo)).toEqual([repo.dir]);
+      await expect(readdir(tempDir)).resolves.toHaveLength(1);
     } finally {
-      await chmod(locked, 0o755);
+      if (locked) await chmod(locked, 0o755);
     }
   });
 
@@ -234,6 +237,22 @@ describe('withTemporaryWorktree', () => {
     await expect(withTemporaryWorktree('HEAD', async worktree => worktree.commit, { cwd: repo.dir })).resolves.toBe(
       second,
     );
+    await expectCleanedUp();
+  });
+
+  it('keeps the index of the caller when GIT_INDEX_FILE is set, as in a pre-commit hook', async () => {
+    await repo.write('staged.ts', 'export {};\n');
+    await repo.git(['add', 'staged.ts']);
+    vi.stubEnv('GIT_INDEX_FILE', repo.path('.git/index'));
+
+    await expect(
+      withTemporaryWorktree('HEAD~1', async worktree => readFile(join(worktree.root, 'README.md'), 'utf8'), {
+        cwd: repo.dir,
+      }),
+    ).resolves.toBe('first\n');
+
+    vi.stubEnv('GIT_INDEX_FILE', undefined);
+    await expect(repo.git(['diff', '--cached', '--name-only'])).resolves.toBe('staged.ts');
     await expectCleanedUp();
   });
 

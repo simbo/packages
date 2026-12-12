@@ -1,5 +1,5 @@
-import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { devNull, tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { cwd as processCwd } from 'node:process';
 
@@ -12,15 +12,24 @@ import { toCheckoutError } from './to-checkout-error.js';
 
 /**
  * The configuration that keeps commands of the repository from running during
- * the checkout: the Git LFS filter, so that the checkout needs no network
- * access and LFS files stay pointer files, and the file system monitor.
+ * the checkout: its hooks, the Git LFS filter, so that the checkout needs no
+ * network access and LFS files stay pointer files, and the file system
+ * monitor.
  */
 const CHECKOUT_CONFIG = [
+  `core.hooksPath=${devNull}`,
   'filter.lfs.smudge=',
   'filter.lfs.process=',
   'filter.lfs.required=false',
   'core.fsmonitor=false',
-];
+].flatMap(entry => ['-c', entry]);
+
+/**
+ * The environment of the worktree commands. Git sets `GIT_INDEX_FILE` for
+ * hooks such as `pre-commit`; inherited, it makes `git worktree add` write
+ * the index of the new worktree over the index of the caller.
+ */
+const WORKTREE_ENV = { GIT_INDEX_FILE: undefined };
 
 /**
  * The `git rev-parse` options that locate `cwd`. `--show-cdup` prints nothing
@@ -66,14 +75,13 @@ export async function withTemporaryWorktree<T>(
 
   const tempRoot = await realpath(tmpdir());
   const tempDir = await mkdtemp(join(tempRoot, 'git-temporary-worktree-'));
-  const hooksDir = join(tempDir, 'hooks');
   const root = join(tempDir, 'worktree');
   try {
-    await mkdir(hooksDir);
-    // An empty hooks directory keeps the hooks of the repository from running.
-    const config = [`core.hooksPath=${hooksDir}`, ...CHECKOUT_CONFIG].flatMap(entry => ['-c', entry]);
     try {
-      await git([...config, 'worktree', 'add', '--quiet', '--detach', root, commit], { cwd });
+      await git([...CHECKOUT_CONFIG, 'worktree', 'add', '--quiet', '--detach', root, commit], {
+        cwd,
+        env: WORKTREE_ENV,
+      });
     } catch (error) {
       throw toCheckoutError(error, ref, commit);
     }
@@ -85,7 +93,7 @@ export async function withTemporaryWorktree<T>(
     });
   } finally {
     // Never a repository-wide `git worktree prune`, which would also drop other stale registrations.
-    await git(['worktree', 'remove', '--force', root], { cwd }).catch(() => '');
+    await git(['worktree', 'remove', '--force', root], { cwd, env: WORKTREE_ENV }).catch(() => '');
     // The temporary directory is left to the system if it cannot be removed, so the error of the callback stays.
     await rm(tempDir, { recursive: true, force: true }).catch(() => false);
   }

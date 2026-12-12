@@ -14,6 +14,8 @@ detached Git worktree of a ref.
   paths back to the working tree of `cwd` with its symbolic links kept.
 - The checkout runs no hooks of the repository, no Git LFS filter and no file
   system monitor, so it needs no network access; LFS files stay pointer files.
+- The worktree commands ignore `GIT_INDEX_FILE`, so the index of the caller
+  stays intact also in hooks such as `pre-commit`.
 - The worktree is always removed with `git worktree remove --force`, also if the
   callback throws; other worktree registrations are never pruned.
 - An error of the callback is rethrown unchanged, also if the cleanup fails.

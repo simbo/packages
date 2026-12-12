@@ -86,7 +86,8 @@ in the worktree beyond that; map them with `toOriginalPath()` instead.
 `cwd` defaults to the current working directory. It must be in the working tree
 of the repository or in a bare repository, not in a `.git` directory. From a
 bare repository, `cwd` is always `root`, and `toOriginalPath()` maps `root` to
-the repository directory.
+the repository directory; from a subdirectory of a bare repository, that
+directory has its symbolic links resolved.
 
 `toOriginalPath()` throws a `RangeError` for a relative path and for a path
 outside the worktree.
@@ -99,6 +100,12 @@ monitor (`core.fsmonitor`) do not run. Other filters that the configuration of
 the repository defines for `.gitattributes`, such as `git-crypt`, still run,
 since their names are not known in advance. Git commands that the callback runs
 in the worktree use the configuration of the repository as usual.
+
+The worktree commands run without `GIT_INDEX_FILE`, which Git sets for hooks
+such as `pre-commit`, so they never touch the index of the caller. Git commands
+that the callback runs in the worktree from a hook should remove `GIT_DIR`,
+`GIT_WORK_TREE` and `GIT_INDEX_FILE` from their environment, or they act on the
+repository of the hook instead.
 
 ### Cleanup
 
