@@ -1,4 +1,4 @@
-import { getEventRange } from '@simbo/github-actions-utils';
+import { getEventRange } from '@simbo/github-utils';
 
 import type { EventCommits, EventCommitsOptions } from './github-event-commits.types.js';
 import { resolveEventCommits } from './resolve-event-commits.js';
@@ -6,7 +6,7 @@ import { resolveEventCommits } from './resolve-event-commits.js';
 /**
  * Gets the commits a workflow event introduces, from its name and payload.
  *
- * Reads the range with `getEventRange()` of `@simbo/github-actions-utils` and
+ * Reads the range with `getEventRange()` of `@simbo/github-utils` and
  * resolves it with `resolveEventCommits()`.
  *
  * @param name - The name of the event, such as `GITHUB_EVENT_NAME`.
