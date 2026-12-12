@@ -109,6 +109,8 @@ if (range === undefined) {
 `isCommitSha(value)` checks for a full commit SHA as GitHub sends it, 40
 lowercase hexadecimal characters, and `isZeroSha(value)` for the zero SHA that
 stands for a commit that does not exist. The zero SHA counts as a commit SHA.
+Only SHA-1 is supported: the 64-character SHAs of SHA-256 repositories are
+rejected.
 
 ### Repository
 
@@ -116,8 +118,10 @@ stands for a commit that does not exist. The zero SHA counts as a commit SHA.
 REST API, so it can be spread into a request:
 
 ```ts
+import { createOctokit } from '@simbo/github-actions-octokit';
 import type { Repository } from '@simbo/github-utils';
 
+const octokit = createOctokit(token);
 const repository: Repository = { owner: 'simbo', repo: 'packages' };
 
 await octokit.rest.git.getRef({ ...repository, ref: 'heads/main' });
