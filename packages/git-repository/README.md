@@ -219,14 +219,17 @@ both functions take `paths` and `cwd`. The paths are relative to `cwd`, with `/`
 as separator, and are matched literally, so `*` is no wildcard; a directory
 matches everything below it. Without `paths`, both functions cover the whole
 directory `cwd`; an empty list returns no paths. Both return paths relative to
-`cwd`, sorted by their bytes as Git sorts them, and reject with a `GitError` for
-a path outside the repository.
+`cwd`, sorted by their bytes as Git sorts them, and leave out paths outside
+`cwd`. They decode paths as UTF-8, so a path that is no valid UTF-8 comes back
+with replacement characters. Both reject with a `GitError` for a path outside
+the repository.
 
 `listDeletedPaths()` runs `git log --diff-filter=D` over the selection and
 returns each deleted path once. It follows all parents of merges, so a merge
 that drops a path of one of its parents counts as deleting it, and a merge that
 brings a path back does not hide the commit that deleted it. Renames count as
-deletions, whatever `diff.renames` or `log.follow` say. Mind its limits:
+deletions, whatever `diff.renames` or `log.follow` say, and `log.showSignature`
+is ignored. Mind its limits:
 
 - A path that was deleted and added again later still counts as deleted.
 - In a shallow clone, the commits that were not fetched and the oldest fetched

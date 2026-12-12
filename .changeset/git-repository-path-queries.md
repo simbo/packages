@@ -2,8 +2,7 @@
 '@simbo/git-repository': minor
 ---
 
-Add `listDeletedPaths()` and `listTreeFiles()` to query paths in the history and
-at a commit.
+Add queries for the paths deleted in the history and the files at a commit.
 
 - `listDeletedPaths()` lists the paths that a commit of a selection deleted,
   each once and sorted. It takes the same commit selection as `countCommits()`

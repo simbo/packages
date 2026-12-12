@@ -4,9 +4,7 @@ import { git } from '@simbo/git-exec';
 
 import { toRepositoryError } from './git-failure.js';
 import type { CountCommitsOptions } from './git-repository.types.js';
-import { listRemoteBranches } from './list-remote-branches.js';
-import { resolveCommit } from './resolve-commit.js';
-import { assertCommitSelection, getExceptedBranches, toRevisionArguments } from './to-revision-arguments.js';
+import { resolveRevisionArguments } from './resolve-revision-arguments.js';
 
 /**
  * Counts the commits of a selection: the commits reachable from the included revisions, but not from the excluded
@@ -25,18 +23,8 @@ import { assertCommitSelection, getExceptedBranches, toRevisionArguments } from 
  * @throws {GitError} if Git fails otherwise, cannot be started or is terminated.
  */
 export async function countCommits(options: CountCommitsOptions): Promise<number> {
-  assertCommitSelection(options);
-  const { cwd: directory = cwd(), include, exclude = [], excludeRemoteBranches = false } = options;
-  const needsBranches = getExceptedBranches(options).length > 0;
-  const [includeCommits, excludeCommits, remoteBranches] = await Promise.all([
-    Promise.all(include.map(async revision => resolveCommit(revision, { cwd: directory }))),
-    Promise.all(exclude.map(async revision => resolveCommit(revision, { cwd: directory }))),
-    needsBranches ? listRemoteBranches({ cwd: directory }) : [],
-  ]);
-  const revisionArguments = toRevisionArguments(
-    { include: includeCommits, exclude: excludeCommits, excludeRemoteBranches },
-    remoteBranches,
-  );
+  const { cwd: directory = cwd() } = options;
+  const revisionArguments = await resolveRevisionArguments(options, directory);
   try {
     return Number(await git(['rev-list', '--count', ...revisionArguments], { cwd: directory }));
   } catch (error) {

@@ -79,6 +79,9 @@ describe('listTreeFiles', () => {
   it('lists the files relative to a subdirectory, and only those inside it', async () => {
     await expect(listTreeFiles('HEAD', { cwd: repo.path('docs') })).resolves.toEqual(['c.md', 'deep/d.md']);
     await expect(listTreeFiles('HEAD', { cwd: repo.path('docs'), paths: ['deep'] })).resolves.toEqual(['deep/d.md']);
+    await expect(listTreeFiles('HEAD', { cwd: repo.path('docs'), paths: ['../a.txt', 'c.md'] })).resolves.toEqual([
+      'c.md',
+    ]);
   });
 
   it('lists symbolic links, but not submodules', async () => {

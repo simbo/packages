@@ -1,4 +1,4 @@
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chdir, cwd } from 'node:process';
@@ -171,13 +171,33 @@ describe('listDeletedPaths', () => {
     await expect(listDeletedPaths({ cwd: repo.dir, include: ['HEAD'], paths: ['a.txt'] })).resolves.toEqual(['a.txt']);
   });
 
+  it('ignores log.showSignature, whose output would mix with the paths', async () => {
+    await deleteAndCommit('delete a', 'a.txt');
+    const unsigned = await repo.git(['cat-file', 'commit', 'HEAD']);
+    const signed = unsigned.replace(
+      /^(committer .*)$/mu,
+      '$1\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n fake\n -----END PGP SIGNATURE-----',
+    );
+    const signedFile = join(dir, 'signed-commit');
+    await writeFile(signedFile, `${signed}\n`);
+    const commit = await repo.git(['hash-object', '-t', 'commit', '-w', signedFile]);
+    await repo.git(['update-ref', 'refs/heads/main', commit]);
+    const gpg = join(dir, 'gpg');
+    await writeFile(gpg, '#!/bin/sh\necho "signature output" >&2\nexit 1\n', { mode: 0o755 });
+    await repo.git(['config', 'gpg.program', gpg]);
+    await repo.git(['config', 'log.showSignature', 'true']);
+
+    await expect(repo.git(['log', '-1', '--format='])).resolves.toContain('signature output');
+    await expect(listDeletedPaths({ cwd: repo.dir, include: ['HEAD'] })).resolves.toEqual(['a.txt']);
+  });
+
   it('lists the paths relative to a subdirectory, and only those inside it', async () => {
     await deleteAndCommit('delete', 'a.txt', 'docs/c.md');
 
     await expect(listDeletedPaths({ cwd: repo.path('docs'), include: ['HEAD'] })).resolves.toEqual(['c.md']);
-    await expect(listDeletedPaths({ cwd: repo.path('docs'), include: ['HEAD'], paths: ['c.md'] })).resolves.toEqual([
-      'c.md',
-    ]);
+    await expect(
+      listDeletedPaths({ cwd: repo.path('docs'), include: ['HEAD'], paths: ['../a.txt', 'c.md'] }),
+    ).resolves.toEqual(['c.md']);
   });
 
   it('keeps leading and trailing spaces and special characters of paths', async () => {

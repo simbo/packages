@@ -8,6 +8,11 @@ import type { PathOptions } from './git-repository.types.js';
 const CURRENT_DIRECTORY = '.';
 
 /**
+ * The byte that separates the entries of Git output with `-z`.
+ */
+const NUL = 0;
+
+/**
  * Turns paths into literal pathspecs, so that Git does not expand wildcards
  * or read a path that starts with `:` as pathspec magic.
  *
@@ -20,15 +25,21 @@ export function toPathspecs(options: PathOptions): string[] {
 }
 
 /**
- * Splits the NUL-separated output of Git into its non-empty entries. The
- * output is read untrimmed, so that paths keep leading or trailing spaces.
+ * Splits the NUL-separated output of Git into its non-empty entries, as raw
+ * bytes. The output is read untrimmed, so that paths keep leading or trailing
+ * spaces, and undecoded, so that paths can be compared by their bytes.
  *
  * @param output - The output of Git with `-z`.
  * @returns The entries.
  */
-export function splitNul(output: Buffer): string[] {
-  return output
-    .toString('utf8')
-    .split('\0')
-    .filter(entry => entry !== '');
+export function splitNul(output: Buffer): Buffer[] {
+  const entries: Buffer[] = [];
+  let start = 0;
+  while (start < output.length) {
+    const end = output.indexOf(NUL, start);
+    const stop = end === -1 ? output.length : end;
+    if (stop > start) entries.push(output.subarray(start, stop));
+    start = stop + 1;
+  }
+  return entries;
 }
