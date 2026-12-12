@@ -145,7 +145,15 @@ jobs:
     permissions:
       contents: read
     outputs:
-      has-changesets: ${{ steps.has-changesets.outputs.result }}
+      # Invalid changesets count as unreleased, so that they fail the release
+      # visibly.
+      has-changesets: >-
+        ${{
+          steps.changesets.outcome == 'success' && (
+            steps.changesets.outputs.pending != '[]' ||
+            steps.changesets.outputs.valid != 'true'
+          )
+        }}
     steps:
       - *checkout
       - *setup
@@ -154,16 +162,35 @@ jobs:
       # A pull request merges only on top of a released main: while the base
       # still has unreleased changesets, the previous merge is not released
       # yet, and merging would release both together. The check passes once
-      # the branch is updated after the release commit.
-      - name: 🏷️ Base Must Be Released
-        if: >
+      # the branch is updated after the release commit. The base is read in a
+      # worktree of its own; HEAD is the merge commit of the pull request, its
+      # first parent the base branch.
+      - name: 🌳 Check Out Base
+        if: &ready-pull-request >
           github.event_name == 'pull_request' &&
           github.event.pull_request.draft == false
+        run: git worktree add --detach "$RUNNER_TEMP/base" 'HEAD^1'
+
+      - name: 📄 Read Changesets of Base
+        id: base-changesets
+        if: *ready-pull-request
+        uses: simbo-actions/changesets-status@e2ab9d00158ea2860d8bfc854cf6658de74b81a9 # v1.0.7
+        with:
+          working-directory: ${{ runner.temp }}/base
+          fail-on-problems: 'false'
+
+      - name: 🏷️ Base Must Be Released
+        if: *ready-pull-request
+        env:
+          PENDING: ${{ steps.base-changesets.outputs.pending }}
+          VALID: ${{ steps.base-changesets.outputs.valid }}
         run: |
           set -euo pipefail
-          pnpm exec turbo run build --filter='@simbo/changesets-utils' --output-logs=errors-only
-          # HEAD is the merge commit of the pull request, its first parent the base branch
-          node scripts/unreleased-changesets.js 'HEAD^1' --require-released
+          if [[ "$PENDING" != '[]' || "$VALID" != 'true' ]]; then
+            echo "::error title=Unreleased Changesets::The base has unreleased changesets, so the previous merge is not released yet. Update the branch once the release commit is on main."
+            exit 1
+          fi
+          echo 'The base has no unreleased changesets.'
 
       - *scope
 
@@ -195,39 +222,24 @@ jobs:
 
       - *save-turbo-cache
 
-      # Counts the changesets that changeset version would consume, and invalid
-      # ones, which fail the release visibly.
+      # Finds the changesets that changeset version would consume, and invalid
+      # ones, for the job output.
       - name: 📄 Check for Unreleased Changesets
-        id: has-changesets
+        id: changesets
         if: github.event_name == 'push'
-        run: node scripts/unreleased-changesets.js HEAD
+        uses: simbo-actions/changesets-status@e2ab9d00158ea2860d8bfc854cf6658de74b81a9 # v1.0.7
+        with:
+          fail-on-problems: 'false'
 
+      # Every pull request adds a changeset that releases a package, at least
+      # packages-changelog. Dependabot updates only workflows and needs none.
       - name: 👮‍♂️ Pull Requests Must Add Changesets
-        if: >
-          github.event_name == 'pull_request' &&
-          github.event.pull_request.draft == false
-        env:
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: |
-          set -euo pipefail
-
+        if: *ready-pull-request
+        uses: simbo-actions/changesets-required@b5c712382742cacfae5c079492f6e410872b3458 # v1.0.5
+        with:
           # HEAD is the merge commit of the pull request, its first parent the base branch
-          base='HEAD^1'
-
-          if git diff --name-only --diff-filter=A "$base" HEAD -- '.changeset/*.md' | grep -q .; then
-            echo 'Changeset found.'
-            exit 0
-          fi
-
-          # Dependabot updates of workflows need no release.
-          if [[ "$PR_AUTHOR" == 'dependabot[bot]' ]] \
-            && ! git diff --name-only "$base" HEAD | grep -qvE '^\.github/workflows/.+'; then
-            echo 'Dependabot pull request changes only workflows; no changeset required.'
-            exit 0
-          fi
-
-          echo "::error title=Missing Changeset::Pull requests must add changesets."
-          exit 1
+          base: HEAD^1
+          require: always
 
   tests:
     runs-on: ubuntu-latest

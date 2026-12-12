@@ -93,15 +93,14 @@ jobs:
           set -euo pipefail
           pnpm install --frozen-lockfile \
             --filter='@simbo/prettier-config...' \
-            --filter='@simbo/monorepo-utils...' \
             --filter='@simbo/monorepo-packages-list-cli...'
 
       - name: 🔄 Integrate Changesets and Sync Versions
         run: |
           set -euo pipefail
 
-          # changesets need a working prettier config, the bump detection needs monorepo-utils
-          pnpm exec turbo run build --filter='@simbo/prettier-config' --filter='@simbo/monorepo-utils'
+          # changesets need a working prettier config
+          pnpm exec turbo run build --filter='@simbo/prettier-config'
 
           # integrate changesets
           pnpm exec changeset version
@@ -109,11 +108,13 @@ jobs:
           # update lockfile
           pnpm install --lockfile-only
 
-      # Temporary until simbo-actions/version-bumps exists; the script has the
-      # same outputs: packages (JSON), tags, count.
+      # Compares the versions in the working tree with HEAD; private workspaces
+      # like packages-changelog count. Fails if no package is bumped.
       - name: 🧾 Get Bumped Packages
         id: bumped-packages
-        run: node scripts/version-bumps.js HEAD
+        uses: simbo-actions/version-bumps@c168a96c89bb93d275e319842cfb2361e7860704 # v1.0.0
+        with:
+          tag-format: '{name}/v{version}'
 
       - name: 📝 Update Packages List Docs
         run: pnpm run packages-list
@@ -122,7 +123,7 @@ jobs:
       # unchecked changes. Tags are annotated, with the app as tagger and the
       # message "Release <tag>", and point to the new commit.
       - name: 💾 Commit Release and Create Tags
-        uses: simbo-actions/signed-commit@2611dde080d4b1d2476430329570f6d86d1945ff # v2.0.8
+        uses: simbo-actions/signed-commit@0d152f8bf4e0bbc667afe0d8c77e083d068271c4 # v2.0.15
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: main

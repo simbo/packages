@@ -296,8 +296,8 @@ a released `main`: its check "Base Must Be Released" fails while the base still
 has unreleased changesets, that is, changeset files that `changeset version`
 would consume, or invalid ones. Branch protection requires an up-to-date branch,
 so the branch is updated after the release commit anyway, and the check passes
-then. Pushes to `main` dispatch the release by the same rule
-(`scripts/unreleased-changesets.js`, built on `@simbo/changesets-utils`).
+then. Pushes to `main` dispatch the release by the same rule, both with
+[`simbo-actions/changesets-status`](https://github.com/simbo-actions/changesets-status).
 
 #### Writing Changesets
 
