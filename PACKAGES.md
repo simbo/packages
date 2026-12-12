@@ -224,7 +224,8 @@ There are currently _**60**_ packages managed in this repository:
 
   > Query a Git repository: find and check the root of a working tree, resolve
   > refs to commits, find merge bases, list remote-tracking branches, count
-  > commits, detect shallow clones and read remote URLs.
+  > commits, list deleted paths and the files at a commit, detect shallow clones
+  > and read remote URLs.
 
   📂
   [**`./packages/git-repository`**](https://github.com/simbo/packages/tree/main/packages/git-repository/)
@@ -256,14 +257,14 @@ There are currently _**60**_ packages managed in this repository:
 - ### **GitHub Actions Report**
 
   > Write job summaries and annotations of JavaScript GitHub Actions: escaping,
-  > status lines, table headers, short lists, and file annotations.
+  > status lines, table headers, short lists, file sizes, and file annotations.
 
   📂
   [**`./packages/github-actions-report`**](https://github.com/simbo/packages/tree/main/packages/github-actions-report/)
 
   📦
   [`@simbo/github-actions-report`](https://www.npmjs.com/package/@simbo/github-actions-report)
-  @ `1.1.0`
+  @ `1.2.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-report/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-report/CHANGELOG.md)  • 
@@ -760,7 +761,7 @@ There are currently _**60**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.60`
+  📦 `packages-typedocs` @ `1.0.61`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
