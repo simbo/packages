@@ -2,6 +2,7 @@ import { cwd as processCwd } from 'node:process';
 
 import { getPackages } from '@manypkg/get-packages';
 import { git } from '@simbo/git-exec';
+import { listDeletedPaths } from '@simbo/git-repository';
 
 import type { FindConsumedChangesetsOptions } from './changesets-utils.types.js';
 import { changesetFile } from './paths.js';
@@ -40,36 +41,11 @@ export async function findConsumedChangesets(options: FindConsumedChangesetsOpti
   if (files.length === 0 || commits.size === 0) return [];
 
   const [deleted, ...preModeIds] = await Promise.all([
-    deletedFiles(rootDir, [...commits.keys()], files),
+    listDeletedPaths({ cwd: rootDir, include: [...commits.keys()], paths: files }),
     ...[...commits].map(async ([commit, ref]) => preModeChangesetIds(rootDir, commit, ref)),
   ]);
   const consumed = new Set([...deleted, ...preModeIds.flat().map(id => changesetFile(id))]);
   return files.filter(file => consumed.has(file));
-}
-
-/**
- * Returns the files that a commit in the history of the commits deleted.
- *
- * `--full-history` keeps a merge that brought a file back from hiding the
- * commit that deleted it, `--diff-merges=separate` compares a merge with
- * each parent, so that a merge that drops a file counts, and `--no-renames`
- * keeps a deletion from counting as a rename.
- *
- * @param rootDir - The root directory.
- * @param commits - The commits whose history counts.
- * @param files - The files relative to the root.
- * @returns The deleted files relative to the root.
- */
-async function deletedFiles(rootDir: string, commits: readonly string[], files: readonly string[]): Promise<string[]> {
-  const pathspecs = files.map(file => `:(literal)${file}`);
-  const args = ['log', '--full-history', '--diff-merges=separate', '--no-renames', '--diff-filter=D', '--name-only'];
-  const output = await git([...args, '--relative', '--format=', '-z', ...commits, '--', ...pathspecs], {
-    cwd: rootDir,
-  });
-  return output
-    .split('\0')
-    .map(file => file.trim())
-    .filter(Boolean);
 }
 
 /**

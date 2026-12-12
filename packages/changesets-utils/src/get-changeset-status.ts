@@ -1,7 +1,7 @@
 import { cwd as processCwd } from 'node:process';
 
 import { getChangedChangesetFilesSinceRef } from '@changesets/git';
-import { git } from '@simbo/git-exec';
+import { listTreeFiles } from '@simbo/git-repository';
 
 import { buildReleasePlan } from './build-release-plan.js';
 import type { ChangesetsSinceOptions, ChangesetStatus } from './changesets-utils.types.js';
@@ -60,7 +60,7 @@ async function readChangesetStatus(cwd: string, since: string | undefined): Prom
     const changedIds = new Set(await changedChangesetIds(rootDir, mergeBase));
     changesets = changesets.filter(changeset => changedIds.has(changeset.id));
     files = files.filter(file => changedIds.has(file.slice('.changeset/'.length, -'.md'.length)));
-    if (files.length > 0) existing = await changesetFilesAt(rootDir, mergeBase);
+    if (files.length > 0) existing = new Set(await listTreeFiles(mergeBase, { cwd: rootDir, paths: ['.changeset'] }));
   }
   files.sort(compareStrings);
   const added = files.filter(file => !existing.has(file));
@@ -93,16 +93,4 @@ async function readChangesetStatus(cwd: string, since: string | undefined): Prom
 async function changedChangesetIds(rootDir: string, mergeBase: string): Promise<string[]> {
   const files = await getChangedChangesetFilesSinceRef({ cwd: rootDir, ref: mergeBase });
   return files.map(file => file.replace(/^.*\.changeset\//, '').replace(/\.md$/, ''));
-}
-
-/**
- * Returns the files in `.changeset/` and its subdirectories at a commit.
- *
- * @param rootDir - The root directory.
- * @param commit - The commit.
- * @returns The paths relative to the root, such as `.changeset/brave-cats-dance.md`.
- */
-async function changesetFilesAt(rootDir: string, commit: string): Promise<Set<string>> {
-  const output = await git(['ls-tree', '-r', '-z', '--name-only', commit, '--', '.changeset/'], { cwd: rootDir });
-  return new Set(output.split('\0').filter(Boolean));
 }
