@@ -256,7 +256,7 @@ There are currently _**59**_ packages managed in this repository:
 - ### **GitHub Actions Report**
 
   > Write job summaries and annotations of JavaScript GitHub Actions: escaping,
-  > status lines, table headers, short lists, and file annotations.
+  > status lines, table headers, short lists, file sizes, and file annotations.
 
   📂
   [**`./packages/github-actions-report`**](https://github.com/simbo/packages/tree/main/packages/github-actions-report/)
