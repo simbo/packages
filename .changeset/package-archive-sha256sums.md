@@ -12,4 +12,6 @@ accepts every `SHA256SUMS` with one archive that `sha256sum` writes.
   with `.tgz`.
 - A malformed line gives a `ChecksumsFormatError` that names the line, with the
   `Sha256SumsFormatError` as `cause`.
+- The other messages of `ChecksumsFormatError` name the number of entries or the
+  archive name that is not allowed.
 - `writeChecksums()` writes the same bytes as before.

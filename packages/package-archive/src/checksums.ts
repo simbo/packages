@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-import { formatSha256Sums, parseSha256Sums, sha256File, type Sha256SumsFormatError } from '@simbo/sha256sums';
+import { formatSha256Sums, parseSha256Sums, sha256File, Sha256SumsFormatError } from '@simbo/sha256sums';
 
 import { ArchiveReadError, ChecksumsFormatError } from './package-archive-error.js';
 
@@ -50,14 +50,19 @@ export async function readChecksums(directory: string): Promise<{ digest: string
   try {
     entries = parseSha256Sums(content);
   } catch (error) {
-    // parseSha256Sums() throws only Sha256SumsFormatError.
-    const { message } = error as Sha256SumsFormatError;
-    throw new ChecksumsFormatError(`Invalid ${path}: ${message}`, path, error);
+    if (!(error instanceof Sha256SumsFormatError)) throw error;
+    throw new ChecksumsFormatError(`Invalid ${path}: ${error.message}`, path, error);
   }
-  const entry = entries.length === 1 ? entries[0] : undefined;
-  if (entry === undefined || !ARCHIVE_NAME.test(entry.file)) {
+  if (entries.length !== 1) {
     throw new ChecksumsFormatError(
-      `Invalid ${path}: expected exactly one line "<SHA-256 digest>  <archive>.tgz".`,
+      `Invalid ${path}: expected exactly one archive, found ${entries.length} entries.`,
+      path,
+    );
+  }
+  const [entry] = entries;
+  if (!ARCHIVE_NAME.test(entry.file)) {
+    throw new ChecksumsFormatError(
+      `Invalid ${path}: expected an archive name without directory or whitespace, ending with .tgz, got ${JSON.stringify(entry.file)}.`,
       path,
     );
   }

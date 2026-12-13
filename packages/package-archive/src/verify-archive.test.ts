@@ -78,18 +78,32 @@ describe('verifyArchive()', () => {
     });
 
     it.each([
-      ['two lines', `${DIGEST}  a-1.0.0.tgz\n${DIGEST}  b-1.0.0.tgz\n`],
-      ['an empty file', ''],
-      ['a short digest', `${'a'.repeat(63)}  a-1.0.0.tgz\n`],
-      ['one space', `${DIGEST} a-1.0.0.tgz\n`],
-      ['a path', `${DIGEST}  ../a-1.0.0.tgz\n`],
-      ['a name with a space', `${DIGEST}  a 1.0.0.tgz\n`],
-      ['another extension', `${DIGEST}  a-1.0.0.tar\n`],
-      ['the same file twice', `${DIGEST}  a-1.0.0.tgz\n${DIGEST}  a-1.0.0.tgz\n`],
-    ])('rejects %s', async (_, content) => {
+      [
+        'two lines',
+        `${DIGEST}  a-1.0.0.tgz\n${DIGEST}  b-1.0.0.tgz\n`,
+        'expected exactly one archive, found 2 entries.',
+      ],
+      ['an empty file', '', 'expected exactly one archive, found 0 entries.'],
+      ['a short digest', `${'a'.repeat(63)}  a-1.0.0.tgz\n`, 'Invalid line 1'],
+      ['one space', `${DIGEST} a-1.0.0.tgz\n`, 'Invalid line 1'],
+      ['a path', `${DIGEST}  ../a-1.0.0.tgz\n`, 'got "../a-1.0.0.tgz".'],
+      ['a name with a space', `${DIGEST}  a 1.0.0.tgz\n`, 'got "a 1.0.0.tgz".'],
+      ['another extension', `${DIGEST}  a-1.0.0.tar\n`, 'got "a-1.0.0.tar".'],
+      ['the same file twice', `${DIGEST}  a-1.0.0.tgz\n${DIGEST}  a-1.0.0.tgz\n`, 'Invalid line 2'],
+    ])('rejects %s', async (_, content, reason) => {
       await fixture.write({ 'release/SHA256SUMS': content });
+      const error: unknown = await rejection(verifyArchive(dir, { name: 'a', version: '1.0.0' }));
 
-      await expect(verifyArchive(dir, { name: 'a', version: '1.0.0' })).rejects.toThrow(ChecksumsFormatError);
+      expect(error).toBeInstanceOf(ChecksumsFormatError);
+      expect((error as Error).message).toContain(reason);
+    });
+
+    it('names the archive name that is not allowed', async () => {
+      await fixture.write({ 'release/SHA256SUMS': `${DIGEST}  dir/a-1.0.0.tgz\n` });
+
+      await expect(verifyArchive(dir, { name: 'a', version: '1.0.0' })).rejects.toThrow(
+        `Invalid ${join(dir, 'SHA256SUMS')}: expected an archive name without directory or whitespace, ending with .tgz, got "dir/a-1.0.0.tgz".`,
+      );
     });
 
     it('names the malformed line and keeps the parse error as cause', async () => {
