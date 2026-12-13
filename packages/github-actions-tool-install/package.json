@@ -52,7 +52,8 @@
     "test:watch": "vitest dev --coverage"
   },
   "dependencies": {
-    "@actions/tool-cache": "^4.0.0"
+    "@actions/tool-cache": "^4.0.0",
+    "@simbo/sha256sums": "workspace:*"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
