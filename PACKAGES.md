@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**60**_ packages managed in this repository:
+There are currently _**61**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -667,6 +667,21 @@ There are currently _**60**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/sarif/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/sarif/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_sarif/)
+
+- ### **SHA256SUMS**
+
+  > Read, write and check SHA256SUMS files in the format of sha256sum, and hash
+  > files as a stream.
+
+  📂
+  [**`./packages/sha256sums`**](https://github.com/simbo/packages/tree/main/packages/sha256sums/)
+
+  📦 [`@simbo/sha256sums`](https://www.npmjs.com/package/@simbo/sha256sums) @
+  `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/sha256sums/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/sha256sums/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_sha256sums/)
 
 - ### **Simbo's Browserslist Configuration**
 
