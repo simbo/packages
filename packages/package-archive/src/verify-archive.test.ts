@@ -81,16 +81,38 @@ describe('verifyArchive()', () => {
       ['two lines', `${DIGEST}  a-1.0.0.tgz\n${DIGEST}  b-1.0.0.tgz\n`],
       ['an empty file', ''],
       ['a short digest', `${'a'.repeat(63)}  a-1.0.0.tgz\n`],
-      ['an uppercase digest', `${'A'.repeat(64)}  a-1.0.0.tgz\n`],
       ['one space', `${DIGEST} a-1.0.0.tgz\n`],
-      ['a binary marker', `${DIGEST} *a-1.0.0.tgz\n`],
       ['a path', `${DIGEST}  ../a-1.0.0.tgz\n`],
+      ['a name with a space', `${DIGEST}  a 1.0.0.tgz\n`],
       ['another extension', `${DIGEST}  a-1.0.0.tar\n`],
-      ['CRLF', `${DIGEST}  a-1.0.0.tgz\r\n`],
+      ['the same file twice', `${DIGEST}  a-1.0.0.tgz\n${DIGEST}  a-1.0.0.tgz\n`],
     ])('rejects %s', async (_, content) => {
       await fixture.write({ 'release/SHA256SUMS': content });
 
       await expect(verifyArchive(dir, { name: 'a', version: '1.0.0' })).rejects.toThrow(ChecksumsFormatError);
+    });
+
+    it('names the malformed line and keeps the parse error as cause', async () => {
+      await fixture.write({ 'release/SHA256SUMS': `\n${DIGEST} a-1.0.0.tgz\n` });
+      const error: unknown = await rejection(verifyArchive(dir, { name: 'a', version: '1.0.0' }));
+
+      expect(error).toBeInstanceOf(ChecksumsFormatError);
+      expect(error).toMatchObject({
+        message: `Invalid ${join(dir, 'SHA256SUMS')}: Invalid line 2: expected "<SHA-256>  <file>" or "<SHA-256> *<file>".`,
+        cause: { name: 'Sha256SumsFormatError', line: 2 },
+      });
+    });
+
+    it.each([
+      ['an uppercase digest', (digest: string, file: string) => `${digest.toUpperCase()}  ${file}\n`],
+      ['a binary marker', (digest: string, file: string) => `${digest} *${file}\n`],
+      ['CRLF', (digest: string, file: string) => `${digest}  ${file}\r\n`],
+    ])('accepts %s, as other sha256sum versions write it', async (_, line) => {
+      const file = await fixture.pack({ name: 'name', version: '1.0.0' }, 'release');
+      const digest = await writeChecksums(dir, file);
+      await writeFile(join(dir, 'SHA256SUMS'), line(digest, file));
+
+      await expect(verifyArchive(dir, { name: 'name', version: '1.0.0' })).resolves.toMatchObject({ digest });
     });
 
     it('accepts a line without final newline', async () => {

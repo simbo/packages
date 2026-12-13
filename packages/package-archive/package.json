@@ -57,6 +57,7 @@
     "@simbo/exec-file": "workspace:*",
     "@simbo/monorepo-utils": "workspace:*",
     "@simbo/package-json": "workspace:*",
+    "@simbo/sha256sums": "workspace:*",
     "type-fest": "^5.10.0"
   },
   "devDependencies": {
