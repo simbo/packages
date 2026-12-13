@@ -1,8 +1,7 @@
 import { cwd as processCwd } from 'node:process';
 
 import { getPackages } from '@manypkg/get-packages';
-import { git } from '@simbo/git-exec';
-import { listDeletedPaths } from '@simbo/git-repository';
+import { listDeletedPaths, readTreeFile } from '@simbo/git-repository';
 
 import type { FindConsumedChangesetsOptions } from './changesets-utils.types.js';
 import { changesetFile } from './paths.js';
@@ -59,10 +58,9 @@ export async function findConsumedChangesets(options: FindConsumedChangesetsOpti
  * @throws {Error} if `.changeset/pre.json` is invalid.
  */
 async function preModeChangesetIds(rootDir: string, commit: string, ref: string): Promise<string[]> {
-  const listed = await git(['ls-tree', '--name-only', commit, '--', '.changeset/pre.json'], { cwd: rootDir });
-  if (listed === '') return [];
+  const contents = await readTreeFile(commit, '.changeset/pre.json', { cwd: rootDir });
+  if (contents === undefined) return [];
 
-  const contents = await git(['show', `${commit}:./.changeset/pre.json`], { cwd: rootDir });
   let ids: unknown;
   try {
     ids = (JSON.parse(contents) as { changesets?: unknown }).changesets;

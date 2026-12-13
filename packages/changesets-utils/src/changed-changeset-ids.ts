@@ -1,4 +1,4 @@
-import { git } from '@simbo/git-exec';
+import { listChangedPaths } from '@simbo/git-repository';
 
 import type { GitEnv } from './internal.types.js';
 
@@ -24,12 +24,8 @@ const CHANGESET_PATHS = [/^\.changeset\/[^/]+\.md$/, /^\.changeset\/pre\/[^/]+\.
  * @returns The Changesets IDs.
  */
 export async function changedChangesetIds(rootDir: string, mergeBase: string, env?: GitEnv): Promise<string[]> {
-  const output = await git(['diff', '--name-only', '--diff-filter=d', '--relative', '-z', mergeBase], {
-    cwd: rootDir,
-    env,
-  });
-  return output
-    .split('\0')
+  const paths = await listChangedPaths(mergeBase, { cwd: rootDir, env, paths: ['.changeset'], excludeDeleted: true });
+  return paths
     .filter(file => CHANGESET_PATHS.some(pattern => pattern.test(file)))
     .map(file => file.slice('.changeset/'.length, -'.md'.length));
 }
