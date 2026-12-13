@@ -1,10 +1,11 @@
 import { cwd as processCwd } from 'node:process';
 
-import { getChangedChangesetFilesSinceRef } from '@changesets/git';
 import { listTreeFiles } from '@simbo/git-repository';
 
 import { buildReleasePlan } from './build-release-plan.js';
+import { changedChangesetIds } from './changed-changeset-ids.js';
 import type { ChangesetsSinceOptions, ChangesetStatus } from './changesets-utils.types.js';
+import type { GitEnv } from './internal.types.js';
 import { loadWorkspace } from './load-workspace.js';
 import { changesetFile, compareStrings } from './paths.js';
 import { readAllChangesets } from './read-all-changesets.js';
@@ -32,9 +33,9 @@ import { withRevision } from './with-revision.js';
 export async function getChangesetStatus(options: ChangesetsSinceOptions = {}): Promise<ChangesetStatus> {
   const { cwd = processCwd(), since, ref } = options;
   if (ref === undefined) return readChangesetStatus(cwd, since);
-  return withRevision(cwd, ref, async (revisionCwd, toOriginalPath) => {
-    const status = await readChangesetStatus(revisionCwd, since);
-    return { ...status, rootDir: toOriginalPath(status.rootDir) };
+  return withRevision(cwd, ref, async worktree => {
+    const status = await readChangesetStatus(worktree.cwd, since, worktree.env);
+    return { ...status, rootDir: worktree.toOriginalPath(status.rootDir) };
   });
 }
 
@@ -43,12 +44,13 @@ export async function getChangesetStatus(options: ChangesetsSinceOptions = {}): 
  *
  * @param cwd - A directory inside the repository.
  * @param since - The Git ref to compare against.
+ * @param env - The environment of the Git commands, merged over `process.env`.
  * @returns The status of the changesets.
  */
-async function readChangesetStatus(cwd: string, since: string | undefined): Promise<ChangesetStatus> {
+async function readChangesetStatus(cwd: string, since: string | undefined, env?: GitEnv): Promise<ChangesetStatus> {
   const { packages, config, preState, problems } = await loadWorkspace(cwd);
   const rootDir = packages.rootDir;
-  const mergeBase = since === undefined ? undefined : await resolveMergeBase(rootDir, since);
+  const mergeBase = since === undefined ? undefined : await resolveMergeBase(rootDir, since, env);
 
   const all = await readAllChangesets(rootDir);
   problems.push(...all.problems);
@@ -57,10 +59,12 @@ async function readChangesetStatus(cwd: string, since: string | undefined): Prom
   let files = [...changesets.map(changeset => changesetFile(changeset.id)), ...all.problems.flatMap(p => p.file ?? [])];
   let existing = new Set<string>();
   if (mergeBase !== undefined) {
-    const changedIds = new Set(await changedChangesetIds(rootDir, mergeBase));
+    const changedIds = new Set(await changedChangesetIds(rootDir, mergeBase, env));
     changesets = changesets.filter(changeset => changedIds.has(changeset.id));
     files = files.filter(file => changedIds.has(file.slice('.changeset/'.length, -'.md'.length)));
-    if (files.length > 0) existing = new Set(await listTreeFiles(mergeBase, { cwd: rootDir, paths: ['.changeset'] }));
+    if (files.length > 0) {
+      existing = new Set(await listTreeFiles(mergeBase, { cwd: rootDir, paths: ['.changeset'], env }));
+    }
   }
   files.sort(compareStrings);
   const added = files.filter(file => !existing.has(file));
@@ -80,17 +84,4 @@ async function readChangesetStatus(cwd: string, since: string | undefined): Prom
     releasing: plan.releases.length > 0,
     pending: plan.pending,
   };
-}
-
-/**
- * Returns the IDs of the changesets added or changed since a commit, as
- * `@changesets/read` does for `since`.
- *
- * @param rootDir - The root directory.
- * @param mergeBase - The commit to compare against.
- * @returns The Changesets IDs.
- */
-async function changedChangesetIds(rootDir: string, mergeBase: string): Promise<string[]> {
-  const files = await getChangedChangesetFilesSinceRef({ cwd: rootDir, ref: mergeBase });
-  return files.map(file => file.replace(/^.*\.changeset\//, '').replace(/\.md$/, ''));
 }

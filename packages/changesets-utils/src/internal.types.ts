@@ -58,3 +58,9 @@ export interface BuiltReleasePlan extends Omit<ReleasePlan, 'rootDir'> {
  * A picomatch matcher with the state that tells whether its pattern is negated.
  */
 export type StatefulMatcher = Matcher & { state: { negated: boolean } };
+
+/**
+ * Environment variables for Git commands, merged over `process.env`; a
+ * variable set to `undefined` is removed.
+ */
+export type GitEnv = Readonly<Record<string, string | undefined>>;

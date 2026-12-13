@@ -531,18 +531,21 @@ describe('getChangesetStatus()', () => {
     });
 
     it('works in a hook of a linked worktree, where GIT_DIR is set', async () => {
-      await using repo = await createRepository({ ...monorepoFiles(), '.changeset/fix.md': changeset({ a: 'patch' }) });
+      await using repo = await createRepository(monorepoFiles());
+      const base = await repo.git(['rev-parse', 'HEAD']);
+      await repo.commit('main', { '.changeset/on-main.md': changeset({ a: 'patch' }) });
       const tempRoot = await realpath(tmpdir());
       const linkedDir = join(await mkdtemp(join(tempRoot, 'changesets-utils-test-')), 'linked');
       try {
-        await repo.git(['worktree', 'add', '--quiet', '-b', 'linked', linkedDir]);
+        // The linked worktree lacks the changeset of `main`, so its index and HEAD would hide it.
+        await repo.git(['worktree', 'add', '--quiet', '-b', 'linked', linkedDir, base]);
         const gitDir = await repo.git(['-C', linkedDir, 'rev-parse', '--absolute-git-dir']);
         vi.stubEnv('GIT_DIR', gitDir);
         vi.stubEnv('GIT_INDEX_FILE', join(gitDir, 'index'));
 
         await expect(
-          getChangesetStatus({ cwd: join(linkedDir, 'packages/a'), ref: 'main', since: 'main' }),
-        ).resolves.toMatchObject({ rootDir: linkedDir, files: [] });
+          getChangesetStatus({ cwd: join(linkedDir, 'packages/a'), ref: 'main', since: base }),
+        ).resolves.toMatchObject({ rootDir: linkedDir, files: ['.changeset/on-main.md'] });
         expect(env.GIT_DIR).toBe(gitDir);
       } finally {
         vi.stubEnv('GIT_DIR', undefined);

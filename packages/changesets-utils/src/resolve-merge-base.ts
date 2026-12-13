@@ -1,5 +1,6 @@
 import { findMergeBase } from '@simbo/git-repository';
 
+import type { GitEnv } from './internal.types.js';
 import { toChangesetsError } from './to-changesets-error.js';
 
 /**
@@ -14,15 +15,16 @@ import { toChangesetsError } from './to-changesets-error.js';
  *
  * @param rootDir - A directory inside the repository.
  * @param ref - The Git ref.
+ * @param env - The environment of the Git commands, merged over `process.env`.
  * @returns The full SHA of the merge base.
  * @throws {MissingHistoryError} if the clone is shallow and the ref or the merge base is missing.
  * @throws {Error} if the ref or `HEAD` is unknown, or they have no history in common.
  * @throws {GitRepositoryError} if Git cannot open a repository from `rootDir`.
  * @throws {GitError} if Git cannot run.
  */
-export async function resolveMergeBase(rootDir: string, ref: string): Promise<string> {
+export async function resolveMergeBase(rootDir: string, ref: string, env?: GitEnv): Promise<string> {
   try {
-    return await findMergeBase(ref, { cwd: rootDir });
+    return await findMergeBase(ref, { cwd: rootDir, env });
   } catch (error) {
     throw toChangesetsError(error, ref, 'merge-base');
   }

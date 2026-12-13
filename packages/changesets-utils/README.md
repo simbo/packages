@@ -153,10 +153,9 @@ stay relative to the root of `cwd`, and `rootDir` is that root, not the
 temporary worktree.
 
 With `ref`, the functions also work in Git hooks. Git sets variables such as
-`GIT_INDEX_FILE`, and `GIT_DIR` in a linked worktree, that would make the
-checkout overwrite the index of the commit in progress. While the functions run,
-they remove these variables from `process.env` and restore them afterwards, so
-other code that runs Git in the same process meanwhile does not see them either.
+`GIT_INDEX_FILE`, and `GIT_DIR` in a linked worktree, that would point the
+checkout and the comparison with `since` at the index of the commit in progress.
+The Git commands of `ref` run without them; `process.env` stays untouched.
 
 ### Release Plan
 
