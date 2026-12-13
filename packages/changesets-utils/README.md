@@ -18,7 +18,13 @@ Actions, command line tools, and Git hooks.
 
 - `getChangesetStatus()` checks all changesets, the configuration, and the pre
   mode state, and assembles the release plan, collecting every problem with its
-  file instead of stopping at the first
+  file instead of stopping at the first; it tells added changesets from modified
+  ones
+
+- `findConsumedChangesets()` finds changesets that were released already, so
+  that a merge cannot bring them back and release them twice
+
+- Both reading functions can read a commit instead of the working tree
 
 - `getReleasePlan()` returns the packages that `changeset version` would release
   and the changeset files it would consume
@@ -26,12 +32,13 @@ Actions, command line tools, and Git hooks.
 - `getPackagesRequiringChangesets()` returns the changed packages that
   Changesets would version, with the files that make them count as changed
 
-- A shallow clone without the merge base fails with a `MissingHistoryError` that
-  names the missing history
+- A shallow clone without the merge base or a ref fails with a
+  `MissingHistoryError` that names the missing history
 
 ## Requirements
 
-Requires Node.js `^24.15.0 || >=26.0.0` and Git on the `PATH`.
+Requires Node.js `^24.15.0 || >=26.0.0` and Git 2.31 or later on the `PATH`;
+`findConsumedChangesets()` uses `git log --diff-merges`, which Git 2.31 added.
 
 The rules are those of the `@changesets/*` libraries that this package depends
 on, the libraries of `@changesets/cli` 3. They read the configuration of
@@ -56,7 +63,8 @@ Every function takes `cwd`, a directory inside the repository. The root with
 results are relative to that root, with `/` as separator. The changeset status
 and the release plan return the root as the absolute path `rootDir`, for example
 to make their paths relative to another directory. All functions read the
-working tree, not `HEAD`; run them right after the checkout.
+working tree, not `HEAD`; run them right after the checkout, or pass `ref` to
+`readChangesetFiles()` and `getChangesetStatus()`.
 
 ### Changeset Files
 
@@ -95,6 +103,8 @@ if (!status.releasing) {
 | ----------- | ---------------------------------------------------------------------------------------------------- |
 | `rootDir`   | The absolute path of the root with `.changeset/`; all paths are relative to it.                      |
 | `files`     | The changeset files, also invalid ones; with `since`, only those added or changed.                   |
+| `added`     | The part of `files` that is new: with `since`, missing at the merge base; otherwise all of `files`.  |
+| `changed`   | The part of `files` that exists at the merge base and was modified; empty without `since`.           |
 | `problems`  | Every problem as `{ file, message }`: changesets, `config.json`, and `pre.json`.                     |
 | `releases`  | The packages to release: `name`, `dir`, `type`, `oldVersion`, `newVersion`, `private`, `changesets`. |
 | `releasing` | Whether at least one package would be released.                                                      |
@@ -122,6 +132,38 @@ Use `pending` to tell whether a branch still has unreleased changesets: a
 changeset of an ignored package is never consumed and would otherwise count as
 unreleased forever.
 
+Use `added` to require a new changeset: a pull request that only edits a
+changeset of an earlier pull request lists it in `files`, but not in `added`.
+
+### Status at a Commit
+
+```ts
+const base = await getChangesetStatus({ ref: 'origin/main' });
+const head = await getChangesetStatus({ ref: 'HEAD', since: 'origin/main' });
+```
+
+With `ref`, `getChangesetStatus()` and `readChangesetFiles()` read the
+changesets, the configuration, the pre mode state, and the packages as they are
+at that commit, for example to check that the base branch has no unreleased
+changesets. They check the whole commit out into a temporary detached Git
+worktree and always remove it again. Hooks of the repository, the Git LFS
+filter, and the file system monitor do not run, so LFS files stay pointer files
+and no network access is needed. Uncommitted and untracked files do not count.
+`since` then compares the merge base of `ref` and `since` with `ref`. All paths
+stay relative to the root of `cwd`, and `rootDir` is that root, not the
+temporary worktree.
+
+With `ref`, the functions also work in Git hooks. Git sets variables such as
+`GIT_INDEX_FILE`, and `GIT_DIR` in a linked worktree, that would point the
+checkout and the comparison with `since` at the index of the commit in progress.
+The Git commands of `ref` run without them; `process.env` stays untouched.
+
+Without `ref`, and in `findConsumedChangesets()`, the Git commands inherit the
+environment, as Git does: in a hook, they read the index of the commit in
+progress. Git runs hooks in the root of the worktree, where an inherited
+relative `GIT_DIR` resolves correctly; if you pass a subdirectory as `cwd` in a
+hook, remove `GIT_DIR` from the environment first.
+
 ### Release Plan
 
 ```ts
@@ -143,6 +185,42 @@ try {
 `getReleasePlan()` plans all changesets like `getChangesetStatus()` without
 `since` and returns `rootDir`, `releases`, and `pending`, but throws an
 `InvalidChangesetsError` with all problems and `rootDir` if there are any.
+
+### Consumed Changesets
+
+```ts
+import {
+  findConsumedChangesets,
+  getChangesetStatus,
+} from '@simbo/changesets-utils';
+
+const status = await getChangesetStatus({ since: 'origin/main' });
+const consumed = await findConsumedChangesets({
+  files: status.added,
+  refs: ['origin/main', 'HEAD'],
+});
+// ['.changeset/brave-cats-dance.md']
+```
+
+`findConsumedChangesets()` returns the files of `files` that were consumed
+already, in their order and format:
+
+- A commit in the history of one of `refs` deleted the file, as
+  `changeset version` does (`git log --diff-filter=D <ref> -- <file>`). Merges
+  do not hide the deletion, so a changeset that a stacked branch still held when
+  its base was squash merged and released counts as consumed after the next
+  merge. A merge that drops a file of one of its parents, such as in a conflict
+  resolution, also counts.
+- In pre mode, `.changeset/pre.json` at one of the refs lists its Changesets ID
+  in `changesets`.
+
+A changeset added again under the name of a released one also counts as
+consumed; give it a new name. The check needs the full history of the refs: in a
+shallow clone, it misses deletions in the commits that were not fetched. A ref
+that does not exist throws an error, a `MissingHistoryError` in a shallow clone.
+
+Pass `files` in the format of the status, such as `status.added`: relative to
+the root, with `/` as separator and without `./`. Other spellings never match.
 
 ### Packages Requiring Changesets
 
@@ -180,11 +258,11 @@ such as `..config/`, never make a package count as changed. They still appear in
 
 ### Errors
 
-| Error                    | Thrown when                                                                         |
-| ------------------------ | ----------------------------------------------------------------------------------- |
-| `MissingHistoryError`    | The clone is shallow and lacks the ref or the merge base; `ref` names the ref.      |
-| `InvalidChangesetsError` | `getReleasePlan()` finds problems, or the configuration is invalid; see `problems`. |
-| `Error`                  | `.changeset/` or the packages cannot be read, or a ref is unknown.                  |
+| Error                    | Thrown when                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| `MissingHistoryError`    | The clone is shallow and lacks the ref, its commit, or the merge base; `ref` names the ref. |
+| `InvalidChangesetsError` | `getReleasePlan()` finds problems, or the configuration is invalid; see `problems`.         |
+| `Error`                  | `.changeset/`, the packages, or `pre.json` at a ref cannot be read, or a ref is unknown.    |
 
 In GitHub Actions, fetch the full history for refs such as `origin/main`:
 

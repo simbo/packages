@@ -1,3 +1,9 @@
+import { chmod, mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { env } from 'node:process';
+
+import { cloneGitFixture, type GitFixture } from '@simbo/git-fixture';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -10,11 +16,26 @@ import {
   singlePackageFiles,
 } from '../tests/repository.js';
 
+import { MissingHistoryError } from './errors.js';
 import { getChangesetStatus } from './get-changeset-status.js';
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
+
+/**
+ * Lists the worktrees of a repository.
+ *
+ * @param repo - The repository.
+ * @returns The worktree paths.
+ */
+async function worktrees(repo: GitFixture): Promise<string[]> {
+  const output = await repo.git(['worktree', 'list', '--porcelain']);
+  return output
+    .split('\n')
+    .filter(line => line.startsWith('worktree '))
+    .map(line => line.slice('worktree '.length));
+}
 
 describe('getChangesetStatus()', () => {
   it('reports no changesets when .changeset/ holds only documentation', async () => {
@@ -27,6 +48,8 @@ describe('getChangesetStatus()', () => {
     await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toEqual({
       rootDir: repo.dir,
       files: [],
+      added: [],
+      changed: [],
       problems: [],
       releases: [],
       releasing: false,
@@ -44,6 +67,8 @@ describe('getChangesetStatus()', () => {
     await expect(getChangesetStatus({ cwd: repo.path('packages/b') })).resolves.toEqual({
       rootDir: repo.dir,
       files: ['.changeset/minor-a.md', '.changeset/patch-ab.md'],
+      added: ['.changeset/minor-a.md', '.changeset/patch-ab.md'],
+      changed: [],
       problems: [],
       releases: [
         {
@@ -203,6 +228,8 @@ describe('getChangesetStatus()', () => {
     await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toEqual({
       rootDir: repo.dir,
       files: ['.changeset/valid.md'],
+      added: ['.changeset/valid.md'],
+      changed: [],
       problems: [{ file: '.changeset/config.json', message: containing('defined in multiple groups') }],
       releases: [],
       releasing: false,
@@ -267,6 +294,8 @@ describe('getChangesetStatus()', () => {
     await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toEqual({
       rootDir: repo.dir,
       files: ['.changeset/added.md'],
+      added: ['.changeset/added.md'],
+      changed: [],
       problems: [{ file: '.changeset/broken-on-main.md', message: containing('file is empty') }],
       releases: [expect.objectContaining({ name: 'b', newVersion: '2.1.0' })],
       releasing: true,
@@ -285,6 +314,293 @@ describe('getChangesetStatus()', () => {
     await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
       files: [],
       releasing: false,
+    });
+  });
+
+  describe('added and changed', () => {
+    it('tells changesets added since the merge base from modified ones', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/modified.md': changeset({ a: 'patch' }),
+        '.changeset/untouched.md': changeset({ b: 'patch' }),
+        '.changeset/pre/modified-pre.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', {
+        '.changeset/modified.md': changeset({ a: 'minor' }),
+        '.changeset/pre/modified-pre.md': changeset({ a: 'minor' }),
+        '.changeset/new.md': changeset({ b: 'minor' }),
+        '.changeset/pre/new-pre.md': changeset({ b: 'minor' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
+        files: [
+          '.changeset/modified.md',
+          '.changeset/new.md',
+          '.changeset/pre/modified-pre.md',
+          '.changeset/pre/new-pre.md',
+        ],
+        added: ['.changeset/new.md', '.changeset/pre/new-pre.md'],
+        changed: ['.changeset/modified.md', '.changeset/pre/modified-pre.md'],
+      });
+    });
+
+    it('counts a changeset that the merge base deleted and the branch brings back as added', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/back.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['rm', '--quiet', '.changeset/back.md']);
+      await repo.commit('release');
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', { '.changeset/back.md': changeset({ a: 'patch' }) });
+
+      await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
+        added: ['.changeset/back.md'],
+        changed: [],
+      });
+    });
+
+    it('counts invalid changesets', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/broken.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', { '.changeset/broken.md': '', '.changeset/new-broken.md': '' });
+
+      await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
+        added: ['.changeset/new-broken.md'],
+        changed: ['.changeset/broken.md'],
+      });
+    });
+
+    it('works when the root is a subdirectory of the Git repository', async () => {
+      const files = Object.fromEntries(
+        Object.entries({ ...singlePackageFiles(), '.changeset/old.md': changeset({ single: 'patch' }) }).map(
+          ([path, contents]) => [`project/${path}`, contents],
+        ),
+      );
+      await using repo = await createRepository(files);
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', {
+        'project/.changeset/old.md': changeset({ single: 'minor' }),
+        'project/.changeset/new.md': changeset({ single: 'minor' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.path('project'), since: 'main' })).resolves.toMatchObject({
+        rootDir: repo.path('project'),
+        added: ['.changeset/new.md'],
+        changed: ['.changeset/old.md'],
+      });
+    });
+  });
+
+  describe('ref', () => {
+    it('reads the changesets, configuration, and packages at the ref instead of the working tree', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/on-main.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', {
+        'packages/a/package.json': json({ name: 'a', version: '1.5.0' }),
+        '.changeset/committed.md': changeset({ b: 'minor' }),
+      });
+      await repo.writeFiles({ '.changeset/uncommitted.md': changeset({ b: 'major' }) });
+
+      await expect(getChangesetStatus({ cwd: repo.path('packages/b'), ref: 'main' })).resolves.toEqual({
+        rootDir: repo.dir,
+        files: ['.changeset/on-main.md'],
+        added: ['.changeset/on-main.md'],
+        changed: [],
+        problems: [],
+        releases: [expect.objectContaining({ name: 'a', dir: 'packages/a', oldVersion: '1.0.0', newVersion: '1.0.1' })],
+        releasing: true,
+        pending: ['.changeset/on-main.md'],
+      });
+      await expect(getChangesetStatus({ cwd: repo.dir, ref: 'HEAD' })).resolves.toMatchObject({
+        files: ['.changeset/committed.md', '.changeset/on-main.md'],
+      });
+      expect(await worktrees(repo)).toEqual([repo.dir]);
+    });
+
+    it('compares the ref, not HEAD, with since', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/on-main.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', {
+        '.changeset/on-main.md': changeset({ a: 'minor' }),
+        '.changeset/feature.md': changeset({ b: 'minor' }),
+      });
+      await repo.git(['switch', '--quiet', 'main']);
+
+      await expect(getChangesetStatus({ cwd: repo.dir, ref: 'feature', since: 'main' })).resolves.toMatchObject({
+        rootDir: repo.dir,
+        files: ['.changeset/feature.md', '.changeset/on-main.md'],
+        added: ['.changeset/feature.md'],
+        changed: ['.changeset/on-main.md'],
+      });
+    });
+
+    it('keeps rootDir in the repository when the root is a subdirectory', async () => {
+      const files = Object.fromEntries(
+        Object.entries({ ...singlePackageFiles(), '.changeset/fix.md': changeset({ single: 'patch' }) }).map(
+          ([path, contents]) => [`project/${path}`, contents],
+        ),
+      );
+      await using repo = await createRepository(files);
+
+      await expect(getChangesetStatus({ cwd: repo.path('project'), ref: 'main' })).resolves.toMatchObject({
+        rootDir: repo.path('project'),
+        files: ['.changeset/fix.md'],
+        releases: [{ name: 'single', dir: '.', newVersion: '1.0.1' }],
+      });
+    });
+
+    it('finds the root from a cwd that does not exist at the ref', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/on-main.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', { 'packages/d/package.json': json({ name: 'd', version: '1.0.0' }) });
+
+      await expect(getChangesetStatus({ cwd: repo.path('packages/d'), ref: 'main' })).resolves.toMatchObject({
+        rootDir: repo.dir,
+        files: ['.changeset/on-main.md'],
+      });
+    });
+
+    it('keeps the symbolic links of cwd in rootDir, as without a ref', async () => {
+      await using repo = await createRepository(monorepoFiles());
+      const tempRoot = await realpath(tmpdir());
+      const linkDir = await mkdtemp(join(tempRoot, 'changesets-utils-test-'));
+      try {
+        const link = join(linkDir, 'repo');
+        await symlink(repo.dir, link);
+
+        const withoutRef = await getChangesetStatus({ cwd: join(link, 'packages/a') });
+        const withRef = await getChangesetStatus({ cwd: join(link, 'packages/a'), ref: 'main' });
+
+        expect(withoutRef.rootDir).toBe(link);
+        expect(withRef.rootDir).toBe(link);
+      } finally {
+        await rm(linkDir, { recursive: true, force: true });
+      }
+    });
+
+    it('does not run the Git LFS filter', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.gitattributes': '*.bin filter=lfs\n',
+        'packages/a/data.bin': 'pointer\n',
+        '.changeset/fix.md': changeset({ a: 'patch' }),
+      });
+      // A failing required filter fails the checkout, as Git LFS without network access would.
+      await repo.git(['config', 'filter.lfs.smudge', 'exit 1']);
+      await repo.git(['config', 'filter.lfs.process', 'exit 1']);
+      await repo.git(['config', 'filter.lfs.required', 'true']);
+
+      await expect(getChangesetStatus({ cwd: repo.dir, ref: 'main' })).resolves.toMatchObject({
+        files: ['.changeset/fix.md'],
+      });
+    });
+
+    it('keeps the index of the caller when GIT_INDEX_FILE is set, as in hooks', async () => {
+      await using repo = await createRepository({ ...monorepoFiles(), '.changeset/fix.md': changeset({ a: 'patch' }) });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', { '.changeset/feature.md': changeset({ b: 'patch' }) });
+      await repo.writeFiles({ 'staged.js': 'export {};\n' });
+      await repo.git(['add', 'staged.js']);
+
+      for (const indexFile of [repo.path('.git/index'), '.git/index']) {
+        vi.stubEnv('GIT_INDEX_FILE', indexFile);
+
+        await expect(getChangesetStatus({ cwd: repo.dir, ref: 'HEAD', since: 'main' })).resolves.toMatchObject({
+          files: ['.changeset/feature.md'],
+        });
+        expect(env.GIT_INDEX_FILE).toBe(indexFile);
+
+        vi.stubEnv('GIT_INDEX_FILE', undefined);
+        await expect(repo.git(['diff', '--cached', '--name-only'])).resolves.toBe('staged.js');
+      }
+      expect(await worktrees(repo)).toEqual([repo.dir]);
+    });
+
+    it('works in a hook of a linked worktree, where GIT_DIR is set', async () => {
+      await using repo = await createRepository(monorepoFiles());
+      const base = await repo.git(['rev-parse', 'HEAD']);
+      await repo.commit('main', { '.changeset/on-main.md': changeset({ a: 'patch' }) });
+      const tempRoot = await realpath(tmpdir());
+      const linkedDir = join(await mkdtemp(join(tempRoot, 'changesets-utils-test-')), 'linked');
+      try {
+        // The linked worktree lacks the changeset of `main`, so its index and HEAD would hide it.
+        await repo.git(['worktree', 'add', '--quiet', '-b', 'linked', linkedDir, base]);
+        const gitDir = await repo.git(['-C', linkedDir, 'rev-parse', '--absolute-git-dir']);
+        vi.stubEnv('GIT_DIR', gitDir);
+        vi.stubEnv('GIT_INDEX_FILE', join(gitDir, 'index'));
+
+        await expect(
+          getChangesetStatus({ cwd: join(linkedDir, 'packages/a'), ref: 'main', since: base }),
+        ).resolves.toMatchObject({ rootDir: linkedDir, files: ['.changeset/on-main.md'] });
+        expect(env.GIT_DIR).toBe(gitDir);
+      } finally {
+        vi.stubEnv('GIT_DIR', undefined);
+        vi.stubEnv('GIT_INDEX_FILE', undefined);
+        await rm(join(linkedDir, '..'), { recursive: true, force: true });
+      }
+    });
+
+    it('does not run the hooks of the repository', async () => {
+      await using repo = await createRepository({ ...monorepoFiles(), '.changeset/fix.md': changeset({ a: 'patch' }) });
+      // A failing post-checkout hook fails `git worktree add`.
+      await repo.write('.git/hooks/post-checkout', '#!/bin/sh\nexit 1\n');
+      await chmod(repo.path('.git/hooks/post-checkout'), 0o755);
+
+      await expect(getChangesetStatus({ cwd: repo.dir, ref: 'main' })).resolves.toMatchObject({
+        files: ['.changeset/fix.md'],
+      });
+    });
+
+    it('removes the worktree when reading fails', async () => {
+      await using repo = await createRepository(monorepoFiles());
+      await repo.git(['switch', '--quiet', '--create', 'without-changesets']);
+      await repo.git(['rm', '--quiet', '-r', '.changeset']);
+      await repo.commit('remove .changeset');
+      await repo.git(['switch', '--quiet', 'main']);
+
+      await expect(getChangesetStatus({ cwd: repo.dir, ref: 'without-changesets' })).rejects.toThrow();
+      expect(await worktrees(repo)).toEqual([repo.dir]);
+    });
+
+    it('rethrows the error of a failing checkout', async () => {
+      await using repo = await createRepository(monorepoFiles());
+      // Git cannot register a worktree when `.git/worktrees` is a file.
+      await repo.write('.git/worktrees', '');
+
+      await expect(getChangesetStatus({ cwd: repo.dir, ref: 'main' })).rejects.toThrow(
+        'could not create leading directories',
+      );
+    });
+
+    it('throws for an unknown ref', async () => {
+      await using repo = await createRepository(monorepoFiles());
+
+      await expect(getChangesetStatus({ cwd: repo.dir, ref: 'missing' })).rejects.toThrow(
+        'Cannot resolve the Git ref "missing" to a commit.',
+      );
+      expect(await worktrees(repo)).toEqual([repo.dir]);
+    });
+
+    it('throws a MissingHistoryError for a ref outside the history of a shallow clone', async () => {
+      await using origin = await createRepository(monorepoFiles());
+      await origin.commit('second');
+      await using clone = await cloneGitFixture(`file://${origin.dir}`, { args: ['--depth=1'] });
+
+      await expect(getChangesetStatus({ cwd: clone.dir, ref: 'HEAD~1' })).rejects.toBeInstanceOf(MissingHistoryError);
     });
   });
 

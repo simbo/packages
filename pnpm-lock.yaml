@@ -427,6 +427,9 @@ importers:
       '@simbo/git-repository':
         specifier: workspace:*
         version: link:../git-repository
+      '@simbo/git-temporary-worktree':
+        specifier: workspace:*
+        version: link:../git-temporary-worktree
       '@simbo/stringify-error':
         specifier: workspace:*
         version: link:../stringify-error
