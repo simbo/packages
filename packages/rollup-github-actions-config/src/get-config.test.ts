@@ -60,6 +60,36 @@ describe('getConfig', () => {
     expect(onwarnSpy).toHaveBeenCalledWith(warning);
   });
 
+  it('suppresses top-level this in @actions packages by default', () => {
+    const config = getConfig();
+
+    const onwarnSpy = vi.fn();
+    const warning = {
+      code: 'THIS_IS_UNDEFINED',
+      message:
+        "../../node_modules/.pnpm/@actions+core@3.0.1/node_modules/@actions/core/lib/core.js (1:17): The 'this' keyword is equivalent to 'undefined' at the top level of an ES module, and has been rewritten",
+    };
+
+    config.onwarn?.(warning, onwarnSpy);
+
+    expect(onwarnSpy).not.toHaveBeenCalled();
+  });
+
+  it('passes top-level this in other modules through', () => {
+    const config = getConfig();
+
+    const onwarnSpy = vi.fn();
+    const warning = {
+      code: 'THIS_IS_UNDEFINED',
+      message:
+        "src/legacy.js (1:0): The 'this' keyword is equivalent to 'undefined' at the top level of an ES module, and has been rewritten",
+    };
+
+    config.onwarn?.(warning, onwarnSpy);
+
+    expect(onwarnSpy).toHaveBeenCalledWith(warning);
+  });
+
   it('includes terser plugin when minify is true', () => {
     const config = getConfig({ minify: true });
     const pluginNames = (config.plugins as Plugin[]).map(p => p.name);
