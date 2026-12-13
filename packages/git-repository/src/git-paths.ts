@@ -29,11 +29,12 @@ const PATHSPEC_VARIABLES = {
  * Turns paths into pathspecs for `gitWithLiteralPaths()`.
  *
  * @param options - The paths to limit a query to.
- * @returns The pathspecs, `.` without paths, or none for an empty list.
+ * @returns The pathspecs, `.` without paths or for an empty path, or none for an empty list.
  */
 export function toPathspecs(options: PathOptions): string[] {
   const { paths } = options;
-  return paths === undefined ? [CURRENT_DIRECTORY] : [...paths];
+  // Git rejects an empty pathspec, which `:(literal)` accepted for the directory itself.
+  return paths === undefined ? [CURRENT_DIRECTORY] : paths.map(path => path || CURRENT_DIRECTORY);
 }
 
 /**

@@ -11,3 +11,5 @@ pathspecs.
 - They remove `GIT_GLOB_PATHSPECS`, `GIT_NOGLOB_PATHSPECS` and
   `GIT_ICASE_PATHSPECS` from the environment of Git, which would otherwise
   conflict with literal matching or make it case-insensitive.
+- An empty path still stands for the directory itself, as Git rejects an empty
+  pathspec.

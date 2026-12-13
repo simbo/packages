@@ -114,6 +114,19 @@ describe('readTreeFile', () => {
     }
   });
 
+  it('returns undefined for a path that can only name a directory', async () => {
+    await expect(readTreeFile('HEAD', '.', { cwd: repo.dir })).resolves.toBeUndefined();
+    await expect(readTreeFile('HEAD', '', { cwd: repo.path('docs') })).resolves.toBeUndefined();
+    await expect(readTreeFile('HEAD', '..', { cwd: repo.path('docs', 'deep') })).resolves.toBeUndefined();
+    await expect(readTreeFile('HEAD', 'deep/..', { cwd: repo.path('docs') })).resolves.toBeUndefined();
+    await expect(readTreeFile('HEAD', 'deep/', { cwd: repo.path('docs') })).resolves.toBeUndefined();
+  });
+
+  it('rejects with a TypeError for an absolute path, before resolving the ref', async () => {
+    await expect(readTreeFile('HEAD', repo.path('a.txt'), { cwd: repo.dir })).rejects.toBeInstanceOf(TypeError);
+    await expect(readTreeFile('missing', '/a.txt', { cwd: repo.dir })).rejects.toBeInstanceOf(TypeError);
+  });
+
   it('normalizes the path', async () => {
     await expect(readTreeFile('HEAD', './a.txt', { cwd: repo.dir })).resolves.toBe('a\n');
     await expect(readTreeFile('HEAD', 'docs//deep/./d.md', { cwd: repo.dir })).resolves.toBe('d\n');

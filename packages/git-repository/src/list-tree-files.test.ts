@@ -69,6 +69,13 @@ describe('listTreeFiles', () => {
     await expect(listTreeFiles('HEAD', { cwd: repo.dir, paths: [':(glob)*'] })).resolves.toEqual([]);
   });
 
+  it('takes an empty path for the directory itself', async () => {
+    await expect(listTreeFiles('HEAD', { cwd: repo.path('docs'), paths: [''] })).resolves.toEqual([
+      'c.md',
+      'deep/d.md',
+    ]);
+  });
+
   it('matches the paths literally also with environment variables that change pathspecs', async () => {
     await repo.commit('add a wildcard name', { '*.txt': 'star\n' });
 
