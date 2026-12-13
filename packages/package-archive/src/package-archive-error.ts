@@ -8,8 +8,9 @@ export class PackageArchiveError extends Error {
 }
 
 /**
- * An error thrown when `SHA256SUMS` cannot be read or does not consist of
- * exactly one line `<digest>  <file>.tgz`.
+ * An error thrown when `SHA256SUMS` cannot be read, is not in the format of
+ * `sha256sum`, or does not list exactly one archive `<file>.tgz` without
+ * directory.
  */
 export class ChecksumsFormatError extends PackageArchiveError {
   public override readonly name = 'ChecksumsFormatError';

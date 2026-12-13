@@ -1931,6 +1931,9 @@ importers:
       '@simbo/package-json':
         specifier: workspace:*
         version: link:../package-json
+      '@simbo/sha256sums':
+        specifier: workspace:*
+        version: link:../sha256sums
       type-fest:
         specifier: ^5.10.0
         version: 5.10.0
