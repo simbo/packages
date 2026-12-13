@@ -209,11 +209,12 @@ already, in their order and format:
   the same contents as the file in the working tree of `cwd`, or at `ref` if
   given, as `changeset version` does
   (`git log --diff-filter=D --raw <ref> -- <file>`). The contents are compared
-  as Git stores them, with `git hash-object`. Merges do not hide the deletion,
-  so a changeset that a stacked branch still held when its base was squash
-  merged and released counts as consumed after the next merge. A merge that
-  drops a file of one of its parents, such as in a conflict resolution, also
-  counts.
+  as Git stores them: files of the working tree with `git hash-object` and the
+  filters of their attributes, files at `ref` by their blobs at that commit.
+  Merges do not hide the deletion, so a changeset that a stacked branch still
+  held when its base was squash merged and released counts as consumed after the
+  next merge. A merge that drops a file of one of its parents, such as in a
+  conflict resolution, also counts.
 - In pre mode, `.changeset/pre.json` at one of the refs lists its Changesets ID
   in `changesets`.
 

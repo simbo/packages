@@ -184,6 +184,27 @@ describe('findConsumedChangesets()', () => {
     ).resolves.toEqual(['.changeset/released.md']);
   });
 
+  it('compares the files at ref when the root is a subdirectory of the Git repository', async () => {
+    const files = Object.fromEntries(
+      Object.entries({ ...singlePackageFiles(), '.changeset/released.md': changeset({ single: 'patch' }) }).map(
+        ([path, contents]) => [`project/${path}`, contents],
+      ),
+    );
+    await using repo = await createRepository(files);
+    const before = await repo.git(['rev-parse', 'HEAD']);
+    await repo.git(['rm', '--quiet', 'project/.changeset/released.md']);
+    await repo.commit('release');
+
+    await expect(
+      findConsumedChangesets({
+        cwd: repo.path('project'),
+        files: ['.changeset/released.md'],
+        refs: ['main'],
+        ref: before,
+      }),
+    ).resolves.toEqual(['.changeset/released.md']);
+  });
+
   it('throws for an unknown ref to read the files at', async () => {
     await using repo = await createRepository(monorepoFiles());
 

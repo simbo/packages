@@ -14,11 +14,13 @@ import { resolveRef } from './resolve-ref.js';
  *
  * A file counts as consumed if a commit in the history of a ref deleted a
  * version of it with the same contents as the file in the working tree of
- * `cwd`, or at `ref` if given (`git log --diff-filter=D --raw <ref> -- <file>`, following all
- * parents of merges and counting a merge that drops a file of one of its
- * parents), or if `.changeset/pre.json` at a ref lists its Changesets ID in
- * `changesets`, as pre mode keeps consumed changesets. The contents are
- * compared as Git stores them, with `git hash-object`. A new changeset that
+ * `cwd`, or at `ref` if given (`git log --diff-filter=D --raw <ref> --
+ * <file>`, following all parents of merges and counting a merge that drops a
+ * file of one of its parents), or if `.changeset/pre.json` at a ref lists its
+ * Changesets ID in `changesets`, as pre mode keeps consumed changesets. The
+ * contents are compared as Git stores them: files of the working tree with
+ * `git hash-object` and the filters of their attributes, files at `ref` by
+ * their blobs at that commit. A new changeset that
  * reuses the name of a consumed one with other contents does not count; a
  * consumed changeset that was added again with the same contents does. A
  * changeset whose text changed after it was consumed, such as on a stacked
@@ -37,6 +39,8 @@ import { resolveRef } from './resolve-ref.js';
  * @returns The consumed files of `files`, in their order and format.
  * @throws {MissingHistoryError} if a ref is missing from a shallow clone.
  * @throws {Error} if a ref is unknown, the packages cannot be read, or `.changeset/pre.json` at a ref is invalid.
+ * @throws {GitError} if Git cannot hash a file of the working tree, for example because it cannot be read or a filter
+ * of its attributes fails.
  */
 export async function findConsumedChangesets(options: FindConsumedChangesetsOptions): Promise<string[]> {
   const { cwd = processCwd(), files, refs, ref } = options;
