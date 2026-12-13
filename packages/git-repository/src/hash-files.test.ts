@@ -1,7 +1,7 @@
 import { chmod, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chdir, cwd } from 'node:process';
+import process, { chdir, cwd } from 'node:process';
 
 import { getPathType } from '@simbo/accessible';
 import { git, GitError } from '@simbo/git-exec';
@@ -15,6 +15,9 @@ vi.mock(import('@simbo/accessible'), async importOriginal => {
   const actual = await importOriginal();
   return { ...actual, getPathType: vi.fn(actual.getPathType) };
 });
+
+const isWindows = process.platform === 'win32';
+const isRoot = process.getuid?.() === 0;
 
 /**
  * Integration tests running against temporary Git repositories.
@@ -46,6 +49,7 @@ describe('hashFiles', () => {
 
   afterEach(async () => {
     vi.unstubAllEnvs();
+    vi.mocked(getPathType).mockClear();
     await repo.cleanup();
     await rm(dir, { recursive: true, force: true });
   });
@@ -126,10 +130,29 @@ describe('hashFiles', () => {
       ]);
     });
 
-    it('rejects with a GitError for a file that Git cannot read', async () => {
+    it.skipIf(isWindows || isRoot)('rejects with a GitError for a file that Git cannot read', async () => {
       await chmod(repo.path('a.txt'), 0o000);
 
       await expect(hashFiles(['a.txt'], { cwd: repo.dir })).rejects.toBeInstanceOf(GitError);
+    });
+
+    it('rejects with the GitError if the types cannot be checked again', async () => {
+      vi.mocked(getPathType)
+        .mockResolvedValueOnce('file')
+        .mockResolvedValueOnce('file')
+        .mockRejectedValueOnce(new Error('EACCES'));
+
+      await expect(hashFiles(['vanished.txt', 'a.txt'], { cwd: repo.dir })).rejects.toBeInstanceOf(GitError);
+    });
+
+    it('tries only once more when paths keep vanishing', async () => {
+      vi.mocked(getPathType)
+        .mockResolvedValueOnce('file')
+        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce('file');
+
+      await expect(hashFiles(['vanished.txt'], { cwd: repo.dir })).rejects.toBeInstanceOf(GitError);
+      expect(getPathType).toHaveBeenCalledTimes(3);
     });
 
     it('returns nothing for no paths, but still checks the repository', async () => {
@@ -201,6 +224,12 @@ describe('hashFiles', () => {
       await expect(
         hashFiles(['docs', 'docs/', '.', '..', 'sub', 'link.txt'], { cwd: repo.dir, ref: 'HEAD' }),
       ).resolves.toEqual([undefined, undefined, undefined, undefined, undefined, await blob('link.txt')]);
+    });
+
+    it('rejects with a GitError for a path outside the repository', async () => {
+      await expect(hashFiles(['a.txt', '../outside.md'], { cwd: repo.dir, ref: 'HEAD' })).rejects.toBeInstanceOf(
+        GitError,
+      );
     });
 
     it('throws a TypeError for an absolute path', async () => {

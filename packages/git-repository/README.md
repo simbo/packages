@@ -292,11 +292,12 @@ that is no file or symbolic link, such as a missing path, a directory or a
 submodule. Without `ref`, it hashes the working tree: regular files with one
 `git hash-object` for all of them, so the clean filters and line ending
 conversion of their attributes apply, as for `git add`, and symbolic links as
-the path they point to, as Git stores them. The paths are relative to `cwd` or
-absolute, and a file that disappears while Git reads it counts as missing. With
-`ref`, it reads the blobs at that commit with `git ls-tree`; the paths are then
-relative to `cwd` and treated as for `readTreeFile()`, and an absolute path
-rejects with a `TypeError`.
+the path they point to with `/` as separator, as Git stores them, also on
+Windows. The paths are relative to `cwd` or absolute, and a file that disappears
+while Git reads it counts as missing. With `ref`, it reads the blobs at that
+commit with `git ls-tree`; the paths are then relative to `cwd` and treated as
+for `readTreeFile()`, an absolute path rejects with a `TypeError`, and a path
+outside the repository makes the whole call reject with a `GitError`.
 
 ### Reading a File at a Commit
 

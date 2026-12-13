@@ -61,7 +61,7 @@ export async function listDeletedFiles(options: DeletedPathsOptions): Promise<De
     throw await toRepositoryError(error, directory, env);
   }
   const files = parseRawEntries(splitNul(output)).toSorted(
-    (a, b) => Buffer.compare(a.path, b.path) || a.object.localeCompare(b.object),
+    (a, b) => Buffer.compare(a.path, b.path) || compareObjects(a.object, b.object),
   );
   return files
     .filter(
@@ -86,4 +86,16 @@ function parseRawEntries(entries: Buffer[]): RawDeletedFile[] {
     }
   }
   return files;
+}
+
+/**
+ * Compares two object names by their characters, which are hexadecimal digits.
+ *
+ * @param a - The first object name.
+ * @param b - The second object name.
+ * @returns A negative number if `a` comes first, a positive one if `b` comes first, or `0` if they are equal.
+ */
+function compareObjects(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
 }

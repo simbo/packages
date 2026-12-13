@@ -75,10 +75,7 @@ describe('listDeletedFiles', () => {
     await deleteAndCommit('delete a a third time', 'a.txt');
 
     await expect(listDeletedFiles({ cwd: repo.dir, include: ['HEAD'], paths: ['a.txt'] })).resolves.toEqual(
-      [
-        { path: 'a.txt', object: first },
-        { path: 'a.txt', object: second },
-      ].toSorted((x, y) => x.object.localeCompare(y.object)),
+      (first < second ? [first, second] : [second, first]).map(object => ({ path: 'a.txt', object })),
     );
   });
 
