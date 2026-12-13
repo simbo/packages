@@ -296,7 +296,7 @@ There are currently _**62**_ packages managed in this repository:
 
   📦
   [`@simbo/github-actions-tool-install`](https://www.npmjs.com/package/@simbo/github-actions-tool-install)
-  @ `1.0.1`
+  @ `1.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-tool-install/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-tool-install/CHANGELOG.md)  • 
@@ -792,7 +792,7 @@ There are currently _**62**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.75`
+  📦 `packages-typedocs` @ `1.0.76`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
