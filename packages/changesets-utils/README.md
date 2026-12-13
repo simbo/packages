@@ -231,13 +231,13 @@ Pass `ref` when the files come from `getChangesetStatus({ ref })`, so that the
 files at that commit are compared instead of the working tree.
 
 With `match: 'path'`, any deletion of the same path counts, whatever the
-contents, and `ref` is ignored. This also catches a changeset whose text changed
-after its release, but every new changeset that reuses the name of a released
-one counts as consumed too, so give changesets unique names, such as
-`<package>-<topic>.md`. A file missing from the working tree counts as well.
-Choose `contents`, the default, when names are reused, such as by automated
-dependency updates, and `path` when an edited changeset must never be released
-twice. Any other value throws a `TypeError`.
+contents, and `ref` is only checked to exist. This also catches a changeset
+whose text changed after its release, but every new changeset that reuses the
+name of a released one counts as consumed too, so give changesets unique names,
+such as `<package>-<topic>.md`. A file missing from the working tree counts as
+well. Choose `contents`, the default, when names are reused, such as by
+automated dependency updates, and `path` when an edited changeset must never be
+released twice. Any other value throws a `TypeError`.
 
 ```ts
 const consumed = await findConsumedChangesets({

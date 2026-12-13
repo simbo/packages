@@ -34,7 +34,7 @@ const MATCHES = new Set<ConsumedChangesetMatch>(['contents', 'path']);
  *
  * With `match: 'path'`, any deletion of the same path counts instead, whatever
  * the contents, as `git log --diff-filter=D <ref> -- <file>` finds it; `ref`
- * is then ignored. This also catches a changed text, but every new changeset
+ * is then only checked to exist. This also catches a changed text, but every new changeset
  * that reuses the name of a consumed one counts as consumed too.
  *
  * `files` must use the format of `ChangesetStatus.files`, such as
@@ -47,9 +47,9 @@ const MATCHES = new Set<ConsumedChangesetMatch>(['contents', 'path']);
  *
  * @param options - The options.
  * @returns The consumed files of `files`, in their order and format.
- * @throws {MissingHistoryError} if a ref is missing from a shallow clone.
+ * @throws {MissingHistoryError} if one of `refs` or `ref` is missing from a shallow clone.
  * @throws {TypeError} if `match` is neither `contents` nor `path`.
- * @throws {Error} if a ref is unknown, the packages cannot be read, or `.changeset/pre.json` at a ref is invalid.
+ * @throws {Error} if one of `refs` or `ref` is unknown, the packages cannot be read, or `.changeset/pre.json` at a ref is invalid.
  * @throws {GitError} if Git cannot hash a file of the working tree, for example because it cannot be read or a filter
  * of its attributes fails.
  */
@@ -60,7 +60,7 @@ export async function findConsumedChangesets(options: FindConsumedChangesetsOpti
   }
   const { rootDir } = await getPackages(cwd);
   const [filesCommit, ...resolved] = await Promise.all([
-    ref === undefined || match === 'path' ? undefined : resolveRef(rootDir, ref),
+    ref === undefined ? undefined : resolveRef(rootDir, ref),
     ...refs.map(async historyRef => [await resolveRef(rootDir, historyRef), historyRef] as const),
   ]);
   const commits = new Map(resolved);

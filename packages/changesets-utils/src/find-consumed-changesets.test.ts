@@ -12,7 +12,7 @@ import {
   singlePackageFiles,
 } from '../tests/repository.js';
 
-import type { ConsumedChangesetMatch } from './changesets-utils.types.js';
+import type { ConsumedChangesetMatch, FindConsumedChangesetsOptions } from './changesets-utils.types.js';
 import { MissingHistoryError } from './errors.js';
 import { findConsumedChangesets } from './find-consumed-changesets.js';
 
@@ -228,19 +228,42 @@ describe('findConsumedChangesets()', () => {
     ).resolves.toEqual(['.changeset/released.md']);
   });
 
-  it('counts a missing file with match path and ignores ref', async () => {
+  it('counts a missing file with match path and only checks that ref exists', async () => {
     await using repo = await createStackedRepository();
     await repo.git(['rm', '--quiet', '.changeset/released.md']);
+    const options: FindConsumedChangesetsOptions = {
+      cwd: repo.dir,
+      files: ['.changeset/released.md'],
+      refs: ['main'],
+      match: 'path',
+    };
+
+    await expect(findConsumedChangesets({ ...options, ref: 'feature' })).resolves.toEqual(['.changeset/released.md']);
+    await expect(findConsumedChangesets({ ...options, ref: 'missing' })).rejects.toThrow(
+      'Cannot resolve the Git ref "missing" to a commit.',
+    );
+  });
+
+  it('finds a deletion behind a merge and pre mode changesets with match path', async () => {
+    await using repo = await createStackedRepository();
+    await repo.git(['merge', '--quiet', '--no-edit', 'main']);
+    await repo.commit('enter pre mode', {
+      '.changeset/pre.json': json({
+        mode: 'pre',
+        tag: 'next',
+        initialVersions: { a: '1.0.0', b: '2.0.0', c: '3.0.0' },
+        changesets: ['new'],
+      }),
+    });
 
     await expect(
       findConsumedChangesets({
         cwd: repo.dir,
-        files: ['.changeset/released.md'],
-        refs: ['main'],
-        ref: 'missing',
+        files: ['.changeset/new.md', '.changeset/released.md'],
+        refs: ['HEAD'],
         match: 'path',
       }),
-    ).resolves.toEqual(['.changeset/released.md']);
+    ).resolves.toEqual(['.changeset/new.md', '.changeset/released.md']);
   });
 
   it('throws a TypeError for an unknown match', async () => {

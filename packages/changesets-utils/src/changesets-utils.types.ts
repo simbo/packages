@@ -61,7 +61,8 @@ export interface FindConsumedChangesetsOptions extends ChangesetsOptions {
   /**
    * A Git ref, such as `HEAD~1` or `refs/pull/1/head`, whose files to compare
    * with the deleted versions instead of the files in the working tree, as
-   * with the `ref` of `getChangesetStatus()`. Ignored with `match: 'path'`.
+   * with the `ref` of `getChangesetStatus()`. With `match: 'path'`, it is only
+   * checked to exist.
    *
    * @default the working tree
    */
