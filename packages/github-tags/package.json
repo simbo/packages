@@ -54,7 +54,7 @@
   },
   "dependencies": {
     "@simbo/github-actions-octokit": "workspace:*",
-    "@simbo/github-actions-utils": "workspace:*"
+    "@simbo/github-utils": "workspace:*"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
