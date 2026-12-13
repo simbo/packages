@@ -2,13 +2,13 @@ import { log } from 'node:console';
 
 import { success } from '@simbo/cli-output';
 import { clirk } from '@simbo/clirk';
+import { getRemoteRepository, GitHubRepositoryError } from '@simbo/github-repository';
 import {
-  formatRepository,
-  getRemoteRepository,
-  GitHubRepositoryError,
-  parseRepository,
+  formatGitHubRepository,
+  GitHubRepositoryFormatError,
+  parseGitHubRepository,
   type GitHubRepository,
-} from '@simbo/github-repository';
+} from '@simbo/github-utils';
 import { parseTag, parseTagTemplate, ReleaseTagError, TagTemplateError, type TagTemplate } from '@simbo/release-tag';
 import { UserFacingError } from '@simbo/user-facing-error';
 import { dim } from 'yoctocolors';
@@ -47,7 +47,7 @@ export async function packageArchiveCli(runtime: Partial<CliRuntime> = {}): Prom
   const repository = await resolveRepository(repo, workingDir);
 
   const directory = await createDirectory();
-  log(`📥 Downloading ${parsed.tag} from ${formatRepository(repository)} into ${directory}`);
+  log(`📥 Downloading ${parsed.tag} from ${formatGitHubRepository(repository)} into ${directory}`);
   const release = await prepareRelease({ release: parsed, repository, directory, workingDir, run });
   log(
     success(`Verified ${release.name}@${release.version}${release.private ? ' (private)' : ''}`),
@@ -117,9 +117,9 @@ function redactCredentials(registry: string): string {
  */
 async function resolveRepository(repo: string | undefined, workingDir: string): Promise<GitHubRepository> {
   try {
-    return repo === undefined ? await getRemoteRepository({ cwd: workingDir }) : parseRepository(repo);
+    return repo === undefined ? await getRemoteRepository({ cwd: workingDir }) : parseGitHubRepository(repo);
   } catch (error) {
-    if (!(error instanceof GitHubRepositoryError)) throw error;
+    if (!(error instanceof GitHubRepositoryError || error instanceof GitHubRepositoryFormatError)) throw error;
     throw new UserFacingError(error.message, {
       cause: error,
       hint: repo === undefined ? 'Pass the repository with --repo [HOST/]OWNER/NAME.' : true,

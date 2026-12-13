@@ -64,6 +64,7 @@
     "@simbo/clirk": "workspace:*",
     "@simbo/exec-file": "workspace:*",
     "@simbo/github-repository": "workspace:*",
+    "@simbo/github-utils": "workspace:*",
     "@simbo/graceful-exit": "workspace:*",
     "@simbo/package-archive": "workspace:*",
     "@simbo/package-json": "workspace:*",

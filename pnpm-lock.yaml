@@ -1934,6 +1934,9 @@ importers:
       '@simbo/github-repository':
         specifier: workspace:*
         version: link:../github-repository
+      '@simbo/github-utils':
+        specifier: workspace:*
+        version: link:../github-utils
       '@simbo/graceful-exit':
         specifier: workspace:*
         version: link:../graceful-exit
