@@ -5,9 +5,9 @@
 
 Query a Git repository: find and check the **root of a working tree**, resolve
 refs to commits, find merge bases, list remote-tracking branches, count commits,
-list deleted paths and the files at a commit, detect shallow clones and read
-remote URLs. Each query runs Git, so the results match what Git itself sees,
-including linked worktrees and submodules.
+list changed and deleted paths, list and read the files at a commit, detect
+shallow clones and read remote URLs. Each query runs Git, so the results match
+what Git itself sees, including linked worktrees and submodules.
 
 ## Features
 
@@ -42,6 +42,11 @@ including linked worktrees and submodules.
   also behind merges
 
 - `listTreeFiles()` lists the files at a commit
+
+- `readTreeFile()` reads a file as it is at a commit
+
+- `listChangedPaths()` lists the paths that differ between a commit and the
+  working tree
 
 - Caller values are never read as options by Git
 
@@ -240,6 +245,60 @@ is ignored. Mind its limits:
 `listTreeFiles()` resolves the ref with `resolveCommit()` and lists the files
 stored at that commit with `git ls-tree -r`, regardless of the working tree.
 Symbolic links count as files; submodules do not.
+
+### Reading a File at a Commit
+
+```ts
+import { readTreeFile } from '@simbo/git-repository';
+
+const pre = await readTreeFile('origin/main', '.changeset/pre.json');
+// '{ "mode": "pre", ... }', or undefined without the file
+```
+
+`readTreeFile()` resolves the ref with `resolveCommit()` and reads the file
+stored at that commit, regardless of the working tree and the index. The path is
+relative to `cwd`, with `/` as separator, and must be written as Git lists it:
+without `./` or a trailing `/`. It is matched literally, so `*` is no wildcard,
+and may point to a parent directory of `cwd` inside the repository, such as
+`../package.json`. The function returns the contents untrimmed and decoded as
+UTF-8, or `undefined` if there is no file at the path at that commit, also if
+the path is a directory or a submodule there. A symbolic link is read as the
+path it points to. It rejects with a `GitError` for a path outside the
+repository.
+
+### Changed Paths
+
+```ts
+import { listChangedPaths, findMergeBase } from '@simbo/git-repository';
+
+const base = await findMergeBase('origin/main');
+
+// paths that differ between the merge base and the working tree
+const changed = await listChangedPaths(base);
+// ['packages/a/src/index.ts', ...]
+
+// only added and modified changesets
+const changesets = await listChangedPaths(base, {
+  paths: ['.changeset'],
+  excludeDeleted: true,
+});
+```
+
+`listChangedPaths()` resolves the ref with `resolveCommit()` and runs
+`git diff --name-only` between the commit and the working tree, so committed,
+staged and unstaged changes all count. It takes `paths` and `cwd` and returns
+paths as `listDeletedPaths()` does. Mind how it differs from a plain `git diff`:
+
+- Like `git diff`, it compares only paths that the commit or the index know:
+  untracked files do not count, while a file added with `git add` or
+  `git add --intent-to-add` does.
+- A rename counts as the deletion of the old path and the addition of the new
+  one, whatever `diff.renames` says, so both paths are listed.
+- `excludeDeleted` leaves out deleted paths, including the old path of a rename,
+  as `--diff-filter=d` does.
+- Paths outside `cwd` are left out. To get all changed paths of a repository,
+  pass its root as `cwd`, for example from `findGitRepositoryRoot()`.
+- A submodule counts if its commit differs.
 
 ### Environment Variables
 

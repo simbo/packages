@@ -139,6 +139,20 @@ export type DeletedPathsOptions = CommitSelection & PathOptions & GitRepositoryO
 export type TreeFilesOptions = PathOptions & GitRepositoryOptions;
 
 /**
+ * The options of `listChangedPaths()`.
+ */
+export interface ChangedPathsOptions extends PathOptions, GitRepositoryOptions {
+  /**
+   * Leaves out the paths that the working tree deleted, so that only added
+   * and modified paths remain, like `git diff --diff-filter=d`. The old path
+   * of a rename counts as deleted.
+   *
+   * @default false
+   */
+  excludeDeleted?: boolean;
+}
+
+/**
  * Why a query on a Git repository failed.
  *
  * - `no-repository`: the directory is missing or Git cannot open a repository
