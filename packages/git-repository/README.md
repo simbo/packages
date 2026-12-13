@@ -5,9 +5,10 @@
 
 Query a Git repository: find and check the **root of a working tree**, resolve
 refs to commits, find merge bases, list remote-tracking branches, count commits,
-list changed and deleted paths, list and read the files at a commit, detect
-shallow clones and read remote URLs. Each query runs Git, so the results match
-what Git itself sees, including linked worktrees and submodules.
+list changed and deleted paths, compare files with deleted versions, list and
+read the files at a commit, detect shallow clones and read remote URLs. Each
+query runs Git, so the results match what Git itself sees, including linked
+worktrees and submodules.
 
 ## Features
 
@@ -40,6 +41,10 @@ what Git itself sees, including linked worktrees and submodules.
 
 - `listDeletedPaths()` lists the paths that a commit of a selection deleted,
   also behind merges
+
+- `listDeletedFiles()` lists the deleted versions of files with their blobs, and
+  `hashFiles()` hashes files of the working tree or at a commit to compare them
+  with these versions
 
 - `listTreeFiles()` lists the files at a commit
 
@@ -239,7 +244,9 @@ brings a path back does not hide the commit that deleted it. Renames count as
 deletions, whatever `diff.renames` or `log.follow` say, and `log.showSignature`
 is ignored. Mind its limits:
 
-- A path that was deleted and added again later still counts as deleted.
+- A path that was deleted and added again later still counts as deleted. To tell
+  whether a file has the contents of a deleted version, use
+  `listDeletedFiles()`.
 - In a shallow clone, the commits that were not fetched and the oldest fetched
   commits do not count, so their deletions are missed without an error. Check
   with `isShallowRepository()` and fetch the full history if that matters.
@@ -247,6 +254,50 @@ is ignored. Mind its limits:
 `listTreeFiles()` resolves the ref with `resolveCommit()` and lists the files
 stored at that commit with `git ls-tree -r`, regardless of the working tree.
 Symbolic links count as files; submodules do not.
+
+### Deleted Versions of Files
+
+```ts
+import { hashFiles, listDeletedFiles } from '@simbo/git-repository';
+
+// the versions of changesets that any commit on main deleted
+const deleted = await listDeletedFiles({
+  include: ['main'],
+  paths: ['.changeset'],
+});
+// [{ path: '.changeset/brave-cats-dance.md', object: '3b18e512…' }, ...]
+
+// whether the file in the working tree has the contents of a deleted version
+const [object] = await hashFiles(['.changeset/brave-cats-dance.md']);
+const restored = deleted.some(
+  file =>
+    file.path === '.changeset/brave-cats-dance.md' && file.object === object,
+);
+
+// the same for the file at a commit
+const [atHead] = await hashFiles(['.changeset/brave-cats-dance.md'], {
+  ref: 'HEAD',
+});
+```
+
+`listDeletedFiles()` selects the deletions as `listDeletedPaths()` does, with
+the same options and limits, and returns each path with the blob it had before
+the deletion. A path that was deleted several times with different contents
+comes back once per blob. The result is sorted by path, as with
+`listDeletedPaths()`, and then by blob. Deleted submodules are left out.
+
+`hashFiles()` returns the blobs that Git stores, or would store, for files,
+without storing them, in the order of the paths and with `undefined` for a path
+that is no file or symbolic link, such as a missing path, a directory or a
+submodule. Without `ref`, it hashes the working tree: regular files with one
+`git hash-object` for all of them, so the clean filters and line ending
+conversion of their attributes apply, as for `git add`, and symbolic links as
+the path they point to with `/` as separator, as Git stores them, also on
+Windows. The paths are relative to `cwd` or absolute, and a file that disappears
+while Git reads it counts as missing. With `ref`, it reads the blobs at that
+commit with `git ls-tree`; the paths are then relative to `cwd` and treated as
+for `readTreeFile()`, an absolute path rejects with a `TypeError`, and a path
+outside the repository makes the whole call reject with a `GitError`.
 
 ### Reading a File at a Commit
 

@@ -1,8 +1,10 @@
 import type { Buffer } from 'node:buffer';
+import { posix } from 'node:path';
 
 import { gitBuffer, type GitOptions } from '@simbo/git-exec';
 
 import type { PathOptions } from './git-repository.types.js';
+import type { TreeEntry } from './internal.types.js';
 
 /**
  * The pathspec of the current directory, for a query without paths.
@@ -13,6 +15,21 @@ const CURRENT_DIRECTORY = '.';
  * The byte that separates the entries of Git output with `-z`.
  */
 const NUL = 0;
+
+/**
+ * The object type of files and symbolic links in a tree.
+ */
+export const BLOB = 'blob';
+
+/**
+ * The fields before the path in an entry of `git ls-tree`: mode, type and object name.
+ */
+const ENTRY_FIELDS = 3;
+
+/**
+ * The name of the parent directory in a path.
+ */
+const PARENT_DIRECTORY = '..';
 
 /**
  * The environment variables that change how Git matches pathspecs. Git
@@ -76,4 +93,29 @@ export function splitNul(output: Buffer): Buffer[] {
     start = stop + 1;
   }
   return entries;
+}
+
+/**
+ * Checks whether a normalized path can only name a directory, such as `.`,
+ * `docs/` or `..`, for which `git ls-tree` lists the entries of the directory
+ * instead of the directory itself.
+ *
+ * @param path - The normalized path.
+ * @returns Whether the path names a directory.
+ */
+export function isDirectoryPath(path: string): boolean {
+  return path === '.' || path.endsWith('/') || posix.basename(path) === PARENT_DIRECTORY;
+}
+
+/**
+ * Parses an entry of `git ls-tree -z`, `<mode> <type> <object>\t<path>`.
+ *
+ * @param entry - The entry.
+ * @returns The type, the object name and the path of the entry.
+ */
+export function parseTreeEntry(entry: Buffer): TreeEntry {
+  const text = entry.toString('utf8');
+  const tab = text.indexOf('\t');
+  const [, type = '', object = ''] = text.slice(0, tab).split(' ', ENTRY_FIELDS);
+  return { type, object, path: text.slice(tab + 1) };
 }
