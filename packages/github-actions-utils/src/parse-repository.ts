@@ -2,8 +2,7 @@ import { env } from 'node:process';
 
 import { getInput } from '@actions/core';
 import { parseRepository as parseGitHubRepository } from '@simbo/github-repository';
-
-import type { Repository } from './github-actions-utils.types.js';
+import type { Repository } from '@simbo/github-utils';
 
 /**
  * Parses a repository input in the format `owner/repo`.

@@ -64,6 +64,7 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@simbo/github-repository": "workspace:*",
+    "@simbo/github-utils": "workspace:*",
     "@simbo/stringify-error": "workspace:*",
     "is-path-inside": "^4.0.0"
   },
