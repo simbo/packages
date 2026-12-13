@@ -7,7 +7,7 @@ import { git } from '@simbo/git-exec';
 import { resolveCommit } from '@simbo/git-repository';
 
 import type { TemporaryWorktree, TemporaryWorktreeOptions } from './git-temporary-worktree.types.js';
-import { REPOSITORY_ENV } from './repository-env.js';
+import { getRepositoryEnv } from './repository-env.js';
 import { TemporaryWorktreeError } from './temporary-worktree-error.js';
 import { toCheckoutError } from './to-checkout-error.js';
 
@@ -69,8 +69,9 @@ export async function withTemporaryWorktree<T>(
   options: TemporaryWorktreeOptions = {},
 ): Promise<T> {
   const { cwd = processCwd() } = options;
-  const commit = await resolveCommit(ref, { cwd, env: REPOSITORY_ENV });
-  const [topLevel, subDir] = await locate(cwd, commit);
+  const gitEnv = await getRepositoryEnv();
+  const commit = await resolveCommit(ref, { cwd, env: gitEnv });
+  const [topLevel, subDir] = await locate(cwd, commit, gitEnv);
 
   const tempRoot = await realpath(tmpdir());
   const tempDir = await mkdtemp(join(tempRoot, 'git-temporary-worktree-'));
@@ -79,7 +80,7 @@ export async function withTemporaryWorktree<T>(
     try {
       await git([...CHECKOUT_CONFIG, 'worktree', 'add', '--quiet', '--detach', root, commit], {
         cwd,
-        env: REPOSITORY_ENV,
+        env: gitEnv,
       });
     } catch (error) {
       throw toCheckoutError(error, ref, commit);
@@ -89,11 +90,11 @@ export async function withTemporaryWorktree<T>(
       root,
       cwd: join(root, subDir),
       toOriginalPath: path => toOriginalPath(path, root, topLevel),
-      env: { ...processEnv, ...REPOSITORY_ENV },
+      env: { ...processEnv, ...gitEnv },
     });
   } finally {
     // Never a repository-wide `git worktree prune`, which would also drop other stale registrations.
-    await git(['worktree', 'remove', '--force', root], { cwd, env: REPOSITORY_ENV }).catch(() => '');
+    await git(['worktree', 'remove', '--force', root], { cwd, env: gitEnv }).catch(() => '');
     // The temporary directory is left to the system if it cannot be removed, so the error of the callback stays.
     await rm(tempDir, { recursive: true, force: true }).catch(() => false);
   }
@@ -108,11 +109,16 @@ export async function withTemporaryWorktree<T>(
  *
  * @param cwd - A directory inside the repository.
  * @param commit - The full SHA of the commit, for the error.
+ * @param env - The environment for Git without the variables of the caller's repository.
  * @returns The directory that becomes the root, and the path of `cwd` relative to it.
  * @throws {TemporaryWorktreeError} if `cwd` is inside the Git directory of a repository with a working tree.
  */
-async function locate(cwd: string, commit: string): Promise<readonly [topLevel: string, subDir: string]> {
-  const output = await git(['rev-parse', ...LOCATE_OPTIONS], { cwd, env: REPOSITORY_ENV });
+async function locate(
+  cwd: string,
+  commit: string,
+  env: Readonly<Record<string, undefined>>,
+): Promise<readonly [topLevel: string, subDir: string]> {
+  const output = await git(['rev-parse', ...LOCATE_OPTIONS], { cwd, env });
   const [bare, insideWorkTree, gitDir = '', cdup = ''] = output.split('\n', LOCATE_OPTIONS.length);
   if (insideWorkTree === 'true') {
     const topLevel = resolve(cwd, cdup);

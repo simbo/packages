@@ -288,6 +288,34 @@ describe('withTemporaryWorktree', () => {
     await expect(readdir(tempDir)).resolves.toEqual([]);
   });
 
+  it('runs Git and passes env without any variable that ties Git to the repository of the caller', async () => {
+    const names = (await repo.git(['rev-parse', '--local-env-vars']))
+      .split('\n')
+      .filter(name => name !== 'GIT_CONFIG_PARAMETERS' && name !== 'GIT_CONFIG_COUNT');
+    for (const name of names) {
+      vi.stubEnv(name, join(testDir, 'missing'));
+    }
+
+    const head = await withTemporaryWorktree(
+      'HEAD~1',
+      async worktree => {
+        for (const name of names) {
+          expect(worktree.env).toHaveProperty(name, undefined);
+          expect(env[name]).toBe(join(testDir, 'missing'));
+        }
+        return git(['rev-parse', 'HEAD'], { cwd: worktree.root, env: worktree.env });
+      },
+      { cwd: repo.dir },
+    );
+
+    expect(head).toBe(first);
+    vi.unstubAllEnvs();
+    for (const [name, value] of Object.entries(repo.env)) {
+      vi.stubEnv(name, value);
+    }
+    await expectCleanedUp();
+  });
+
   it('does not run the file system monitor of the repository', async () => {
     const marker = join(testDir, 'fsmonitor-called');
     await repo.write('.git/fsmonitor.sh', `#!/bin/sh\ntouch '${marker}'\nexit 1\n`);
