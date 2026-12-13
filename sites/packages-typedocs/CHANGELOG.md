@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.73
+
+### Patch Changes
+
+- Updated dependencies [afe29dc]
+  - @simbo/sha256sums@1.0.0
+
 ## 1.0.72
 
 ### Patch Changes
