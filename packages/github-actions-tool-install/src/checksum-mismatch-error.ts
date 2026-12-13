@@ -10,10 +10,8 @@ import type { ChecksumMismatchErrorDetails } from './github-actions-tool-install
  * as `file`.
  */
 export class ChecksumMismatchError extends Sha256SumsChecksumMismatchError {
-  public override readonly name = 'ChecksumMismatchError';
-
   /**
-   * The URL of the downloaded file.
+   * The URL of the downloaded file; `file` holds the same value.
    */
   public readonly url: string;
 

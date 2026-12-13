@@ -10,3 +10,6 @@ and reported the same way across packages.
   `@simbo/sha256sums`: `instanceof` works for both, and the new property `file`
   holds the URL. `url`, `expected`, `actual`, `name` and the message stay the
   same.
+- The constructor now stores `expected` and `actual` in lowercase, as the
+  documentation of the details always said; this changes only errors created
+  with uppercase digests outside of `installTool()`.
