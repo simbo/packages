@@ -1312,6 +1312,9 @@ importers:
       '@actions/tool-cache':
         specifier: ^4.0.0
         version: 4.0.0
+      '@simbo/sha256sums':
+        specifier: workspace:*
+        version: link:../sha256sums
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
@@ -1934,6 +1937,9 @@ importers:
       '@simbo/package-json':
         specifier: workspace:*
         version: link:../package-json
+      '@simbo/sha256sums':
+        specifier: workspace:*
+        version: link:../sha256sums
       type-fest:
         specifier: ^5.10.0
         version: 5.10.0

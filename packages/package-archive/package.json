@@ -1,7 +1,7 @@
 {
   "name": "@simbo/package-archive",
   "description": "Verifies a package archive of a release against its checksum and tag, and writes checksums for it.",
-  "version": "1.0.6",
+  "version": "1.1.0",
   "keywords": [
     "package",
     "archive",
@@ -57,6 +57,7 @@
     "@simbo/exec-file": "workspace:*",
     "@simbo/monorepo-utils": "workspace:*",
     "@simbo/package-json": "workspace:*",
+    "@simbo/sha256sums": "workspace:*",
     "type-fest": "^5.10.0"
   },
   "devDependencies": {

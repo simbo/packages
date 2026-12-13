@@ -100,9 +100,11 @@ const {
 
 `verifyArchive()` checks, in this order:
 
-1. `SHA256SUMS` in the directory has exactly one line
-   `<64 lowercase hex>  <file>.tgz`, optionally with a final newline; the
-   archive name comes from there, and must equal `archive` if it is given;
+1. `SHA256SUMS` in the directory has exactly one entry `<digest>  <file>.tgz`,
+   read with [`@simbo/sha256sums`](https://npmjs.com/package/@simbo/sha256sums):
+   the digest in any case, text or binary mode (`*`), `\n` or `\r\n` line
+   endings, empty lines ignored; the file name has no directory or whitespace.
+   The archive name comes from there, and must equal `archive` if it is given;
 2. the SHA-256 digest of the archive equals the listed one;
 3. `package/package.json` in the archive has the expected `name` and `version`;
    build metadata of the expected version, such as `+sha.5`, is ignored, because

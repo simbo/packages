@@ -296,7 +296,7 @@ There are currently _**62**_ packages managed in this repository:
 
   📦
   [`@simbo/github-actions-tool-install`](https://www.npmjs.com/package/@simbo/github-actions-tool-install)
-  @ `1.0.1`
+  @ `1.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-tool-install/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-tool-install/CHANGELOG.md)  • 
@@ -498,7 +498,7 @@ There are currently _**62**_ packages managed in this repository:
 
   📦
   [`@simbo/package-archive`](https://www.npmjs.com/package/@simbo/package-archive)
-  @ `1.0.6`
+  @ `1.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/package-archive/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/package-archive/CHANGELOG.md)  • 
@@ -514,7 +514,7 @@ There are currently _**62**_ packages managed in this repository:
 
   📦
   [`@simbo/package-archive-cli`](https://www.npmjs.com/package/@simbo/package-archive-cli)
-  @ `1.0.15`
+  @ `1.0.16`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/package-archive-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/package-archive-cli/CHANGELOG.md)  • 
@@ -780,7 +780,7 @@ There are currently _**62**_ packages managed in this repository:
 
   📂 [**`./changelog`**](https://github.com/simbo/packages/tree/main/changelog/)
 
-  📦 `packages-changelog` @ `1.8.47`
+  📦 `packages-changelog` @ `1.8.48`
 
   [README.md](https://github.com/simbo/packages/blob/main/changelog/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/changelog/CHANGELOG.md)
@@ -792,7 +792,7 @@ There are currently _**62**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.74`
+  📦 `packages-typedocs` @ `1.0.76`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)
