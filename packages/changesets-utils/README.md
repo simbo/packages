@@ -145,11 +145,18 @@ With `ref`, `getChangesetStatus()` and `readChangesetFiles()` read the
 changesets, the configuration, the pre mode state, and the packages as they are
 at that commit, for example to check that the base branch has no unreleased
 changesets. They check the whole commit out into a temporary detached Git
-worktree and always remove it again. Hooks of the repository and the Git LFS
-filter do not run, so LFS files stay pointer files and no network access is
-needed. Uncommitted and untracked files do not count. `since` then compares the
-merge base of `ref` and `since` with `ref`. All paths stay relative to the root
-of `cwd`, and `rootDir` is that root, not the temporary worktree.
+worktree and always remove it again. Hooks of the repository, the Git LFS
+filter, and the file system monitor do not run, so LFS files stay pointer files
+and no network access is needed. Uncommitted and untracked files do not count.
+`since` then compares the merge base of `ref` and `since` with `ref`. All paths
+stay relative to the root of `cwd`, and `rootDir` is that root, not the
+temporary worktree.
+
+With `ref`, the functions also work in Git hooks. Git sets variables such as
+`GIT_INDEX_FILE`, and `GIT_DIR` in a linked worktree, that would make the
+checkout overwrite the index of the commit in progress. While the functions run,
+they remove these variables from `process.env` and restore them afterwards, so
+other code that runs Git in the same process meanwhile does not see them either.
 
 ### Release Plan
 

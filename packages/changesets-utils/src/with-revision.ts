@@ -4,21 +4,32 @@ import { join, relative, resolve } from 'node:path';
 
 import { git } from '@simbo/git-exec';
 
+import { isolateGitEnvironment } from './isolate-git-environment.js';
 import { resolveRef } from './resolve-ref.js';
 
 /**
  * The configuration that keeps the Git LFS filter from running, so that the
- * checkout needs no network access. An empty `core.hooksPath` directory keeps
- * the hooks of the repository, such as `post-checkout`, from running too.
+ * checkout needs no network access, and the file system monitor of the
+ * repository from starting. An empty `core.hooksPath` directory keeps the
+ * hooks of the repository, such as `post-checkout`, from running too.
  */
-const CHECKOUT_CONFIG = ['filter.lfs.smudge=', 'filter.lfs.process=', 'filter.lfs.required=false'];
+const CHECKOUT_CONFIG = [
+  'filter.lfs.smudge=',
+  'filter.lfs.process=',
+  'filter.lfs.required=false',
+  'core.fsmonitor=false',
+];
 
 /**
  * Runs a callback in a temporary detached Git worktree of a ref and removes
  * the worktree afterwards, also if the callback throws.
  *
- * Hooks of the repository and the Git LFS filter do not run; LFS files stay
- * pointer files.
+ * Hooks of the repository, the Git LFS filter, and the file system monitor
+ * do not run; LFS files stay pointer files. While it runs, the variables that
+ * tie Git to one repository, such as `GIT_INDEX_FILE` and `GIT_DIR` that Git
+ * sets for hooks, are removed from `process.env`, so that neither the checkout
+ * nor the Git commands of the callback touch the index or the worktree of the
+ * caller.
  *
  * @param cwd - A directory inside the repository.
  * @param ref - The Git ref to check out.
@@ -30,6 +41,28 @@ const CHECKOUT_CONFIG = ['filter.lfs.smudge=', 'filter.lfs.process=', 'filter.lf
  * @throws {Error} if the ref is unknown or the worktree cannot be created.
  */
 export async function withRevision<T>(
+  cwd: string,
+  ref: string,
+  callback: (revisionCwd: string, toOriginalPath: (path: string) => string) => Promise<T>,
+): Promise<T> {
+  const release = isolateGitEnvironment();
+  try {
+    return await checkOut(cwd, ref, callback);
+  } finally {
+    release();
+  }
+}
+
+/**
+ * Checks a ref out into a temporary worktree, runs the callback, and removes
+ * the worktree again.
+ *
+ * @param cwd - A directory inside the repository.
+ * @param ref - The Git ref to check out.
+ * @param callback - The callback of `withRevision()`.
+ * @returns The result of the callback.
+ */
+async function checkOut<T>(
   cwd: string,
   ref: string,
   callback: (revisionCwd: string, toOriginalPath: (path: string) => string) => Promise<T>,

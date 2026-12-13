@@ -1,6 +1,7 @@
 import { chmod, mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { env } from 'node:process';
 
 import { cloneGitFixture, type GitFixture } from '@simbo/git-fixture';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -506,6 +507,48 @@ describe('getChangesetStatus()', () => {
       await expect(getChangesetStatus({ cwd: repo.dir, ref: 'main' })).resolves.toMatchObject({
         files: ['.changeset/fix.md'],
       });
+    });
+
+    it('keeps the index of the caller when GIT_INDEX_FILE is set, as in hooks', async () => {
+      await using repo = await createRepository({ ...monorepoFiles(), '.changeset/fix.md': changeset({ a: 'patch' }) });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', { '.changeset/feature.md': changeset({ b: 'patch' }) });
+      await repo.writeFiles({ 'staged.js': 'export {};\n' });
+      await repo.git(['add', 'staged.js']);
+
+      for (const indexFile of [repo.path('.git/index'), '.git/index']) {
+        vi.stubEnv('GIT_INDEX_FILE', indexFile);
+
+        await expect(getChangesetStatus({ cwd: repo.dir, ref: 'HEAD', since: 'main' })).resolves.toMatchObject({
+          files: ['.changeset/feature.md'],
+        });
+        expect(env.GIT_INDEX_FILE).toBe(indexFile);
+
+        vi.stubEnv('GIT_INDEX_FILE', undefined);
+        await expect(repo.git(['diff', '--cached', '--name-only'])).resolves.toBe('staged.js');
+      }
+      expect(await worktrees(repo)).toEqual([repo.dir]);
+    });
+
+    it('works in a hook of a linked worktree, where GIT_DIR is set', async () => {
+      await using repo = await createRepository({ ...monorepoFiles(), '.changeset/fix.md': changeset({ a: 'patch' }) });
+      const tempRoot = await realpath(tmpdir());
+      const linkedDir = join(await mkdtemp(join(tempRoot, 'changesets-utils-test-')), 'linked');
+      try {
+        await repo.git(['worktree', 'add', '--quiet', '-b', 'linked', linkedDir]);
+        const gitDir = await repo.git(['-C', linkedDir, 'rev-parse', '--absolute-git-dir']);
+        vi.stubEnv('GIT_DIR', gitDir);
+        vi.stubEnv('GIT_INDEX_FILE', join(gitDir, 'index'));
+
+        await expect(
+          getChangesetStatus({ cwd: join(linkedDir, 'packages/a'), ref: 'main', since: 'main' }),
+        ).resolves.toMatchObject({ rootDir: linkedDir, files: [] });
+        expect(env.GIT_DIR).toBe(gitDir);
+      } finally {
+        vi.stubEnv('GIT_DIR', undefined);
+        vi.stubEnv('GIT_INDEX_FILE', undefined);
+        await rm(join(linkedDir, '..'), { recursive: true, force: true });
+      }
     });
 
     it('does not run the hooks of the repository', async () => {
