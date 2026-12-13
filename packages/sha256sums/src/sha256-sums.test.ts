@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { Sha256SumsFormatError } from './sha256-sums-format-error.js';
-import { formatSha256Sums, parseSha256Sums, upsertSha256Sums } from './sha256-sums.js';
+import { formatSha256Sums, isPlainFileName, parseSha256Sums, upsertSha256Sums } from './sha256-sums.js';
 
 const A = 'a'.repeat(64);
 const B = '0123456789abcdef'.repeat(4);
@@ -114,11 +114,48 @@ describe('parseSha256Sums', () => {
     });
   });
 
+  it.each([
+    ['a path', 'dir/a.txt'],
+    ['a parent directory', '../a.txt'],
+    ['an absolute path', '/etc/passwd'],
+    ['a dot', '.'],
+  ])('rejects %s with the option plainFileNames', (_, file) => {
+    const content = `${B}  ok.txt\n${A}  ${file}\n`;
+
+    expect(parseSha256Sums(content)).toHaveLength(2);
+    expect(() => parseSha256Sums(content, { plainFileNames: true })).toThrow(
+      new Sha256SumsFormatError(
+        `Invalid line 2: expected a file name without directory, got ${JSON.stringify(file)}.`,
+        2,
+      ),
+    );
+  });
+
+  it('accepts plain file names with the option plainFileNames', () => {
+    expect(parseSha256Sums(`${A}  a b.txt\n${B} *.hidden\n`, { plainFileNames: true })).toStrictEqual([
+      { file: 'a b.txt', digest: A },
+      { file: '.hidden', digest: B },
+    ]);
+  });
+
   it('counts empty lines in line numbers', () => {
     expect(catchError(() => parseSha256Sums(`\r\n\r\n${A}  a.txt\r\nnot a checksum\r\n`))).toMatchObject({
       line: 4,
     });
   });
+});
+
+describe('isPlainFileName', () => {
+  it.each(['app.zip', 'a b.txt', '.hidden', '..x', 'x..', '...'])('accepts %j', name => {
+    expect(isPlainFileName(name)).toBe(true);
+  });
+
+  it.each(['', '.', '..', 'dir/app.zip', '../app.zip', '/etc/passwd', String.raw`dir\app.zip`, String.raw`C:\app.zip`])(
+    'rejects %j',
+    name => {
+      expect(isPlainFileName(name)).toBe(false);
+    },
+  );
 });
 
 describe('formatSha256Sums', () => {
@@ -197,9 +234,22 @@ describe('formatSha256Sums', () => {
     ['with a line feed', 'a\nb', String.raw`"a\nb"`],
     ['with a carriage return', 'a\rb', String.raw`"a\rb"`],
     ['with a backslash', String.raw`dir\a`, String.raw`"dir\\a"`],
+    ['with a lone surrogate', 'a\u{D800}', String.raw`"a\ud800"`],
   ])('rejects a file name that is %s', (_, file, quoted) => {
     expect(() => formatSha256Sums([{ file, digest: A }])).toThrow(
-      new TypeError(`Invalid file name ${quoted}: expected a non-empty name without line breaks or backslashes.`),
+      new TypeError(
+        `Invalid file name ${quoted}: expected a non-empty name without line breaks, backslashes or lone surrogates.`,
+      ),
+    );
+  });
+
+  it('checks the file name before the digest', () => {
+    expect(() => formatSha256Sums([{ file: 'a\nb', digest: 'abc' }])).toThrow(/^Invalid file name "a\\nb"/u);
+  });
+
+  it('quotes file names in messages', () => {
+    expect(() => formatSha256Sums([{ file: 'say "hi"', digest: 'abc' }])).toThrow(
+      new TypeError(String.raw`Invalid digest for "say \"hi\"": expected 64 hexadecimal characters.`),
     );
   });
 

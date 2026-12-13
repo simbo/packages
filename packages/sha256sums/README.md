@@ -11,6 +11,9 @@ verify the checksums of release assets.
 - Reads text-mode (`<digest>  <file>`) and binary-mode (`<digest> *<file>`)
   lines, with `\n` or `\r\n` line endings
 
+- Optionally accepts only plain file names, so that a file from elsewhere cannot
+  point outside its directory
+
 - Normalizes digests to lowercase; rejects malformed lines and duplicate file
   names with the number of the line
 
@@ -57,6 +60,7 @@ import {
 const directory = 'downloads';
 const entries = parseSha256Sums(
   await readFile(join(directory, 'SHA256SUMS'), 'utf8'),
+  { plainFileNames: true },
 );
 
 for (const { file, digest } of entries) {
@@ -66,6 +70,10 @@ for (const { file, digest } of entries) {
   }
 }
 ```
+
+`plainFileNames` rejects names with a directory, such as `../../.ssh/id_rsa`.
+Without it, a `SHA256SUMS` from a release or another untrusted source could make
+the loop read files outside `directory`.
 
 ### Add a File
 
@@ -90,13 +98,14 @@ await writeFile(
 
 ## API
 
-| Function                             | Description                                                                         |
-| ------------------------------------ | ----------------------------------------------------------------------------------- |
-| `parseSha256Sums(content)`           | Returns the entries (`file`, lowercase `digest`) in the order of the file           |
-| `formatSha256Sums(entries)`          | Writes the entries in text mode, sorted by file name, ending with a newline         |
-| `upsertSha256Sums(content, entry)`   | Adds the entry, or replaces the entry of the same file name, and formats the result |
-| `sha256File(path)`                   | Computes the digest of a file as a stream, as 64 lowercase hexadecimal characters   |
-| `new ChecksumMismatchError(details)` | An error with `file`, `expected` and `actual`, both digests in lowercase            |
+| Function                                       | Description                                                                         |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `parseSha256Sums(content, { plainFileNames })` | Returns the entries (`file`, lowercase `digest`) in the order of the file           |
+| `formatSha256Sums(entries)`                    | Writes the entries in text mode, sorted by file name, ending with a newline         |
+| `upsertSha256Sums(content, entry)`             | Adds the entry, or replaces the entry of the same file name, and formats the result |
+| `isPlainFileName(name)`                        | Whether a name is not empty, not `.` or `..`, and has no `/` or `\`                 |
+| `sha256File(path)`                             | Computes the digest of a file as a stream, as 64 lowercase hexadecimal characters   |
+| `new ChecksumMismatchError(details)`           | An error with `file`, `expected` and `actual`, both digests in lowercase            |
 
 ### Format
 
@@ -106,10 +115,12 @@ await writeFile(
   one space, the mode marker (a space for text mode, `*` for binary mode) and
   the file name. The mode is not kept; both modes give the same digest.
 - The file name is everything after the marker, including leading and trailing
-  spaces and slashes. It is not checked or resolved as a path.
+  spaces and slashes. It is not resolved as a path. With the option
+  `plainFileNames`, every name must pass `isPlainFileName()`.
 - Lines end with `\n` or `\r\n`. Empty lines, a missing or present trailing
   newline and a byte order mark at the start are ignored. Line numbers count
   every line, including empty ones.
+- Leading whitespace before the digest is rejected; `sha256sum` never writes it.
 - Not supported: escaped names (lines that start with `\`, which `sha256sum`
   writes for names with a backslash or a line break), names with a backslash or
   a carriage return, the BSD format (`SHA256 (file) = digest`), and lines that
@@ -121,18 +132,22 @@ entries in any order give the same text, and `sha256sum --check` reads it. No
 entries give an empty string.
 
 `upsertSha256Sums()` parses the content, replaces or adds the entry and formats
-all entries again: the whole file is normalized to sorted text-mode lines, and
-running it again with the same entry does not change the text.
+all entries again, so running it again with the same entry does not change the
+text. It rewrites every line, not only its own: binary markers are dropped,
+digests are lowercased and the lines are sorted. Content that
+`parseSha256Sums()` cannot read throws; fix or delete the file first.
 
 ### Errors
 
 - `parseSha256Sums()` and `upsertSha256Sums()` throw a `Sha256SumsFormatError`
-  for a malformed line or a file name that an earlier line lists already. Its
-  `line` property is the line number, starting at 1, and the message names it.
-  Add the path of the file when you report it.
-- `formatSha256Sums()` and `upsertSha256Sums()` throw a `TypeError` for a digest
-  that is not 64 hexadecimal characters, an empty file name, a file name with a
-  line break or a backslash, or a file name that is listed twice.
+  for a malformed line, a file name that an earlier line lists already, or, with
+  `plainFileNames`, a file name with a directory. Its `line` property is the
+  line number, starting at 1, and the message names it. Add the path of the file
+  when you report it.
+- `formatSha256Sums()` and `upsertSha256Sums()` throw a `TypeError` for an empty
+  file name, a file name with a line break, a backslash or a lone surrogate, a
+  file name that is listed twice, or a digest that is not 64 hexadecimal
+  characters. Messages quote file names as JSON strings.
 - `sha256File()` passes on the error of `node:fs`, such as `ENOENT`.
 
 ## License

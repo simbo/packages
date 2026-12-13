@@ -9,7 +9,8 @@ the format of `sha256sum`.
   file order; it reads text-mode and binary-mode lines, `\n` and `\r\n` line
   endings, and ignores empty lines and a byte order mark.
 - `parseSha256Sums()` throws `Sha256SumsFormatError` with the line number for a
-  malformed line or a duplicate file name.
+  malformed line or a duplicate file name; with the option `plainFileNames`,
+  also for a file name with a directory, as `isPlainFileName()` checks.
 - `formatSha256Sums()` writes deterministic text: text mode, sorted by the UTF-8
   bytes of the file names, lowercase digests, a trailing newline.
 - `upsertSha256Sums()` adds or replaces the entry of one file name and keeps the

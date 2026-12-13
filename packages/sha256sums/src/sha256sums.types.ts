@@ -16,6 +16,20 @@ export interface Sha256SumsEntry {
 }
 
 /**
+ * The options of {@link parseSha256Sums}.
+ */
+export interface ParseSha256SumsOptions {
+  /**
+   * Whether every file name must be a plain file name without directory, as
+   * {@link isPlainFileName} checks. Set it when the names are joined with a
+   * directory and the file comes from elsewhere, such as a release.
+   *
+   * @default false
+   */
+  plainFileNames?: boolean;
+}
+
+/**
  * The details of a {@link ChecksumMismatchError}.
  */
 export interface ChecksumMismatchErrorDetails {
