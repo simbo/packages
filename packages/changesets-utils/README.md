@@ -205,19 +205,33 @@ const consumed = await findConsumedChangesets({
 `findConsumedChangesets()` returns the files of `files` that were consumed
 already, in their order and format:
 
-- A commit in the history of one of `refs` deleted the file, as
-  `changeset version` does (`git log --diff-filter=D <ref> -- <file>`). Merges
-  do not hide the deletion, so a changeset that a stacked branch still held when
-  its base was squash merged and released counts as consumed after the next
-  merge. A merge that drops a file of one of its parents, such as in a conflict
-  resolution, also counts.
+- A commit in the history of one of `refs` deleted a version of the file with
+  the same contents as the file in the working tree of `cwd`, or at `ref` if
+  given, as `changeset version` does
+  (`git log --diff-filter=D --raw <ref> -- <file>`). The contents are compared
+  as Git stores them, with `git hash-object`. Merges do not hide the deletion,
+  so a changeset that a stacked branch still held when its base was squash
+  merged and released counts as consumed after the next merge. A merge that
+  drops a file of one of its parents, such as in a conflict resolution, also
+  counts.
 - In pre mode, `.changeset/pre.json` at one of the refs lists its Changesets ID
   in `changesets`.
 
-A changeset added again under the name of a released one also counts as
-consumed; give it a new name. The check needs the full history of the refs: in a
-shallow clone, it misses deletions in the commits that were not fetched. A ref
-that does not exist throws an error, a `MissingHistoryError` in a shallow clone.
+A new changeset that reuses the name of a released one, such as
+`.changeset/update-dependencies.md`, does not count as long as its contents
+differ; a released changeset that was added again with the same contents does.
+Mind the limit of the exact match: a changeset whose text changed after its
+release does not count either. A stacked branch that still holds an older text,
+because a review changed the changeset of its base before the squash merge, can
+release that changeset again; check such branches before merging. A file that is
+missing from the working tree or `ref` only counts through pre mode.
+
+Pass `ref` when the files come from `getChangesetStatus({ ref })`, so that the
+files at that commit are compared instead of the working tree.
+
+The check needs the full history of the refs: in a shallow clone, it misses
+deletions in the commits that were not fetched. A ref that does not exist throws
+an error, a `MissingHistoryError` in a shallow clone.
 
 Pass `files` in the format of the status, such as `status.added`: relative to
 the root, with `/` as separator and without `./`. Other spellings never match.

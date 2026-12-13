@@ -39,7 +39,7 @@ async function createStackedRepository(): ReturnType<typeof createRepository> {
 }
 
 describe('findConsumedChangesets()', () => {
-  it('finds changesets that were deleted in the history of a ref', async () => {
+  it('finds changesets whose contents were deleted in the history of a ref', async () => {
     await using repo = await createStackedRepository();
 
     await expect(
@@ -75,6 +75,7 @@ describe('findConsumedChangesets()', () => {
     await repo.commit('merge side and drop the changeset');
 
     await expect(repo.git(['log', '--format=%s', '--diff-filter=D', '--', '.changeset/dropped.md'])).resolves.toBe('');
+    await repo.write('.changeset/dropped.md', changeset({ a: 'patch' }));
     await expect(
       findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/dropped.md'], refs: ['main'] }),
     ).resolves.toEqual(['.changeset/dropped.md']);
@@ -92,6 +93,7 @@ describe('findConsumedChangesets()', () => {
     await repo.git(['switch', '--quiet', 'main']);
     await repo.git(['rm', '--quiet', '.changeset/z.md']);
     await repo.commit('release z');
+    await repo.write('.changeset/z.md', changeset({ a: 'patch' }));
 
     await expect(
       findConsumedChangesets({
@@ -100,6 +102,94 @@ describe('findConsumedChangesets()', () => {
         refs: ['main', 'other', 'main'],
       }),
     ).resolves.toEqual(['.changeset/z.md', '.changeset/a.md']);
+  });
+
+  it('does not count a new changeset that reuses the name of a consumed one with other contents', async () => {
+    await using repo = await createStackedRepository();
+    await repo.write('.changeset/released.md', changeset({ b: 'minor' }, 'Another change.'));
+
+    await expect(
+      findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/released.md'], refs: ['main'] }),
+    ).resolves.toEqual([]);
+  });
+
+  it('counts a consumed changeset that was added again with the same contents', async () => {
+    await using repo = await createRepository({ ...monorepoFiles(), '.changeset/again.md': changeset({ a: 'patch' }) });
+    await repo.git(['rm', '--quiet', '.changeset/again.md']);
+    await repo.commit('release');
+    await repo.commit('add the changeset again', { '.changeset/again.md': changeset({ a: 'patch' }) });
+
+    await expect(
+      findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/again.md'], refs: ['main'] }),
+    ).resolves.toEqual(['.changeset/again.md']);
+  });
+
+  it('compares the working tree, not the committed changeset, and never counts a missing file', async () => {
+    await using repo = await createStackedRepository();
+    await repo.write('.changeset/released.md', changeset({ a: 'minor' }));
+
+    await expect(
+      findConsumedChangesets({
+        cwd: repo.dir,
+        files: ['.changeset/released.md', '.changeset/missing.md'],
+        refs: ['main'],
+      }),
+    ).resolves.toEqual([]);
+  });
+
+  it('counts a changeset whose contents match an older deleted version', async () => {
+    await using repo = await createRepository({
+      ...monorepoFiles(),
+      '.changeset/reused.md': changeset({ a: 'patch' }),
+    });
+    await repo.git(['rm', '--quiet', '.changeset/reused.md']);
+    await repo.commit('first release');
+    await repo.commit('reuse the name', { '.changeset/reused.md': changeset({ b: 'minor' }, 'Another change.') });
+    await repo.git(['rm', '--quiet', '.changeset/reused.md']);
+    await repo.commit('second release');
+    await repo.write('.changeset/reused.md', changeset({ a: 'patch' }));
+
+    await expect(
+      findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/reused.md'], refs: ['main'] }),
+    ).resolves.toEqual(['.changeset/reused.md']);
+  });
+
+  it('does not count a changeset whose text changed after it was consumed', async () => {
+    await using repo = await createRepository({
+      ...monorepoFiles(),
+      '.changeset/edited.md': changeset({ a: 'patch' }),
+    });
+    await repo.git(['switch', '--quiet', '--create', 'stacked']);
+    await repo.git(['switch', '--quiet', 'main']);
+    await repo.commit('edit in review', { '.changeset/edited.md': changeset({ a: 'patch' }, 'An edited change.') });
+    await repo.git(['rm', '--quiet', '.changeset/edited.md']);
+    await repo.commit('release');
+    await repo.git(['switch', '--quiet', 'stacked']);
+
+    await expect(
+      findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/edited.md'], refs: ['main'] }),
+    ).resolves.toEqual([]);
+  });
+
+  it('compares the files at ref instead of the working tree', async () => {
+    await using repo = await createStackedRepository();
+    await repo.git(['rm', '--quiet', '.changeset/released.md']);
+    await repo.commit('drop the changeset on the feature branch');
+
+    await expect(
+      findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/released.md'], refs: ['main'] }),
+    ).resolves.toEqual([]);
+    await expect(
+      findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/released.md'], refs: ['main'], ref: 'HEAD~1' }),
+    ).resolves.toEqual(['.changeset/released.md']);
+  });
+
+  it('throws for an unknown ref to read the files at', async () => {
+    await using repo = await createRepository(monorepoFiles());
+
+    await expect(
+      findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/a.md'], refs: ['main'], ref: 'missing' }),
+    ).rejects.toThrow('Cannot resolve the Git ref "missing" to a commit.');
   });
 
   it('finds changesets that pre mode consumed at a ref', async () => {
@@ -140,6 +230,7 @@ describe('findConsumedChangesets()', () => {
     await using repo = await createRepository({ ...files, '.changeset/pre.json': json({ changesets: ['other'] }) });
     await repo.git(['rm', '--quiet', 'project/.changeset/released.md']);
     await repo.commit('release');
+    await repo.write('project/.changeset/released.md', changeset({ single: 'patch' }));
 
     await expect(
       findConsumedChangesets({

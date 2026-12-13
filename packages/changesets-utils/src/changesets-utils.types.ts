@@ -57,6 +57,15 @@ export interface FindConsumedChangesetsOptions extends ChangesetsOptions {
    * The Git refs whose history counts, such as `origin/main`.
    */
   refs: string[];
+
+  /**
+   * A Git ref, such as `HEAD~1` or `refs/pull/1/head`, whose files to compare
+   * with the deleted versions instead of the files in the working tree, as
+   * with the `ref` of `getChangesetStatus()`.
+   *
+   * @default the working tree
+   */
+  ref?: string;
 }
 
 /**

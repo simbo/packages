@@ -1,7 +1,7 @@
 import { cwd as processCwd } from 'node:process';
 
 import { getPackages } from '@manypkg/get-packages';
-import { listDeletedPaths, readTreeFile } from '@simbo/git-repository';
+import { hashFiles, listDeletedFiles, readTreeFile, type DeletedFile } from '@simbo/git-repository';
 
 import type { FindConsumedChangesetsOptions } from './changesets-utils.types.js';
 import { changesetFile } from './paths.js';
@@ -12,12 +12,18 @@ import { resolveRef } from './resolve-ref.js';
  * history of any of the refs, so that a merge does not bring them back and
  * release them twice.
  *
- * A file counts as consumed if a commit in the history of a ref deleted it
- * (`git log --diff-filter=D <ref> -- <file>`, following all parents of
- * merges and counting a merge that drops a file of one of its parents), or if
- * `.changeset/pre.json` at a ref lists its Changesets ID in `changesets`, as
- * pre mode keeps consumed changesets. A file that was deleted and then added
- * again under the same name still counts as consumed.
+ * A file counts as consumed if a commit in the history of a ref deleted a
+ * version of it with the same contents as the file in the working tree of
+ * `cwd`, or at `ref` if given (`git log --diff-filter=D --raw <ref> -- <file>`, following all
+ * parents of merges and counting a merge that drops a file of one of its
+ * parents), or if `.changeset/pre.json` at a ref lists its Changesets ID in
+ * `changesets`, as pre mode keeps consumed changesets. The contents are
+ * compared as Git stores them, with `git hash-object`. A new changeset that
+ * reuses the name of a consumed one with other contents does not count; a
+ * consumed changeset that was added again with the same contents does. A
+ * changeset whose text changed after it was consumed, such as on a stacked
+ * branch that holds an older version, does not count either. A file that is
+ * missing from the working tree or `ref` only counts through pre mode.
  *
  * `files` must use the format of `ChangesetStatus.files`, such as
  * `.changeset/brave-cats-dance.md`: relative to the root, with `/` as
@@ -33,18 +39,41 @@ import { resolveRef } from './resolve-ref.js';
  * @throws {Error} if a ref is unknown, the packages cannot be read, or `.changeset/pre.json` at a ref is invalid.
  */
 export async function findConsumedChangesets(options: FindConsumedChangesetsOptions): Promise<string[]> {
-  const { cwd = processCwd(), files, refs } = options;
+  const { cwd = processCwd(), files, refs, ref } = options;
   const { rootDir } = await getPackages(cwd);
-  const resolved = await Promise.all(refs.map(async ref => [await resolveRef(rootDir, ref), ref] as const));
+  const [filesCommit, ...resolved] = await Promise.all([
+    ref === undefined ? undefined : resolveRef(rootDir, ref),
+    ...refs.map(async historyRef => [await resolveRef(rootDir, historyRef), historyRef] as const),
+  ]);
   const commits = new Map(resolved);
   if (files.length === 0 || commits.size === 0) return [];
 
   const [deleted, ...preModeIds] = await Promise.all([
-    listDeletedPaths({ cwd: rootDir, include: [...commits.keys()], paths: files }),
-    ...[...commits].map(async ([commit, ref]) => preModeChangesetIds(rootDir, commit, ref)),
+    listDeletedFiles({ cwd: rootDir, include: [...commits.keys()], paths: files }),
+    ...[...commits].map(async ([commit, historyRef]) => preModeChangesetIds(rootDir, commit, historyRef)),
   ]);
-  const consumed = new Set([...deleted, ...preModeIds.flat().map(id => changesetFile(id))]);
+  const consumed = new Set([
+    ...(await restoredFiles(rootDir, deleted, filesCommit)),
+    ...preModeIds.flat().map(id => changesetFile(id)),
+  ]);
   return files.filter(file => consumed.has(file));
+}
+
+/**
+ * Returns the paths whose file in the working tree or at a commit has the
+ * contents of one of their deleted versions.
+ *
+ * @param rootDir - The root directory.
+ * @param deleted - The deleted versions of the files.
+ * @param commit - The commit to read the files at, or `undefined` for the working tree.
+ * @returns The paths.
+ */
+async function restoredFiles(rootDir: string, deleted: DeletedFile[], commit: string | undefined): Promise<string[]> {
+  const versions = Map.groupBy(deleted, file => file.path);
+  const paths = [...versions.keys()];
+  if (paths.length === 0) return [];
+  const objects = await hashFiles(paths, { cwd: rootDir, ref: commit });
+  return paths.filter((path, index) => versions.get(path)?.some(version => version.object === objects[index]));
 }
 
 /**
