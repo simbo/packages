@@ -61,12 +61,31 @@ export interface FindConsumedChangesetsOptions extends ChangesetsOptions {
   /**
    * A Git ref, such as `HEAD~1` or `refs/pull/1/head`, whose files to compare
    * with the deleted versions instead of the files in the working tree, as
-   * with the `ref` of `getChangesetStatus()`.
+   * with the `ref` of `getChangesetStatus()`. Ignored with `match: 'path'`.
    *
    * @default the working tree
    */
   ref?: string;
+
+  /**
+   * How a deleted file matches a file of `files`: by its contents or by its
+   * path alone.
+   *
+   * @default 'contents'
+   */
+  match?: ConsumedChangesetMatch;
 }
+
+/**
+ * How `findConsumedChangesets()` matches a deleted file with a changeset.
+ *
+ * - `contents`: a deleted version of the file has the same contents, so a new
+ *   changeset that reuses the name of a consumed one does not count, but a
+ *   consumed changeset whose text changed does not count either
+ * - `path`: a file with the same path was deleted, whatever its contents, so
+ *   every reuse of the name of a consumed changeset counts
+ */
+export type ConsumedChangesetMatch = 'contents' | 'path';
 
 /**
  * Options of a `MissingHistoryError`.

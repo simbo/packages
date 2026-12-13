@@ -230,6 +230,23 @@ missing from the working tree or `ref` only counts through pre mode.
 Pass `ref` when the files come from `getChangesetStatus({ ref })`, so that the
 files at that commit are compared instead of the working tree.
 
+With `match: 'path'`, any deletion of the same path counts, whatever the
+contents, and `ref` is ignored. This also catches a changeset whose text changed
+after its release, but every new changeset that reuses the name of a released
+one counts as consumed too, so give changesets unique names, such as
+`<package>-<topic>.md`. A file missing from the working tree counts as well.
+Choose `contents`, the default, when names are reused, such as by automated
+dependency updates, and `path` when an edited changeset must never be released
+twice. Any other value throws a `TypeError`.
+
+```ts
+const consumed = await findConsumedChangesets({
+  files: status.added,
+  refs: ['origin/main'],
+  match: 'path',
+});
+```
+
 The check needs the full history of the refs: in a shallow clone, it misses
 deletions in the commits that were not fetched. A ref that does not exist throws
 an error, a `MissingHistoryError` in a shallow clone.

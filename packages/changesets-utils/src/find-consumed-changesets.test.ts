@@ -12,6 +12,7 @@ import {
   singlePackageFiles,
 } from '../tests/repository.js';
 
+import type { ConsumedChangesetMatch } from './changesets-utils.types.js';
 import { MissingHistoryError } from './errors.js';
 import { findConsumedChangesets } from './find-consumed-changesets.js';
 
@@ -211,6 +212,48 @@ describe('findConsumedChangesets()', () => {
     await expect(
       findConsumedChangesets({ cwd: repo.dir, files: ['.changeset/a.md'], refs: ['main'], ref: 'missing' }),
     ).rejects.toThrow('Cannot resolve the Git ref "missing" to a commit.');
+  });
+
+  it('counts every deletion of the same path with match path, whatever the contents', async () => {
+    await using repo = await createStackedRepository();
+    await repo.write('.changeset/released.md', changeset({ b: 'minor' }, 'Another change.'));
+
+    await expect(
+      findConsumedChangesets({
+        cwd: repo.dir,
+        files: ['.changeset/new.md', '.changeset/released.md'],
+        refs: ['main'],
+        match: 'path',
+      }),
+    ).resolves.toEqual(['.changeset/released.md']);
+  });
+
+  it('counts a missing file with match path and ignores ref', async () => {
+    await using repo = await createStackedRepository();
+    await repo.git(['rm', '--quiet', '.changeset/released.md']);
+
+    await expect(
+      findConsumedChangesets({
+        cwd: repo.dir,
+        files: ['.changeset/released.md'],
+        refs: ['main'],
+        ref: 'missing',
+        match: 'path',
+      }),
+    ).resolves.toEqual(['.changeset/released.md']);
+  });
+
+  it('throws a TypeError for an unknown match', async () => {
+    await using repo = await createRepository(monorepoFiles());
+
+    await expect(
+      findConsumedChangesets({
+        cwd: repo.dir,
+        files: ['.changeset/a.md'],
+        refs: ['main'],
+        match: 'name' as unknown as ConsumedChangesetMatch,
+      }),
+    ).rejects.toThrow(new TypeError('The match "name" is neither "contents" nor "path".'));
   });
 
   it('finds changesets that pre mode consumed at a ref', async () => {

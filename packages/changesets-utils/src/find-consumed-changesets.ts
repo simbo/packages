@@ -1,11 +1,16 @@
 import { cwd as processCwd } from 'node:process';
 
 import { getPackages } from '@manypkg/get-packages';
-import { hashFiles, listDeletedFiles, readTreeFile, type DeletedFile } from '@simbo/git-repository';
+import { hashFiles, listDeletedFiles, listDeletedPaths, readTreeFile } from '@simbo/git-repository';
 
-import type { FindConsumedChangesetsOptions } from './changesets-utils.types.js';
+import type { ConsumedChangesetMatch, FindConsumedChangesetsOptions } from './changesets-utils.types.js';
 import { changesetFile } from './paths.js';
 import { resolveRef } from './resolve-ref.js';
+
+/**
+ * The ways to match a deleted file with a changeset.
+ */
+const MATCHES = new Set<ConsumedChangesetMatch>(['contents', 'path']);
 
 /**
  * Finds changeset files that `changeset version` consumed already in the
@@ -27,6 +32,11 @@ import { resolveRef } from './resolve-ref.js';
  * branch that holds an older version, does not count either. A file that is
  * missing from the working tree or `ref` only counts through pre mode.
  *
+ * With `match: 'path'`, any deletion of the same path counts instead, whatever
+ * the contents, as `git log --diff-filter=D <ref> -- <file>` finds it; `ref`
+ * is then ignored. This also catches a changed text, but every new changeset
+ * that reuses the name of a consumed one counts as consumed too.
+ *
  * `files` must use the format of `ChangesetStatus.files`, such as
  * `.changeset/brave-cats-dance.md`: relative to the root, with `/` as
  * separator and without `./`. Other spellings never match.
@@ -38,42 +48,54 @@ import { resolveRef } from './resolve-ref.js';
  * @param options - The options.
  * @returns The consumed files of `files`, in their order and format.
  * @throws {MissingHistoryError} if a ref is missing from a shallow clone.
+ * @throws {TypeError} if `match` is neither `contents` nor `path`.
  * @throws {Error} if a ref is unknown, the packages cannot be read, or `.changeset/pre.json` at a ref is invalid.
  * @throws {GitError} if Git cannot hash a file of the working tree, for example because it cannot be read or a filter
  * of its attributes fails.
  */
 export async function findConsumedChangesets(options: FindConsumedChangesetsOptions): Promise<string[]> {
-  const { cwd = processCwd(), files, refs, ref } = options;
+  const { cwd = processCwd(), files, refs, ref, match = 'contents' } = options;
+  if (!MATCHES.has(match)) {
+    throw new TypeError(`The match "${match}" is neither "contents" nor "path".`);
+  }
   const { rootDir } = await getPackages(cwd);
   const [filesCommit, ...resolved] = await Promise.all([
-    ref === undefined ? undefined : resolveRef(rootDir, ref),
+    ref === undefined || match === 'path' ? undefined : resolveRef(rootDir, ref),
     ...refs.map(async historyRef => [await resolveRef(rootDir, historyRef), historyRef] as const),
   ]);
   const commits = new Map(resolved);
   if (files.length === 0 || commits.size === 0) return [];
 
   const [deleted, ...preModeIds] = await Promise.all([
-    listDeletedFiles({ cwd: rootDir, include: [...commits.keys()], paths: files }),
+    deletedChangesets(rootDir, [...commits.keys()], files, match, filesCommit),
     ...[...commits].map(async ([commit, historyRef]) => preModeChangesetIds(rootDir, commit, historyRef)),
   ]);
-  const consumed = new Set([
-    ...(await restoredFiles(rootDir, deleted, filesCommit)),
-    ...preModeIds.flat().map(id => changesetFile(id)),
-  ]);
+  const consumed = new Set([...deleted, ...preModeIds.flat().map(id => changesetFile(id))]);
   return files.filter(file => consumed.has(file));
 }
 
 /**
- * Returns the paths whose file in the working tree or at a commit has the
- * contents of one of their deleted versions.
+ * Returns the files that a commit in the history of the commits deleted: by
+ * path alone, or only if a deleted version has the contents of the file in the
+ * working tree or at a commit.
  *
  * @param rootDir - The root directory.
- * @param deleted - The deleted versions of the files.
- * @param commit - The commit to read the files at, or `undefined` for the working tree.
- * @returns The paths.
+ * @param commits - The commits whose history counts.
+ * @param files - The files to check, relative to the root.
+ * @param match - Whether to match by contents or by path alone.
+ * @param commit - The commit to read the files at for `contents`, or `undefined` for the working tree.
+ * @returns The deleted files.
  */
-async function restoredFiles(rootDir: string, deleted: DeletedFile[], commit: string | undefined): Promise<string[]> {
-  const versions = Map.groupBy(deleted, file => file.path);
+async function deletedChangesets(
+  rootDir: string,
+  commits: string[],
+  files: string[],
+  match: ConsumedChangesetMatch,
+  commit: string | undefined,
+): Promise<string[]> {
+  const selection = { cwd: rootDir, include: commits, paths: files };
+  if (match === 'path') return listDeletedPaths(selection);
+  const versions = Map.groupBy(await listDeletedFiles(selection), file => file.path);
   const paths = [...versions.keys()];
   if (paths.length === 0) return [];
   const objects = await hashFiles(paths, { cwd: rootDir, ref: commit });
