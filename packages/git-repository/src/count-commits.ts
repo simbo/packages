@@ -24,7 +24,7 @@ import { resolveRevisionArguments } from './resolve-revision-arguments.js';
  */
 export async function countCommits(options: CountCommitsOptions): Promise<number> {
   const { cwd: directory = cwd(), env } = options;
-  const revisionArguments = await resolveRevisionArguments(options, directory, env);
+  const revisionArguments = await resolveRevisionArguments(options, { cwd: directory, env });
   try {
     return Number(await git(['rev-list', '--count', ...revisionArguments], { cwd: directory, env }));
   } catch (error) {

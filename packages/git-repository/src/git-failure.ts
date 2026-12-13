@@ -2,6 +2,7 @@ import { isDirectory } from '@simbo/accessible';
 import { GitError, gitSucceeds } from '@simbo/git-exec';
 
 import { GitRepositoryError } from './git-repository-error.js';
+import type { GitEnvironmentOptions } from './git-repository.types.js';
 
 /**
  * The exit code of Git for a fatal error, such as a directory outside a
@@ -50,7 +51,7 @@ export function getExitCode(error: unknown): number | undefined {
 export async function toRepositoryError(
   error: unknown,
   directory: string,
-  env?: Record<string, string | undefined>,
+  env?: GitEnvironmentOptions['env'],
 ): Promise<unknown> {
   const exitCode = getExitCode(error);
   const noRepository =

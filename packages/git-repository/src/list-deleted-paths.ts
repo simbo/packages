@@ -55,7 +55,7 @@ const LOG_DELETED_PATHS = [
  */
 export async function listDeletedPaths(options: DeletedPathsOptions): Promise<string[]> {
   const { cwd: directory = cwd(), env } = options;
-  const revisionArguments = await resolveRevisionArguments(options, directory, env);
+  const revisionArguments = await resolveRevisionArguments(options, { cwd: directory, env });
   const pathspecs = toPathspecs(options);
   if (pathspecs.length === 0) return [];
   let output: Buffer;

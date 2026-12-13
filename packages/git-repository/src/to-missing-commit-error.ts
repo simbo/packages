@@ -1,5 +1,5 @@
 import { GitRepositoryError } from './git-repository-error.js';
-import type { GitRepositoryErrorReason } from './git-repository.types.js';
+import type { GitEnvironmentOptions, GitRepositoryErrorReason } from './git-repository.types.js';
 import { isShallowRepository } from './is-shallow-repository.js';
 
 /**
@@ -21,7 +21,7 @@ export async function toMissingCommitError(
   reason: GitRepositoryErrorReason,
   error: unknown,
   directory: string,
-  env?: Record<string, string | undefined>,
+  env?: GitEnvironmentOptions['env'],
 ): Promise<GitRepositoryError> {
   let shallow: boolean;
   try {
