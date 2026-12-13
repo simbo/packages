@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { changeset, containing, createRepository, monorepoFiles, singlePackageFiles } from '../tests/repository.js';
 
 import { MissingHistoryError } from './errors.js';
+import { getChangesetStatus } from './get-changeset-status.js';
 import { readChangesetFiles } from './read-changeset-files.js';
 
 afterEach(() => {
@@ -100,6 +101,18 @@ describe('readChangesetFiles()', () => {
       ['added', '.changeset/added.md'],
       ['pre/added-pre', '.changeset/pre/added-pre.md'],
     ]);
+  });
+
+  it('ignores changed .changeset directories outside the root with since', async () => {
+    await using repo = await createRepository({ ...monorepoFiles(), '.changeset/fix.md': changeset({ a: 'patch' }) });
+    await repo.git(['switch', '--quiet', '--create', 'feature']);
+    await repo.commit('feature', {
+      'packages/a/fixtures/.changeset/fix.md': changeset({ a: 'major' }),
+      'packages/a/fixtures/.changeset/nested.md': changeset({ a: 'major' }),
+    });
+
+    await expect(readChangesetFiles({ cwd: repo.dir, since: 'main' })).resolves.toEqual([]);
+    await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({ files: [], added: [] });
   });
 
   it('keeps the index of the caller with ref and since in a Git hook', async () => {

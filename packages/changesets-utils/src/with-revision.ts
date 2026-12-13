@@ -24,11 +24,19 @@ export async function withRevision<T>(
   ref: string,
   callback: (worktree: TemporaryWorktree) => Promise<T>,
 ): Promise<T> {
+  const progress = { started: false };
   try {
-    return await withTemporaryWorktree(ref, callback, { cwd });
+    return await withTemporaryWorktree(
+      ref,
+      async worktree => {
+        progress.started = true;
+        return callback(worktree);
+      },
+      { cwd },
+    );
   } catch (error) {
-    // Only resolving the ref throws these; the callback maps its own errors.
-    if (error instanceof GitRepositoryError) throw toChangesetsError(error, ref, 'commit');
+    // Before the callback, a `GitRepositoryError` comes from resolving the ref; errors of the callback stay as they are.
+    if (!progress.started && error instanceof GitRepositoryError) throw toChangesetsError(error, ref, 'commit');
     throw error;
   }
 }

@@ -1,13 +1,13 @@
-import { copyFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import { readChangesets } from '@changesets/read';
 import type { NewChangeset } from '@changesets/types';
 
 import { changedChangesetIds } from './changed-changeset-ids.js';
+import { copyChangesetEntries } from './copy-changeset-entries.js';
 import type { GitEnv } from './internal.types.js';
-import { changesetFile } from './paths.js';
 
 /**
  * Reads the changesets added or changed since a commit, as
@@ -29,12 +29,11 @@ export async function readChangesetsSince(rootDir: string, mergeBase: string, en
   const ids = await changedChangesetIds(rootDir, mergeBase, env);
   const tempDir = await mkdtemp(join(tmpdir(), 'changesets-utils-'));
   try {
-    await mkdir(join(tempDir, '.changeset'));
-    for (const id of ids) {
-      const target = join(tempDir, changesetFile(id));
-      await mkdir(dirname(target), { recursive: true });
-      await copyFile(join(rootDir, changesetFile(id)), target);
-    }
+    await copyChangesetEntries(
+      rootDir,
+      tempDir,
+      ids.map(id => `${id}.md`),
+    );
     return await readChangesets(tempDir);
   } finally {
     await rm(tempDir, { recursive: true, force: true });

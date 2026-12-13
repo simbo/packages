@@ -37,7 +37,8 @@ Actions, command line tools, and Git hooks.
 
 ## Requirements
 
-Requires Node.js `^24.15.0 || >=26.0.0` and Git on the `PATH`.
+Requires Node.js `^24.15.0 || >=26.0.0` and Git 2.31 or later on the `PATH`;
+`findConsumedChangesets()` uses `git log --diff-merges`, which Git 2.31 added.
 
 The rules are those of the `@changesets/*` libraries that this package depends
 on, the libraries of `@changesets/cli` 3. They read the configuration of

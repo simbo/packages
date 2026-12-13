@@ -1,4 +1,5 @@
 import type { Config, NewChangeset, Packages, PreState } from '@changesets/types';
+import type { GitOptions } from '@simbo/git-exec';
 import type { Matcher } from 'picomatch';
 
 import type { ChangesetProblem, ReleasePlan } from './changesets-utils.types.js';
@@ -63,4 +64,4 @@ export type StatefulMatcher = Matcher & { state: { negated: boolean } };
  * Environment variables for Git commands, merged over `process.env`; a
  * variable set to `undefined` is removed.
  */
-export type GitEnv = Readonly<Record<string, string | undefined>>;
+export type GitEnv = GitOptions['env'];
