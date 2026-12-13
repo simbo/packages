@@ -1,5 +1,13 @@
 # @simbo/changesets-utils
 
+## 1.3.1
+
+### Patch Changes
+
+- Updated dependencies [941018c]
+  - @simbo/git-repository@2.5.0
+  - @simbo/git-temporary-worktree@1.0.3
+
 ## 1.3.0
 
 ### Minor Changes

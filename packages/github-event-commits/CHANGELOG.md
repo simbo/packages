@@ -1,5 +1,12 @@
 # @simbo/github-event-commits
 
+## 1.0.11
+
+### Patch Changes
+
+- Updated dependencies [941018c]
+  - @simbo/git-repository@2.5.0
+
 ## 1.0.10
 
 ### Patch Changes

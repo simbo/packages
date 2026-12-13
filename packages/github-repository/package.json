@@ -1,7 +1,7 @@
 {
   "name": "@simbo/github-repository",
   "description": "Reads the identity of a GitHub repository, host, owner and name, from Git remotes and workflow environments.",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "keywords": [
     "github",
     "repository",
