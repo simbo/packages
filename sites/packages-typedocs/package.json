@@ -85,6 +85,7 @@
     "@simbo/release-tag": "workspace:*",
     "@simbo/rollup-github-actions-config": "workspace:*",
     "@simbo/sarif": "workspace:*",
+    "@simbo/sha256sums": "workspace:*",
     "@simbo/stringify-error": "workspace:*",
     "@simbo/target-config-check": "workspace:*",
     "@simbo/target-config-check-cli": "workspace:*",
