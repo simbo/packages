@@ -7,13 +7,14 @@ import type { DeletedPathsOptions } from './git-repository.types.js';
 import { resolveRevisionArguments } from './resolve-revision-arguments.js';
 
 /**
- * The options of `git log` that list the paths each commit deleted, relative to the directory, separated by NUL.
+ * The options of `git log` that select the paths each commit deleted, relative to the directory, without an output
+ * format.
  *
  * `--no-follow` and `--no-show-signature` override `log.follow` and `log.showSignature`, `--full-history` keeps a merge that brought a path back from hiding the commit
  * that deleted it, `--diff-merges=separate` compares a merge with each parent, so that a merge that drops a path of
  * one of its parents counts, and `--no-renames` keeps a deletion from counting as a rename.
  */
-const LOG_DELETED_PATHS = [
+export const LOG_DELETED = [
   'log',
   '--no-follow',
   '--no-show-signature',
@@ -21,11 +22,15 @@ const LOG_DELETED_PATHS = [
   '--diff-merges=separate',
   '--no-renames',
   '--diff-filter=D',
-  '--name-only',
   '--relative',
   '--format=',
   '-z',
 ];
+
+/**
+ * The options of `git log` that list the paths each commit deleted, separated by NUL.
+ */
+const LOG_DELETED_PATHS = [...LOG_DELETED, '--name-only'];
 
 /**
  * Lists the paths that a commit of a selection deleted: the commits reachable from the included revisions, but not

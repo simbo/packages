@@ -5,9 +5,10 @@
 
 Query a Git repository: find and check the **root of a working tree**, resolve
 refs to commits, find merge bases, list remote-tracking branches, count commits,
-list changed and deleted paths, list and read the files at a commit, detect
-shallow clones and read remote URLs. Each query runs Git, so the results match
-what Git itself sees, including linked worktrees and submodules.
+list changed and deleted paths, compare files with deleted versions, list and
+read the files at a commit, detect shallow clones and read remote URLs. Each
+query runs Git, so the results match what Git itself sees, including linked
+worktrees and submodules.
 
 ## Features
 
@@ -40,6 +41,10 @@ what Git itself sees, including linked worktrees and submodules.
 
 - `listDeletedPaths()` lists the paths that a commit of a selection deleted,
   also behind merges
+
+- `listDeletedFiles()` lists the deleted versions of files with their blobs, and
+  `hashWorkingTreeFile()` hashes a file of the working tree to compare it with
+  them
 
 - `listTreeFiles()` lists the files at a commit
 
@@ -239,7 +244,9 @@ brings a path back does not hide the commit that deleted it. Renames count as
 deletions, whatever `diff.renames` or `log.follow` say, and `log.showSignature`
 is ignored. Mind its limits:
 
-- A path that was deleted and added again later still counts as deleted.
+- A path that was deleted and added again later still counts as deleted. To tell
+  whether a file has the contents of a deleted version, use
+  `listDeletedFiles()`.
 - In a shallow clone, the commits that were not fetched and the oldest fetched
   commits do not count, so their deletions are missed without an error. Check
   with `isShallowRepository()` and fetch the full history if that matters.
@@ -247,6 +254,40 @@ is ignored. Mind its limits:
 `listTreeFiles()` resolves the ref with `resolveCommit()` and lists the files
 stored at that commit with `git ls-tree -r`, regardless of the working tree.
 Symbolic links count as files; submodules do not.
+
+### Deleted Versions of Files
+
+```ts
+import { hashWorkingTreeFile, listDeletedFiles } from '@simbo/git-repository';
+
+// the versions of changesets that any commit on main deleted
+const deleted = await listDeletedFiles({
+  include: ['main'],
+  paths: ['.changeset'],
+});
+// [{ path: '.changeset/brave-cats-dance.md', object: '3b18e512…' }, ...]
+
+// whether the file in the working tree has the contents of a deleted version
+const object = await hashWorkingTreeFile('.changeset/brave-cats-dance.md');
+const restored = deleted.some(
+  file =>
+    file.path === '.changeset/brave-cats-dance.md' && file.object === object,
+);
+```
+
+`listDeletedFiles()` selects the deletions as `listDeletedPaths()` does, with
+the same options and limits, and returns each path with the blob it had before
+the deletion. A path that was deleted several times with different contents
+comes back once per blob. The result is sorted by path, as with
+`listDeletedPaths()`, and then by blob. Deleted submodules are left out.
+
+`hashWorkingTreeFile()` returns the blob that Git would store for a file of the
+working tree, as `git hash-object` computes it, without storing it. The clean
+filters and line ending conversion of the attributes of the file apply, as for
+`git add`, so the result matches the blobs that Git stored for the same
+contents. The path is relative to `cwd` or absolute. The function returns
+`undefined` if the path is no regular file, for example if it is missing, a
+directory or a symbolic link.
 
 ### Reading a File at a Commit
 

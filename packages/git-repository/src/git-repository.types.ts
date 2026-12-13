@@ -130,9 +130,25 @@ export interface PathOptions {
 }
 
 /**
- * The options of `listDeletedPaths()`.
+ * The options of `listDeletedPaths()` and `listDeletedFiles()`.
  */
 export type DeletedPathsOptions = CommitSelection & PathOptions & GitRepositoryOptions;
+
+/**
+ * A version of a file that a commit deleted.
+ */
+export interface DeletedFile {
+  /**
+   * The path of the file, relative to `cwd` with `/` as separator.
+   */
+  path: string;
+
+  /**
+   * The object name of the blob that the file had before the deletion, as
+   * `hashWorkingTreeFile()` returns it for the same contents.
+   */
+  object: string;
+}
 
 /**
  * The options of `listTreeFiles()`.
