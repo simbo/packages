@@ -147,4 +147,12 @@ describe('listRemoteBranches', () => {
     expect(rejection).toBeInstanceOf(GitError);
     expect(rejection).toMatchObject({ exitCode: undefined });
   });
+
+  it('runs Git with the environment variables of env', async () => {
+    const branches = await listRemoteBranches({ cwd: clone.dir });
+    vi.stubEnv('GIT_DIR', repo.path('.git'));
+
+    await expect(listRemoteBranches({ cwd: clone.dir })).resolves.toEqual([]);
+    await expect(listRemoteBranches({ cwd: clone.dir, env: { GIT_DIR: undefined } })).resolves.toEqual(branches);
+  });
 });

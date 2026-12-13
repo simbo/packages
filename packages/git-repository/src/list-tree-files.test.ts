@@ -161,4 +161,12 @@ describe('listTreeFiles', () => {
       chdir(previous);
     }
   });
+
+  it('runs Git with the environment variables of env', async () => {
+    await using other = await createGitFixture({ files: { 'other.txt': 'other\n' } });
+    vi.stubEnv('GIT_DIR', other.path('.git'));
+
+    await expect(listTreeFiles('HEAD', { cwd: repo.dir })).resolves.toEqual(['other.txt']);
+    await expect(listTreeFiles('HEAD', { cwd: repo.dir, env: { GIT_DIR: undefined } })).resolves.toContain('a.txt');
+  });
 });

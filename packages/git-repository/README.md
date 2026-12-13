@@ -240,6 +240,24 @@ is ignored. Mind its limits:
 stored at that commit with `git ls-tree -r`, regardless of the working tree.
 Symbolic links count as files; submodules do not.
 
+### Environment Variables
+
+All functions that take options also take `env`, environment variables for their
+Git commands, merged over `process.env`. A variable set to `undefined` is
+removed. Git sets variables such as `GIT_DIR` and `GIT_INDEX_FILE` for hooks,
+which point Git to the repository of the hook instead of `cwd`:
+
+```ts
+const sha = await resolveCommit('main', {
+  cwd: '/path/to/other/repo',
+  env: {
+    GIT_DIR: undefined,
+    GIT_WORK_TREE: undefined,
+    GIT_INDEX_FILE: undefined,
+  },
+});
+```
+
 ### Errors
 
 `resolveCommit()`, `findMergeBase()`, `isShallowRepository()`, `getRemoteUrl()`,

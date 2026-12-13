@@ -13,6 +13,7 @@ import { isShallowRepository } from './is-shallow-repository.js';
  * @param reason - The reason for a repository with its complete history.
  * @param error - The error of the Git command.
  * @param directory - The directory the command ran in.
+ * @param env - The environment variables the command ran with.
  * @returns A promise that resolves to the error to throw.
  */
 export async function toMissingCommitError(
@@ -20,10 +21,11 @@ export async function toMissingCommitError(
   reason: GitRepositoryErrorReason,
   error: unknown,
   directory: string,
+  env?: Record<string, string | undefined>,
 ): Promise<GitRepositoryError> {
   let shallow: boolean;
   try {
-    shallow = await isShallowRepository({ cwd: directory });
+    shallow = await isShallowRepository({ cwd: directory, env });
   } catch {
     shallow = false;
   }

@@ -8,6 +8,13 @@ export interface GitRepositoryOptions {
    * @default process.cwd()
    */
   cwd?: string;
+
+  /**
+   * Environment variables for the Git commands, merged over `process.env`. A
+   * variable set to `undefined` is removed, such as `GIT_DIR` that Git sets
+   * for hooks.
+   */
+  env?: Record<string, string | undefined>;
 }
 
 /**

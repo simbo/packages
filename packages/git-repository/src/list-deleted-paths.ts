@@ -54,15 +54,15 @@ const LOG_DELETED_PATHS = [
  * terminated.
  */
 export async function listDeletedPaths(options: DeletedPathsOptions): Promise<string[]> {
-  const { cwd: directory = cwd() } = options;
-  const revisionArguments = await resolveRevisionArguments(options, directory);
+  const { cwd: directory = cwd(), env } = options;
+  const revisionArguments = await resolveRevisionArguments(options, directory, env);
   const pathspecs = toPathspecs(options);
   if (pathspecs.length === 0) return [];
   let output: Buffer;
   try {
-    output = await gitBuffer([...LOG_DELETED_PATHS, ...revisionArguments, '--', ...pathspecs], { cwd: directory });
+    output = await gitBuffer([...LOG_DELETED_PATHS, ...revisionArguments, '--', ...pathspecs], { cwd: directory, env });
   } catch (error) {
-    throw await toRepositoryError(error, directory);
+    throw await toRepositoryError(error, directory, env);
   }
   const paths = splitNul(output).toSorted((a, b) => Buffer.compare(a, b));
   return paths

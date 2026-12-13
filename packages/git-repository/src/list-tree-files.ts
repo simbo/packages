@@ -36,15 +36,15 @@ const PARENT_DIRECTORY = '../';
  * terminated.
  */
 export async function listTreeFiles(ref: string, options: TreeFilesOptions = {}): Promise<string[]> {
-  const { cwd: directory = cwd() } = options;
-  const commit = await resolveCommit(ref, { cwd: directory });
+  const { cwd: directory = cwd(), env } = options;
+  const commit = await resolveCommit(ref, { cwd: directory, env });
   const pathspecs = toPathspecs(options);
   if (pathspecs.length === 0) return [];
   let output: Buffer;
   try {
-    output = await gitBuffer(['ls-tree', '-r', '-z', commit, '--', ...pathspecs], { cwd: directory });
+    output = await gitBuffer(['ls-tree', '-r', '-z', commit, '--', ...pathspecs], { cwd: directory, env });
   } catch (error) {
-    throw await toRepositoryError(error, directory);
+    throw await toRepositoryError(error, directory, env);
   }
   // Each entry is `<mode> <type> <object>\t<path>`; with `-z`, the path is not quoted.
   const entries = splitNul(output).map(bytes => {
