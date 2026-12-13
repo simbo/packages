@@ -24,6 +24,9 @@ const KNOWN_WARNINGS = {
   CIRCULAR_DEPENDENCY: [
     '/@actions/core/', // has circular dependencies within its oidc module.
   ],
+  THIS_IS_UNDEFINED: [
+    '/@actions/', // ESM builds with TypeScript's `__awaiter` helper; top-level `this` is undefined in ESM anyway.
+  ],
 };
 
 /**
