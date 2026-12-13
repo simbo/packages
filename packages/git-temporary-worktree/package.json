@@ -1,7 +1,7 @@
 {
   "name": "@simbo/git-temporary-worktree",
   "description": "Run code against a temporary detached Git worktree of a ref, without hooks or Git LFS, and remove the worktree afterwards.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "git",
     "worktree",

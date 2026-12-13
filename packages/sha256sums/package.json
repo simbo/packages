@@ -1,7 +1,7 @@
 {
   "name": "@simbo/sha256sums",
   "description": "Read, write and check SHA256SUMS files in the format of sha256sum, and hash files as a stream.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "sha256",
     "sha256sum",

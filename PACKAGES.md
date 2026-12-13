@@ -248,7 +248,7 @@ There are currently _**62**_ packages managed in this repository:
 
   📦
   [`@simbo/git-temporary-worktree`](https://www.npmjs.com/package/@simbo/git-temporary-worktree)
-  @ `1.0.0`
+  @ `1.0.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-temporary-worktree/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-temporary-worktree/CHANGELOG.md)  • 
@@ -693,7 +693,7 @@ There are currently _**62**_ packages managed in this repository:
   [**`./packages/sha256sums`**](https://github.com/simbo/packages/tree/main/packages/sha256sums/)
 
   📦 [`@simbo/sha256sums`](https://www.npmjs.com/package/@simbo/sha256sums) @
-  `1.0.0`
+  `1.0.1`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/sha256sums/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/sha256sums/CHANGELOG.md)  • 
@@ -792,7 +792,7 @@ There are currently _**62**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.73`
+  📦 `packages-typedocs` @ `1.0.74`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)

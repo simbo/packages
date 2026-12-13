@@ -1,5 +1,14 @@
 # packages-typedocs
 
+## 1.0.74
+
+### Patch Changes
+
+- Updated dependencies [ebee099]
+- Updated dependencies [ebee099]
+  - @simbo/git-temporary-worktree@1.0.1
+  - @simbo/sha256sums@1.0.1
+
 ## 1.0.73
 
 ### Patch Changes
