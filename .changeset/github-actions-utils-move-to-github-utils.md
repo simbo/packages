@@ -11,6 +11,11 @@ this package keeps only what is bound to the GitHub Actions runtime.
   behave the same.
 - `parseRepository()` still returns `{ owner, repo }`, now typed as `Repository`
   of `@simbo/github-utils`, which this package depends on.
+- `parseRepository()` validates with `parseGitHubRepository()` of
+  `@simbo/github-utils`, with the same errors; the invalid value's
+  `GitHubRepositoryFormatError` is the `cause`. The dependency
+  `@simbo/github-repository`, and with it its Git packages, is no longer
+  installed.
 - `readEventPayload()` and the type `EventPayload` stay in this package.
 - Migration: replace
   `import { getEventRange, readEventPayload } from '@simbo/github-actions-utils';`

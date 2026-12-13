@@ -1,3 +1,4 @@
+import { GitHubRepositoryFormatError } from '@simbo/github-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { parseRepository } from './parse-repository.js';
@@ -38,6 +39,17 @@ describe('parseRepository', () => {
       expect(() => parseRepository('source')).toThrow(`Invalid input "source": "${value}" (expected "owner/repo").`);
     },
   );
+
+  it('keeps the parse error as the cause', () => {
+    vi.stubEnv('INPUT_REPOSITORY', 'octo org/repo');
+    let thrown: unknown;
+    try {
+      parseRepository();
+    } catch (error) {
+      thrown = error;
+    }
+    expect((thrown as Error).cause).toBeInstanceOf(GitHubRepositoryFormatError);
+  });
 
   it('rejects an invalid repository of the workflow', () => {
     vi.stubEnv('INPUT_REPOSITORY', '');
