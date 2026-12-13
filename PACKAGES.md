@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**60**_ packages managed in this repository:
+There are currently _**61**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -237,6 +237,22 @@ There are currently _**60**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-repository/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-repository/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_git-repository/)
+
+- ### **Git Temporary Worktree**
+
+  > Run code against a temporary detached Git worktree of a ref, without hooks
+  > or Git LFS, and remove the worktree afterwards.
+
+  📂
+  [**`./packages/git-temporary-worktree`**](https://github.com/simbo/packages/tree/main/packages/git-temporary-worktree/)
+
+  📦
+  [`@simbo/git-temporary-worktree`](https://www.npmjs.com/package/@simbo/git-temporary-worktree)
+  @ `0.0.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/git-temporary-worktree/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-temporary-worktree/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_git-temporary-worktree/)
 
 - ### **GitHub Actions Octokit**
 
