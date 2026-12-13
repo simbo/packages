@@ -1,7 +1,7 @@
 {
   "name": "@simbo/github-utils",
   "description": "Pure helpers and types for GitHub data formats: commit SHAs, event payloads and event ranges.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "keywords": [
     "github",
     "github-actions",

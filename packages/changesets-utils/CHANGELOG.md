@@ -1,5 +1,12 @@
 # @simbo/changesets-utils
 
+## 1.2.6
+
+### Patch Changes
+
+- Updated dependencies [6e55e7d]
+  - @simbo/git-repository@2.3.0
+
 ## 1.2.5
 
 ### Patch Changes

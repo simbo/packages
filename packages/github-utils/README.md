@@ -2,9 +2,9 @@
 
 📦 [**`@simbo/github-utils`**](https://npmjs.com/package/@simbo/github-utils)
 
-Pure helpers and types for the data formats of GitHub, such as event payloads
-and commit SHAs, without dependencies and without I/O, for GitHub Actions and
-other code that handles GitHub data.
+Pure helpers and types for the data formats of GitHub, such as event payloads,
+commit SHAs and repository names, without dependencies and without I/O, for
+GitHub Actions and other code that handles GitHub data.
 
 The package holds only pure functions and types for GitHub data formats. It has
 no runtime dependencies, and it reads neither environment variables nor files.
@@ -24,6 +24,10 @@ payload from `GITHUB_EVENT_PATH`, are in
 
 - The type `Repository` addresses a repository as the REST API does, with
   `owner` and `repo`
+
+- `parseGitHubRepository()`, `parseRemoteUrl()` and `formatGitHubRepository()`
+  parse and format the identity of a repository, `GitHubRepository`, with host,
+  owner and name
 
 - No dependencies and no I/O; runs in Node.js and browsers
 
@@ -127,8 +131,45 @@ const repository: Repository = { owner: 'simbo', repo: 'packages' };
 await octokit.rest.git.getRef({ ...repository, ref: 'heads/main' });
 ```
 
-For the identity of a repository including its host, such as parsed from a
-remote URL, use `GitHubRepository` of
+For the identity of a repository including its host, use `GitHubRepository`.
+
+### Repository Identity
+
+A `GitHubRepository` has a `host`, an `owner` and a `name`. Owner, name and host
+consist of letters, digits, `_`, `.` and `-`; the name must not be `.` or `..`.
+The host is lowercase and may have a port, such as `ghe.example.com:8443` for a
+GitHub Enterprise Server.
+
+| Function                   | Input                                                                     | Host                                               |
+| -------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------- |
+| `parseGitHubRepository()`  | `[HOST/]OWNER/NAME`; surrounding whitespace is ignored                    | From the value, else `defaultHost`: `github.com`   |
+| `parseRemoteUrl()`         | `https://`, `ssh://` or `git@host:` URLs with `OWNER/NAME[.git]`          | From the URL, without user; HTTP(S) keeps the port |
+| `formatGitHubRepository()` | A repository; returns `HOST/OWNER/NAME`, or `OWNER/NAME` without the host | —                                                  |
+
+`parseGitHubRepository()` throws a `GitHubRepositoryFormatError` with the parsed
+`value` if the value is not `[HOST/]OWNER/NAME`. `parseRemoteUrl()` returns
+`undefined` for anything else, such as local paths, `file:` URLs and URLs with
+more path segments. Neither checks that the host is a GitHub host.
+
+```ts
+import {
+  formatGitHubRepository,
+  GitHubRepositoryFormatError,
+  parseGitHubRepository,
+} from '@simbo/github-utils';
+
+try {
+  const repository = parseGitHubRepository(value);
+  console.log(formatGitHubRepository(repository, { includeHost: false }));
+} catch (error) {
+  if (error instanceof GitHubRepositoryFormatError) {
+    // ask for another value
+  }
+}
+```
+
+Reading the repository from a Git remote or from the environment of a workflow
+run is in
 [`@simbo/github-repository`](https://npmjs.com/package/@simbo/github-repository).
 
 ## License

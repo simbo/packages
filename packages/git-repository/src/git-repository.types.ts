@@ -1,7 +1,21 @@
+import type { GitOptions } from '@simbo/git-exec';
+
+/**
+ * Options for the environment of the Git commands of a query.
+ */
+export interface GitEnvironmentOptions {
+  /**
+   * Environment variables for the Git commands, merged over `process.env`. A
+   * variable set to `undefined` is removed, such as `GIT_DIR` that Git sets
+   * for hooks.
+   */
+  env?: GitOptions['env'];
+}
+
 /**
  * Options for a query on a Git repository.
  */
-export interface GitRepositoryOptions {
+export interface GitRepositoryOptions extends GitEnvironmentOptions {
   /**
    * A directory inside the Git repository.
    *

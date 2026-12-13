@@ -1,16 +1,14 @@
 {
   "name": "@simbo/github-repository",
-  "description": "Parses, reads and formats the identity of a GitHub repository: host, owner and name, from options, Git remotes and workflow environments.",
-  "version": "1.0.7",
+  "description": "Reads the identity of a GitHub repository, host, owner and name, from Git remotes and workflow environments.",
+  "version": "2.0.0",
   "keywords": [
     "github",
     "repository",
     "git",
     "remote",
-    "url",
     "owner",
-    "github-actions",
-    "gh"
+    "github-actions"
   ],
   "author": "Simon Lepel <simbo@simbo.de> (https://simbo.de/)",
   "license": "MIT",
@@ -52,7 +50,8 @@
     "test:watch": "vitest dev --coverage"
   },
   "dependencies": {
-    "@simbo/git-repository": "workspace:*"
+    "@simbo/git-repository": "workspace:*",
+    "@simbo/github-utils": "workspace:*"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

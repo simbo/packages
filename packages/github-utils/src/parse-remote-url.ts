@@ -1,4 +1,4 @@
-import type { GitHubRepository } from './github-repository.types.js';
+import type { GitHubRepository } from './github-utils.types.js';
 import { isDotName } from './repository-name.js';
 
 /**

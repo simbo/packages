@@ -2,6 +2,7 @@ import { isDirectory } from '@simbo/accessible';
 import { GitError, gitSucceeds } from '@simbo/git-exec';
 
 import { GitRepositoryError } from './git-repository-error.js';
+import type { GitEnvironmentOptions } from './git-repository.types.js';
 
 /**
  * The exit code of Git for a fatal error, such as a directory outside a
@@ -43,15 +44,20 @@ export function getExitCode(error: unknown): number | undefined {
  *
  * @param error - The error of a Git command.
  * @param directory - The directory the command ran in.
+ * @param env - The environment variables the command ran with.
  * @returns The error to throw.
  * @throws {GitError} if Git cannot be started for the check.
  */
-export async function toRepositoryError(error: unknown, directory: string): Promise<unknown> {
+export async function toRepositoryError(
+  error: unknown,
+  directory: string,
+  env?: GitEnvironmentOptions['env'],
+): Promise<unknown> {
   const exitCode = getExitCode(error);
   const noRepository =
     exitCode === undefined
       ? !(await isDirectory(directory))
-      : exitCode === FATAL_EXIT_CODE && !(await gitSucceeds(['rev-parse', '--git-dir'], { cwd: directory }));
+      : exitCode === FATAL_EXIT_CODE && !(await gitSucceeds(['rev-parse', '--git-dir'], { cwd: directory, env }));
   return noRepository
     ? new GitRepositoryError(`Git cannot open a repository from "${directory}".`, 'no-repository', error)
     : error;

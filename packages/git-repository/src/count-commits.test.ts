@@ -181,4 +181,17 @@ describe('countCommits', () => {
 
     expect(rejection).toBeInstanceOf(GitError);
   });
+
+  it('runs Git with the environment variables of env', async () => {
+    vi.stubEnv('GIT_DIR', repo.path('.git'));
+    const env = { GIT_DIR: undefined };
+
+    await expect(countCommits({ cwd: clone.dir, include: ['HEAD'] })).resolves.toBe(
+      await countCommits({ cwd: repo.dir, include: ['HEAD'], env }),
+    );
+    await expect(countCommits({ cwd: clone.dir, include: ['HEAD'], env })).resolves.toBe(5);
+    await expect(countCommits({ cwd: clone.dir, include: ['HEAD'], excludeRemoteBranches: true, env })).resolves.toBe(
+      2,
+    );
+  });
 });

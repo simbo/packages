@@ -23,11 +23,11 @@ import { resolveRevisionArguments } from './resolve-revision-arguments.js';
  * @throws {GitError} if Git fails otherwise, cannot be started or is terminated.
  */
 export async function countCommits(options: CountCommitsOptions): Promise<number> {
-  const { cwd: directory = cwd() } = options;
-  const revisionArguments = await resolveRevisionArguments(options, directory);
+  const { cwd: directory = cwd(), env } = options;
+  const revisionArguments = await resolveRevisionArguments(options, { cwd: directory, env });
   try {
-    return Number(await git(['rev-list', '--count', ...revisionArguments], { cwd: directory }));
+    return Number(await git(['rev-list', '--count', ...revisionArguments], { cwd: directory, env }));
   } catch (error) {
-    throw await toRepositoryError(error, directory);
+    throw await toRepositoryError(error, directory, env);
   }
 }
