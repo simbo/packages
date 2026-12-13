@@ -1,5 +1,12 @@
 # @simbo/cspell-dictionaries
 
+## 1.5.0
+
+### Minor Changes
+
+- beb92f0: Add `LFS`, the Large File Storage of Git LFS, to the dictionary of
+  abbreviations.
+
 ## 1.4.0
 
 ### Minor Changes

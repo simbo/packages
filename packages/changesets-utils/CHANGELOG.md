@@ -1,5 +1,51 @@
 # @simbo/changesets-utils
 
+## 1.3.0
+
+### Minor Changes
+
+- beb92f0: Tell added changesets from modified ones in `getChangesetStatus()`.
+
+  - `added` lists the files of `files` that do not exist at the merge base with
+    `since`, `changed` those that exist there and were modified.
+  - Without `since`, `added` lists all of `files` and `changed` is empty.
+
+- beb92f0: Add `findConsumedChangesets()` to find changesets that were released
+  already.
+
+  - It returns the given files that a commit in the history of one of the refs
+    deleted, also behind a merge that brought them back, and those that a merge
+    dropped.
+  - In pre mode, it also returns those that `.changeset/pre.json` at one of the
+    refs lists.
+  - It needs the full Git history and throws for unknown refs, with a
+    `MissingHistoryError` in a shallow clone.
+
+- beb92f0: Add the option `ref` to read changesets at a commit instead of the
+  working tree.
+
+  - `getChangesetStatus()` and `readChangesetFiles()` read the changesets, the
+    configuration, the pre mode state, and the packages from a temporary
+    detached Git worktree of the commit and always remove it.
+  - Hooks of the repository, the Git LFS filter, and the file system monitor do
+    not run, so no network access is needed.
+  - It works in Git hooks: its Git commands run without the variables that tie
+    Git to one repository, such as `GIT_INDEX_FILE` and `GIT_DIR`, so that the
+    index of a commit in progress stays untouched.
+  - The worktree comes from `@simbo/git-temporary-worktree`, a new dependency.
+  - A ref missing from a shallow clone throws a `MissingHistoryError`, which now
+    takes the option `missing: 'commit'` for this case.
+  - `since` then compares against the merge base of `ref` and `since`.
+  - Paths and `rootDir` stay relative to the root of `cwd`.
+
+### Patch Changes
+
+- beb92f0: Count only changesets in `.changeset/` of the root with `since`.
+
+  - A changed file in a `.changeset/` directory elsewhere in the repository,
+    such as in test fixtures, no longer counts as a changed changeset of the
+    same name in `getChangesetStatus()` and `readChangesetFiles()`.
+
 ## 1.2.7
 
 ### Patch Changes

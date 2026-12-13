@@ -1,5 +1,16 @@
 # packages-typedocs
 
+## 1.0.78
+
+### Patch Changes
+
+- Updated dependencies [beb92f0]
+- Updated dependencies [beb92f0]
+- Updated dependencies [beb92f0]
+- Updated dependencies [beb92f0]
+  - @simbo/changesets-utils@1.3.0
+  - @simbo/cspell-config@3.1.6
+
 ## 1.0.77
 
 ### Patch Changes
