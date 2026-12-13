@@ -1,5 +1,14 @@
 # @simbo/github-repository
 
+## 2.0.1
+
+### Patch Changes
+
+- Updated dependencies [22f4efd]
+- Updated dependencies [22f4efd]
+- Updated dependencies [22f4efd]
+  - @simbo/git-repository@2.4.0
+
 ## 2.0.0
 
 ### Major Changes

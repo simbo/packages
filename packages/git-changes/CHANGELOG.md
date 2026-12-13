@@ -1,5 +1,14 @@
 # @simbo/git-changes
 
+## 4.1.15
+
+### Patch Changes
+
+- Updated dependencies [22f4efd]
+- Updated dependencies [22f4efd]
+- Updated dependencies [22f4efd]
+  - @simbo/git-repository@2.4.0
+
 ## 4.1.14
 
 ### Patch Changes

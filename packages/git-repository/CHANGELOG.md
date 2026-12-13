@@ -1,5 +1,45 @@
 # @simbo/git-repository
 
+## 2.4.0
+
+### Minor Changes
+
+- 22f4efd: Add `listChangedPaths()`, which lists the paths that differ between a
+  commit and the working tree, like `git diff --name-only <commit>`.
+
+  - Resolves the ref with `resolveCommit()`; committed, staged and unstaged
+    changes count, untracked files do not.
+  - Takes `cwd`, `env` and literal `paths`, and returns paths relative to `cwd`,
+    sorted by their bytes, without paths outside `cwd`.
+  - Lists a rename as its old and its new path, whatever `diff.renames` says.
+  - The option `excludeDeleted` leaves out deleted paths.
+  - Adds the type `ChangedPathsOptions`.
+
+- 22f4efd: Add `readTreeFile()`, which reads a file as it is at a commit,
+  regardless of the working tree.
+
+  - Resolves the ref with `resolveCommit()`; an unknown ref is a
+    `GitRepositoryError`, an absolute path a `TypeError`.
+  - Takes a literal path relative to `cwd`, also in a parent directory, and
+    `env`; the path is normalized, so `./a.txt` works.
+  - Returns the contents as UTF-8 text without a leading byte order mark, or
+    `undefined` if there is no file at the path at that commit, also for a
+    directory or a submodule.
+
+### Patch Changes
+
+- 22f4efd: Match `paths` literally also when environment variables change how
+  Git reads pathspecs.
+
+  - `listDeletedPaths()` and `listTreeFiles()` pass `--literal-pathspecs`
+    instead of the `:(literal)` prefix, which `GIT_LITERAL_PATHSPECS=1` turned
+    into part of the path, so that no path matched.
+  - They remove `GIT_GLOB_PATHSPECS`, `GIT_NOGLOB_PATHSPECS` and
+    `GIT_ICASE_PATHSPECS` from the environment of Git, which would otherwise
+    conflict with literal matching or make it case-insensitive.
+  - An empty path still stands for the directory itself, as Git rejects an empty
+    pathspec.
+
 ## 2.3.0
 
 ### Minor Changes

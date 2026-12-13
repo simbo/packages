@@ -1,10 +1,8 @@
 import { Buffer } from 'node:buffer';
 import { cwd } from 'node:process';
 
-import { gitBuffer } from '@simbo/git-exec';
-
 import { toRepositoryError } from './git-failure.js';
-import { splitNul, toPathspecs } from './git-paths.js';
+import { gitWithLiteralPaths, splitNul, toPathspecs } from './git-paths.js';
 import type { DeletedPathsOptions } from './git-repository.types.js';
 import { resolveRevisionArguments } from './resolve-revision-arguments.js';
 
@@ -60,7 +58,10 @@ export async function listDeletedPaths(options: DeletedPathsOptions): Promise<st
   if (pathspecs.length === 0) return [];
   let output: Buffer;
   try {
-    output = await gitBuffer([...LOG_DELETED_PATHS, ...revisionArguments, '--', ...pathspecs], { cwd: directory, env });
+    output = await gitWithLiteralPaths([...LOG_DELETED_PATHS, ...revisionArguments, '--', ...pathspecs], {
+      cwd: directory,
+      env,
+    });
   } catch (error) {
     throw await toRepositoryError(error, directory, env);
   }

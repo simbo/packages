@@ -121,7 +121,8 @@ export interface PathOptions {
   /**
    * The paths to limit the query to, relative to `cwd` and with `/` as
    * separator, such as `src/index.ts` or `.changeset`. They are matched
-   * literally, without wildcards; a directory matches everything below it.
+   * literally, without wildcards, also when `GIT_GLOB_PATHSPECS` or
+   * `GIT_ICASE_PATHSPECS` are set; a directory matches everything below it.
    *
    * @default the whole directory `cwd`
    */
@@ -137,6 +138,21 @@ export type DeletedPathsOptions = CommitSelection & PathOptions & GitRepositoryO
  * The options of `listTreeFiles()`.
  */
 export type TreeFilesOptions = PathOptions & GitRepositoryOptions;
+
+/**
+ * The options of `listChangedPaths()`.
+ */
+export interface ChangedPathsOptions extends PathOptions, GitRepositoryOptions {
+  /**
+   * Leaves out the paths that exist at the commit but not in the working
+   * tree, whether a later commit, the index or the working tree deleted them,
+   * so that only added and modified paths remain, like
+   * `git diff --diff-filter=d`. The old path of a rename counts as deleted.
+   *
+   * @default false
+   */
+  excludeDeleted?: boolean;
+}
 
 /**
  * Why a query on a Git repository failed.
