@@ -158,6 +158,12 @@ With `ref`, the functions also work in Git hooks. Git sets variables such as
 checkout and the comparison with `since` at the index of the commit in progress.
 The Git commands of `ref` run without them; `process.env` stays untouched.
 
+Without `ref`, and in `findConsumedChangesets()`, the Git commands inherit the
+environment, as Git does: in a hook, they read the index of the commit in
+progress. Git runs hooks in the root of the worktree, where an inherited
+relative `GIT_DIR` resolves correctly; if you pass a subdirectory as `cwd` in a
+hook, remove `GIT_DIR` from the environment first.
+
 ### Release Plan
 
 ```ts

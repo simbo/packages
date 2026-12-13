@@ -126,17 +126,28 @@ describe('findConsumedChangesets()', () => {
 
   it('works when the root is a subdirectory of the Git repository', async () => {
     const files = Object.fromEntries(
-      Object.entries({ ...singlePackageFiles(), '.changeset/released.md': changeset({ single: 'patch' }) }).map(
-        ([path, contents]) => [`project/${path}`, contents],
-      ),
+      Object.entries({
+        ...singlePackageFiles(),
+        '.changeset/released.md': changeset({ single: 'patch' }),
+        '.changeset/pre.json': json({
+          mode: 'pre',
+          tag: 'next',
+          initialVersions: { single: '1.0.0' },
+          changesets: ['in-pre'],
+        }),
+      }).map(([path, contents]) => [`project/${path}`, contents]),
     );
-    await using repo = await createRepository(files);
+    await using repo = await createRepository({ ...files, '.changeset/pre.json': json({ changesets: ['other'] }) });
     await repo.git(['rm', '--quiet', 'project/.changeset/released.md']);
     await repo.commit('release');
 
     await expect(
-      findConsumedChangesets({ cwd: repo.path('project'), files: ['.changeset/released.md'], refs: ['main'] }),
-    ).resolves.toEqual(['.changeset/released.md']);
+      findConsumedChangesets({
+        cwd: repo.path('project'),
+        files: ['.changeset/released.md', '.changeset/in-pre.md', '.changeset/other.md'],
+        refs: ['main'],
+      }),
+    ).resolves.toEqual(['.changeset/released.md', '.changeset/in-pre.md']);
   });
 
   it('returns nothing without files, but still checks the refs', async () => {
