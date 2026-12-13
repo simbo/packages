@@ -498,7 +498,7 @@ There are currently _**60**_ packages managed in this repository:
 
   📦
   [`@simbo/package-archive-cli`](https://www.npmjs.com/package/@simbo/package-archive-cli)
-  @ `1.0.12`
+  @ `1.0.13`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/package-archive-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/package-archive-cli/CHANGELOG.md)  • 
@@ -761,7 +761,7 @@ There are currently _**60**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.68`
+  📦 `packages-typedocs` @ `1.0.69`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)

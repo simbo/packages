@@ -1,5 +1,12 @@
 # packages-typedocs
 
+## 1.0.69
+
+### Patch Changes
+
+- Updated dependencies [42b9bc2]
+  - @simbo/package-archive-cli@1.0.13
+
 ## 1.0.68
 
 ### Patch Changes
