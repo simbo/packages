@@ -1,8 +1,7 @@
-import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { pipeline } from 'node:stream/promises';
+
+import { formatSha256Sums, parseSha256Sums, sha256File, Sha256SumsFormatError } from '@simbo/sha256sums';
 
 import { ArchiveReadError, ChecksumsFormatError } from './package-archive-error.js';
 
@@ -12,13 +11,7 @@ import { ArchiveReadError, ChecksumsFormatError } from './package-archive-error.
 export const CHECKSUMS_FILE = 'SHA256SUMS';
 
 /**
- * A line of `SHA256SUMS` as `sha256sum` writes it in text mode, for one archive
- * in the same directory.
- */
-const CHECKSUMS_LINE = /^(?<digest>[0-9a-f]{64}) {2}(?<file>[^\s/\\]+\.tgz)\n?$/u;
-
-/**
- * A file name without directory, ending with `.tgz`.
+ * A file name without directory and whitespace, ending with `.tgz`.
  */
 const ARCHIVE_NAME = /^[^\s/\\]+\.tgz$/u;
 
@@ -30,20 +23,19 @@ const ARCHIVE_NAME = /^[^\s/\\]+\.tgz$/u;
  * @throws {ArchiveReadError} If the file cannot be read.
  */
 export async function hashFile(path: string): Promise<string> {
-  const hash = createHash('sha256');
   try {
-    await pipeline(createReadStream(path), hash);
+    return await sha256File(path);
   } catch (error) {
     throw new ArchiveReadError(`Cannot read the archive ${path}.`, path, error);
   }
-  return hash.digest('hex');
 }
 
 /**
- * Reads `SHA256SUMS` in a directory, which must list exactly one archive.
+ * Reads `SHA256SUMS` in a directory, in the format of `sha256sum`, which must
+ * list exactly one archive in the same directory.
  *
  * @param directory - The directory.
- * @returns The digest and the file name of the archive.
+ * @returns The digest in lowercase and the file name of the archive.
  * @throws {ChecksumsFormatError} If the file cannot be read or has another format.
  */
 export async function readChecksums(directory: string): Promise<{ digest: string; file: string }> {
@@ -54,15 +46,27 @@ export async function readChecksums(directory: string): Promise<{ digest: string
   } catch (error) {
     throw new ChecksumsFormatError(`Cannot read ${path}.`, path, error);
   }
-  const groups: Record<string, string | undefined> = { ...CHECKSUMS_LINE.exec(content)?.groups };
-  const { digest, file } = groups;
-  if (digest === undefined || file === undefined) {
+  let entries;
+  try {
+    entries = parseSha256Sums(content);
+  } catch (error) {
+    if (!(error instanceof Sha256SumsFormatError)) throw error;
+    throw new ChecksumsFormatError(`Invalid ${path}: ${error.message}`, path, error);
+  }
+  if (entries.length !== 1) {
     throw new ChecksumsFormatError(
-      `Invalid ${path}: expected exactly one line "<SHA-256 digest>  <archive>.tgz".`,
+      `Invalid ${path}: expected exactly one archive, found ${entries.length} entries.`,
       path,
     );
   }
-  return { digest, file };
+  const [entry] = entries;
+  if (!ARCHIVE_NAME.test(entry.file)) {
+    throw new ChecksumsFormatError(
+      `Invalid ${path}: expected an archive name without directory or whitespace, ending with .tgz, got ${JSON.stringify(entry.file)}.`,
+      path,
+    );
+  }
+  return entry;
 }
 
 /**
@@ -80,6 +84,6 @@ export async function writeChecksums(directory: string, archive: string): Promis
     throw new TypeError(`Invalid archive "${archive}": expected a file name without directory, ending with .tgz.`);
   }
   const digest = await hashFile(resolve(directory, archive));
-  await writeFile(resolve(directory, CHECKSUMS_FILE), `${digest}  ${archive}\n`);
+  await writeFile(resolve(directory, CHECKSUMS_FILE), formatSha256Sums([{ file: archive, digest }]));
   return digest;
 }
