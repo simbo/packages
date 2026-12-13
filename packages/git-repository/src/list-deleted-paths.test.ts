@@ -81,6 +81,17 @@ describe('listDeletedPaths', () => {
     await expect(listDeletedPaths({ cwd: repo.dir, include: ['HEAD'], paths: [':(glob)*'] })).resolves.toEqual([]);
   });
 
+  it('matches the paths literally also with environment variables that change pathspecs', async () => {
+    await repo.commit('add a wildcard name', { '*.txt': 'star\n' });
+    await deleteAndCommit('delete all', '*.txt', 'a.txt');
+
+    for (const name of ['GIT_GLOB_PATHSPECS', 'GIT_NOGLOB_PATHSPECS', 'GIT_ICASE_PATHSPECS', 'GIT_LITERAL_PATHSPECS']) {
+      await expect(
+        listDeletedPaths({ cwd: repo.dir, env: { [name]: '1' }, include: ['HEAD'], paths: ['*.txt', 'A.TXT'] }),
+      ).resolves.toEqual(['*.txt']);
+    }
+  });
+
   it('lists the paths of every included revision', async () => {
     await repo.git(['switch', '--quiet', '--create', 'other']);
     await deleteAndCommit('delete a', 'a.txt');

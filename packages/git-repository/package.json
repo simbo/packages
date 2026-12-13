@@ -1,6 +1,6 @@
 {
   "name": "@simbo/git-repository",
-  "description": "Query a Git repository: find and check the root of a working tree, resolve refs to commits, find merge bases, list remote-tracking branches, count commits, list deleted paths and the files at a commit, detect shallow clones and read remote URLs.",
+  "description": "Query a Git repository: find and check the root of a working tree, resolve refs to commits, find merge bases, list remote-tracking branches, count commits, list changed and deleted paths, list and read the files at a commit, detect shallow clones and read remote URLs.",
   "version": "2.3.0",
   "keywords": [
     "git",
@@ -19,6 +19,9 @@
     "log",
     "ls-tree",
     "deleted",
+    "diff",
+    "changed",
+    "cat-file",
     "utility",
     "typescript"
   ],

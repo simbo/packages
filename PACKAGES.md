@@ -224,8 +224,8 @@ There are currently _**62**_ packages managed in this repository:
 
   > Query a Git repository: find and check the root of a working tree, resolve
   > refs to commits, find merge bases, list remote-tracking branches, count
-  > commits, list deleted paths and the files at a commit, detect shallow clones
-  > and read remote URLs.
+  > commits, list changed and deleted paths, list and read the files at a
+  > commit, detect shallow clones and read remote URLs.
 
   📂
   [**`./packages/git-repository`**](https://github.com/simbo/packages/tree/main/packages/git-repository/)
