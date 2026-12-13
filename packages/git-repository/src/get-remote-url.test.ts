@@ -97,4 +97,12 @@ describe('getRemoteUrl', () => {
     expect(rejection).toBeInstanceOf(GitError);
     expect(rejection).toMatchObject({ exitCode: undefined });
   });
+
+  it('runs Git with the environment variables of env', async () => {
+    await using clone = await cloneGitFixture(`file://${repo.dir}`);
+    vi.stubEnv('GIT_DIR', repo.path('.git'));
+
+    await expect(getRemoteUrl({ cwd: clone.dir })).rejects.toMatchObject({ reason: 'missing-remote' });
+    await expect(getRemoteUrl({ cwd: clone.dir, env: { GIT_DIR: undefined } })).resolves.toBe(`file://${repo.dir}`);
+  });
 });

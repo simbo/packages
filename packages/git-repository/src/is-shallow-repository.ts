@@ -17,10 +17,10 @@ import type { GitRepositoryOptions } from './git-repository.types.js';
  * @throws {GitError} if Git fails otherwise, cannot be started or is terminated.
  */
 export async function isShallowRepository(options: GitRepositoryOptions = {}): Promise<boolean> {
-  const { cwd: directory = cwd() } = options;
+  const { cwd: directory = cwd(), env } = options;
   try {
-    return (await git(['rev-parse', '--is-shallow-repository'], { cwd: directory })) === 'true';
+    return (await git(['rev-parse', '--is-shallow-repository'], { cwd: directory, env })) === 'true';
   } catch (error) {
-    throw await toRepositoryError(error, directory);
+    throw await toRepositoryError(error, directory, env);
   }
 }

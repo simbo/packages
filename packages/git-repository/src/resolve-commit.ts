@@ -33,17 +33,24 @@ const FULL_SHA = /^(?:[\da-f]{40}|[\da-f]{64})$/u;
  * @throws {GitError} if Git cannot be started or is terminated.
  */
 export async function resolveCommit(ref: string, options: GitRepositoryOptions = {}): Promise<string> {
-  const { cwd: directory = cwd() } = options;
+  const { cwd: directory = cwd(), env } = options;
   let commit: string;
   try {
     commit = await git(['rev-parse', '--verify', '--quiet', '--end-of-options', `${ref}${PEEL_TO_COMMIT}`], {
       cwd: directory,
+      env,
     });
   } catch (error) {
-    const repositoryError = await toRepositoryError(error, directory);
+    const repositoryError = await toRepositoryError(error, directory, env);
     // In a repository, `rev-parse --verify` fails only for the ref, with code 1 or with a fatal error.
     throw repositoryError === error && getExitCode(error) !== undefined
-      ? await toMissingCommitError(`Cannot resolve the Git ref "${ref}" to a commit.`, 'unknown-ref', error, directory)
+      ? await toMissingCommitError(
+          `Cannot resolve the Git ref "${ref}" to a commit.`,
+          'unknown-ref',
+          error,
+          directory,
+          env,
+        )
       : repositoryError;
   }
   // `rev-parse --verify` also accepts a negated ref such as `^HEAD` and prints `^<sha>`.
