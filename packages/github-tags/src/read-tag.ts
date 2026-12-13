@@ -1,5 +1,5 @@
 import { ignoreNotFound, type Octokit } from '@simbo/github-actions-octokit';
-import type { Repository } from '@simbo/github-actions-utils';
+import type { Repository } from '@simbo/github-utils';
 
 import { GitHubTagError } from './github-tag-error.js';
 import { MAX_TAG_DEPTH } from './github-tags-constants.js';

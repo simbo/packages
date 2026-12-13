@@ -1,8 +1,8 @@
 import { env as processEnv } from 'node:process';
 
+import { DEFAULT_HOST, parseGitHubRepository, type GitHubRepository } from '@simbo/github-utils';
+
 import { GitHubRepositoryError } from './github-repository-error.js';
-import type { GitHubRepository } from './github-repository.types.js';
-import { DEFAULT_HOST, parseRepository } from './parse-repository.js';
 
 /**
  * Determines the repository that a GitHub Actions workflow runs in, from
@@ -31,7 +31,7 @@ export function getWorkflowRepository(env: NodeJS.ProcessEnv = processEnv): GitH
     throw invalidRepository(repository);
   }
   try {
-    return parseRepository(repository, { defaultHost: host });
+    return parseGitHubRepository(repository, { defaultHost: host });
   } catch (error) {
     throw invalidRepository(repository, error);
   }

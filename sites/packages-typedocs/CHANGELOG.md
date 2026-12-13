@@ -1,5 +1,114 @@
 # packages-typedocs
 
+## 1.0.74
+
+### Patch Changes
+
+- Updated dependencies [ebee099]
+- Updated dependencies [ebee099]
+  - @simbo/git-temporary-worktree@1.0.1
+  - @simbo/sha256sums@1.0.1
+
+## 1.0.73
+
+### Patch Changes
+
+- Updated dependencies [afe29dc]
+  - @simbo/sha256sums@1.0.0
+
+## 1.0.72
+
+### Patch Changes
+
+- Updated dependencies [f5995b5]
+  - @simbo/git-temporary-worktree@1.0.0
+  - @simbo/cspell-config@3.1.5
+
+## 1.0.71
+
+### Patch Changes
+
+- Updated dependencies [f81f981]
+  - @simbo/github-repository@2.0.0
+  - @simbo/package-archive-cli@1.0.15
+
+## 1.0.70
+
+### Patch Changes
+
+- Updated dependencies [6e55e7d]
+  - @simbo/git-repository@2.3.0
+  - @simbo/changesets-utils@1.2.6
+  - @simbo/git-changes@4.1.14
+  - @simbo/github-event-commits@1.0.9
+  - @simbo/github-repository@1.0.8
+  - @simbo/package-archive-cli@1.0.14
+
+## 1.0.69
+
+### Patch Changes
+
+- Updated dependencies [42b9bc2]
+  - @simbo/package-archive-cli@1.0.13
+
+## 1.0.68
+
+### Patch Changes
+
+- Updated dependencies [80d9da4]
+  - @simbo/github-actions-utils@2.0.0
+
+## 1.0.67
+
+### Patch Changes
+
+- Updated dependencies [174cf15]
+  - @simbo/github-utils@1.1.0
+  - @simbo/github-event-commits@1.0.8
+  - @simbo/github-tags@1.0.8
+
+## 1.0.66
+
+### Patch Changes
+
+- Updated dependencies [bb2427f]
+  - @simbo/github-tags@1.0.7
+
+## 1.0.65
+
+### Patch Changes
+
+- Updated dependencies [428c478]
+  - @simbo/github-event-commits@1.0.7
+
+## 1.0.64
+
+### Patch Changes
+
+- Updated dependencies [6ef59dc]
+  - @simbo/github-utils@1.0.1
+
+## 1.0.63
+
+### Patch Changes
+
+- Updated dependencies [3f60c9b]
+  - @simbo/github-utils@1.0.0
+
+## 1.0.62
+
+### Patch Changes
+
+- Updated dependencies [1a9458d]
+  - @simbo/git-repository@2.2.0
+  - @simbo/changesets-utils@1.2.5
+  - @simbo/git-changes@4.1.13
+  - @simbo/github-event-commits@1.0.6
+  - @simbo/github-repository@1.0.7
+  - @simbo/github-actions-utils@1.4.1
+  - @simbo/package-archive-cli@1.0.12
+  - @simbo/github-tags@1.0.6
+
 ## 1.0.61
 
 ### Patch Changes

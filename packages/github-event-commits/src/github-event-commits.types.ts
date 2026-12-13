@@ -1,5 +1,5 @@
 import type { CommitSelection } from '@simbo/git-repository';
-import type { EventRange } from '@simbo/github-actions-utils';
+import type { EventRange } from '@simbo/github-utils';
 
 /**
  * The options of `resolveEventCommits()` and `getEventCommits()`.

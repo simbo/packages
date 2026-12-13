@@ -1,9 +1,7 @@
 import { env } from 'node:process';
 
 import { getInput } from '@actions/core';
-import { parseRepository as parseGitHubRepository } from '@simbo/github-repository';
-
-import type { Repository } from './github-actions-utils.types.js';
+import { GitHubRepositoryFormatError, parseGitHubRepository, type Repository } from '@simbo/github-utils';
 
 /**
  * Parses a repository input in the format `owner/repo`.
@@ -28,6 +26,7 @@ export function parseRepository(name = 'repository'): Repository {
     const { owner, name: repo } = parseGitHubRepository(value);
     return { owner, repo };
   } catch (error) {
+    if (!(error instanceof GitHubRepositoryFormatError)) throw error;
     throw invalidInput(name, value, error);
   }
 }

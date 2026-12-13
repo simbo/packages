@@ -1,5 +1,5 @@
-import { GitHubRepositoryError } from './github-repository-error.js';
-import type { GitHubRepository, ParseRepositoryOptions } from './github-repository.types.js';
+import { GitHubRepositoryFormatError } from './github-repository-format-error.js';
+import type { GitHubRepository, ParseGitHubRepositoryOptions } from './github-utils.types.js';
 import { isDotName } from './repository-name.js';
 
 /**
@@ -23,17 +23,13 @@ const REPOSITORY = /^(?:(?<host>[\w.-]+(?::\d+)?)\/)?(?<owner>[\w.-]+)\/(?<name>
  * @param value - The value, such as `owner/name` or `github.example.com/owner/name`.
  * @param options - Options for parsing.
  * @returns The repository; the host is `defaultHost` if the value has none.
- * @throws {GitHubRepositoryError} With the reason `invalid-repository` if the value has another format.
+ * @throws {GitHubRepositoryFormatError} If the value has another format.
  */
-export function parseRepository(value: string, options: ParseRepositoryOptions = {}): GitHubRepository {
+export function parseGitHubRepository(value: string, options: ParseGitHubRepositoryOptions = {}): GitHubRepository {
   const { defaultHost = DEFAULT_HOST } = options;
   const repository = matchRepository(value.trim(), defaultHost);
   if (repository === undefined) {
-    throw new GitHubRepositoryError(
-      `Invalid repository "${value}" (expected [HOST/]OWNER/NAME, such as "owner/name").`,
-      'invalid-repository',
-      value,
-    );
+    throw new GitHubRepositoryFormatError(value);
   }
   return repository;
 }

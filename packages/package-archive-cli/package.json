@@ -1,7 +1,7 @@
 {
   "name": "@simbo/package-archive-cli",
   "description": "A CLI that downloads, verifies and publishes the package archive of a GitHub release.",
-  "version": "1.0.11",
+  "version": "1.0.15",
   "keywords": [
     "package",
     "archive",
@@ -64,6 +64,7 @@
     "@simbo/clirk": "workspace:*",
     "@simbo/exec-file": "workspace:*",
     "@simbo/github-repository": "workspace:*",
+    "@simbo/github-utils": "workspace:*",
     "@simbo/graceful-exit": "workspace:*",
     "@simbo/package-archive": "workspace:*",
     "@simbo/package-json": "workspace:*",

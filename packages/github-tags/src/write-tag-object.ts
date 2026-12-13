@@ -1,5 +1,5 @@
 import type { Octokit } from '@simbo/github-actions-octokit';
-import type { Repository } from '@simbo/github-actions-utils';
+import type { Repository } from '@simbo/github-utils';
 
 import type { CreateTagOptions } from './github-tags.types.js';
 
