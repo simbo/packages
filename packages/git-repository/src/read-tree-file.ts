@@ -5,24 +5,9 @@ import { cwd } from 'node:process';
 import { gitBuffer } from '@simbo/git-exec';
 
 import { toRepositoryError } from './git-failure.js';
-import { gitWithLiteralPaths, splitNul } from './git-paths.js';
+import { BLOB, gitWithLiteralPaths, isDirectoryPath, parseTreeEntry, splitNul } from './git-paths.js';
 import type { GitRepositoryOptions } from './git-repository.types.js';
 import { resolveCommit } from './resolve-commit.js';
-
-/**
- * The object type of files and symbolic links in a tree.
- */
-const BLOB = 'blob';
-
-/**
- * The fields before the path in an entry of `git ls-tree`: mode, type and object name.
- */
-const ENTRY_FIELDS = 3;
-
-/**
- * The name of the parent directory in a path.
- */
-const PARENT_DIRECTORY = '..';
 
 /**
  * Reads a file as it is stored at a commit, not in the working tree.
@@ -68,17 +53,6 @@ export async function readTreeFile(
 }
 
 /**
- * Checks whether a normalized path can only name a directory, such as `.`, `docs/` or `..`, for which `git ls-tree`
- * lists the entries of the directory instead of the directory itself.
- *
- * @param path - The normalized path.
- * @returns Whether the path names a directory.
- */
-function isDirectoryPath(path: string): boolean {
-  return path === '.' || path.endsWith('/') || posix.basename(path) === PARENT_DIRECTORY;
-}
-
-/**
  * Finds the blob in the output of `git ls-tree -z` for a path that names no directory, which lists at most the entry
  * of the path itself.
  *
@@ -86,10 +60,8 @@ function isDirectoryPath(path: string): boolean {
  * @returns The object name of the blob, or `undefined` if the entry is missing or no file.
  */
 function findBlob(output: Buffer): string | undefined {
-  // Each entry is `<mode> <type> <object>\t<path>`.
   const entry = splitNul(output).at(0);
   if (entry === undefined) return undefined;
-  const text = entry.toString('utf8');
-  const [, type, object] = text.slice(0, text.indexOf('\t')).split(' ', ENTRY_FIELDS);
+  const { type, object } = parseTreeEntry(entry);
   return type === BLOB ? object : undefined;
 }

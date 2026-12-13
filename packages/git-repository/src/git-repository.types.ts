@@ -145,7 +145,7 @@ export interface DeletedFile {
 
   /**
    * The object name of the blob that the file had before the deletion, as
-   * `hashWorkingTreeFile()` returns it for the same contents.
+   * `hashFiles()` returns it for the same contents.
    */
   object: string;
 }
@@ -168,6 +168,19 @@ export interface ChangedPathsOptions extends PathOptions, GitRepositoryOptions {
    * @default false
    */
   excludeDeleted?: boolean;
+}
+
+/**
+ * The options of `hashFiles()`.
+ */
+export interface HashFilesOptions extends GitRepositoryOptions {
+  /**
+   * A ref, such as a branch, a tag or a SHA, to read the files at instead of
+   * the working tree.
+   *
+   * @default the working tree
+   */
+  ref?: string;
 }
 
 /**

@@ -43,8 +43,8 @@ worktrees and submodules.
   also behind merges
 
 - `listDeletedFiles()` lists the deleted versions of files with their blobs, and
-  `hashWorkingTreeFile()` hashes a file of the working tree to compare it with
-  them
+  `hashFiles()` hashes files of the working tree or at a commit to compare them
+  with these versions
 
 - `listTreeFiles()` lists the files at a commit
 
@@ -258,7 +258,7 @@ Symbolic links count as files; submodules do not.
 ### Deleted Versions of Files
 
 ```ts
-import { hashWorkingTreeFile, listDeletedFiles } from '@simbo/git-repository';
+import { hashFiles, listDeletedFiles } from '@simbo/git-repository';
 
 // the versions of changesets that any commit on main deleted
 const deleted = await listDeletedFiles({
@@ -268,11 +268,16 @@ const deleted = await listDeletedFiles({
 // [{ path: '.changeset/brave-cats-dance.md', object: '3b18e512…' }, ...]
 
 // whether the file in the working tree has the contents of a deleted version
-const object = await hashWorkingTreeFile('.changeset/brave-cats-dance.md');
+const [object] = await hashFiles(['.changeset/brave-cats-dance.md']);
 const restored = deleted.some(
   file =>
     file.path === '.changeset/brave-cats-dance.md' && file.object === object,
 );
+
+// the same for the file at a commit
+const [atHead] = await hashFiles(['.changeset/brave-cats-dance.md'], {
+  ref: 'HEAD',
+});
 ```
 
 `listDeletedFiles()` selects the deletions as `listDeletedPaths()` does, with
@@ -281,13 +286,17 @@ the deletion. A path that was deleted several times with different contents
 comes back once per blob. The result is sorted by path, as with
 `listDeletedPaths()`, and then by blob. Deleted submodules are left out.
 
-`hashWorkingTreeFile()` returns the blob that Git would store for a file of the
-working tree, as `git hash-object` computes it, without storing it. The clean
-filters and line ending conversion of the attributes of the file apply, as for
-`git add`, so the result matches the blobs that Git stored for the same
-contents. The path is relative to `cwd` or absolute. The function returns
-`undefined` if the path is no regular file, for example if it is missing, a
-directory or a symbolic link.
+`hashFiles()` returns the blobs that Git stores, or would store, for files,
+without storing them, in the order of the paths and with `undefined` for a path
+that is no file or symbolic link, such as a missing path, a directory or a
+submodule. Without `ref`, it hashes the working tree: regular files with one
+`git hash-object` for all of them, so the clean filters and line ending
+conversion of their attributes apply, as for `git add`, and symbolic links as
+the path they point to, as Git stores them. The paths are relative to `cwd` or
+absolute, and a file that disappears while Git reads it counts as missing. With
+`ref`, it reads the blobs at that commit with `git ls-tree`; the paths are then
+relative to `cwd` and treated as for `readTreeFile()`, and an absolute path
+rejects with a `TypeError`.
 
 ### Reading a File at a Commit
 
