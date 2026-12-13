@@ -3,10 +3,10 @@ import { basename, isAbsolute, join } from 'node:path';
 import process from 'node:process';
 
 import { cacheDir, cacheFile, downloadTool, extractTar, extractZip } from '@actions/tool-cache';
+import { sha256File } from '@simbo/sha256sums';
 
 import { ChecksumMismatchError } from './checksum-mismatch-error.js';
 import type { InstallToolOptions, ToolArchive } from './github-actions-tool-install.types.js';
-import { sha256File } from './sha256-file.js';
 
 /**
  * The pattern of a SHA-256 checksum: 64 hexadecimal characters in any case.

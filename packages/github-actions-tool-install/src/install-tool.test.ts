@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import process from 'node:process';
 import { promisify } from 'node:util';
 
+import { ChecksumMismatchError as Sha256SumsChecksumMismatchError } from '@simbo/sha256sums';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ChecksumMismatchError } from './checksum-mismatch-error.js';
@@ -219,9 +220,11 @@ describe('installTool', () => {
     }).catch((error: unknown) => error);
 
     expect(rejection).toBeInstanceOf(ChecksumMismatchError);
+    expect(rejection).toBeInstanceOf(Sha256SumsChecksumMismatchError);
     expect(rejection).toMatchObject({
       name: 'ChecksumMismatchError',
       url: `${baseUrl}/tool.tar.gz`,
+      file: `${baseUrl}/tool.tar.gz`,
       expected,
       actual: checksum,
       message: `Checksum mismatch for ${baseUrl}/tool.tar.gz: expected ${expected}, got ${checksum}.`,

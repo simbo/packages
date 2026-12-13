@@ -1,26 +1,19 @@
+import { ChecksumMismatchError as Sha256SumsChecksumMismatchError } from '@simbo/sha256sums';
+
 import type { ChecksumMismatchErrorDetails } from './github-actions-tool-install.types.js';
 
 /**
  * An error thrown when the checksum of a downloaded file does not match the
  * pinned checksum.
+ *
+ * It extends the `ChecksumMismatchError` of `@simbo/sha256sums`, with the URL
+ * as `file`.
  */
-export class ChecksumMismatchError extends Error {
-  public override readonly name = 'ChecksumMismatchError';
-
+export class ChecksumMismatchError extends Sha256SumsChecksumMismatchError {
   /**
-   * The URL of the downloaded file.
+   * The URL of the downloaded file; `file` holds the same value.
    */
   public readonly url: string;
-
-  /**
-   * The expected checksum in lowercase.
-   */
-  public readonly expected: string;
-
-  /**
-   * The actual checksum of the downloaded file in lowercase.
-   */
-  public readonly actual: string;
 
   /**
    * Creates an error for a downloaded file with an unexpected checksum.
@@ -28,9 +21,7 @@ export class ChecksumMismatchError extends Error {
    * @param details - The URL and both checksums.
    */
   public constructor(details: ChecksumMismatchErrorDetails) {
-    super(`Checksum mismatch for ${details.url}: expected ${details.expected}, got ${details.actual}.`);
+    super({ file: details.url, expected: details.expected, actual: details.actual });
     this.url = details.url;
-    this.expected = details.expected;
-    this.actual = details.actual;
   }
 }
