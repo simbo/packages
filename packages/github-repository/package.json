@@ -52,7 +52,8 @@
     "test:watch": "vitest dev --coverage"
   },
   "dependencies": {
-    "@simbo/git-repository": "workspace:*"
+    "@simbo/git-repository": "workspace:*",
+    "@simbo/github-utils": "workspace:*"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

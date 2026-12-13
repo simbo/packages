@@ -1,8 +1,8 @@
 import { getRemoteUrl, GitRepositoryError } from '@simbo/git-repository';
+import { parseRemoteUrl, type GitHubRepository } from '@simbo/github-utils';
 
 import { GitHubRepositoryError } from './github-repository-error.js';
-import type { GitHubRepository, RemoteRepositoryOptions } from './github-repository.types.js';
-import { parseRemoteUrl } from './parse-remote-url.js';
+import type { RemoteRepositoryOptions } from './github-repository.types.js';
 
 /**
  * Determines the GitHub repository of a Git remote, by its URL from
