@@ -89,4 +89,12 @@ describe('isShallowRepository', () => {
     expect(rejection).toBeInstanceOf(GitError);
     expect(rejection).toMatchObject({ exitCode: undefined });
   });
+
+  it('runs Git with the environment variables of env', async () => {
+    await using clone = await cloneGitFixture(`file://${repo.dir}`, { args: ['--depth=1'] });
+    vi.stubEnv('GIT_DIR', repo.path('.git'));
+
+    await expect(isShallowRepository({ cwd: clone.dir })).resolves.toBe(false);
+    await expect(isShallowRepository({ cwd: clone.dir, env: { GIT_DIR: undefined } })).resolves.toBe(true);
+  });
 });

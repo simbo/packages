@@ -279,4 +279,15 @@ describe('listDeletedPaths', () => {
       chdir(previous);
     }
   });
+
+  it('runs Git with the environment variables of env', async () => {
+    await using other = await createGitFixture({ files: { 'other.txt': 'other\n' } });
+    await deleteAndCommit('delete a', 'a.txt');
+    vi.stubEnv('GIT_DIR', other.path('.git'));
+
+    await expect(listDeletedPaths({ cwd: repo.dir, include: ['HEAD'] })).resolves.toEqual([]);
+    await expect(listDeletedPaths({ cwd: repo.dir, include: ['HEAD'], env: { GIT_DIR: undefined } })).resolves.toEqual([
+      'a.txt',
+    ]);
+  });
 });

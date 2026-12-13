@@ -111,4 +111,12 @@ describe('findMergeBase', () => {
       chdir(previous);
     }
   });
+
+  it('runs Git with the environment variables of env', async () => {
+    await using other = await createGitFixture({ files: { 'other.txt': 'other\n' } });
+    vi.stubEnv('GIT_DIR', other.path('.git'));
+
+    await expect(findMergeBase('feature', { cwd: repo.dir })).rejects.toMatchObject({ reason: 'unknown-ref' });
+    await expect(findMergeBase('feature', { cwd: repo.dir, env: { GIT_DIR: undefined } })).resolves.toBe(first);
+  });
 });

@@ -102,4 +102,14 @@ describe('isGitRepositoryRoot', () => {
     expect(rejection).toBeInstanceOf(GitError);
     expect(rejection).toMatchObject({ exitCode: undefined });
   });
+
+  it('runs Git with the environment variables of env', async () => {
+    await repo.write('src/index.ts', 'export {};\n');
+    // With GIT_DIR set, as in a hook, Git takes the current directory as the root.
+    vi.stubEnv('GIT_DIR', repo.path('.git'));
+
+    await expect(isGitRepositoryRoot(repo.path('src'))).resolves.toBe(true);
+    await expect(isGitRepositoryRoot({ cwd: repo.path('src'), env: { GIT_DIR: undefined } })).resolves.toBe(false);
+    await expect(isGitRepositoryRoot({ cwd: repo.dir, env: { GIT_DIR: undefined } })).resolves.toBe(true);
+  });
 });

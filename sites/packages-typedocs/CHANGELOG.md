@@ -1,5 +1,17 @@
 # packages-typedocs
 
+## 1.0.70
+
+### Patch Changes
+
+- Updated dependencies [6e55e7d]
+  - @simbo/git-repository@2.3.0
+  - @simbo/changesets-utils@1.2.6
+  - @simbo/git-changes@4.1.14
+  - @simbo/github-event-commits@1.0.9
+  - @simbo/github-repository@1.0.8
+  - @simbo/package-archive-cli@1.0.14
+
 ## 1.0.69
 
 ### Patch Changes

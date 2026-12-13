@@ -1,5 +1,11 @@
 # @simbo/package-archive-cli
 
+## 1.0.14
+
+### Patch Changes
+
+- @simbo/github-repository@1.0.8
+
 ## 1.0.13
 
 ### Patch Changes

@@ -156,4 +156,21 @@ describe('resolveCommit', () => {
     expect(rejection).toBeInstanceOf(GitError);
     expect(rejection).toMatchObject({ exitCode: undefined });
   });
+
+  it('runs Git with the environment variables of env', async () => {
+    await using other = await createGitFixture({ files: { 'other.txt': 'other\n' } });
+    // Git sets GIT_DIR for hooks, which points Git to another repository than cwd.
+    vi.stubEnv('GIT_DIR', other.path('.git'));
+
+    await expect(resolveCommit('HEAD', { cwd: repo.dir })).resolves.toBe(await other.git(['rev-parse', 'HEAD']));
+    await expect(resolveCommit('HEAD', { cwd: repo.dir, env: { GIT_DIR: undefined } })).resolves.toBe(second);
+    await expect(resolveCommit('missing', { cwd: repo.dir, env: { GIT_DIR: undefined } })).rejects.toMatchObject({
+      reason: 'unknown-ref',
+    });
+    await expect(
+      resolveCommit('HEAD', { cwd: repo.dir, env: { GIT_DIR: join(dir, 'missing') } }),
+    ).rejects.toMatchObject({
+      reason: 'no-repository',
+    });
+  });
 });

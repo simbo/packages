@@ -85,7 +85,8 @@ if (await isGitRepositoryRoot('/path/to/dir')) {
 }
 ```
 
-Both functions take a directory and default to `process.cwd()`. They never
+Both functions take a directory, or options with the directory as `cwd` and
+`env` (see "Environment Variables"), and default to `process.cwd()`. They never
 reject for a directory that is not inside a working tree:
 
 | Directory                                       | `findGitRepositoryRoot()` | `isGitRepositoryRoot()` |
@@ -239,6 +240,32 @@ is ignored. Mind its limits:
 `listTreeFiles()` resolves the ref with `resolveCommit()` and lists the files
 stored at that commit with `git ls-tree -r`, regardless of the working tree.
 Symbolic links count as files; submodules do not.
+
+### Environment Variables
+
+All functions also take `env`, environment variables for their Git commands,
+merged over `process.env`. A variable set to `undefined` is removed. Git sets
+variables such as `GIT_DIR` and `GIT_INDEX_FILE` for hooks, which point Git to
+the repository of the hook instead of `cwd`. To query the repository of `cwd`,
+remove the variables that `git rev-parse --local-env-vars` lists, except
+`GIT_CONFIG_PARAMETERS` and `GIT_CONFIG_COUNT`, which hold the configuration of
+`git -c`. Git does the same when it switches to a submodule:
+
+```ts
+import { git } from '@simbo/git-exec';
+import { resolveCommit } from '@simbo/git-repository';
+
+const names = (await git(['rev-parse', '--local-env-vars'])).split('\n');
+const env = Object.fromEntries(
+  names
+    .filter(
+      name => name !== 'GIT_CONFIG_PARAMETERS' && name !== 'GIT_CONFIG_COUNT',
+    )
+    .map(name => [name, undefined]),
+);
+
+const sha = await resolveCommit('main', { cwd: '/path/to/repo', env });
+```
 
 ### Errors
 
