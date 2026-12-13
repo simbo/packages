@@ -3,7 +3,7 @@
  * shape of the request parameters, so it can be spread into a request.
  *
  * For the identity of a repository including its host, such as parsed from a
- * remote URL, see `GitHubRepository` of `@simbo/github-repository`.
+ * remote URL, see `GitHubRepository`.
  */
 export interface Repository {
   /**
@@ -15,6 +15,52 @@ export interface Repository {
    * The name of the repository.
    */
   repo: string;
+}
+
+/**
+ * The identity of a GitHub repository, including its host.
+ *
+ * For the parameters of a REST API request, see `Repository`.
+ */
+export interface GitHubRepository {
+  /**
+   * The host, such as `github.com` or the host of a GitHub Enterprise Server.
+   */
+  host: string;
+
+  /**
+   * The user or organization that owns the repository.
+   */
+  owner: string;
+
+  /**
+   * The name of the repository.
+   */
+  name: string;
+}
+
+/**
+ * The options of `parseGitHubRepository()`.
+ */
+export interface ParseGitHubRepositoryOptions {
+  /**
+   * The host if the value has none.
+   *
+   * @default 'github.com'
+   */
+  defaultHost?: string;
+}
+
+/**
+ * The options of `formatGitHubRepository()`.
+ */
+export interface FormatGitHubRepositoryOptions {
+  /**
+   * Whether to start with the host, as in `github.com/owner/name`.
+   *
+   * @default true
+   */
+  includeHost?: boolean;
 }
 
 /**
