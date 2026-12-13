@@ -1,5 +1,13 @@
 # packages-typedocs
 
+## 1.0.79
+
+### Patch Changes
+
+- Updated dependencies [05ea7b0]
+  - @simbo/rollup-github-actions-config@3.0.4
+  - @simbo/platform-check@2.0.4
+
 ## 1.0.78
 
 ### Patch Changes
