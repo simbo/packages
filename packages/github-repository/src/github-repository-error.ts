@@ -1,7 +1,7 @@
 import type { GitHubRepositoryErrorReason } from './github-repository.types.js';
 
 /**
- * An error thrown when a GitHub repository cannot be parsed or determined.
+ * An error thrown when a GitHub repository cannot be determined.
  */
 export class GitHubRepositoryError extends Error {
   public override readonly name = 'GitHubRepositoryError';
@@ -12,8 +12,8 @@ export class GitHubRepositoryError extends Error {
   public readonly reason: GitHubRepositoryErrorReason;
 
   /**
-   * The value that was parsed, such as the option, the remote URL or the
-   * environment variable, if there is one.
+   * The value that was parsed, such as the remote URL or the environment
+   * variable, if there is one.
    */
   public readonly value: string | undefined;
 

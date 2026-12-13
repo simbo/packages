@@ -322,8 +322,8 @@ There are currently _**60**_ packages managed in this repository:
 
 - ### **GitHub Repository**
 
-  > Parses, reads and formats the identity of a GitHub repository: host, owner
-  > and name, from options, Git remotes and workflow environments.
+  > Reads the identity of a GitHub repository, host, owner and name, from Git
+  > remotes and workflow environments.
 
   📂
   [**`./packages/github-repository`**](https://github.com/simbo/packages/tree/main/packages/github-repository/)
