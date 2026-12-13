@@ -24,7 +24,10 @@ Built on `@actions/tool-cache`.
   `<platform>_<arch>`, and throws an `UnsupportedPlatformError` that lists the
   supported keys
 
-- `sha256File()` computes the SHA-256 checksum of a file as a stream
+- `sha256File()` computes the SHA-256 checksum of a file as a stream; it is
+  re-exported from
+  [`@simbo/sha256sums`](https://npmjs.com/package/@simbo/sha256sums), which also
+  reads and writes `SHA256SUMS` files
 
 ## Requirements
 
@@ -111,7 +114,8 @@ pass the full file name, such as `binary: 'gitleaks.exe'`.
 ### Errors
 
 - `ChecksumMismatchError`: the download does not match `sha256`; it has `url`,
-  `expected` and `actual`. Nothing is extracted or cached.
+  `expected` and `actual`, and `file` (the URL) as the `ChecksumMismatchError`
+  of `@simbo/sha256sums`, which it extends. Nothing is extracted or cached.
 - `UnsupportedPlatformError`: `selectPlatform()` found no entry; it has `key`
   and `supported`.
 - `TypeError`: `sha256` is not a SHA-256 checksum, `archive` is not supported,

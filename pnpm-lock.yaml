@@ -1309,6 +1309,9 @@ importers:
       '@actions/tool-cache':
         specifier: ^4.0.0
         version: 4.0.0
+      '@simbo/sha256sums':
+        specifier: workspace:*
+        version: link:../sha256sums
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
