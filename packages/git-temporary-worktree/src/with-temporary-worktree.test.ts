@@ -1,7 +1,7 @@
 import { access, chmod, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chdir, cwd } from 'node:process';
+import { chdir, cwd, env } from 'node:process';
 
 import { git, type GitError } from '@simbo/git-exec';
 import { cloneGitFixture, createGitFixture, type GitFixture } from '@simbo/git-fixture';
@@ -243,17 +243,49 @@ describe('withTemporaryWorktree', () => {
   it('keeps the index of the caller when GIT_INDEX_FILE is set, as in a pre-commit hook', async () => {
     await repo.write('staged.ts', 'export {};\n');
     await repo.git(['add', 'staged.ts']);
-    vi.stubEnv('GIT_INDEX_FILE', repo.path('.git/index'));
 
-    await expect(
-      withTemporaryWorktree('HEAD~1', async worktree => readFile(join(worktree.root, 'README.md'), 'utf8'), {
-        cwd: repo.dir,
-      }),
-    ).resolves.toBe('first\n');
+    // Git sets the variable relative in the main worktree and absolute for `git commit <paths>`.
+    for (const indexFile of ['.git/index', repo.path('.git/index')]) {
+      vi.stubEnv('GIT_INDEX_FILE', indexFile);
 
+      await expect(
+        withTemporaryWorktree('HEAD~1', async worktree => readFile(join(worktree.root, 'README.md'), 'utf8'), {
+          cwd: repo.dir,
+        }),
+      ).resolves.toBe('first\n');
+
+      vi.stubEnv('GIT_INDEX_FILE', undefined);
+      await expect(repo.git(['diff', '--cached', '--name-only'])).resolves.toBe('staged.ts');
+      await expectCleanedUp();
+    }
+  });
+
+  it('uses the repository of cwd when GIT_DIR is set, as in a hook of a linked worktree', async () => {
+    const linked = join(testDir, 'linked');
+    await repo.git(['worktree', 'add', '--quiet', '--detach', linked, 'HEAD']);
+    const gitDir = await repo.git(['-C', linked, 'rev-parse', '--absolute-git-dir']);
+    vi.stubEnv('GIT_DIR', gitDir);
+    vi.stubEnv('GIT_INDEX_FILE', join(gitDir, 'index'));
+
+    const head = await withTemporaryWorktree(
+      'HEAD~1',
+      async worktree => {
+        expect(worktree.commit).toBe(first);
+        expect(worktree.cwd).toBe(join(worktree.root, 'src'));
+        expect(worktree.toOriginalPath(worktree.cwd)).toBe(join(linked, 'src'));
+        // The variables stay set for the process; `env` removes them for commands in the worktree.
+        expect(env.GIT_DIR).toBe(gitDir);
+        await expect(git(['rev-parse', 'HEAD'], { cwd: worktree.root })).resolves.toBe(second);
+        return git(['rev-parse', 'HEAD'], { cwd: worktree.root, env: worktree.env });
+      },
+      { cwd: join(linked, 'src') },
+    );
+
+    expect(head).toBe(first);
+    vi.stubEnv('GIT_DIR', undefined);
     vi.stubEnv('GIT_INDEX_FILE', undefined);
-    await expect(repo.git(['diff', '--cached', '--name-only'])).resolves.toBe('staged.ts');
-    await expectCleanedUp();
+    expect(await worktrees(repo)).toEqual([repo.dir, linked]);
+    await expect(readdir(tempDir)).resolves.toEqual([]);
   });
 
   it('does not run the file system monitor of the repository', async () => {

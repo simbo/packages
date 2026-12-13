@@ -43,6 +43,15 @@ export interface TemporaryWorktree {
    * @throws {RangeError} if the path is relative or outside the temporary worktree.
    */
   toOriginalPath: (path: string) => string;
+
+  /**
+   * The environment for commands that the callback runs in the worktree: a
+   * copy of `process.env` with the variables that tie Git to the repository
+   * of the caller set to `undefined`, such as `GIT_DIR` and `GIT_INDEX_FILE`
+   * that Git sets for hooks. Pass it as `env` to `@simbo/git-exec`, `execa` or
+   * `node:child_process`, which all leave out variables set to `undefined`.
+   */
+  readonly env: Readonly<Record<string, string | undefined>>;
 }
 
 /**

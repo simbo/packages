@@ -82,6 +82,7 @@ in the worktree beyond that; map them with `toOriginalPath()` instead.
 | `root`           | The absolute path of the root of the worktree.                                                   |
 | `cwd`            | The directory in the worktree that matches `cwd`. It does not exist if the commit lacks it.      |
 | `toOriginalPath` | Maps an absolute path in the worktree to the same path in the working tree of `cwd`, unresolved. |
+| `env`            | The environment for commands in the worktree, without the Git variables of the caller.           |
 
 `cwd` defaults to the current working directory. It must be in the working tree
 of the repository or in a bare repository, not in a `.git` directory. From a
@@ -101,11 +102,29 @@ the repository defines for `.gitattributes`, such as `git-crypt`, still run,
 since their names are not known in advance. Git commands that the callback runs
 in the worktree use the configuration of the repository as usual.
 
-The worktree commands run without `GIT_INDEX_FILE`, which Git sets for hooks
-such as `pre-commit`, so they never touch the index of the caller. Git commands
-that the callback runs in the worktree from a hook should remove `GIT_DIR`,
-`GIT_WORK_TREE` and `GIT_INDEX_FILE` from their environment, or they act on the
-repository of the hook instead.
+### Git Hooks and Environment Variables
+
+Git sets variables such as `GIT_DIR` and `GIT_INDEX_FILE` for hooks, which point
+every Git command to the repository and the index of the hook. All Git commands
+of this package run without the variables that `git rev-parse --local-env-vars`
+lists, except the configuration of `git -c`, just like Git when it switches to a
+submodule. So the repository is always the one of `cwd`, and the index of the
+caller is never touched. `process.env` stays unchanged.
+
+Commands that the callback runs in the worktree need the same, so it receives
+`env`, a copy of `process.env` with these variables set to `undefined`. Pass it
+to `@simbo/git-exec`, `execa` or `node:child_process`:
+
+```ts
+import { git } from '@simbo/git-exec';
+
+const log = await withTemporaryWorktree('main', async worktree =>
+  git(['log', '--oneline', '-5'], { cwd: worktree.root, env: worktree.env }),
+);
+```
+
+A tool that always runs Git with `process.env` acts on the repository of the
+hook instead.
 
 ### Cleanup
 

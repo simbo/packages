@@ -1,12 +1,13 @@
 import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { devNull, tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { cwd as processCwd } from 'node:process';
+import { cwd as processCwd, env as processEnv } from 'node:process';
 
 import { git } from '@simbo/git-exec';
 import { resolveCommit } from '@simbo/git-repository';
 
 import type { TemporaryWorktree, TemporaryWorktreeOptions } from './git-temporary-worktree.types.js';
+import { REPOSITORY_ENV } from './repository-env.js';
 import { TemporaryWorktreeError } from './temporary-worktree-error.js';
 import { toCheckoutError } from './to-checkout-error.js';
 
@@ -25,13 +26,6 @@ const CHECKOUT_CONFIG = [
 ].flatMap(entry => ['-c', entry]);
 
 /**
- * The environment of the worktree commands. Git sets `GIT_INDEX_FILE` for
- * hooks such as `pre-commit`; inherited, it makes `git worktree add` write
- * the index of the new worktree over the index of the caller.
- */
-const WORKTREE_ENV = { GIT_INDEX_FILE: undefined };
-
-/**
  * The `git rev-parse` options that locate `cwd`. `--show-cdup` prints nothing
  * outside a working tree, so it comes last.
  */
@@ -46,6 +40,11 @@ const LOCATE_OPTIONS = ['--is-bare-repository', '--is-inside-work-tree', '--git-
  * such as `post-checkout`, no Git LFS filter and no file system monitor, so it
  * needs no network access; LFS files stay pointer files. Other filters that
  * the configuration of the repository defines still run.
+ *
+ * Git runs without the variables that tie it to the repository of the caller,
+ * such as `GIT_DIR` and `GIT_INDEX_FILE` that Git sets for hooks, so the
+ * repository is always the one of `cwd`. `process.env` stays unchanged; the
+ * callback receives the same environment as `env` for its own commands.
  *
  * The worktree is registered in the repository while the callback runs. It is
  * removed with `git worktree remove --force` afterwards; if that fails, for
@@ -70,7 +69,7 @@ export async function withTemporaryWorktree<T>(
   options: TemporaryWorktreeOptions = {},
 ): Promise<T> {
   const { cwd = processCwd() } = options;
-  const commit = await resolveCommit(ref, { cwd });
+  const commit = await resolveCommit(ref, { cwd, env: REPOSITORY_ENV });
   const [topLevel, subDir] = await locate(cwd, commit);
 
   const tempRoot = await realpath(tmpdir());
@@ -80,7 +79,7 @@ export async function withTemporaryWorktree<T>(
     try {
       await git([...CHECKOUT_CONFIG, 'worktree', 'add', '--quiet', '--detach', root, commit], {
         cwd,
-        env: WORKTREE_ENV,
+        env: REPOSITORY_ENV,
       });
     } catch (error) {
       throw toCheckoutError(error, ref, commit);
@@ -90,10 +89,11 @@ export async function withTemporaryWorktree<T>(
       root,
       cwd: join(root, subDir),
       toOriginalPath: path => toOriginalPath(path, root, topLevel),
+      env: { ...processEnv, ...REPOSITORY_ENV },
     });
   } finally {
     // Never a repository-wide `git worktree prune`, which would also drop other stale registrations.
-    await git(['worktree', 'remove', '--force', root], { cwd, env: WORKTREE_ENV }).catch(() => '');
+    await git(['worktree', 'remove', '--force', root], { cwd, env: REPOSITORY_ENV }).catch(() => '');
     // The temporary directory is left to the system if it cannot be removed, so the error of the callback stays.
     await rm(tempDir, { recursive: true, force: true }).catch(() => false);
   }
@@ -112,7 +112,7 @@ export async function withTemporaryWorktree<T>(
  * @throws {TemporaryWorktreeError} if `cwd` is inside the Git directory of a repository with a working tree.
  */
 async function locate(cwd: string, commit: string): Promise<readonly [topLevel: string, subDir: string]> {
-  const output = await git(['rev-parse', ...LOCATE_OPTIONS], { cwd });
+  const output = await git(['rev-parse', ...LOCATE_OPTIONS], { cwd, env: REPOSITORY_ENV });
   const [bare, insideWorkTree, gitDir = '', cdup = ''] = output.split('\n', LOCATE_OPTIONS.length);
   if (insideWorkTree === 'true') {
     const topLevel = resolve(cwd, cdup);
