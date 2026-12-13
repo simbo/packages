@@ -1,4 +1,4 @@
-import { formatRepository, type GitHubRepository } from '@simbo/github-repository';
+import { formatGitHubRepository, type GitHubRepository } from '@simbo/github-utils';
 import { PackageArchiveError, verifyArchive } from '@simbo/package-archive';
 import { getPackageArchiveName } from '@simbo/package-json';
 import type { ParsedReleaseTag } from '@simbo/release-tag';
@@ -52,7 +52,7 @@ export async function prepareRelease(options: {
       'download',
       tag,
       '--repo',
-      formatRepository(repository),
+      formatGitHubRepository(repository),
       '--pattern',
       archive,
       '--pattern',
