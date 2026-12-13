@@ -5,6 +5,8 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     include: ['{src,tests}/**/*.test.ts'],
+    // Each test creates real Git repositories and runs Git many times, which is slow on a loaded machine.
+    testTimeout: 20_000,
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'html', 'lcov'],

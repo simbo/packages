@@ -34,7 +34,7 @@ tree of the caller untouched.
 
 ## Requirements
 
-Requires Node.js `^24.15.0 || >=26.0.0` and Git on the `PATH`.
+Requires Node.js `^24.15.0 || >=26.0.0` and Git 2.30 or later on the `PATH`.
 
 ## Installation
 
