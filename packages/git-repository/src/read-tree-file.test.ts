@@ -56,6 +56,12 @@ describe('readTreeFile', () => {
     await expect(readTreeFile('HEAD', 'empty.txt', { cwd: repo.dir })).resolves.toBe('');
   });
 
+  it('drops a leading byte order mark, as TextDecoder does', async () => {
+    await repo.commit('add', { 'bom.json': '\u{FEFF}{ "a": 1 }\n' });
+
+    await expect(readTreeFile('HEAD', 'bom.json', { cwd: repo.dir })).resolves.toBe('{ "a": 1 }\n');
+  });
+
   it('returns undefined for a path that does not exist at the commit', async () => {
     await repo.git(['rm', '--quiet', 'a.txt']);
     await repo.commit('delete a', { 'new.txt': 'new\n' });
@@ -91,13 +97,29 @@ describe('readTreeFile', () => {
     await expect(readTreeFile('HEAD', 'link.txt', { cwd: repo.dir })).resolves.toBe('a.txt');
   });
 
-  it('matches the path literally and only as Git lists it', async () => {
+  it('matches the path literally', async () => {
     await repo.commit('add', { '*.txt': 'star\n', ':(glob)x': 'magic\n' });
 
     await expect(readTreeFile('HEAD', '*.txt', { cwd: repo.dir })).resolves.toBe('star\n');
     await expect(readTreeFile('HEAD', ':(glob)x', { cwd: repo.dir })).resolves.toBe('magic\n');
     await expect(readTreeFile('HEAD', '?.txt', { cwd: repo.dir })).resolves.toBeUndefined();
-    await expect(readTreeFile('HEAD', './a.txt', { cwd: repo.dir })).resolves.toBeUndefined();
+  });
+
+  it('matches the path literally also with environment variables that change pathspecs', async () => {
+    await repo.commit('add', { '*.txt': 'star\n' });
+
+    for (const name of ['GIT_GLOB_PATHSPECS', 'GIT_NOGLOB_PATHSPECS', 'GIT_ICASE_PATHSPECS', 'GIT_LITERAL_PATHSPECS']) {
+      await expect(readTreeFile('HEAD', '*.txt', { cwd: repo.dir, env: { [name]: '1' } })).resolves.toBe('star\n');
+      await expect(readTreeFile('HEAD', 'A.TXT', { cwd: repo.dir, env: { [name]: '1' } })).resolves.toBeUndefined();
+    }
+  });
+
+  it('normalizes the path', async () => {
+    await expect(readTreeFile('HEAD', './a.txt', { cwd: repo.dir })).resolves.toBe('a\n');
+    await expect(readTreeFile('HEAD', 'docs//deep/./d.md', { cwd: repo.dir })).resolves.toBe('d\n');
+    await expect(readTreeFile('HEAD', 'docs/x/../deep/d.md', { cwd: repo.dir })).resolves.toBe('d\n');
+    await expect(readTreeFile('HEAD', '../docs/deep/d.md', { cwd: repo.path('docs') })).resolves.toBe('d\n');
+    await expect(readTreeFile('HEAD', '../../a.txt', { cwd: repo.path('docs', 'deep') })).resolves.toBe('a\n');
   });
 
   it('reads a path relative to a subdirectory, also in a parent directory', async () => {

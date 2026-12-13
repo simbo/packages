@@ -1,10 +1,8 @@
 import type { Buffer } from 'node:buffer';
 import { cwd } from 'node:process';
 
-import { gitBuffer } from '@simbo/git-exec';
-
 import { toRepositoryError } from './git-failure.js';
-import { splitNul, toPathspecs } from './git-paths.js';
+import { gitWithLiteralPaths, splitNul, toPathspecs } from './git-paths.js';
 import type { TreeFilesOptions } from './git-repository.types.js';
 import { resolveCommit } from './resolve-commit.js';
 
@@ -42,7 +40,7 @@ export async function listTreeFiles(ref: string, options: TreeFilesOptions = {})
   if (pathspecs.length === 0) return [];
   let output: Buffer;
   try {
-    output = await gitBuffer(['ls-tree', '-r', '-z', commit, '--', ...pathspecs], { cwd: directory, env });
+    output = await gitWithLiteralPaths(['ls-tree', '-r', '-z', commit, '--', ...pathspecs], { cwd: directory, env });
   } catch (error) {
     throw await toRepositoryError(error, directory, env);
   }

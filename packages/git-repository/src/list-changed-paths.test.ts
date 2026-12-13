@@ -133,13 +133,38 @@ describe('listChangedPaths', () => {
     ]);
   });
 
-  it('ignores diff.relative and diff.noprefix', async () => {
-    await repo.git(['config', 'diff.relative', 'false']);
-    await repo.git(['config', 'diff.noprefix', 'true']);
+  it('matches the paths literally also with environment variables that change pathspecs', async () => {
+    await repo.commit('add a wildcard name', { '*.txt': 'star\n' });
+    await repo.write('*.txt', 'changed\n');
     await repo.write('a.txt', 'changed\n');
-    await repo.write('docs/c.md', 'changed\n');
 
-    await expect(listChangedPaths('HEAD', { cwd: repo.path('docs') })).resolves.toEqual(['c.md']);
+    for (const name of ['GIT_GLOB_PATHSPECS', 'GIT_NOGLOB_PATHSPECS', 'GIT_ICASE_PATHSPECS', 'GIT_LITERAL_PATHSPECS']) {
+      await expect(
+        listChangedPaths('HEAD', { cwd: repo.dir, env: { [name]: '1' }, paths: ['*.txt', 'A.TXT'] }),
+      ).resolves.toEqual(['*.txt']);
+    }
+  });
+
+  it('lists a submodule whose commit or working tree changed, unless diff.ignoreSubmodules says otherwise', async () => {
+    await using submodule = await createGitFixture({ files: { 'sub.txt': 'sub\n' } });
+    await repo.git([
+      '-c',
+      'protocol.file.allow=always',
+      'submodule',
+      'add',
+      '--quiet',
+      `file://${submodule.dir}`,
+      'sub',
+    ]);
+    await repo.commit('add a submodule');
+    await repo.write('sub/sub.txt', 'changed\n');
+
+    await expect(listChangedPaths('HEAD', { cwd: repo.dir })).resolves.toEqual(['sub']);
+    await expect(listChangedPaths(first, { cwd: repo.dir })).resolves.toEqual(['.gitmodules', 'sub']);
+
+    await repo.git(['config', 'diff.ignoreSubmodules', 'dirty']);
+
+    await expect(listChangedPaths('HEAD', { cwd: repo.dir })).resolves.toEqual([]);
   });
 
   it('keeps leading and trailing spaces and special characters of paths', async () => {

@@ -69,6 +69,16 @@ describe('listTreeFiles', () => {
     await expect(listTreeFiles('HEAD', { cwd: repo.dir, paths: [':(glob)*'] })).resolves.toEqual([]);
   });
 
+  it('matches the paths literally also with environment variables that change pathspecs', async () => {
+    await repo.commit('add a wildcard name', { '*.txt': 'star\n' });
+
+    for (const name of ['GIT_GLOB_PATHSPECS', 'GIT_NOGLOB_PATHSPECS', 'GIT_ICASE_PATHSPECS', 'GIT_LITERAL_PATHSPECS']) {
+      await expect(
+        listTreeFiles('HEAD', { cwd: repo.dir, env: { [name]: '1' }, paths: ['*.txt', 'A.TXT'] }),
+      ).resolves.toEqual(['*.txt']);
+    }
+  });
+
   it('returns nothing for an empty list of paths, but still resolves the ref', async () => {
     await expect(listTreeFiles('HEAD', { cwd: repo.dir, paths: [] })).resolves.toEqual([]);
     await expect(listTreeFiles('missing', { cwd: repo.dir, paths: [] })).rejects.toMatchObject({
