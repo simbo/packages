@@ -110,6 +110,10 @@ whitespace. An empty input counts as not set.
 | `parseRepository(name = 'repository')`     | `GITHUB_REPOSITORY` | `owner/repo` with letters, digits, `_`, `.`, and `-` |
 | `parseList(name)`                          | `[]`                | any lines; trimmed, empty lines dropped              |
 
+`parseRepository()` returns `{ owner, repo }`, typed as `Repository` of
+[`@simbo/github-utils`](https://npmjs.com/package/@simbo/github-utils); install
+it to name the type.
+
 `parseOption()` returns the option as listed in `options`. An exact match wins
 over a match in a different case; a value that matches several options only in a
 different case is invalid.
