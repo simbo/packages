@@ -248,7 +248,7 @@ There are currently _**61**_ packages managed in this repository:
 
   📦
   [`@simbo/git-temporary-worktree`](https://www.npmjs.com/package/@simbo/git-temporary-worktree)
-  @ `0.0.0`
+  @ `1.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-temporary-worktree/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-temporary-worktree/CHANGELOG.md)  • 
@@ -723,7 +723,7 @@ There are currently _**61**_ packages managed in this repository:
 
   📦
   [`@simbo/cspell-config`](https://www.npmjs.com/package/@simbo/cspell-config) @
-  `3.1.4`
+  `3.1.5`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/CHANGELOG.md)  • 
@@ -738,7 +738,7 @@ There are currently _**61**_ packages managed in this repository:
 
   📦
   [`@simbo/cspell-dictionaries`](https://www.npmjs.com/package/@simbo/cspell-dictionaries)
-  @ `1.3.0`
+  @ `1.4.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-dictionaries/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-dictionaries/CHANGELOG.md)
@@ -777,7 +777,7 @@ There are currently _**61**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.71`
+  📦 `packages-typedocs` @ `1.0.72`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)

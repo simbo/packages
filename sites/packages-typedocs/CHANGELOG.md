@@ -1,5 +1,13 @@
 # packages-typedocs
 
+## 1.0.72
+
+### Patch Changes
+
+- Updated dependencies [f5995b5]
+  - @simbo/git-temporary-worktree@1.0.0
+  - @simbo/cspell-config@3.1.5
+
 ## 1.0.71
 
 ### Patch Changes
