@@ -1,5 +1,12 @@
 # @simbo/package-archive-cli
 
+## 1.0.15
+
+### Patch Changes
+
+- Updated dependencies [f81f981]
+  - @simbo/github-repository@2.0.0
+
 ## 1.0.14
 
 ### Patch Changes
