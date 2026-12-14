@@ -1,5 +1,5 @@
 ---
-'@simbo/package-archive': patch
+'@simbo/package-archive': minor
 ---
 
 Reject symbolic links for the release directory, `SHA256SUMS`, and the archive.
