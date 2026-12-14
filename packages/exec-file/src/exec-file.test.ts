@@ -1,8 +1,12 @@
 import { constants } from 'node:buffer';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { execFile as nodeExecFile } from 'node:child_process';
+import { mkdir, mkdtemp, open, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cwd, execPath } from 'node:process';
+import { PassThrough, Readable } from 'node:stream';
+import { setTimeout } from 'node:timers';
+import { promisify } from 'node:util';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,6 +23,31 @@ async function failure(script: string, options: Parameters<typeof execFile>[2] =
   const rejection = await execFile(execPath, ['-e', script], options).catch((error: unknown) => error);
   expect(rejection).toBeInstanceOf(ExecFileError);
   return rejection as ExecFileError<string>;
+}
+
+/**
+ * Creates a stream that emits some data and then fails.
+ *
+ * @param error - The error of the stream.
+ * @returns The stream.
+ */
+function failingStream(error: Error): Readable {
+  const stream: Readable = new Readable({
+    read: () => {
+      stream.push('partial');
+      stream.destroy(error);
+    },
+  });
+  return stream;
+}
+
+/**
+ * Creates a stream that never emits data nor ends.
+ *
+ * @returns The stream.
+ */
+function pendingStream(): Readable {
+  return new PassThrough();
 }
 
 /**
@@ -128,6 +157,216 @@ describe('exec-file', () => {
       expect(rejection).toBeInstanceOf(ExecFileError);
       expect(rejection).toMatchObject({ stdout: Buffer.from('secret-output'), stderr: Buffer.from('boom') });
       expect((rejection as ExecFileError).message).toMatch(/ failed \(exit code 2\)\nboom$/);
+    });
+  });
+
+  describe('input', () => {
+    /**
+     * Echoes standard input to standard output.
+     */
+    const echo = 'process.stdin.pipe(process.stdout)';
+
+    it('writes text as UTF-8 and bytes unchanged to standard input', async () => {
+      await expect(execFile(execPath, ['-e', echo], { input: 'grüße\n' })).resolves.toMatchObject({
+        stdout: 'grüße\n',
+      });
+      await expect(
+        execFileBuffer(execPath, ['-e', echo], { input: new Uint8Array([0x00, 0xff, 0x0a]) }),
+      ).resolves.toMatchObject({ stdout: Buffer.from([0x00, 0xff, 0x0a]) });
+    });
+
+    it('pipes a stream to standard input and closes it at the end', async () => {
+      const { stdout } = await execFile('cat', [], { input: Readable.from(['a', 'b', 'c']) });
+
+      expect(stdout).toBe('abc');
+    });
+
+    it('pipes a large input that exceeds the pipe buffer', async () => {
+      const input = Buffer.alloc(8 * 1024 * 1024, 'x');
+
+      await expect(execFileBuffer('cat', [], { input })).resolves.toMatchObject({ stdout: input });
+      await expect(execFileBuffer('cat', [], { input: Readable.from([input, input]) })).resolves.toMatchObject({
+        stdout: Buffer.concat([input, input]),
+      });
+    });
+
+    it('reads a file from an open file handle with tar', async () => {
+      await mkdir(join(dir, 'package'));
+      await writeFile(join(dir, 'package', 'package.json'), '{"name":"example"}');
+      await promisify(nodeExecFile)('tar', ['-cf', 'package.tar', 'package/package.json'], { cwd: dir });
+      const handle = await open(join(dir, 'package.tar'), 'r');
+
+      try {
+        const { stdout } = await execFile('tar', ['-xOf', '-', 'package/package.json'], {
+          input: handle.createReadStream({ start: 0, autoClose: false }),
+        });
+
+        expect(stdout).toBe('{"name":"example"}');
+        // The handle stays open.
+        await expect(handle.stat()).resolves.toBeDefined();
+      } finally {
+        await handle.close();
+      }
+    });
+
+    it('leaves a stream that the command does not read to the caller', async () => {
+      const file = join(dir, 'input');
+      await writeFile(file, Buffer.alloc(1024 * 1024, 'x'));
+      const handle = await open(file, 'r');
+
+      const input = handle.createReadStream({ autoClose: false });
+      try {
+        await expect(execFile(execPath, ['-e', ''], { input })).resolves.toMatchObject({ stdout: '' });
+        expect(input.destroyed).toBe(false);
+        expect(input.listenerCount('error')).toBe(0);
+        await expect(handle.stat()).resolves.toMatchObject({ size: 1024 * 1024 });
+      } finally {
+        await handle.close();
+      }
+      // Closing the handle destroys the detached stream without an error.
+      expect(input.destroyed).toBe(true);
+      expect(input.errored).toBeNull();
+    });
+
+    it('reports the exit code of a command that exits without reading a large input', async () => {
+      const input = Buffer.alloc(8 * 1024 * 1024, 'x');
+
+      await expect(execFile(execPath, ['-e', ''], { input })).resolves.toMatchObject({ stdout: '' });
+      await expect(failure('process.exitCode = 3', { input })).resolves.toMatchObject({ exitCode: 3 });
+      await expect(
+        failure('process.exitCode = 3', { input: Readable.from([input, input, input]) }),
+      ).resolves.toMatchObject({ exitCode: 3 });
+    });
+
+    it('fails with the stream error as cause and terminates the command if the stream fails', async () => {
+      const streamError = new Error('read failed');
+      const input = failingStream(streamError);
+
+      const error = await failure('process.stdin.resume(); setTimeout(() => {}, 10_000)', { input });
+
+      expect(error.cause).toBe(streamError);
+      expect(error.exitCode).toBeUndefined();
+      expect(error.message).toMatch(/ failed \(input failed: read failed\)$/);
+    });
+
+    // Standard input closes only in response to the stream error, so the failure is recorded before `cat` can end.
+    it('fails if the stream fails although the command succeeds with the input it got', async () => {
+      const streamError = new Error('read failed');
+      const input = failingStream(streamError);
+
+      const error = await failure(echo, { input });
+
+      expect(error.cause).toBe(streamError);
+      expect(error.message).toMatch(/ failed \(input failed: read failed\)/);
+    });
+
+    it('terminates a command on timeout while the input is still pending', async () => {
+      const input = pendingStream();
+
+      const error = await failure('process.stdin.resume(); setTimeout(() => {}, 10_000)', { input, timeout: 100 });
+
+      expect(error.message).toMatch(/ failed \(timed out after 100 ms\)$/);
+      expect(input.listenerCount('error')).toBe(0);
+    });
+
+    it('terminates a command when aborted while the input is still pending', async () => {
+      const input = pendingStream();
+
+      const error = await failure('process.stdin.resume(); setTimeout(() => {}, 10_000)', {
+        input,
+        signal: AbortSignal.timeout(100),
+      });
+
+      expect(error.message).toMatch(/ failed \(.*abort.*\)$/i);
+      expect(input.listenerCount('error')).toBe(0);
+    });
+
+    it('rejects input that is no string, Uint8Array, or stream before running', async () => {
+      const debug = vi.fn<(message: string) => void>();
+
+      await expect(
+        execFile(execPath, ['-e', ''], { input: new Uint16Array([1]) as unknown as Uint8Array, debug }),
+      ).rejects.toBeInstanceOf(TypeError);
+      expect(debug).not.toHaveBeenCalled();
+    });
+
+    it('fails without running for a stream that has already failed or ended', async () => {
+      const debug = vi.fn<(message: string) => void>();
+      const streamError = new Error('read failed');
+      const failed = new PassThrough();
+      failed.on('error', () => {});
+      failed.destroy(streamError);
+      const ended = Readable.from(['data']);
+      await ended.toArray();
+
+      await expect(execFile('cat', [], { input: failed, debug })).rejects.toMatchObject({ cause: streamError });
+      await expect(execFile('cat', [], { input: ended, debug })).rejects.toThrow(
+        / failed \(input failed: The input stream has already ended or been destroyed\.\)$/,
+      );
+      await expect(execFile('cat', [], { input: new PassThrough().destroy(), debug })).rejects.toBeInstanceOf(
+        ExecFileError,
+      );
+      expect(debug).not.toHaveBeenCalled();
+    });
+
+    it('fails for a stream that closes before its end', async () => {
+      const input = new PassThrough();
+      input.write('partial');
+      setTimeout(() => input.destroy(), 100);
+
+      const error = await failure(echo, { input });
+
+      expect(error.message).toMatch(/ failed \(input failed: Premature close\)/);
+    });
+
+    it('fails for a stream that emits an error without a value', async () => {
+      const input = new PassThrough();
+      setTimeout(() => input.emit('error'), 100);
+
+      const error = await failure(echo, { input });
+
+      expect(error.cause).toBeUndefined();
+      expect(error.message).toMatch(/ failed \(input failed: undefined\)/);
+    });
+
+    it('fails for a stream with chunks that standard input cannot take', async () => {
+      const error = await failure(echo, { input: Readable.from([{ not: 'a chunk' }]) });
+
+      expect(error.cause).toMatchObject({ code: 'ERR_INVALID_ARG_TYPE' });
+      expect(error.message).toMatch(/ failed \(input failed: /);
+    });
+
+    it('kills a command that ignores SIGTERM after the stream fails', async () => {
+      const input = new PassThrough();
+      // Fails once the command has installed its handler.
+      setTimeout(() => input.destroy(new Error('read failed')), 500);
+
+      const error = await failure('process.on("SIGTERM", () => {}); setTimeout(() => {}, 10_000)', { input });
+
+      expect(error).toMatchObject({ exitCode: undefined, signal: 'SIGKILL' });
+      expect(error.message).toMatch(/ failed \(input failed: read failed\)$/);
+    });
+
+    it('reports exit code 0 if the command exited before the stream failed', async () => {
+      const input = new PassThrough();
+      setTimeout(() => input.destroy(new Error('read failed')), 200);
+      // A detached grandchild keeps the output open after the command exits.
+      const script =
+        'require("node:child_process").spawn("sleep", ["1"], { stdio: ["ignore", "inherit", "inherit"] }).unref()';
+
+      const error = await failure(script, { input });
+
+      expect(error).toMatchObject({ exitCode: 0, signal: undefined });
+      expect(error.message).toMatch(/ failed \(input failed: read failed\)$/);
+    });
+
+    it('reports an executable that cannot be started with an input stream', async () => {
+      const input = Readable.from(['data']);
+
+      const rejection = await execFile(join(dir, 'missing'), [], { input }).catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ExecFileError);
+      expect((rejection as ExecFileError).message).toMatch(/ failed \(.*ENOENT.*\)$/);
     });
   });
 
