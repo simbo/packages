@@ -20,7 +20,8 @@ import { withRevision } from './with-revision.js';
  * With `since`, `files`, `releases`, `releasing`, and `pending` cover only the
  * changesets added or changed since the merge base, as `changeset status
  * --since` does, and `added` and `changed` tell them apart. `problems` always
- * covers all changesets. Without a valid configuration, nothing is planned.
+ * covers all changesets, and `allPending` lists the pending changesets of all
+ * changesets. Without a valid configuration, nothing is planned.
  * The changesets are read from the working tree, or with `ref` from a
  * temporary worktree of that commit. All paths are relative to `rootDir`, the
  * root with `.changeset/` that the Changesets CLI uses.
@@ -70,10 +71,15 @@ async function readChangesetStatus(cwd: string, since: string | undefined, env?:
   const added = files.filter(file => !existing.has(file));
   const changed = files.filter(file => existing.has(file));
 
-  if (!config) return { rootDir, files, added, changed, problems, releases: [], releasing: false, pending: [] };
+  if (!config) {
+    return { rootDir, files, added, changed, problems, releases: [], releasing: false, pending: [], allPending: [] };
+  }
 
   const plan = buildReleasePlan(changesets, packages, config, preState);
   problems.push(...plan.problems);
+  // Only the releases need a plan of their own; the changesets are read once.
+  const allPending =
+    mergeBase === undefined ? plan.pending : buildReleasePlan(all.changesets, packages, config, preState).pending;
   return {
     rootDir,
     files,
@@ -83,5 +89,6 @@ async function readChangesetStatus(cwd: string, since: string | undefined, env?:
     releases: plan.releases,
     releasing: plan.releases.length > 0,
     pending: plan.pending,
+    allPending,
   };
 }

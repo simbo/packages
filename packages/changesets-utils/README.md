@@ -99,16 +99,17 @@ if (!status.releasing) {
 }
 ```
 
-| Field       | Content                                                                                              |
-| ----------- | ---------------------------------------------------------------------------------------------------- |
-| `rootDir`   | The absolute path of the root with `.changeset/`; all paths are relative to it.                      |
-| `files`     | The changeset files, also invalid ones; with `since`, only those added or changed.                   |
-| `added`     | The part of `files` that is new: with `since`, missing at the merge base; otherwise all of `files`.  |
-| `changed`   | The part of `files` that exists at the merge base and was modified; empty without `since`.           |
-| `problems`  | Every problem as `{ file, message }`: changesets, `config.json`, and `pre.json`.                     |
-| `releases`  | The packages to release: `name`, `dir`, `type`, `oldVersion`, `newVersion`, `private`, `changesets`. |
-| `releasing` | Whether at least one package would be released.                                                      |
-| `pending`   | The changeset files that `changeset version` would consume.                                          |
+| Field        | Content                                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| `rootDir`    | The absolute path of the root with `.changeset/`; all paths are relative to it.                      |
+| `files`      | The changeset files, also invalid ones; with `since`, only those added or changed.                   |
+| `added`      | The part of `files` that is new: with `since`, missing at the merge base; otherwise all of `files`.  |
+| `changed`    | The part of `files` that exists at the merge base and was modified; empty without `since`.           |
+| `problems`   | Every problem as `{ file, message }`: changesets, `config.json`, and `pre.json`.                     |
+| `releases`   | The packages to release: `name`, `dir`, `type`, `oldVersion`, `newVersion`, `private`, `changesets`. |
+| `releasing`  | Whether at least one package would be released.                                                      |
+| `pending`    | The changeset files that `changeset version` would consume; with `since`, only of those in `files`.  |
+| `allPending` | The changeset files that `changeset version` would consume of all changesets, also with `since`.     |
 
 The status follows `changeset status`:
 
@@ -131,6 +132,14 @@ The status follows `changeset status`:
 Use `pending` to tell whether a branch still has unreleased changesets: a
 changeset of an ignored package is never consumed and would otherwise count as
 unreleased forever.
+
+Use `allPending` with `since` to get both views in one call: `pending` for the
+changesets of a pull request and `allPending` for all unreleased changesets of
+the branch, for example to compare them with the pending changesets of the base
+branch. The changesets are read once; only the release plan of all changesets is
+assembled a second time, in memory. `allPending` leaves out changesets that
+Changesets cannot plan; with `since`, `problems` names their planning errors
+only for the changesets since the merge base, and their parse errors always.
 
 Use `added` to require a new changeset: a pull request that only edits a
 changeset of an earlier pull request lists it in `files`, but not in `added`.

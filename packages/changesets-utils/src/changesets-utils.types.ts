@@ -253,6 +253,16 @@ export interface ChangesetStatus extends ReleasePlan {
    * Whether applying the changesets would release at least one package.
    */
   releasing: boolean;
+
+  /**
+   * The changeset files that `changeset version` would consume, as `pending`,
+   * but of all changesets, also with `since`; without `since`, equal to
+   * `pending`. Changesets that Changesets cannot plan, such as invalid files, a
+   * changeset for an unknown package, or a mixed changeset, are left out.
+   * Without `since`, those are in `problems`; with `since`, `problems` names
+   * only the planning errors of the changesets since the merge base.
+   */
+  allPending: string[];
 }
 
 /**
