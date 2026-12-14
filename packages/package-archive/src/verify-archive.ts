@@ -1,11 +1,9 @@
-import type { Stats } from 'node:fs';
-import { lstat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import { execFile } from '@simbo/exec-file';
 import type { PackageJson } from 'type-fest';
 
-import { describeNonRegularFile, hashFile, readChecksums } from './checksums.js';
+import { hashFile, readChecksums } from './checksums.js';
 import {
   ArchiveReadError,
   ChecksumMismatchError,
@@ -32,18 +30,19 @@ const DEPENDENCY_FIELDS: readonly DependencyField[] = [
  * `package/package.json` is read from the archive, with the `tar` executable;
  * nothing is extracted to disk.
  *
- * `SHA256SUMS` and the archive must be regular files in the directory;
- * symbolic links are not followed, so that the returned path is the file that
- * was verified.
+ * The directory must not be a symbolic link, and `SHA256SUMS` and the archive
+ * must be regular files in it; symbolic links are not followed, so that the
+ * returned path is the file that was verified. The archive is hashed from the
+ * file that was checked; `tar` opens it again by its path.
  *
  * A checksum detects changed bytes, not an attacker who replaces both files.
  *
  * @param directory - The directory with the archive and `SHA256SUMS`.
  * @param expected - The expected name, version and, optionally, archive name.
  * @returns The archive path, its digest, its manifest and whether it is private.
- * @throws {ChecksumsFormatError} If `SHA256SUMS` cannot be read, is no regular file, or is malformed.
+ * @throws {ChecksumsFormatError} If the directory or `SHA256SUMS` cannot be read, is a symbolic link or of another type, or `SHA256SUMS` is malformed.
  * @throws {IdentityMismatchError} If the archive name, the package name or the version differs.
- * @throws {ArchiveReadError} If the archive is no regular file, or it or its manifest cannot be read.
+ * @throws {ArchiveReadError} If the archive cannot be read, is a symbolic link or no regular file, or its manifest cannot be read.
  * @throws {ChecksumMismatchError} If the digest differs.
  * @throws {WorkspaceRangeError} If the manifest has a `workspace:` range.
  */
@@ -53,7 +52,6 @@ export async function verifyArchive(directory: string, expected: ExpectedArchive
     throw new IdentityMismatchError('archive', 'archive', expected.archive, checksums.file);
   }
   const archive = resolve(directory, checksums.file);
-  await assertRegularArchive(archive);
   const digest = await hashFile(archive);
   if (digest !== checksums.digest) throw new ChecksumMismatchError(archive, checksums.digest, digest);
 
@@ -67,24 +65,6 @@ export async function verifyArchive(directory: string, expected: ExpectedArchive
   }
   assertNoWorkspaceRanges(manifest);
   return { archive, digest, manifest, private: manifest.private === true };
-}
-
-/**
- * Throws if an archive is no regular file, without following symbolic links.
- *
- * @param archive - The absolute path of the archive.
- * @throws {ArchiveReadError} If the archive cannot be read or is no regular file.
- */
-async function assertRegularArchive(archive: string): Promise<void> {
-  let stats: Stats;
-  try {
-    stats = await lstat(archive);
-  } catch (error) {
-    throw new ArchiveReadError(`Cannot read the archive ${archive}.`, archive, error);
-  }
-  if (!stats.isFile()) {
-    throw new ArchiveReadError(`${archive} is ${describeNonRegularFile(stats)}; expected a regular file.`, archive);
-  }
 }
 
 /**

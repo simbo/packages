@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { execFile } from '@simbo/exec-file';
@@ -47,5 +47,35 @@ describe('writeChecksums()', () => {
 
   it('rejects a missing archive', async () => {
     await expect(writeChecksums(fixture.root, 'name-1.0.0.tgz')).rejects.toThrow(ArchiveReadError);
+  });
+
+  it('rejects an archive that is a symbolic link', async () => {
+    await fixture.write({ 'outside/name-1.0.0.tgz': 'content' });
+    await mkdir(join(fixture.root, 'release'));
+    await symlink(join(fixture.root, 'outside/name-1.0.0.tgz'), join(fixture.root, 'release/name-1.0.0.tgz'));
+
+    await expect(writeChecksums(join(fixture.root, 'release'), 'name-1.0.0.tgz')).rejects.toThrow(
+      new ArchiveReadError(
+        `${join(fixture.root, 'release/name-1.0.0.tgz')} is a symbolic link; expected a regular file.`,
+        join(fixture.root, 'release/name-1.0.0.tgz'),
+      ),
+    );
+  });
+
+  it('rejects a directory that is a symbolic link', async () => {
+    await fixture.write({ 'outside/name-1.0.0.tgz': 'content' });
+    await symlink(join(fixture.root, 'outside'), join(fixture.root, 'release'));
+
+    await expect(writeChecksums(join(fixture.root, 'release'), 'name-1.0.0.tgz')).rejects.toThrow(
+      `${join(fixture.root, 'release')} is a symbolic link; expected a directory.`,
+    );
+  });
+
+  it('does not write through a symbolic link at SHA256SUMS', async () => {
+    await fixture.write({ 'name-1.0.0.tgz': 'content', 'outside/target': 'unchanged' });
+    await symlink(join(fixture.root, 'outside/target'), join(fixture.root, 'SHA256SUMS'));
+
+    await expect(writeChecksums(fixture.root, 'name-1.0.0.tgz')).rejects.toMatchObject({ code: 'ELOOP' });
+    expect(await readFile(join(fixture.root, 'outside/target'), 'utf8')).toBe('unchanged');
   });
 });
