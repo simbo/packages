@@ -50,6 +50,12 @@ export interface AllChangesets {
  */
 export interface BuiltReleasePlan extends Omit<ReleasePlan, 'rootDir'> {
   /**
+   * The changesets that Changesets can plan, including those of pre releases
+   * that the plan leaves out; empty if the plan failed as a whole.
+   */
+  plannable: NewChangeset[];
+
+  /**
    * The problems of changesets that Changesets cannot plan.
    */
   problems: ChangesetProblem[];

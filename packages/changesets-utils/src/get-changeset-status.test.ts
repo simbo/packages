@@ -196,8 +196,6 @@ describe('getChangesetStatus()', () => {
       '.changeset/pre.json': json({
         mode: 'pre',
         tag: 'next',
-        initialVersions: { a: '1.0.0', b: '2.0.0', c: '3.0.0' },
-        changesets: [],
       }),
       '.changeset/pre/first.md': changeset({ a: 'major' }),
       '.changeset/second.md': changeset({ a: 'patch' }),
@@ -323,7 +321,7 @@ describe('getChangesetStatus()', () => {
       expect(status.allPending).toEqual(status.pending);
     });
 
-    it('lists the pending changesets of all changesets with since, without the ones Changesets cannot plan', async () => {
+    it('lists the pending changesets of all changesets with since, without those with a problem', async () => {
       await using repo = await createRepository({
         ...monorepoFiles({ ignore: ['c'] }),
         '.changeset/on-main.md': changeset({ a: 'patch' }),
@@ -341,7 +339,11 @@ describe('getChangesetStatus()', () => {
 
       await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
         files: ['.changeset/added.md', '.changeset/empty-on-main.md'],
-        problems: [{ file: '.changeset/broken-on-main.md', message: containing('file is empty') }],
+        problems: [
+          { file: '.changeset/broken-on-main.md', message: containing('file is empty') },
+          { file: '.changeset/mixed-on-main.md', message: containing('Found mixed changeset mixed-on-main') },
+          { file: '.changeset/unknown-on-main.md', message: containing('which is not in the workspace') },
+        ],
         releases: [expect.objectContaining({ name: 'b', newVersion: '2.1.0' })],
         pending: ['.changeset/added.md', '.changeset/empty-on-main.md'],
         allPending: ['.changeset/added.md', '.changeset/empty-on-main.md', '.changeset/on-main.md'],
@@ -363,6 +365,41 @@ describe('getChangesetStatus()', () => {
       });
     });
 
+    it('reports a problem of a changeset since the merge base once', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/on-main.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', {
+        '.changeset/added.md': changeset({ b: 'minor' }),
+        '.changeset/unknown.md': changeset({ missing: 'patch' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
+        files: ['.changeset/added.md', '.changeset/unknown.md'],
+        problems: [{ file: '.changeset/unknown.md', message: containing('which is not in the workspace') }],
+        releases: [expect.objectContaining({ name: 'b', newVersion: '2.1.0' })],
+        pending: ['.changeset/added.md'],
+        allPending: ['.changeset/added.md', '.changeset/on-main.md'],
+      });
+    });
+
+    it('plans a branch whose changesets all changed since the merge base', async () => {
+      await using repo = await createRepository(monorepoFiles());
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', {
+        '.changeset/first.md': changeset({ a: 'minor' }),
+        '.changeset/second.md': changeset({ b: 'patch' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
+        releases: [expect.objectContaining({ name: 'a' }), expect.objectContaining({ name: 'b' })],
+        pending: ['.changeset/first.md', '.changeset/second.md'],
+        allPending: ['.changeset/first.md', '.changeset/second.md'],
+      });
+    });
+
     it('leaves the changesets of earlier pre releases out in pre mode', async () => {
       await using repo = await createRepository({
         ...monorepoFiles(),
@@ -370,8 +407,6 @@ describe('getChangesetStatus()', () => {
         '.changeset/pre.json': json({
           mode: 'pre',
           tag: 'next',
-          initialVersions: { a: '1.0.0', b: '2.0.0', c: '3.0.0' },
-          changesets: ['first'],
         }),
         '.changeset/pre/first.md': changeset({ a: 'major' }),
         '.changeset/on-main.md': changeset({ a: 'patch' }),

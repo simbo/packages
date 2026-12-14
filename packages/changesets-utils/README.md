@@ -119,8 +119,9 @@ The status follows `changeset status`:
   plan errors, such as a changeset for a package that is not in the workspace or
   a mixed changeset of ignored and other packages.
 - Releases, `releasing`, and `pending` cover the valid changesets, with `since`
-  only those added or changed. Without a valid configuration, nothing is
-  planned.
+  only those added or changed; `allPending` covers all valid changesets. Without
+  a valid configuration, or if the valid changesets fail to plan together,
+  nothing is planned.
 - An empty changeset (`---` twice) is valid and releases nothing, but it is
   pending, because `changeset version` deletes it.
 - Packages that `ignore` lists, and private packages unless
@@ -136,10 +137,9 @@ unreleased forever.
 Use `allPending` with `since` to get both views in one call: `pending` for the
 changesets of a pull request and `allPending` for all unreleased changesets of
 the branch, for example to compare them with the pending changesets of the base
-branch. The changesets are read once; only the release plan of all changesets is
-assembled a second time, in memory. `allPending` leaves out changesets that
-Changesets cannot plan; with `since`, `problems` names their planning errors
-only for the changesets since the merge base, and their parse errors always.
+branch. The changesets are read once. With `since`, the release plan of all
+changesets is assembled first; a second plan, of the valid changesets since the
+merge base, follows only if some valid changesets did not change.
 
 Use `added` to require a new changeset: a pull request that only edits a
 changeset of an earlier pull request lists it in `files`, but not in `added`.

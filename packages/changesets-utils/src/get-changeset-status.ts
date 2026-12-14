@@ -21,7 +21,8 @@ import { withRevision } from './with-revision.js';
  * changesets added or changed since the merge base, as `changeset status
  * --since` does, and `added` and `changed` tell them apart. `problems` always
  * covers all changesets, and `allPending` lists the pending changesets of all
- * changesets. Without a valid configuration, nothing is planned.
+ * changesets. Without a valid configuration, or if the changesets fail to plan
+ * together, nothing is planned.
  * The changesets are read from the working tree, or with `ref` from a
  * temporary worktree of that commit. All paths are relative to `rootDir`, the
  * root with `.changeset/` that the Changesets CLI uses.
@@ -56,12 +57,13 @@ async function readChangesetStatus(cwd: string, since: string | undefined, env?:
   const all = await readAllChangesets(rootDir);
   problems.push(...all.problems);
 
-  let changesets = all.changesets;
-  let files = [...changesets.map(changeset => changesetFile(changeset.id)), ...all.problems.flatMap(p => p.file ?? [])];
+  const changedIds = mergeBase === undefined ? undefined : new Set(await changedChangesetIds(rootDir, mergeBase, env));
+  let files = [
+    ...all.changesets.map(changeset => changesetFile(changeset.id)),
+    ...all.problems.flatMap(p => p.file ?? []),
+  ];
   let existing = new Set<string>();
-  if (mergeBase !== undefined) {
-    const changedIds = new Set(await changedChangesetIds(rootDir, mergeBase, env));
-    changesets = changesets.filter(changeset => changedIds.has(changeset.id));
+  if (changedIds !== undefined && mergeBase !== undefined) {
     files = files.filter(file => changedIds.has(file.slice('.changeset/'.length, -'.md'.length)));
     if (files.length > 0) {
       existing = new Set(await listTreeFiles(mergeBase, { cwd: rootDir, paths: ['.changeset'], env }));
@@ -75,11 +77,20 @@ async function readChangesetStatus(cwd: string, since: string | undefined, env?:
     return { rootDir, files, added, changed, problems, releases: [], releasing: false, pending: [], allPending: [] };
   }
 
-  const plan = buildReleasePlan(changesets, packages, config, preState);
-  problems.push(...plan.problems);
-  // Only the releases need a plan of their own; the changesets are read once.
-  const allPending =
-    mergeBase === undefined ? plan.pending : buildReleasePlan(all.changesets, packages, config, preState).pending;
+  // The plan of all changesets names every problem and gives allPending.
+  const allPlan = buildReleasePlan(all.changesets, packages, config, preState);
+  problems.push(...allPlan.problems);
+
+  // The releases since the merge base need a plan of their own, but only of the plannable changesets.
+  let plan = allPlan;
+  if (changedIds !== undefined) {
+    const plannable = allPlan.plannable.filter(changeset => changedIds.has(changeset.id));
+    if (plannable.length < allPlan.plannable.length) {
+      plan = buildReleasePlan(plannable, packages, config, preState);
+      problems.push(...plan.problems);
+    }
+  }
+
   return {
     rootDir,
     files,
@@ -89,6 +100,6 @@ async function readChangesetStatus(cwd: string, since: string | undefined, env?:
     releases: plan.releases,
     releasing: plan.releases.length > 0,
     pending: plan.pending,
-    allPending,
+    allPending: allPlan.pending,
   };
 }

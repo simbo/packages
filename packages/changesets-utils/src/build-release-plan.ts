@@ -12,11 +12,14 @@ import { changesetFile, compareStrings, packageDir } from './paths.js';
  * problem for every changeset that `assembleReleasePlan()` rejects, such as a
  * changeset for an unknown package or a mixed changeset.
  *
+ * If the changesets that Changesets accepts one by one still fail together,
+ * nothing is planned and none of them is plannable.
+ *
  * @param changesets - The valid changesets.
  * @param packages - The packages.
  * @param config - The configuration.
  * @param preState - The pre mode state.
- * @returns The release plan and the problems.
+ * @returns The release plan, the plannable changesets, and the problems.
  */
 export function buildReleasePlan(
   changesets: readonly NewChangeset[],
@@ -37,11 +40,11 @@ export function buildReleasePlan(
     });
     plan = tryAssemble(plannable, packages, config, preState);
     if (plan instanceof Error) {
-      return { releases: [], pending: [], problems: [...problems, { message: plan.message }] };
+      return { releases: [], pending: [], plannable: [], problems: [...problems, { message: plan.message }] };
     }
   }
 
-  return { ...toReleasePlan(plan, packages, config), problems };
+  return { ...toReleasePlan(plan, packages, config), plannable, problems };
 }
 
 /**
