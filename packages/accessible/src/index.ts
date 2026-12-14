@@ -1,4 +1,5 @@
 export * from './get-path-type.js';
+export * from './get-stats-type.js';
 export * from './is-accessible.js';
 export * from './is-directory.js';
 export * from './is-executable-directory.js';
