@@ -1,10 +1,11 @@
 # Builds, tests, and checks every push to main and every pull request. Drafts
-# skip the sites, such as TypeDoc, and the release check of their base until
-# they are ready.
-# Pull requests must add a changeset, except Dependabot updates of workflows,
-# and their base must have no unreleased changesets. Pushes to main with
-# unreleased changesets dispatch the release workflow for the checked commit;
-# all other pushes to main dispatch the CodeQL workflow.
+# skip the sites, such as TypeDoc, until they are ready.
+# Pull requests must add a changeset, except Dependabot updates of workflows;
+# pull requests to main also need a base without unreleased changesets, others
+# do not. Invalid or already consumed changesets fail every pull request and
+# push; drafts only get warnings. Pushes to main with unreleased changesets
+# dispatch the release workflow for the checked commit; all other pushes to
+# main dispatch the CodeQL workflow.
 
 name: Checks 🧐
 
@@ -62,7 +63,7 @@ jobs:
         name: 🛎️ Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # the parent of a pull request's merge commit is needed to find added changesets
+          # the parent of a pull request's merge commit is needed for the affected packages
           fetch-depth: 2
           persist-credentials: false
 
@@ -145,25 +146,40 @@ jobs:
     permissions:
       contents: read
     outputs:
-      has-changesets: ${{ steps.has-changesets.outputs.result }}
+      has-changesets: >-
+        ${{
+          github.event_name == 'push' &&
+          steps.changesets.outcome == 'success' &&
+          steps.changesets.outputs.pending != '[]'
+        }}
     steps:
-      - *checkout
+      # The changesets policy needs the merge base and the releases in the
+      # history.
+      - name: 🛎️ Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
       - *setup
       - *restore-turbo-cache
 
-      # A pull request merges only on top of a released main: while the base
-      # still has unreleased changesets, the previous merge is not released
-      # yet, and merging would release both together. The check passes once
-      # the branch is updated after the release commit.
-      - name: 🏷️ Base Must Be Released
-        if: >
-          github.event_name == 'pull_request' &&
-          github.event.pull_request.draft == false
-        run: |
-          set -euo pipefail
-          pnpm exec turbo run build --filter='@simbo/changesets-utils' --output-logs=errors-only
-          # HEAD is the merge commit of the pull request, its first parent the base branch
-          node scripts/unreleased-changesets.js 'HEAD^1' --require-released
+      # One policy for all changesets: all must be valid, a pull request adds
+      # one that releases a package, and no changeset that a release consumed
+      # comes back. A pull request to main merges only on top of a released
+      # main: while the base still has unreleased changesets, the previous
+      # merge is not released yet, and merging would release both together.
+      # The check passes once the branch is updated after the release commit.
+      # Pull requests to other branches, such as stacked ones, may have
+      # unreleased changesets in their base. Drafts only get warnings. On
+      # pushes, the pending changesets decide about the release; violations
+      # fail the job, so that they never dispatch one.
+      - name: 🛡️ Check Changesets
+        id: changesets
+        uses: simbo-actions/changesets-policy@ecb3222cb4dfdd03d4cd37f87c68bfdaa158429d # v1.0.0
+        with:
+          require: always
+          fail-on-violations: ${{ github.event.pull_request.draft != true }}
 
       - *scope
 
@@ -194,40 +210,6 @@ jobs:
           fi
 
       - *save-turbo-cache
-
-      # Counts the changesets that changeset version would consume, and invalid
-      # ones, which fail the release visibly.
-      - name: 📄 Check for Unreleased Changesets
-        id: has-changesets
-        if: github.event_name == 'push'
-        run: node scripts/unreleased-changesets.js HEAD
-
-      - name: 👮‍♂️ Pull Requests Must Add Changesets
-        if: >
-          github.event_name == 'pull_request' &&
-          github.event.pull_request.draft == false
-        env:
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: |
-          set -euo pipefail
-
-          # HEAD is the merge commit of the pull request, its first parent the base branch
-          base='HEAD^1'
-
-          if git diff --name-only --diff-filter=A "$base" HEAD -- '.changeset/*.md' | grep -q .; then
-            echo 'Changeset found.'
-            exit 0
-          fi
-
-          # Dependabot updates of workflows need no release.
-          if [[ "$PR_AUTHOR" == 'dependabot[bot]' ]] \
-            && ! git diff --name-only "$base" HEAD | grep -qvE '^\.github/workflows/.+'; then
-            echo 'Dependabot pull request changes only workflows; no changeset required.'
-            exit 0
-          fi
-
-          echo "::error title=Missing Changeset::Pull requests must add changesets."
-          exit 1
 
   tests:
     runs-on: ubuntu-latest

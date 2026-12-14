@@ -291,13 +291,22 @@ The release jobs install only what they run: the GitHub Release workflow the
 tagged workspace with its workspace dependencies, the Release workflow its
 tools; Publish and Docs install nothing.
 
-Every merge to `main` releases on its own. A pull request merges only on top of
-a released `main`: its check "Base Must Be Released" fails while the base still
-has unreleased changesets, that is, changeset files that `changeset version`
-would consume, or invalid ones. Branch protection requires an up-to-date branch,
-so the branch is updated after the release commit anyway, and the check passes
-then. Pushes to `main` dispatch the release by the same rule
-(`scripts/unreleased-changesets.js`, built on `@simbo/changesets-utils`).
+Every merge to `main` releases on its own. All changesets go through one policy,
+checked by
+[`simbo-actions/changesets-policy`](https://github.com/simbo-actions/changesets-policy):
+
+- Every changeset must be valid, and no changeset that a release consumed may
+  come back. Violations fail the checks of every pull request and push, and
+  never dispatch a release; drafts only get warnings.
+- A pull request adds a changeset that releases a package; Dependabot updates of
+  workflows need none.
+- A pull request to `main` merges only on top of a released `main`: the check
+  fails while the base still has unreleased changesets, that is, changeset files
+  that `changeset version` would consume. Branch protection requires an
+  up-to-date branch, so the branch is updated after the release commit anyway,
+  and the check passes then. Pull requests to other branches, such as stacked
+  ones, may have unreleased changesets in their base.
+- A push to `main` with pending changesets dispatches the release.
 
 #### Writing Changesets
 
