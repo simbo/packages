@@ -98,11 +98,17 @@ try {
 
 A stream is detached when the command finishes but never destroyed, so a file
 handle of a stream created with `autoClose: false` stays open; if the command
-exits before reading all of it, the rest is left to the caller. Input that the
-command does not read is no error, only the result of the command counts. If the
-stream fails, the command is terminated with `SIGTERM` and the call rejects with
-an `ExecFileError` whose `cause` is the stream error. A timeout or an
-`AbortSignal` terminates the command while the input is pending as well.
+exits before reading all of it, the rest is left to the caller, paused. Input
+that the command does not read is no error, only the result of the command
+counts. A timeout or an `AbortSignal` terminates the command while the input is
+pending as well.
+
+The call rejects with an `ExecFileError` whose `cause` is the error of the input
+if the stream has already failed, ended, or been destroyed, without running the
+command. If the stream fails, closes before its end, or emits chunks that are no
+strings or bytes, the command is terminated with `SIGTERM`, and with `SIGKILL`
+if it is still running a second later. Input that is no string, `Uint8Array`, or
+`Readable` throws a `TypeError` before the command runs.
 
 ### Options
 
@@ -127,7 +133,7 @@ name of the signal that terminated a command, as in `node:child_process`.
 
 `execFile()` and `execFileBuffer()` reject with an `ExecFileError` if the
 command cannot be started, exits with a non-zero code, is terminated, times out,
-is aborted, or exceeds `maxBuffer`, or if the input stream fails.
+is aborted, or exceeds `maxBuffer`, or if the input fails.
 
 The message starts with the command and the reason, such as
 `git status failed (exit code 128)`, followed by the trimmed standard error
@@ -143,7 +149,7 @@ The properties hold the full details:
 | `signal`   | The name of the signal that terminated the command, or `undefined`.   |
 | `stdout`   | The standard output up to the failure.                                |
 | `stderr`   | The standard error output up to the failure.                          |
-| `cause`    | The original error of `node:child_process`, or of the input stream.   |
+| `cause`    | The original error of `node:child_process`, or of the input.          |
 
 The output is text for `execFile()` and buffers for `execFileBuffer()`, typed as
 `ExecFileError<string>` and `ExecFileError<Buffer>`. `exitCode` is `undefined`

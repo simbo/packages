@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cwd, execPath } from 'node:process';
 import { PassThrough, Readable } from 'node:stream';
+import { setTimeout } from 'node:timers';
 import { promisify } from 'node:util';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -213,9 +214,8 @@ describe('exec-file', () => {
       await writeFile(file, Buffer.alloc(1024 * 1024, 'x'));
       const handle = await open(file, 'r');
 
+      const input = handle.createReadStream({ autoClose: false });
       try {
-        const input = handle.createReadStream({ autoClose: false });
-
         await expect(execFile(execPath, ['-e', ''], { input })).resolves.toMatchObject({ stdout: '' });
         expect(input.destroyed).toBe(false);
         expect(input.listenerCount('error')).toBe(0);
@@ -223,6 +223,9 @@ describe('exec-file', () => {
       } finally {
         await handle.close();
       }
+      // Closing the handle destroys the detached stream without an error.
+      expect(input.destroyed).toBe(true);
+      expect(input.errored).toBeNull();
     });
 
     it('reports the exit code of a command that exits without reading a large input', async () => {
@@ -246,6 +249,7 @@ describe('exec-file', () => {
       expect(error.message).toMatch(/ failed \(input failed: read failed\)$/);
     });
 
+    // Standard input closes only in response to the stream error, so the failure is recorded before `cat` can end.
     it('fails if the stream fails although the command succeeds with the input it got', async () => {
       const streamError = new Error('read failed');
       const input = failingStream(streamError);
@@ -275,6 +279,85 @@ describe('exec-file', () => {
 
       expect(error.message).toMatch(/ failed \(.*abort.*\)$/i);
       expect(input.listenerCount('error')).toBe(0);
+    });
+
+    it('rejects input that is no string, Uint8Array, or stream before running', async () => {
+      const debug = vi.fn<(message: string) => void>();
+
+      await expect(
+        execFile(execPath, ['-e', ''], { input: new Uint16Array([1]) as unknown as Uint8Array, debug }),
+      ).rejects.toBeInstanceOf(TypeError);
+      expect(debug).not.toHaveBeenCalled();
+    });
+
+    it('fails without running for a stream that has already failed or ended', async () => {
+      const debug = vi.fn<(message: string) => void>();
+      const streamError = new Error('read failed');
+      const failed = new PassThrough();
+      failed.on('error', () => {});
+      failed.destroy(streamError);
+      const ended = Readable.from(['data']);
+      await ended.toArray();
+
+      await expect(execFile('cat', [], { input: failed, debug })).rejects.toMatchObject({ cause: streamError });
+      await expect(execFile('cat', [], { input: ended, debug })).rejects.toThrow(
+        / failed \(input failed: The input stream has already ended or been destroyed\.\)$/,
+      );
+      await expect(execFile('cat', [], { input: new PassThrough().destroy(), debug })).rejects.toBeInstanceOf(
+        ExecFileError,
+      );
+      expect(debug).not.toHaveBeenCalled();
+    });
+
+    it('fails for a stream that closes before its end', async () => {
+      const input = new PassThrough();
+      input.write('partial');
+      setTimeout(() => input.destroy(), 100);
+
+      const error = await failure(echo, { input });
+
+      expect(error.message).toMatch(/ failed \(input failed: Premature close\)/);
+    });
+
+    it('fails for a stream that emits an error without a value', async () => {
+      const input = new PassThrough();
+      setTimeout(() => input.emit('error'), 100);
+
+      const error = await failure(echo, { input });
+
+      expect(error.cause).toBeUndefined();
+      expect(error.message).toMatch(/ failed \(input failed: undefined\)/);
+    });
+
+    it('fails for a stream with chunks that standard input cannot take', async () => {
+      const error = await failure(echo, { input: Readable.from([{ not: 'a chunk' }]) });
+
+      expect(error.cause).toMatchObject({ code: 'ERR_INVALID_ARG_TYPE' });
+      expect(error.message).toMatch(/ failed \(input failed: /);
+    });
+
+    it('kills a command that ignores SIGTERM after the stream fails', async () => {
+      const input = new PassThrough();
+      // Fails once the command has installed its handler.
+      setTimeout(() => input.destroy(new Error('read failed')), 500);
+
+      const error = await failure('process.on("SIGTERM", () => {}); setTimeout(() => {}, 10_000)', { input });
+
+      expect(error).toMatchObject({ exitCode: undefined, signal: 'SIGKILL' });
+      expect(error.message).toMatch(/ failed \(input failed: read failed\)$/);
+    });
+
+    it('reports exit code 0 if the command exited before the stream failed', async () => {
+      const input = new PassThrough();
+      setTimeout(() => input.destroy(new Error('read failed')), 200);
+      // A detached grandchild keeps the output open after the command exits.
+      const script =
+        'require("node:child_process").spawn("sleep", ["1"], { stdio: ["ignore", "inherit", "inherit"] }).unref()';
+
+      const error = await failure(script, { input });
+
+      expect(error).toMatchObject({ exitCode: 0, signal: undefined });
+      expect(error.message).toMatch(/ failed \(input failed: read failed\)$/);
     });
 
     it('reports an executable that cannot be started with an input stream', async () => {

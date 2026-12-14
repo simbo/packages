@@ -31,10 +31,14 @@ export interface ExecFileOptions {
    * A stream is piped to the command and detached when the command finishes,
    * but never destroyed, so a file handle of a stream created with
    * `autoClose: false` stays open. If the command exits before reading all of
-   * it, the rest of the stream is left to the caller. If the stream fails, the
-   * command is terminated with `SIGTERM` and fails with the stream error as
-   * `cause`. Input that the command does not read is no error: only the
-   * command's own result counts.
+   * it, the rest of the stream is left to the caller, paused. Input that the
+   * command does not read is no error: only the command's own result counts.
+   *
+   * The command fails without running if the stream has already failed, ended,
+   * or been destroyed. If the stream fails, closes before its end, or emits a
+   * chunk that standard input cannot take, the command is terminated with
+   * `SIGTERM`, and with `SIGKILL` if it is still running a second later; it
+   * fails with the error of the input as `cause`.
    */
   input?: ExecFileInput;
 
