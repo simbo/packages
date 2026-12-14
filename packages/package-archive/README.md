@@ -100,12 +100,14 @@ const {
 
 `verifyArchive()` checks, in this order:
 
-1. `SHA256SUMS` in the directory has exactly one entry `<digest>  <file>.tgz`,
-   read with [`@simbo/sha256sums`](https://npmjs.com/package/@simbo/sha256sums):
-   the digest in any case, text or binary mode (`*`), `\n` or `\r\n` line
-   endings, empty lines ignored; the file name has no directory or whitespace.
-   The archive name comes from there, and must equal `archive` if it is given;
-2. the SHA-256 digest of the archive equals the listed one;
+1. `SHA256SUMS` in the directory is a regular file, not a symbolic link, and has
+   exactly one entry `<digest>  <file>.tgz`, read with
+   [`@simbo/sha256sums`](https://npmjs.com/package/@simbo/sha256sums): the
+   digest in any case, text or binary mode (`*`), `\n` or `\r\n` line endings,
+   empty lines ignored; the file name has no directory or whitespace. The
+   archive name comes from there, and must equal `archive` if it is given;
+2. the archive in the directory is a regular file, not a symbolic link, and its
+   SHA-256 digest equals the listed one;
 3. `package/package.json` in the archive has the expected `name` and `version`;
    build metadata of the expected version, such as `+sha.5`, is ignored, because
    `pnpm pack` drops it from the archive;
@@ -113,21 +115,22 @@ const {
    `devDependencies` have no `workspace:` ranges.
 
 It returns the absolute path of the archive, its digest, its manifest, and
-whether it is private. A checksum detects changed bytes, not an attacker who can
-replace both files.
+whether it is private. Because symbolic links are rejected, that path is the
+file that was verified, not a link to a file elsewhere. A checksum detects
+changed bytes, not an attacker who can replace both files.
 
 ### Errors
 
 All errors extend `PackageArchiveError`:
 
-| Error                    | When                                                                            | Properties                                       |
-| ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `ChecksumsFormatError`   | `SHA256SUMS` cannot be read or has another format                               | `path`                                           |
-| `ChecksumMismatchError`  | The digest of the archive differs                                               | `archive`, `expected`, `actual`                  |
-| `IdentityMismatchError`  | The archive name, package name, or version differs, in the archive or workspace | `subject`, `field`, `expected`, `actual`         |
-| `WorkspaceRangeError`    | The archive manifest has a `workspace:` range                                   | `field`, `dependency`, `range`                   |
-| `WorkspaceNotFoundError` | No monorepo is found, or no workspace has the package name                      | `packageName`, the search error as `cause`       |
-| `ArchiveReadError`       | The archive cannot be read, or has no valid `package/package.json`              | `archive`, the original error as `cause`, if any |
+| Error                    | When                                                                                   | Properties                                       |
+| ------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `ChecksumsFormatError`   | `SHA256SUMS` cannot be read, is no regular file, or has another format                 | `path`                                           |
+| `ChecksumMismatchError`  | The digest of the archive differs                                                      | `archive`, `expected`, `actual`                  |
+| `IdentityMismatchError`  | The archive name, package name, or version differs, in the archive or workspace        | `subject`, `field`, `expected`, `actual`         |
+| `WorkspaceRangeError`    | The archive manifest has a `workspace:` range                                          | `field`, `dependency`, `range`                   |
+| `WorkspaceNotFoundError` | No monorepo is found, or no workspace has the package name                             | `packageName`, the search error as `cause`       |
+| `ArchiveReadError`       | The archive cannot be read, is no regular file, or has no valid `package/package.json` | `archive`, the original error as `cause`, if any |
 
 `writeChecksums()` throws a `TypeError` if the archive is not a file name ending
 with `.tgz`.

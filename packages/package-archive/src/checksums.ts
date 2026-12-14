@@ -1,4 +1,5 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import type { Stats } from 'node:fs';
+import { lstat, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import { formatSha256Sums, parseSha256Sums, sha256File, Sha256SumsFormatError } from '@simbo/sha256sums';
@@ -14,6 +15,18 @@ export const CHECKSUMS_FILE = 'SHA256SUMS';
  * A file name without directory and whitespace, ending with `.tgz`.
  */
 const ARCHIVE_NAME = /^[^\s/\\]+\.tgz$/u;
+
+/**
+ * Describes a file that is not a regular file, for an error message.
+ *
+ * @param stats - The result of `lstat`, which does not follow symbolic links.
+ * @returns A description such as `a symbolic link`.
+ */
+export function describeNonRegularFile(stats: Stats): string {
+  if (stats.isSymbolicLink()) return 'a symbolic link';
+  if (stats.isDirectory()) return 'a directory';
+  return 'no regular file';
+}
 
 /**
  * Computes the SHA-256 digest of a file.
@@ -32,14 +45,24 @@ export async function hashFile(path: string): Promise<string> {
 
 /**
  * Reads `SHA256SUMS` in a directory, in the format of `sha256sum`, which must
- * list exactly one archive in the same directory.
+ * list exactly one archive in the same directory. `SHA256SUMS` must be a
+ * regular file; a symbolic link is not followed.
  *
  * @param directory - The directory.
  * @returns The digest in lowercase and the file name of the archive.
- * @throws {ChecksumsFormatError} If the file cannot be read or has another format.
+ * @throws {ChecksumsFormatError} If the file cannot be read, is no regular file, or has another format.
  */
 export async function readChecksums(directory: string): Promise<{ digest: string; file: string }> {
   const path = resolve(directory, CHECKSUMS_FILE);
+  let stats: Stats;
+  try {
+    stats = await lstat(path);
+  } catch (error) {
+    throw new ChecksumsFormatError(`Cannot read ${path}.`, path, error);
+  }
+  if (!stats.isFile()) {
+    throw new ChecksumsFormatError(`${path} is ${describeNonRegularFile(stats)}; expected a regular file.`, path);
+  }
   let content: string;
   try {
     content = await readFile(path, 'utf8');
