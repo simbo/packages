@@ -36,8 +36,6 @@ export async function findRunnerDirectories(): Promise<string[]> {
  *
  * @param path - The absolute path.
  * @param options - The options.
- * @param options.allowRoots - Whether the directories themselves count as
- * well; defaults to `false`.
  * @returns The path with symbolic links resolved, or `undefined` if it is
  * outside of the directories.
  * @throws {Error} if the path is relative or cannot be resolved, such as a
@@ -45,14 +43,14 @@ export async function findRunnerDirectories(): Promise<string[]> {
  */
 export async function resolveInRunnerDirectory(
   path: string,
-  { allowRoots = false }: RunnerDirectoryOptions = {},
+  options: RunnerDirectoryOptions = {},
 ): Promise<string | undefined> {
   if (!isAbsolute(path)) {
     throw new Error(`Cannot resolve the path "${path}" (expected an absolute path).`);
   }
   const [resolved, directories] = await Promise.all([resolvePath(path), findRunnerDirectories()]);
   const isInside = directories.some(
-    directory => isPathInside(resolved, directory) || (allowRoots && resolved === directory),
+    directory => isPathInside(resolved, directory) || (options.allowRoots === true && resolved === directory),
   );
   return isInside ? resolved : undefined;
 }
@@ -63,14 +61,12 @@ export async function resolveInRunnerDirectory(
  *
  * @param path - The absolute path.
  * @param options - The options, as for `resolveInRunnerDirectory()`.
- * @param options.allowRoots - Whether the directories themselves count as
- * well; defaults to `false`.
  * @returns The path with symbolic links resolved; use it for all further
  * access.
  * @throws {Error} if the path is outside of the directories, is relative, or
  * cannot be resolved, such as a missing path, or `GITHUB_WORKSPACE` is not set.
  */
-export async function assertInRunnerDirectory(path: string, options?: RunnerDirectoryOptions): Promise<string> {
+export async function assertInRunnerDirectory(path: string, options: RunnerDirectoryOptions = {}): Promise<string> {
   const resolved = await resolveInRunnerDirectory(path, options);
   if (resolved === undefined) {
     throw new Error(`Path is outside of the workspace and the temporary directory of the runner: ${path}`);
