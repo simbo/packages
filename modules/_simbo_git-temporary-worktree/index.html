@@ -1,0 +1,220 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>@simbo/git-temporary-worktree - v1.0.3 | Documentation for Simbo&#39;s Packages</title><meta name="description" content="Documentation for Documentation for Simbo's Packages"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../../assets/style.css"/><link rel="stylesheet" href="../../assets/highlight.css"/><script defer src="../../assets/main.js"></script><script async src="../../assets/icons.js" id="tsd-icons-script"></script><script async src="../../assets/search.js" id="tsd-search-script"></script><script async src="../../assets/navigation.js" id="tsd-nav-script"></script><script async src="../../assets/hierarchy.js" id="tsd-hierarchy-script"></script><script defer src="https://trk.srvkist.net/trk.js" data-website-id="c9ce8bab-5c6d-45ae-8127-19de67d3dbb1"></script><link rel="stylesheet" href="../../assets/typedoc-github-style.css"/></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../../index.html" class="title">Documentation for Simbo&#39;s Packages</a>
+<div id="tsd-toolbar-links"><a href="https://github.com/simbo/packages">GitHub Repository</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="" aria-current="page">@simbo/git-temporary-worktree</a></li></ul>
+<h1>Module @simbo/git-temporary-worktree - v1.0.3</h1></div>
+<section class="tsd-panel tsd-typography"><h1 id="git-temporary-worktree" class="tsd-anchor-link">Git Temporary Worktree<a href="#git-temporary-worktree" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>📦
+<a href="https://npmjs.com/package/@simbo/git-temporary-worktree"><strong><code>@simbo/git-temporary-worktree</code></strong></a></p>
+<p>Run code against a <strong>temporary detached Git worktree</strong> of a ref, such as a
+branch, a tag or <code>HEAD~1</code>, and remove the worktree afterwards, also if the code
+throws. The checkout runs no hooks of the repository, no Git LFS filter and no
+file system monitor, so it needs no network access, and it leaves the working
+tree of the caller untouched.</p>
+<h2 id="features" class="tsd-anchor-link">Features<a href="#features" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>
+<p><code>withTemporaryWorktree()</code> checks out the commit of a ref into a detached
+worktree in the temporary directory and passes it to a callback</p>
+</li>
+<li>
+<p>The callback receives the directory in the worktree that matches <code>cwd</code>, and a
+function that maps worktree paths back to the working tree of <code>cwd</code>, with the
+symbolic links of <code>cwd</code> kept</p>
+</li>
+<li>
+<p>No hooks, such as <code>post-checkout</code>, no Git LFS filter and no file system
+monitor run; LFS files stay pointer files</p>
+</li>
+<li>
+<p>The worktree is always removed with <code>git worktree remove --force</code>; other
+worktree registrations of the repository are never pruned</p>
+</li>
+<li>
+<p>An error of the callback is rethrown unchanged, also if the cleanup fails</p>
+</li>
+<li>
+<p>The ref is resolved with <code>resolveCommit()</code> of <code>@simbo/git-repository</code>, so it
+is never read as an option and a ref missing from a shallow clone fails with
+its own reason</p>
+</li>
+<li>
+<p>Async and Promise-based API, fully typed with TypeScript</p>
+</li>
+</ul>
+<h2 id="requirements" class="tsd-anchor-link">Requirements<a href="#requirements" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Requires Node.js <code>^24.15.0 || &gt;=26.0.0</code> and Git 2.30 or later on the <code>PATH</code>.</p>
+<h2 id="installation" class="tsd-anchor-link">Installation<a href="#installation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Install <code>@simbo/git-temporary-worktree</code> from the npm registry:</p>
+<pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">i</span><span class="hl-1"> [-D] @simbo/git-temporary-worktree</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="usage" class="tsd-anchor-link">Usage<a href="#usage" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>For a complete API reference, see the
+<a href="https://simbo.de/packages/modules/_simbo_git-temporary-worktree/">documentation</a>.</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">readdir</span><span class="hl-1">, </span><span class="hl-4">readFile</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;node:fs/promises&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">join</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;node:path&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">withTemporaryWorktree</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@simbo/git-temporary-worktree&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-6">// Read a file as it is on `main`, relative to the current working directory</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">config</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">withTemporaryWorktree</span><span class="hl-1">(</span><span class="hl-2">&#39;main&#39;</span><span class="hl-1">, </span><span class="hl-5">async</span><span class="hl-1"> </span><span class="hl-4">worktree</span><span class="hl-1"> </span><span class="hl-5">=&gt;</span><br/><span class="hl-1">  </span><span class="hl-0">readFile</span><span class="hl-1">(</span><span class="hl-0">join</span><span class="hl-1">(</span><span class="hl-4">worktree</span><span class="hl-1">.</span><span class="hl-4">cwd</span><span class="hl-1">, </span><span class="hl-2">&#39;config.json&#39;</span><span class="hl-1">), </span><span class="hl-2">&#39;utf8&#39;</span><span class="hl-1">),</span><br/><span class="hl-1">);</span><br/><br/><span class="hl-6">// Or start from another directory of the repository</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">files</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">withTemporaryWorktree</span><span class="hl-1">(</span><br/><span class="hl-1">  </span><span class="hl-2">&#39;v1.0.0&#39;</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-5">async</span><span class="hl-1"> </span><span class="hl-4">worktree</span><span class="hl-1"> </span><span class="hl-5">=&gt;</span><span class="hl-1"> {</span><br/><span class="hl-1">    </span><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">names</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">readdir</span><span class="hl-1">(</span><span class="hl-4">worktree</span><span class="hl-1">.</span><span class="hl-4">cwd</span><span class="hl-1">);</span><br/><span class="hl-1">    </span><span class="hl-3">return</span><span class="hl-1"> </span><span class="hl-4">names</span><span class="hl-1">.</span><span class="hl-0">map</span><span class="hl-1">(</span><span class="hl-4">name</span><span class="hl-1"> </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">worktree</span><span class="hl-1">.</span><span class="hl-0">toOriginalPath</span><span class="hl-1">(</span><span class="hl-0">join</span><span class="hl-1">(</span><span class="hl-4">worktree</span><span class="hl-1">.</span><span class="hl-4">cwd</span><span class="hl-1">, </span><span class="hl-4">name</span><span class="hl-1">)));</span><br/><span class="hl-1">  },</span><br/><span class="hl-1">  { </span><span class="hl-4">cwd:</span><span class="hl-1"> </span><span class="hl-2">&#39;/path/to/repository/packages/a&#39;</span><span class="hl-1"> },</span><br/><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+<p>The worktree exists until the promise of the callback settles. Do not keep paths
+in the worktree beyond that; map them with <code>toOriginalPath()</code> instead.</p>
+<h3 id="the-worktree" class="tsd-anchor-link">The Worktree<a href="#the-worktree" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>commit</code></td>
+<td>The full SHA of the checked-out commit.</td>
+</tr>
+<tr>
+<td><code>root</code></td>
+<td>The absolute path of the root of the worktree.</td>
+</tr>
+<tr>
+<td><code>cwd</code></td>
+<td>The directory in the worktree that matches <code>cwd</code>. It does not exist if the commit lacks it.</td>
+</tr>
+<tr>
+<td><code>toOriginalPath</code></td>
+<td>Maps an absolute path in the worktree to the same path in the working tree of <code>cwd</code>, unresolved.</td>
+</tr>
+<tr>
+<td><code>env</code></td>
+<td>The environment for commands in the worktree, without the Git variables of the caller.</td>
+</tr>
+</tbody>
+</table>
+<p><code>cwd</code> defaults to the current working directory. It must be in the working tree
+of the repository or in a bare repository, not in a <code>.git</code> directory. From a
+bare repository, <code>cwd</code> is always <code>root</code>, and <code>toOriginalPath()</code> maps <code>root</code> to
+the repository directory; from a subdirectory of a bare repository, that
+directory has its symbolic links resolved.</p>
+<p><code>toOriginalPath()</code> throws a <code>RangeError</code> for a relative path and for a path
+outside the worktree.</p>
+<h3 id="what-runs-during-the-checkout" class="tsd-anchor-link">What Runs During the Checkout<a href="#what-runs-during-the-checkout" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>The checkout overrides the configuration of the repository, so that its hooks
+(<code>core.hooksPath</code>), the Git LFS filter (<code>filter.lfs.*</code>) and the file system
+monitor (<code>core.fsmonitor</code>) do not run. Other filters that the configuration of
+the repository defines for <code>.gitattributes</code>, such as <code>git-crypt</code>, still run,
+since their names are not known in advance. Git commands that the callback runs
+in the worktree use the configuration of the repository as usual.</p>
+<h3 id="git-hooks-and-environment-variables" class="tsd-anchor-link">Git Hooks and Environment Variables<a href="#git-hooks-and-environment-variables" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Git sets variables such as <code>GIT_DIR</code> and <code>GIT_INDEX_FILE</code> for hooks, which point
+every Git command to the repository and the index of the hook. All Git commands
+of this package run without the variables that <code>git rev-parse --local-env-vars</code>
+lists, except the configuration of <code>git -c</code>, just like Git when it switches to a
+submodule. So the repository is always the one of <code>cwd</code>, and the index of the
+caller is never touched. <code>process.env</code> stays unchanged.</p>
+<p>Commands that the callback runs in the worktree need the same, so it receives
+<code>env</code>, a copy of <code>process.env</code> with these variables set to <code>undefined</code>. Pass it
+to <code>@simbo/git-exec</code>, <code>execa</code> or <code>node:child_process</code>:</p>
+<pre><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">git</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@simbo/git-exec&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-7">log</span><span class="hl-1"> = </span><span class="hl-3">await</span><span class="hl-1"> </span><span class="hl-0">withTemporaryWorktree</span><span class="hl-1">(</span><span class="hl-2">&#39;main&#39;</span><span class="hl-1">, </span><span class="hl-5">async</span><span class="hl-1"> </span><span class="hl-4">worktree</span><span class="hl-1"> </span><span class="hl-5">=&gt;</span><br/><span class="hl-1">  </span><span class="hl-0">git</span><span class="hl-1">([</span><span class="hl-2">&#39;log&#39;</span><span class="hl-1">, </span><span class="hl-2">&#39;--oneline&#39;</span><span class="hl-1">, </span><span class="hl-2">&#39;-5&#39;</span><span class="hl-1">], { </span><span class="hl-4">cwd:</span><span class="hl-1"> </span><span class="hl-4">worktree</span><span class="hl-1">.</span><span class="hl-4">root</span><span class="hl-1">, </span><span class="hl-4">env:</span><span class="hl-1"> </span><span class="hl-4">worktree</span><span class="hl-1">.</span><span class="hl-4">env</span><span class="hl-1"> }),</span><br/><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+<p>A tool that always runs Git with <code>process.env</code> acts on the repository of the
+hook instead.</p>
+<h3 id="cleanup" class="tsd-anchor-link">Cleanup<a href="#cleanup" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>The worktree is registered in the repository while the callback runs, so it
+appears in <code>git worktree list</code>. Afterwards, <code>git worktree remove --force</code> drops
+it, and its temporary directory is deleted. The removal fails if the process is
+killed, or if the callback initialized submodules in the worktree, which Git
+refuses to remove. The stale registration then stays until the next
+<code>git worktree prune</code> or <code>git gc</code>; this package never prunes, since that would
+drop all stale registrations of the repository. A temporary directory that
+cannot be deleted is left to the system.</p>
+<h3 id="errors" class="tsd-anchor-link">Errors<a href="#errors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GitRepositoryError</code></td>
+<td>Of <code>@simbo/git-repository</code>, with the reason <code>unknown-ref</code> if the ref does not resolve to a commit, <code>missing-history</code> if it is missing in a shallow clone, or <code>no-repository</code>.</td>
+</tr>
+<tr>
+<td><code>TemporaryWorktreeError</code></td>
+<td>With the reason <code>outside-working-tree</code> if <code>cwd</code> is inside a <code>.git</code> directory, or <code>checkout-failed</code> if Git cannot create the worktree. <code>commit</code> holds the SHA.</td>
+</tr>
+<tr>
+<td><code>GitError</code></td>
+<td>Of <code>@simbo/git-exec</code>, if Git cannot be started or is terminated.</td>
+</tr>
+</tbody>
+</table>
+<p>For <code>checkout-failed</code>, the message ends with the reason Git reports, and <code>cause</code>
+holds the <code>GitError</code> of <code>@simbo/git-exec</code>:</p>
+<pre><code class="text">Cannot create a temporary worktree of &quot;main&quot;: fatal: could not create leading directories of &#39;…&#39;
+</code><button type="button">Copy</button></pre>
+
+<p>The callback is not called if one of these errors occurs. An error of the
+callback is rethrown as it is, so a <code>TemporaryWorktreeError</code> always comes from
+creating the worktree.</p>
+<h2 id="license" class="tsd-anchor-link">License<a href="#license" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><a href="https://simbo.mit-license.org/2026/">MIT © Simon Lepel</a></p>
+</section>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Classes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="classes">Classes<a href="#classes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="temporaryworktreeerror"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><a href="../../classes/_simbo_git-temporary-worktree.TemporaryWorktreeError/">TemporaryWorktreeError</a><a href="#temporaryworktreeerror" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Interfaces"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="interfaces">Interfaces<a href="#interfaces" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="temporaryworktree"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_git-temporary-worktree.TemporaryWorktree/">TemporaryWorktree</a><a href="#temporaryworktree" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="temporaryworktreeoptions"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><a href="../../interfaces/_simbo_git-temporary-worktree.TemporaryWorktreeOptions/">TemporaryWorktreeOptions</a><a href="#temporaryworktreeoptions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Type Aliases"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="type-aliases">Type Aliases<a href="#type-aliases" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="temporaryworktreeerrorreason"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><a href="../../types/_simbo_git-temporary-worktree.TemporaryWorktreeErrorReason/">TemporaryWorktreeErrorReason</a><a href="#temporaryworktreeerrorreason" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
+<details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Functions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h2 class="tsd-anchor-link" id="functions">Functions<a href="#functions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="withtemporaryworktree"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><a href="../../functions/_simbo_git-temporary-worktree.withTemporaryWorktree/">withTemporaryWorktree</a><a href="#withtemporaryworktree" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#git-temporary-worktree"><span>Git <wbr/>Temporary <wbr/>Worktree</span></a>
+<ul>
+<li><a href="#features"><span>Features</span></a></li>
+<li><a href="#requirements"><span>Requirements</span></a></li>
+<li><a href="#installation"><span>Installation</span></a></li>
+<li><a href="#usage"><span>Usage</span></a></li>
+<li>
+<ul>
+<li><a href="#the-worktree"><span>The <wbr/>Worktree</span></a></li>
+<li><a href="#what-runs-during-the-checkout"><span>What <wbr/>Runs <wbr/>During the <wbr/>Checkout</span></a></li>
+<li><a href="#git-hooks-and-environment-variables"><span>Git <wbr/>Hooks and <wbr/>Environment <wbr/>Variables</span></a></li>
+<li><a href="#cleanup"><span>Cleanup</span></a></li>
+<li><a href="#errors"><span>Errors</span></a></li></ul></li>
+<li><a href="#license"><span>License</span></a></li></ul>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Classes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Classes</summary>
+<div><a href="#temporaryworktreeerror"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Class"><use href="../../assets/icons.svg#icon-128"></use></svg><span>Temporary<wbr/>Worktree<wbr/>Error</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Interfaces"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Interfaces</summary>
+<div><a href="#temporaryworktree"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Temporary<wbr/>Worktree</span></a><a href="#temporaryworktreeoptions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Interface"><use href="../../assets/icons.svg#icon-256"></use></svg><span>Temporary<wbr/>Worktree<wbr/>Options</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Type Aliases"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Type Aliases</summary>
+<div><a href="#temporaryworktreeerrorreason"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Type Alias"><use href="../../assets/icons.svg#icon-2097152"></use></svg><span>Temporary<wbr/>Worktree<wbr/>Error<wbr/>Reason</span></a></div></details>
+<details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Functions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../../assets/icons.svg#icon-chevronDown"></use></svg>Functions</summary>
+<div><a href="#withtemporaryworktree"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Function"><use href="../../assets/icons.svg#icon-64"></use></svg><span>with<wbr/>Temporary<wbr/>Worktree</span></a></div></details></div></details></div>
+<div class="site-menu">
+<nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://github.com/simbo/packages" class="tsd-nav-link">GitHub Repository</a></nav>
+<nav class="tsd-navigation"><a href="../../modules.html">Documentation for Simbo&#39;s Packages</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p><small><a style='color:#808080' href='https://simbo.mit-license.org/2025/'>MIT &copy; Simon Lepel</a></small> — <small><a style='color:#808080' href='https://simbo.de/'>simbo.de</a></small> — <small><a style='color:#808080' href='https://github.com/simbo'>github.com/simbo</a></small></p></footer>
+<div class="overlay"></div></body></html>
