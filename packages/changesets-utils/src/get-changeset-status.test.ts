@@ -212,10 +212,61 @@ describe('getChangesetStatus()', () => {
 
   it('reports an invalid pre mode state', async () => {
     await using repo = await createRepository({ ...monorepoFiles(), '.changeset/pre.json': '{ invalid' });
-    vi.spyOn(console, 'error').mockImplementation(() => {});
 
     await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
       problems: [{ file: '.changeset/pre.json', message: anyString() }],
+    });
+  });
+
+  describe('pre mode state of Changesets 2', () => {
+    const oldPreState = (mode: string): string =>
+      json({ mode, tag: 'next', initialVersions: { a: '1.0.0', b: '2.0.0', c: '3.0.0' }, changesets: ['earlier'] });
+
+    it('leaves the changesets of earlier pre releases out without moving them', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        'packages/a/package.json': json({ name: 'a', version: '2.0.0-next.0' }),
+        '.changeset/pre.json': oldPreState('pre'),
+        '.changeset/earlier.md': changeset({ a: 'major' }),
+        '.changeset/later.md': changeset({ a: 'patch' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
+        files: ['.changeset/earlier.md', '.changeset/later.md'],
+        problems: [],
+        releases: [{ name: 'a', newVersion: '2.0.0-next.1', changesets: ['.changeset/later.md'] }],
+        pending: ['.changeset/later.md'],
+        allPending: ['.changeset/later.md'],
+      });
+      await expect(repo.git(['status', '--porcelain', '--untracked-files=all'])).resolves.toBe('');
+    });
+
+    it('plans the changesets of earlier pre releases when exiting pre mode', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        'packages/a/package.json': json({ name: 'a', version: '2.0.0-next.0' }),
+        '.changeset/pre.json': oldPreState('exit'),
+        '.changeset/earlier.md': changeset({ a: 'major' }),
+        '.changeset/later.md': changeset({ a: 'patch' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
+        problems: [],
+        releases: [{ name: 'a', newVersion: '2.0.0' }],
+        pending: ['.changeset/earlier.md', '.changeset/later.md'],
+      });
+      await expect(repo.git(['status', '--porcelain', '--untracked-files=all'])).resolves.toBe('');
+    });
+
+    it('reports changesets that are not a list of IDs', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/pre.json': json({ mode: 'pre', tag: 'next', changesets: [1] }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
+        problems: [{ file: '.changeset/pre.json', message: containing('not a list of IDs') }],
+      });
     });
   });
 

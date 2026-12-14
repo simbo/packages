@@ -50,7 +50,7 @@ export async function getChangesetStatus(options: ChangesetsSinceOptions = {}): 
  * @returns The status of the changesets.
  */
 async function readChangesetStatus(cwd: string, since: string | undefined, env?: GitEnv): Promise<ChangesetStatus> {
-  const { packages, config, preState, problems } = await loadWorkspace(cwd);
+  const { packages, config, preState, earlierPreIds, problems } = await loadWorkspace(cwd);
   const rootDir = packages.rootDir;
   const mergeBase = since === undefined ? undefined : await resolveMergeBase(rootDir, since, env);
 
@@ -77,8 +77,12 @@ async function readChangesetStatus(cwd: string, since: string | undefined, env?:
     return { rootDir, files, added, changed, problems, releases: [], releasing: false, pending: [], allPending: [] };
   }
 
+  // In pre mode, Changesets would move the changesets of earlier pre releases of Changesets 2 out of the plan.
+  const earlier = new Set(preState?.mode === 'pre' ? earlierPreIds : []);
+  const plannedChangesets = all.changesets.filter(changeset => !earlier.has(changeset.id));
+
   // The plan of all changesets names every problem and gives allPending.
-  const allPlan = buildReleasePlan(all.changesets, packages, config, preState);
+  const allPlan = buildReleasePlan(plannedChangesets, packages, config, preState);
   problems.push(...allPlan.problems);
 
   // The releases since the merge base need a plan of their own, but only of the plannable changesets.

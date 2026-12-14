@@ -57,7 +57,6 @@
     "@changesets/assemble-release-plan": "^7.1.0",
     "@changesets/config": "^4.1.0",
     "@changesets/git": "^4.0.2",
-    "@changesets/pre": "^3.0.1",
     "@changesets/read": "^1.1.0",
     "@changesets/should-skip-package": "^1.0.1",
     "@changesets/types": "^7.1.0",

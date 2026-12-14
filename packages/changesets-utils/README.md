@@ -129,6 +129,10 @@ The status follows `changeset status`:
   stay in `.changeset/` and are not pending.
 - In pre mode, the changesets of earlier pre releases in `.changeset/pre/` are
   left out of the plan, as Changesets does.
+- A `pre.json` of Changesets 2, with `changesets` and `initialVersions`, is read
+  without changing any file. Changesets would move the changesets it lists to
+  `.changeset/pre/` on every command; here they keep their paths, but count as
+  changesets of earlier pre releases.
 
 Use `pending` to tell whether a branch still has unreleased changesets: a
 changeset of an ignored package is never consumed and would otherwise count as
