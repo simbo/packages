@@ -1,10 +1,11 @@
 import { constants } from 'node:buffer';
-import { execFile as nodeExecFile } from 'node:child_process';
+import { execFile as nodeExecFile, type ChildProcess } from 'node:child_process';
 import { cwd as processCwd, env as processEnv } from 'node:process';
+import type { Readable } from 'node:stream';
 import { promisify } from 'node:util';
 
 import { ExecFileError } from './exec-file-error.js';
-import type { ExecFileOptions, ExecFileResult } from './exec-file.types.js';
+import type { ExecFileInput, ExecFileOptions, ExecFileResult } from './exec-file.types.js';
 
 const execFileAsync = promisify(nodeExecFile);
 
@@ -35,15 +36,15 @@ const MAX_OUTPUT_BYTES = MAX_OUTPUT_LENGTH * MAX_UTF8_CHARACTER_BYTES;
  * The arguments are passed as given, without a shell. Executables that
  * interpret arguments as commands, such as Git with `--upload-pack`, can still
  * run them; pass untrusted values only where the executable cannot read them
- * as options. Standard input is closed, so a command that reads it gets the
- * end of input instead of waiting.
+ * as options. Standard input receives the option `input` and is closed, so a
+ * command that reads it gets the end of input instead of waiting.
  *
  * @param file - The executable, as a name on the `PATH` or a path.
  * @param args - The arguments.
  * @param options - Options for running the command.
  * @returns The command line and the unchanged output as text.
  * @throws {RangeError} if `maxBuffer` exceeds the maximum string length of V8.
- * @throws {ExecFileError} if the command cannot be started, exits with a non-zero code, is terminated, or exceeds `maxBuffer`.
+ * @throws {ExecFileError} if the command cannot be started, exits with a non-zero code, is terminated, or exceeds `maxBuffer`, or if the input stream fails.
  */
 export async function execFile(
   file: string,
@@ -68,7 +69,7 @@ export async function execFile(
  * @param args - The arguments.
  * @param options - Options for running the command.
  * @returns The command line and the unchanged output as buffers.
- * @throws {ExecFileError} if the command cannot be started, exits with a non-zero code, is terminated, or exceeds `maxBuffer`.
+ * @throws {ExecFileError} if the command cannot be started, exits with a non-zero code, is terminated, or exceeds `maxBuffer`, or if the input stream fails.
  */
 export async function execFileBuffer(
   file: string,
@@ -105,11 +106,15 @@ async function run<T extends Buffer | string>(
   options: ExecFileOptions,
   convert: (output: Buffer) => T,
 ): Promise<ExecFileResult<T>> {
-  const { cwd = processCwd(), env, maxBuffer = DEFAULT_MAX_BUFFER, timeout, signal, debug } = options;
+  const { cwd = processCwd(), env, input, maxBuffer = DEFAULT_MAX_BUFFER, timeout, signal, debug } = options;
   const command = formatCommand(file, args);
 
   debug?.(`Running ${command} in ${cwd}`);
 
+  let inputError: unknown;
+  let failure: unknown;
+  let output: { stdout: Buffer; stderr: Buffer } | undefined;
+  let detachInput: (() => void) | undefined;
   try {
     const pending = execFileAsync(file, args, {
       cwd,
@@ -119,13 +124,69 @@ async function run<T extends Buffer | string>(
       timeout,
       signal,
     });
-    // `execFile` keeps standard input open; close it so that a command that reads it does not wait forever.
-    pending.child.stdin?.end();
-    const { stdout, stderr } = await pending;
-    return { command, stdout: convert(stdout), stderr: convert(stderr) };
+    detachInput = writeInput(pending.child, input, error => {
+      inputError ??= error;
+      pending.child.kill();
+    });
+    output = await pending;
   } catch (error) {
-    throw toExecFileError({ file, args, command, timeout, convert }, error);
+    failure = error;
+  } finally {
+    detachInput?.();
   }
+
+  const call = { file, args, command, timeout, convert };
+  if (inputError !== undefined) throw toExecFileError(call, failure ?? output, inputError);
+  if (output === undefined) throw toExecFileError(call, failure);
+  return { command, stdout: convert(output.stdout), stderr: convert(output.stderr) };
+}
+
+/**
+ * Writes the input to the standard input of a command and closes it.
+ *
+ * `execFile` keeps standard input open; it is closed after the input, or right
+ * away without it, so that a command that reads it does not wait forever.
+ *
+ * @param child - The child process of the command.
+ * @param input - The input, if any.
+ * @param onStreamError - Called if an input stream fails.
+ * @returns A function that detaches an input stream from the command, leaving
+ * the stream to the caller.
+ */
+function writeInput(
+  child: ChildProcess,
+  input: ExecFileInput | undefined,
+  onStreamError: (error: unknown) => void,
+): () => void {
+  const { stdin } = child;
+  if (!stdin) return () => {};
+  // Write errors, such as `EPIPE` when the command exits without reading all input, leave the result to the command.
+  stdin.on('error', () => {});
+  if (!isStream(input)) {
+    stdin.end(input);
+    return () => {};
+  }
+  const onError = (error: unknown): void => {
+    stdin.destroy();
+    onStreamError(error);
+  };
+  input.on('error', onError);
+  input.pipe(stdin);
+  // The stream is not destroyed: that would also close a file handle opened with `autoClose: false`.
+  return () => {
+    input.off('error', onError);
+    input.unpipe(stdin);
+  };
+}
+
+/**
+ * Tells whether the input is a stream rather than text or bytes.
+ *
+ * @param input - The input, if any.
+ * @returns Whether the input is a stream.
+ */
+function isStream(input: ExecFileInput | undefined): input is Readable {
+  return input !== undefined && typeof input !== 'string' && !(input instanceof Uint8Array);
 }
 
 /**
@@ -137,7 +198,8 @@ async function run<T extends Buffer | string>(
  * @param call.command - The command line.
  * @param call.timeout - The timeout of the command.
  * @param call.convert - Converts an output buffer into the result type.
- * @param error - The error of `execFile`.
+ * @param error - The error of `execFile`, or its result if only the input failed.
+ * @param inputError - The error of the input stream, if it failed.
  * @returns The error for the failed command.
  */
 function toExecFileError<T extends Buffer | string>(
@@ -149,6 +211,7 @@ function toExecFileError<T extends Buffer | string>(
     convert: (output: Buffer) => T;
   },
   error: unknown,
+  inputError?: unknown,
 ): ExecFileError<T> {
   const { file, args, command, timeout, convert } = call;
   const { code, killed, signal, stdout, stderr } = (error ?? {}) as {
@@ -162,7 +225,10 @@ function toExecFileError<T extends Buffer | string>(
   const stdoutBuffer = Buffer.isBuffer(stdout) ? stdout : Buffer.alloc(0);
   const stderrBuffer = Buffer.isBuffer(stderr) ? stderr : Buffer.alloc(0);
   const stdoutValue = convert(stdoutBuffer);
-  const reason = failureReason({ code, killed, signal, timeout }, error);
+  const reason =
+    inputError === undefined
+      ? failureReason({ code, killed, signal, timeout }, error)
+      : `input failed: ${errorMessage(inputError)}`;
   // Binary standard output stays out of the message.
   const output = shortenOutput(typeof stdoutValue === 'string' ? [stderrBuffer, stdoutBuffer] : [stderrBuffer]);
 
@@ -175,7 +241,7 @@ function toExecFileError<T extends Buffer | string>(
     signal: typeof signal === 'string' ? signal : undefined,
     stdout: stdoutValue,
     stderr: convert(stderrBuffer),
-    cause: error,
+    cause: inputError ?? error,
   });
 }
 
@@ -200,6 +266,16 @@ function failureReason(
   if (killed === true && timeout && typeof code !== 'string') return `timed out after ${timeout} ms`;
   if (typeof code === 'number') return `exit code ${code}`;
   if (typeof code !== 'string' && typeof signal === 'string') return `terminated by ${signal}`;
+  return errorMessage(error);
+}
+
+/**
+ * Returns the message of an error, or the value as text.
+ *
+ * @param error - The error.
+ * @returns The message.
+ */
+function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 

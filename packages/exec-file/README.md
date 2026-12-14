@@ -18,7 +18,7 @@ GitHub Actions, and libraries that run programs such as Git or pnpm.
   the signal, and the output, with a message that tells why the command failed
 
 - Options for the working directory, environment variables merged over
-  `process.env`, `maxBuffer`, a timeout, and an `AbortSignal`
+  `process.env`, standard input, `maxBuffer`, a timeout, and an `AbortSignal`
 
 - A `debug` callback receives each command before it runs, for example
   `core.debug` from `@actions/core`
@@ -70,12 +70,47 @@ try {
 The output is returned unchanged; trim it where needed. Standard input is
 closed, so a command that reads it gets the end of input instead of waiting.
 
+### Input
+
+The option `input` writes text as UTF-8, bytes, or a readable stream to the
+standard input of the command and closes it afterwards:
+
+```ts
+import { open } from 'node:fs/promises';
+
+import { execFile } from '@simbo/exec-file';
+
+const { stdout } = await execFile('git', ['hash-object', '--stdin'], {
+  input: 'content\n',
+});
+
+const handle = await open('package.tgz', 'r');
+try {
+  const { stdout: manifest } = await execFile(
+    'tar',
+    ['-xzOf', '-', 'package/package.json'],
+    { input: handle.createReadStream({ start: 0, autoClose: false }) },
+  );
+} finally {
+  await handle.close();
+}
+```
+
+A stream is detached when the command finishes but never destroyed, so a file
+handle of a stream created with `autoClose: false` stays open; if the command
+exits before reading all of it, the rest is left to the caller. Input that the
+command does not read is no error, only the result of the command counts. If the
+stream fails, the command is terminated with `SIGTERM` and the call rejects with
+an `ExecFileError` whose `cause` is the stream error. A timeout or an
+`AbortSignal` terminates the command while the input is pending as well.
+
 ### Options
 
 | Option      | Description                                                          | Default         |
 | ----------- | -------------------------------------------------------------------- | --------------- |
 | `cwd`       | The working directory of the command.                                | `process.cwd()` |
 | `env`       | Variables merged over `process.env`; `undefined` removes a variable. | none            |
+| `input`     | Text, bytes, or a readable stream for standard input.                | none            |
 | `maxBuffer` | The largest output in bytes on standard output or standard error.    | 256 MiB         |
 | `timeout`   | Milliseconds after which the command is terminated with `SIGTERM`.   | none            |
 | `signal`    | An `AbortSignal` that terminates the command.                        | none            |
@@ -92,7 +127,7 @@ name of the signal that terminated a command, as in `node:child_process`.
 
 `execFile()` and `execFileBuffer()` reject with an `ExecFileError` if the
 command cannot be started, exits with a non-zero code, is terminated, times out,
-is aborted, or exceeds `maxBuffer`.
+is aborted, or exceeds `maxBuffer`, or if the input stream fails.
 
 The message starts with the command and the reason, such as
 `git status failed (exit code 128)`, followed by the trimmed standard error
@@ -108,7 +143,7 @@ The properties hold the full details:
 | `signal`   | The name of the signal that terminated the command, or `undefined`.   |
 | `stdout`   | The standard output up to the failure.                                |
 | `stderr`   | The standard error output up to the failure.                          |
-| `cause`    | The original error of `node:child_process`.                           |
+| `cause`    | The original error of `node:child_process`, or of the input stream.   |
 
 The output is text for `execFile()` and buffers for `execFileBuffer()`, typed as
 `ExecFileError<string>` and `ExecFileError<Buffer>`. `exitCode` is `undefined`

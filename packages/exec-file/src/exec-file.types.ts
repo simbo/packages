@@ -1,3 +1,11 @@
+import type { Readable } from 'node:stream';
+
+/**
+ * Data for the standard input of a command: text, which is written as UTF-8,
+ * bytes, or a readable stream, such as `fileHandle.createReadStream()`.
+ */
+export type ExecFileInput = string | Uint8Array | Readable;
+
 /**
  * Options for running an executable.
  */
@@ -14,6 +22,21 @@ export interface ExecFileOptions {
    * A variable set to `undefined` is removed from the environment.
    */
   env?: Record<string, string | undefined>;
+
+  /**
+   * The standard input of the command. It is closed after the input, or right
+   * away without it, so a command that reads it gets the end of input instead
+   * of waiting.
+   *
+   * A stream is piped to the command and detached when the command finishes,
+   * but never destroyed, so a file handle of a stream created with
+   * `autoClose: false` stays open. If the command exits before reading all of
+   * it, the rest of the stream is left to the caller. If the stream fails, the
+   * command is terminated with `SIGTERM` and fails with the stream error as
+   * `cause`. Input that the command does not read is no error: only the
+   * command's own result counts.
+   */
+  input?: ExecFileInput;
 
   /**
    * The largest amount of data in bytes allowed on standard output or
