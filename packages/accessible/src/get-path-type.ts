@@ -1,5 +1,6 @@
 import { lstat } from 'node:fs/promises';
 
+import { getStatsType } from './get-stats-type.js';
 import type { PathType } from './path-type.types.js';
 
 const MISSING_PATH_CODES = new Set(['ENOENT', 'ENOTDIR']);
@@ -14,6 +15,8 @@ const MISSING_PATH_CODES = new Set(['ENOENT', 'ENOTDIR']);
  * Only the last component of the path is not followed: links in parent
  * directories are followed, and a trailing slash resolves the link. A trailing
  * slash after a file is a missing path (`ENOTDIR`), like `test -e`.
+ *
+ * To get the type of an opened file handle instead, use `getStatsType()`.
  *
  * @param path - The path to check.
  * @returns A promised path type, or `undefined` if the path does not exist.
@@ -30,12 +33,5 @@ export async function getPathType(path: string): Promise<PathType | undefined> {
     throw error;
   }
 
-  if (stats.isFile()) return 'file';
-  if (stats.isDirectory()) return 'directory';
-  if (stats.isSymbolicLink()) return 'symlink';
-  if (stats.isFIFO()) return 'fifo';
-  if (stats.isSocket()) return 'socket';
-  if (stats.isBlockDevice()) return 'block-device';
-  if (stats.isCharacterDevice()) return 'character-device';
-  return 'unknown';
+  return getStatsType(stats);
 }

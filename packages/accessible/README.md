@@ -16,7 +16,8 @@ It helps you determine whether files or directories are **existing**,
 
 - Detect **symbolic links**, which all other checks follow
 
-- Get the **type** of a path with a single `lstat`
+- Get the **type** of a path with a single `lstat`, or of an opened file handle
+  from its stats
 
 - Minimal and dependency-free
 
@@ -102,6 +103,27 @@ Unlike the other checks, `getPathType()` does not hide errors: it returns
 other error, such as `EACCES`. A trailing slash after a file is a missing path,
 like `test -e file/`. The path can still change between `getPathType()` and a
 later `stat()` or `open()`; where that matters, check the opened file handle.
+
+To check an opened file handle, map its stats to the same values with
+`getStatsType()`. Open the path with `O_NOFOLLOW`, so that a symbolic link fails
+instead of being followed, and check what was actually opened:
+
+```ts
+import { constants } from 'node:fs';
+import { open } from 'node:fs/promises';
+
+import { getStatsType } from '@simbo/accessible';
+
+const handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+if (getStatsType(await handle.stat()) !== 'file') {
+  await handle.close();
+  throw new Error(`Not a regular file: ${path}`);
+}
+```
+
+`getStatsType()` accepts any `fs.Stats` or `fs.BigIntStats`. It returns
+`'symlink'` only for `lstat` results, because `stat` and `fstat` describe the
+target of a link.
 
 ## License
 
