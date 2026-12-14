@@ -131,6 +131,42 @@ describe('resolveInRunnerDirectory', () => {
     stubRunner(undefined, temp);
     await expect(resolveInRunnerDirectory(join(temp, 'notes.md'))).rejects.toThrow('GITHUB_WORKSPACE is not set.');
   });
+
+  describe('with allowRoots', () => {
+    it.each([
+      ['the workspace itself', ['workspace'], ['workspace']],
+      ['the temporary directory itself', ['temp'], ['temp']],
+      ['a link to the workspace', ['workspace-link'], ['workspace']],
+      ['a link to the temporary directory', ['temp-link'], ['temp']],
+      ['a directory in the workspace', ['workspace', 'dist'], ['workspace', 'dist']],
+      ['a file in the temporary directory', ['temp', 'notes.md'], ['temp', 'notes.md']],
+    ])('returns the resolved path for %s', async (_, segments, resolvedSegments) => {
+      stubRunner(workspace, temp);
+      expect(await resolveInRunnerDirectory(join(root, ...segments), { allowRoots: true })).toBe(
+        join(root, ...resolvedSegments),
+      );
+    });
+
+    it.each([
+      ['a directory outside', ['outside']],
+      ['a link to a directory outside', ['workspace', 'directory-link']],
+      ['a link to a file outside', ['workspace', 'file-link']],
+      ['the parent of the workspace', []],
+    ])('returns undefined for %s', async (_, segments) => {
+      stubRunner(workspace, temp);
+      expect(await resolveInRunnerDirectory(join(root, ...segments), { allowRoots: true })).toBeUndefined();
+    });
+
+    it('returns undefined for the temporary directory itself without RUNNER_TEMP', async () => {
+      stubRunner(workspace, undefined);
+      expect(await resolveInRunnerDirectory(temp, { allowRoots: true })).toBeUndefined();
+    });
+
+    it('returns undefined for the workspace itself with allowRoots set to false', async () => {
+      stubRunner(workspace, temp);
+      expect(await resolveInRunnerDirectory(workspace, { allowRoots: false })).toBeUndefined();
+    });
+  });
 });
 
 describe('assertInRunnerDirectory', () => {
@@ -151,5 +187,25 @@ describe('assertInRunnerDirectory', () => {
     stubRunner(workspace, temp);
     const path = join(workspace, 'missing.tgz');
     await expect(assertInRunnerDirectory(path)).rejects.toThrow(`Cannot resolve the path "${path}".`);
+  });
+
+  it('rejects the workspace itself', async () => {
+    stubRunner(workspace, temp);
+    await expect(assertInRunnerDirectory(workspace)).rejects.toThrow(
+      `Path is outside of the workspace and the temporary directory of the runner: ${workspace}`,
+    );
+  });
+
+  it('returns the resolved path for a link to the workspace with allowRoots', async () => {
+    stubRunner(workspace, temp);
+    expect(await assertInRunnerDirectory(join(root, 'workspace-link'), { allowRoots: true })).toBe(workspace);
+  });
+
+  it('rejects a path outside with allowRoots', async () => {
+    stubRunner(workspace, temp);
+    const path = join(workspace, 'directory-link');
+    await expect(assertInRunnerDirectory(path, { allowRoots: true })).rejects.toThrow(
+      `Path is outside of the workspace and the temporary directory of the runner: ${path}`,
+    );
   });
 });
