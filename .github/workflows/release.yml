@@ -106,7 +106,7 @@ jobs:
       # like packages-changelog count. Fails if no package is bumped.
       - name: 🧾 Get Bumped Packages
         id: bumped-packages
-        uses: simbo-actions/version-bumps@c168a96c89bb93d275e319842cfb2361e7860704 # v1.0.0
+        uses: simbo-actions/version-bumps@66a43e64adb7b9241e503eb4dbca2243853d6076 # v1.0.1
         with:
           tag-format: '{name}/v{version}'
 
@@ -120,7 +120,7 @@ jobs:
       # unchecked changes. Tags are annotated, with the app as tagger and the
       # message "Release <tag>", and point to the new commit.
       - name: 💾 Commit Release and Create Tags
-        uses: simbo-actions/signed-commit@0d152f8bf4e0bbc667afe0d8c77e083d068271c4 # v2.0.15
+        uses: simbo-actions/signed-commit@9f6f9c7764c42ce55a524cc6fc44952b3d88f007 # v2.0.16
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: main
