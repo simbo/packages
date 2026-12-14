@@ -1,7 +1,7 @@
 {
   "name": "@simbo/github-actions-utils",
   "description": "Run a GitHub Action, parse its inputs strictly, keep paths inside the runner directories, and read the event payload and the range of commits of the workflow run.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "keywords": [
     "github-actions",
     "actions",
