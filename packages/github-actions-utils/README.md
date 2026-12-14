@@ -32,7 +32,8 @@ commits of an event, or checking commit SHAs, are in
 
 - `resolveInRunnerDirectory()` and `assertInRunnerDirectory()` resolve a path
   and check that it is inside the workspace or the temporary directory of the
-  runner, with symbolic links resolved
+  runner, with symbolic links resolved, optionally accepting these directories
+  themselves
 
 - `readEventPayload()` reads the event payload of the workflow run without
   `@actions/github` and Octokit
@@ -174,6 +175,18 @@ if (asset === undefined) {
 
 const bodyFile = await assertInRunnerDirectory(
   resolve(workingDirectory, getInput('body-file')),
+);
+```
+
+A directory input may point to the workspace itself, such as a default of `.`.
+Pass `{ allowRoots: true }` to accept the workspace and the temporary directory
+themselves as well. Symbolic links are resolved as before, so a link to the
+workspace counts as the workspace:
+
+```ts
+const directory = await assertInRunnerDirectory(
+  resolve(workingDirectory, getInput('directory') || '.'),
+  { allowRoots: true },
 );
 ```
 

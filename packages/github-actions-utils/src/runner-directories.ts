@@ -4,6 +4,8 @@ import { env } from 'node:process';
 
 import isPathInside from 'is-path-inside';
 
+import type { RunnerDirectoryOptions } from './github-actions-utils.types.js';
+
 /**
  * Resolves the directories of the runner that an action may read files from
  * or write files to: the workspace from `GITHUB_WORKSPACE` and the temporary
@@ -30,20 +32,29 @@ export async function findRunnerDirectories(): Promise<string[]> {
  * Symbolic links are resolved, so that a link cannot lead to other files of the
  * runner. Use the returned path for all further access, so that the path cannot
  * be replaced by a link after the check. The directories themselves are not
- * inside.
+ * inside, unless `allowRoots` is set.
  *
  * @param path - The absolute path.
+ * @param options - The options.
+ * @param options.allowRoots - Whether the directories themselves count as
+ * well; defaults to `false`.
  * @returns The path with symbolic links resolved, or `undefined` if it is
  * outside of the directories.
  * @throws {Error} if the path is relative or cannot be resolved, such as a
  * missing path, or `GITHUB_WORKSPACE` is not set.
  */
-export async function resolveInRunnerDirectory(path: string): Promise<string | undefined> {
+export async function resolveInRunnerDirectory(
+  path: string,
+  { allowRoots = false }: RunnerDirectoryOptions = {},
+): Promise<string | undefined> {
   if (!isAbsolute(path)) {
     throw new Error(`Cannot resolve the path "${path}" (expected an absolute path).`);
   }
   const [resolved, directories] = await Promise.all([resolvePath(path), findRunnerDirectories()]);
-  return directories.some(directory => isPathInside(resolved, directory)) ? resolved : undefined;
+  const isInside = directories.some(
+    directory => isPathInside(resolved, directory) || (allowRoots && resolved === directory),
+  );
+  return isInside ? resolved : undefined;
 }
 
 /**
@@ -51,13 +62,16 @@ export async function resolveInRunnerDirectory(path: string): Promise<string | u
  * temporary directory of the runner, like `resolveInRunnerDirectory()`.
  *
  * @param path - The absolute path.
+ * @param options - The options, as for `resolveInRunnerDirectory()`.
+ * @param options.allowRoots - Whether the directories themselves count as
+ * well; defaults to `false`.
  * @returns The path with symbolic links resolved; use it for all further
  * access.
  * @throws {Error} if the path is outside of the directories, is relative, or
  * cannot be resolved, such as a missing path, or `GITHUB_WORKSPACE` is not set.
  */
-export async function assertInRunnerDirectory(path: string): Promise<string> {
-  const resolved = await resolveInRunnerDirectory(path);
+export async function assertInRunnerDirectory(path: string, options?: RunnerDirectoryOptions): Promise<string> {
+  const resolved = await resolveInRunnerDirectory(path, options);
   if (resolved === undefined) {
     throw new Error(`Path is outside of the workspace and the temporary directory of the runner: ${path}`);
   }
