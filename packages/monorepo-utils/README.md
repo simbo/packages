@@ -25,6 +25,9 @@ finding and reading its packages, and resolving workspace paths.
 
 - Validate and parse workspaces' `package.json` files
 
+- Read only the `package.json` of each package, for packages without version,
+  description, or README
+
 - Extract metadata such as name, version, description, and the README title as
   plain text
 
@@ -141,6 +144,24 @@ const publicPackages = result?.packages.filter(pkg => !pkg.private) ?? [];
 const { packages: workspaces } = await readPackages({ requireMonorepo: true });
 ```
 
+#### Read the Package Manifests
+
+Concurrently read only the `package.json` of the packages of
+`findPackagePaths()`, with the same options and order as `readPackages()`.
+
+Unlike `readPackages()`, it requires only a `name`: packages without `version`,
+`description`, or README are read, too. Returns the root and a
+[`PackageManifest`] object for each package, with `version` as `undefined` if
+the manifest has none, or `undefined` if no monorepo and no package contains the
+directory.
+
+```ts
+import { readPackageManifests } from '@simbo/monorepo-utils';
+
+const result = await readPackageManifests({ includeRoot: true });
+const pkg = result?.packages.find(({ folderName }) => folderName === 'my-pkg');
+```
+
 #### Display a Relative Path
 
 Show a path relative to the root for display; the root itself, whose relative
@@ -229,3 +250,5 @@ dot.
 
 [`WorkspaceMetadata`]:
   https://simbo.de/packages/interfaces/_simbo_monorepo-utils.WorkspaceMetadata/
+[`PackageManifest`]:
+  https://simbo.de/packages/interfaces/_simbo_monorepo-utils.PackageManifest/

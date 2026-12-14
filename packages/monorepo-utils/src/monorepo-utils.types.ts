@@ -240,3 +240,31 @@ export interface RepositoryPackages extends PackageRoot {
    */
   packages: PackageInfo[];
 }
+
+/**
+ * The manifest of a package, as read by `readPackageManifests()`.
+ */
+export interface PackageManifest
+  extends
+    Pick<WorkspaceMetadata, 'name' | 'private' | 'relativePath' | 'absolutePath' | 'folderName'>,
+    Pick<PackageInfo, 'isRoot'> {
+  /**
+   * The version from the package.json file, or `undefined` if it has none.
+   */
+  version: string | undefined;
+
+  /**
+   * The package.json file as read, without normalizing it.
+   */
+  packageJson: PackageJson;
+}
+
+/**
+ * The root and the manifests of its packages.
+ */
+export interface RepositoryManifests extends PackageRoot {
+  /**
+   * The manifests of the packages, in the order of `PackagePaths.packages`.
+   */
+  packages: PackageManifest[];
+}
