@@ -1,5 +1,53 @@
 # @simbo/changesets-utils
 
+## 1.5.0
+
+### Minor Changes
+
+- 1b906f9: Return the pending changesets of all changesets from
+  `getChangesetStatus()` as `allPending`, also with `since`.
+
+  - With `since`, `pending` covers only the changesets added or changed since
+    the merge base, while `allPending` lists every changeset that
+    `changeset version` would consume, with the same rules as `pending`. Without
+    `since`, both are equal.
+  - The changesets are read once. With `since`, the release plan of all
+    changesets is assembled first, and a second plan of the valid changesets
+    since the merge base follows only if some valid changesets did not change.
+  - Changesets with a problem, such as invalid files, a changeset for an unknown
+    package, or a mixed changeset, are left out.
+
+### Patch Changes
+
+- 1b906f9: Read a `.changeset/pre.json` of Changesets 2 without changing files
+  in `getChangesetStatus()` and `getPackagesRequiringChangesets()`.
+
+  - `readPreState()` of `@changesets/pre` migrated such a state on every read:
+    it moved the changesets that `changesets` lists to `.changeset/pre/` and
+    rewrote `pre.json`, in the working tree of the caller.
+  - The state is now migrated in memory. The listed changesets keep their paths
+    in `files` and are left out of the plan in pre mode, as after the migration.
+    They are still checked, as Changesets checks the changesets of earlier pre
+    releases.
+  - `changesets` that are not a list of IDs are reported as a problem of
+    `pre.json`.
+  - `@changesets/pre` is no longer a dependency.
+
+  A `pre.json` whose `changesets` are not a list of IDs, and an invalid
+  changeset that such a state lists, now fail the status with a problem.
+
+- 1b906f9: Report the release plan problems of all changesets from
+  `getChangesetStatus()` with `since`, as documented.
+
+  - A changeset for an unknown package or a mixed changeset that did not change
+    since the merge base is now in `problems`. Before, only its parse errors
+    were.
+  - If the valid changesets fail to plan together, nothing is planned, also with
+    `since`, and the error is in `problems`.
+
+  A branch with such a changeset from its base now reports a problem that it did
+  not report before.
+
 ## 1.4.0
 
 ### Minor Changes

@@ -1,5 +1,14 @@
 # packages-typedocs
 
+## 1.0.82
+
+### Patch Changes
+
+- Updated dependencies [1b906f9]
+- Updated dependencies [1b906f9]
+- Updated dependencies [1b906f9]
+  - @simbo/changesets-utils@1.5.0
+
 ## 1.0.81
 
 ### Patch Changes
