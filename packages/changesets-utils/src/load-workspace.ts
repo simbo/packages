@@ -1,15 +1,16 @@
 import { readConfig } from '@changesets/config';
-import { readPreState } from '@changesets/pre';
 import type { Config, PreState } from '@changesets/types';
 import { getPackages } from '@manypkg/get-packages';
 import { stringifyError } from '@simbo/stringify-error';
 
 import type { ChangesetProblem } from './changesets-utils.types.js';
 import type { Workspace } from './internal.types.js';
+import { readPreState } from './read-pre-state.js';
 
 /**
  * Reads the packages, the configuration, and the pre mode state the way the
- * Changesets CLI does.
+ * Changesets CLI does, without migrating a pre mode state of Changesets 2 on
+ * disk.
  *
  * @param cwd - A directory inside the repository.
  * @returns The workspace.
@@ -29,11 +30,14 @@ export async function loadWorkspace(cwd: string): Promise<Workspace> {
   }
 
   let preState: PreState | undefined;
+  let earlierPreIds: string[] = [];
   try {
-    preState = await readPreState(packages.rootDir);
+    const preMode = await readPreState(packages.rootDir);
+    preState = preMode?.state;
+    earlierPreIds = preMode?.earlierIds ?? [];
   } catch (error) {
     problems.push({ file: '.changeset/pre.json', message: stringifyError(error) });
   }
 
-  return { packages, config, preState, problems };
+  return { packages, config, preState, earlierPreIds, problems };
 }

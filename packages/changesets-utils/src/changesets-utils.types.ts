@@ -245,7 +245,7 @@ export interface ChangesetStatus extends ReleasePlan {
   /**
    * All problems of all changesets, the configuration, and the pre mode state,
    * also of changesets that `since` leaves out, because one broken file breaks
-   * the release.
+   * the release: parse errors and release plan errors.
    */
   problems: ChangesetProblem[];
 
@@ -253,6 +253,14 @@ export interface ChangesetStatus extends ReleasePlan {
    * Whether applying the changesets would release at least one package.
    */
   releasing: boolean;
+
+  /**
+   * The changeset files that `changeset version` would consume, as `pending`,
+   * but of all changesets, also with `since`; without `since`, equal to
+   * `pending`. Changesets with a problem, such as invalid files, a changeset
+   * for an unknown package, or a mixed changeset, are left out.
+   */
+  allPending: string[];
 }
 
 /**

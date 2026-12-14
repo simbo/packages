@@ -54,6 +54,7 @@ describe('getChangesetStatus()', () => {
       releases: [],
       releasing: false,
       pending: [],
+      allPending: [],
     });
   });
 
@@ -92,6 +93,7 @@ describe('getChangesetStatus()', () => {
       ],
       releasing: true,
       pending: ['.changeset/minor-a.md', '.changeset/patch-ab.md'],
+      allPending: ['.changeset/minor-a.md', '.changeset/patch-ab.md'],
     });
   });
 
@@ -194,8 +196,6 @@ describe('getChangesetStatus()', () => {
       '.changeset/pre.json': json({
         mode: 'pre',
         tag: 'next',
-        initialVersions: { a: '1.0.0', b: '2.0.0', c: '3.0.0' },
-        changesets: [],
       }),
       '.changeset/pre/first.md': changeset({ a: 'major' }),
       '.changeset/second.md': changeset({ a: 'patch' }),
@@ -212,10 +212,93 @@ describe('getChangesetStatus()', () => {
 
   it('reports an invalid pre mode state', async () => {
     await using repo = await createRepository({ ...monorepoFiles(), '.changeset/pre.json': '{ invalid' });
-    vi.spyOn(console, 'error').mockImplementation(() => {});
 
     await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
       problems: [{ file: '.changeset/pre.json', message: anyString() }],
+    });
+  });
+
+  describe('pre mode state of Changesets 2', () => {
+    const oldPreState = (mode: string): string =>
+      json({ mode, tag: 'next', initialVersions: { a: '1.0.0', b: '2.0.0', c: '3.0.0' }, changesets: ['earlier'] });
+
+    it('leaves the changesets of earlier pre releases out without moving them', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        'packages/a/package.json': json({ name: 'a', version: '2.0.0-next.0' }),
+        '.changeset/pre.json': oldPreState('pre'),
+        '.changeset/earlier.md': changeset({ a: 'major' }),
+        '.changeset/later.md': changeset({ a: 'patch' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
+        files: ['.changeset/earlier.md', '.changeset/later.md'],
+        problems: [],
+        releases: [{ name: 'a', newVersion: '2.0.0-next.1', changesets: ['.changeset/later.md'] }],
+        pending: ['.changeset/later.md'],
+        allPending: ['.changeset/later.md'],
+      });
+      await expect(repo.git(['status', '--porcelain', '--untracked-files=all'])).resolves.toBe('');
+    });
+
+    it('plans the changesets of earlier pre releases when exiting pre mode', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        'packages/a/package.json': json({ name: 'a', version: '2.0.0-next.0' }),
+        '.changeset/pre.json': oldPreState('exit'),
+        '.changeset/earlier.md': changeset({ a: 'major' }),
+        '.changeset/later.md': changeset({ a: 'patch' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
+        problems: [],
+        releases: [{ name: 'a', newVersion: '2.0.0' }],
+        pending: ['.changeset/earlier.md', '.changeset/later.md'],
+      });
+      await expect(repo.git(['status', '--porcelain', '--untracked-files=all'])).resolves.toBe('');
+    });
+
+    it('reports a problem of a changeset of an earlier pre release', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        'packages/a/package.json': json({ name: 'a', version: '2.0.0-next.0' }),
+        '.changeset/pre.json': oldPreState('pre'),
+        '.changeset/earlier.md': changeset({ missing: 'major' }),
+        '.changeset/later.md': changeset({ a: 'patch' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
+        problems: [{ file: '.changeset/earlier.md', message: containing('which is not in the workspace') }],
+        releases: [{ name: 'a', newVersion: '2.0.0-next.1' }],
+        pending: ['.changeset/later.md'],
+      });
+    });
+
+    it.each([
+      ['a state of null', 'null'],
+      ['changesets of null', json({ mode: 'pre', tag: 'next', changesets: null })],
+    ])('accepts %s, as Changesets does', async (_name, preJson) => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/pre.json': preJson,
+        '.changeset/later.md': changeset({ a: 'patch' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
+        problems: [],
+        pending: ['.changeset/later.md'],
+      });
+    });
+
+    it('reports changesets that are not a list of IDs', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/pre.json': json({ mode: 'pre', tag: 'next', changesets: [1] }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
+        problems: [{ file: '.changeset/pre.json', message: containing('not a list of IDs') }],
+      });
     });
   });
 
@@ -234,6 +317,7 @@ describe('getChangesetStatus()', () => {
       releases: [],
       releasing: false,
       pending: [],
+      allPending: [],
     });
   });
 
@@ -300,6 +384,139 @@ describe('getChangesetStatus()', () => {
       releases: [expect.objectContaining({ name: 'b', newVersion: '2.1.0' })],
       releasing: true,
       pending: ['.changeset/added.md'],
+      allPending: ['.changeset/added.md', '.changeset/on-main.md'],
+    });
+  });
+
+  describe('allPending', () => {
+    it('equals pending without since', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles({ ignore: ['b'] }),
+        '.changeset/empty.md': '---\n---\n\nNo release needed.\n',
+        '.changeset/ignored.md': changeset({ b: 'major' }),
+        '.changeset/mixed.md': changeset({ a: 'patch', b: 'patch' }),
+        '.changeset/valid.md': changeset({ a: 'minor' }),
+      });
+
+      const status = await getChangesetStatus({ cwd: repo.dir });
+
+      expect(status.pending).toEqual(['.changeset/empty.md', '.changeset/valid.md']);
+      expect(status.allPending).toEqual(status.pending);
+    });
+
+    it('lists the pending changesets of all changesets with since, without those with a problem', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles({ ignore: ['c'] }),
+        '.changeset/on-main.md': changeset({ a: 'patch' }),
+        '.changeset/empty-on-main.md': '---\n---\n\nNo release needed.\n',
+        '.changeset/ignored-on-main.md': changeset({ c: 'major' }),
+        '.changeset/mixed-on-main.md': changeset({ a: 'patch', c: 'patch' }),
+        '.changeset/unknown-on-main.md': changeset({ missing: 'patch' }),
+        '.changeset/broken-on-main.md': '',
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', {
+        '.changeset/added.md': changeset({ b: 'minor' }),
+        '.changeset/empty-on-main.md': '---\n"b": patch\n---\n\nNow a patch.\n',
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
+        files: ['.changeset/added.md', '.changeset/empty-on-main.md'],
+        problems: [
+          { file: '.changeset/broken-on-main.md', message: containing('file is empty') },
+          { file: '.changeset/mixed-on-main.md', message: containing('Found mixed changeset mixed-on-main') },
+          { file: '.changeset/unknown-on-main.md', message: containing('which is not in the workspace') },
+        ],
+        releases: [expect.objectContaining({ name: 'b', newVersion: '2.1.0' })],
+        pending: ['.changeset/added.md', '.changeset/empty-on-main.md'],
+        allPending: ['.changeset/added.md', '.changeset/empty-on-main.md', '.changeset/on-main.md'],
+      });
+    });
+
+    it('lists all pending changesets when nothing changed since the merge base', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/on-main.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', { 'packages/a/index.js': 'export const a = 2;\n' });
+
+      await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
+        files: [],
+        pending: [],
+        allPending: ['.changeset/on-main.md'],
+      });
+    });
+
+    it('reports a problem of a changeset since the merge base once', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/on-main.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', {
+        '.changeset/added.md': changeset({ b: 'minor' }),
+        '.changeset/unknown.md': changeset({ missing: 'patch' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
+        files: ['.changeset/added.md', '.changeset/unknown.md'],
+        problems: [{ file: '.changeset/unknown.md', message: containing('which is not in the workspace') }],
+        releases: [expect.objectContaining({ name: 'b', newVersion: '2.1.0' })],
+        pending: ['.changeset/added.md'],
+        allPending: ['.changeset/added.md', '.changeset/on-main.md'],
+      });
+    });
+
+    it('plans a branch whose changesets all changed since the merge base', async () => {
+      await using repo = await createRepository(monorepoFiles());
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', {
+        '.changeset/first.md': changeset({ a: 'minor' }),
+        '.changeset/second.md': changeset({ b: 'patch' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
+        releases: [expect.objectContaining({ name: 'a' }), expect.objectContaining({ name: 'b' })],
+        pending: ['.changeset/first.md', '.changeset/second.md'],
+        allPending: ['.changeset/first.md', '.changeset/second.md'],
+      });
+    });
+
+    it('leaves the changesets of earlier pre releases out in pre mode', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        'packages/a/package.json': json({ name: 'a', version: '2.0.0-next.0' }),
+        '.changeset/pre.json': json({
+          mode: 'pre',
+          tag: 'next',
+        }),
+        '.changeset/pre/first.md': changeset({ a: 'major' }),
+        '.changeset/on-main.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', { '.changeset/added.md': changeset({ b: 'minor' }) });
+
+      await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
+        files: ['.changeset/added.md'],
+        problems: [],
+        pending: ['.changeset/added.md'],
+        allPending: ['.changeset/added.md', '.changeset/on-main.md'],
+      });
+    });
+
+    it('is empty without a valid configuration', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles({ fixed: [['a'], ['a']] }),
+        '.changeset/on-main.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', { '.changeset/added.md': changeset({ b: 'minor' }) });
+
+      await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({
+        pending: [],
+        allPending: [],
+      });
     });
   });
 
@@ -418,6 +635,7 @@ describe('getChangesetStatus()', () => {
         releases: [expect.objectContaining({ name: 'a', dir: 'packages/a', oldVersion: '1.0.0', newVersion: '1.0.1' })],
         releasing: true,
         pending: ['.changeset/on-main.md'],
+        allPending: ['.changeset/on-main.md'],
       });
       await expect(getChangesetStatus({ cwd: repo.dir, ref: 'HEAD' })).resolves.toMatchObject({
         files: ['.changeset/committed.md', '.changeset/on-main.md'],
@@ -442,6 +660,22 @@ describe('getChangesetStatus()', () => {
         files: ['.changeset/feature.md', '.changeset/on-main.md'],
         added: ['.changeset/feature.md'],
         changed: ['.changeset/on-main.md'],
+      });
+    });
+
+    it('lists all pending changesets at the ref with since', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/on-main.md': changeset({ a: 'patch' }),
+      });
+      await repo.git(['switch', '--quiet', '--create', 'feature']);
+      await repo.commit('feature', { '.changeset/feature.md': changeset({ b: 'minor' }) });
+      await repo.git(['switch', '--quiet', 'main']);
+      await repo.writeFiles({ '.changeset/uncommitted.md': changeset({ b: 'major' }) });
+
+      await expect(getChangesetStatus({ cwd: repo.dir, ref: 'feature', since: 'main' })).resolves.toMatchObject({
+        pending: ['.changeset/feature.md'],
+        allPending: ['.changeset/feature.md', '.changeset/on-main.md'],
       });
     });
 
