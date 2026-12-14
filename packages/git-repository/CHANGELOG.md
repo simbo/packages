@@ -1,5 +1,96 @@
 # @simbo/git-repository
 
+## 2.5.0
+
+### Minor Changes
+
+- 941018c: Add `listDeletedFiles()` and `hashFiles()` to compare files with
+  their deleted versions.
+
+  - `listDeletedFiles()` takes the options of `listDeletedPaths()` and returns
+    each deleted path with the blob it had before the deletion, once per blob,
+    from `git log --raw`. Deleted submodules are left out.
+  - `hashFiles()` returns the blobs of files in the order of the paths, or
+    `undefined` for a path that is no file or symbolic link. In the working
+    tree, it hashes all regular files with one `git hash-object`, with the
+    filters of their attributes, and symbolic links as Git stores them. With
+    `ref`, it reads the blobs at that commit with `git ls-tree`.
+  - The new types `DeletedFile` and `HashFilesOptions` describe an entry of
+    `listDeletedFiles()` and the options of `hashFiles()`.
+
+## 2.4.0
+
+### Minor Changes
+
+- 22f4efd: Add `listChangedPaths()`, which lists the paths that differ between a
+  commit and the working tree, like `git diff --name-only <commit>`.
+
+  - Resolves the ref with `resolveCommit()`; committed, staged and unstaged
+    changes count, untracked files do not.
+  - Takes `cwd`, `env` and literal `paths`, and returns paths relative to `cwd`,
+    sorted by their bytes, without paths outside `cwd`.
+  - Lists a rename as its old and its new path, whatever `diff.renames` says.
+  - The option `excludeDeleted` leaves out deleted paths.
+  - Adds the type `ChangedPathsOptions`.
+
+- 22f4efd: Add `readTreeFile()`, which reads a file as it is at a commit,
+  regardless of the working tree.
+
+  - Resolves the ref with `resolveCommit()`; an unknown ref is a
+    `GitRepositoryError`, an absolute path a `TypeError`.
+  - Takes a literal path relative to `cwd`, also in a parent directory, and
+    `env`; the path is normalized, so `./a.txt` works.
+  - Returns the contents as UTF-8 text without a leading byte order mark, or
+    `undefined` if there is no file at the path at that commit, also for a
+    directory or a submodule.
+
+### Patch Changes
+
+- 22f4efd: Match `paths` literally also when environment variables change how
+  Git reads pathspecs.
+
+  - `listDeletedPaths()` and `listTreeFiles()` pass `--literal-pathspecs`
+    instead of the `:(literal)` prefix, which `GIT_LITERAL_PATHSPECS=1` turned
+    into part of the path, so that no path matched.
+  - They remove `GIT_GLOB_PATHSPECS`, `GIT_NOGLOB_PATHSPECS` and
+    `GIT_ICASE_PATHSPECS` from the environment of Git, which would otherwise
+    conflict with literal matching or make it case-insensitive.
+  - An empty path still stands for the directory itself, as Git rejects an empty
+    pathspec.
+
+## 2.3.0
+
+### Minor Changes
+
+- 6e55e7d: Add the option `env` to run the Git commands of a query with other
+  environment variables.
+
+  - All functions accept `env`, merged over `process.env`; a variable set to
+    `undefined` is removed.
+  - `findGitRepositoryRoot()` and `isGitRepositoryRoot()` also take options with
+    `cwd` and `env` instead of a directory; a directory still works.
+  - Callers can remove variables such as `GIT_DIR` and `GIT_INDEX_FILE` that Git
+    sets for hooks, so that a query runs on the repository of `cwd`.
+
+## 2.2.0
+
+### Minor Changes
+
+- 1a9458d: Add queries for the paths deleted in the history and the files at a
+  commit.
+
+  - `listDeletedPaths()` lists the paths that a commit of a selection deleted,
+    each once and sorted. It takes the same commit selection as `countCommits()`
+    and follows all parents of merges, so a merge that drops a path counts and a
+    merge that brings a path back does not hide its deletion.
+  - `listTreeFiles()` lists the files at a commit, including symbolic links,
+    without submodules.
+  - Both take `paths`, relative to `cwd` and matched literally, and return paths
+    relative to `cwd`.
+  - A path deleted and added again still counts as deleted, and a shallow clone
+    misses older deletions without an error.
+  - The package description and keywords mention both queries.
+
 ## 2.1.3
 
 ### Patch Changes

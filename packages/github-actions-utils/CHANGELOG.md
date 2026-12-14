@@ -1,5 +1,66 @@
 # @simbo/github-actions-utils
 
+## 2.0.0
+
+### Major Changes
+
+- 80d9da4: Move the pure helpers and types for GitHub data to
+  `@simbo/github-utils`, so this package keeps only what is bound to the GitHub
+  Actions runtime.
+
+  - Removed `isCommitSha()`, `isZeroSha()`, `getEventRange()`,
+    `readEventValue()`, `readEventString()` and the types `Repository`,
+    `EventRange`, `RangeEventName` and `EventPathSegment`; import them from
+    `@simbo/github-utils`, where they behave the same.
+  - `parseRepository()` still returns `{ owner, repo }`, now typed as
+    `Repository` of `@simbo/github-utils`, which this package depends on.
+  - `parseRepository()` validates with `parseGitHubRepository()` of
+    `@simbo/github-utils`, with the same errors; for an `owner/repo` value with
+    invalid characters, the `GitHubRepositoryFormatError` is the `cause`. The
+    dependency `@simbo/github-repository`, and with it its Git packages, is no
+    longer installed.
+  - `readEventPayload()` and the type `EventPayload` stay in this package.
+  - Migration: replace
+    `import { getEventRange, readEventPayload } from '@simbo/github-actions-utils';`
+    with `import { readEventPayload } from '@simbo/github-actions-utils';` and
+    `import { getEventRange } from '@simbo/github-utils';`.
+
+## 1.4.1
+
+### Patch Changes
+
+- @simbo/github-repository@1.0.7
+
+## 1.4.0
+
+### Minor Changes
+
+- e730eb8: Add `parseList()` to read a multi-line input as a list, one value per
+  line.
+
+  - Each line is trimmed, and empty lines, also lines of only whitespace, are
+    dropped; lines end with `\n`, `\r\n`, or `\r`.
+  - Duplicates and the order of the lines are kept; an empty or unset input
+    returns an empty array.
+  - The package description and keywords mention list inputs.
+
+- e730eb8: Add `resolveInRunnerDirectory()` to resolve a path and check that it
+  is inside the workspace or the temporary directory of the runner.
+
+  - Symbolic links are resolved, so a link to a file outside of the directories
+    is outside as well; the directories themselves are not inside.
+  - It returns the resolved path, to use for all further access, or `undefined`
+    for a path outside.
+  - `assertInRunnerDirectory()` returns the resolved path as well and rejects a
+    path outside with an error that names it.
+  - `findRunnerDirectories()` returns the directories from `GITHUB_WORKSPACE`
+    and `RUNNER_TEMP`, with symbolic links resolved and each once; a directory
+    that does not exist is left out.
+  - All three reject if `GITHUB_WORKSPACE` is empty or not set; the path
+    functions also reject a relative path and a path that cannot be resolved.
+  - Adds `is-path-inside` as a dependency.
+  - The package description and keywords mention the runner directories.
+
 ## 1.3.3
 
 ### Patch Changes

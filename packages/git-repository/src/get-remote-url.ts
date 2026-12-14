@@ -24,13 +24,13 @@ const MISSING_REMOTE_EXIT_CODE = 2;
  * @throws {GitError} if Git fails otherwise, cannot be started or is terminated.
  */
 export async function getRemoteUrl(options: RemoteUrlOptions = {}): Promise<string> {
-  const { cwd: directory = cwd(), remote = 'origin' } = options;
+  const { cwd: directory = cwd(), env, remote = 'origin' } = options;
   try {
-    return await git(['remote', 'get-url', '--', remote], { cwd: directory });
+    return await git(['remote', 'get-url', '--', remote], { cwd: directory, env });
   } catch (error) {
     if (getExitCode(error) === MISSING_REMOTE_EXIT_CODE) {
       throw new GitRepositoryError(`The Git remote "${remote}" does not exist.`, 'missing-remote', error);
     }
-    throw await toRepositoryError(error, directory);
+    throw await toRepositoryError(error, directory, env);
   }
 }

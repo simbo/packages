@@ -13,7 +13,7 @@ such as sign-offs, commit messages, changesets or secrets.
 - `getEventCommits()` resolves the commits of an event from its name and payload
 
 - `resolveEventCommits()` resolves a range that `getEventRange()` of
-  `@simbo/github-actions-utils` read
+  [`@simbo/github-utils`](https://npmjs.com/package/@simbo/github-utils) read
 
 - A new branch or tag, or a force push, selects the commits that no other
   remote-tracking branch contains, or the whole history if there is none
@@ -43,6 +43,10 @@ npm i @simbo/github-event-commits
 
 For a complete API reference, see the
 [documentation](https://simbo.de/packages/modules/_simbo_github-event-commits/).
+
+The example reads the payload with
+[`@simbo/github-actions-utils`](https://npmjs.com/package/@simbo/github-actions-utils)
+and reports with `@actions/core`; install both next to this package to run it.
 
 ```ts
 import { env } from 'node:process';

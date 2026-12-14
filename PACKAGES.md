@@ -7,7 +7,7 @@ more information.
 
 <!-- PACKAGES -->
 
-There are currently _**59**_ packages managed in this repository:
+There are currently _**62**_ packages managed in this repository:
 
 - ### **Accessible**
 
@@ -67,7 +67,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/changesets-utils`](https://www.npmjs.com/package/@simbo/changesets-utils)
-  @ `1.2.4`
+  @ `1.5.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/changesets-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/changesets-utils/CHANGELOG.md)  • 
@@ -170,7 +170,7 @@ There are currently _**59**_ packages managed in this repository:
   [**`./packages/git-changes`**](https://github.com/simbo/packages/tree/main/packages/git-changes/)
 
   📦 [`@simbo/git-changes`](https://www.npmjs.com/package/@simbo/git-changes) @
-  `4.1.12`
+  `4.1.16`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-changes/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-changes/CHANGELOG.md)  • 
@@ -224,18 +224,35 @@ There are currently _**59**_ packages managed in this repository:
 
   > Query a Git repository: find and check the root of a working tree, resolve
   > refs to commits, find merge bases, list remote-tracking branches, count
-  > commits, detect shallow clones and read remote URLs.
+  > commits, list changed and deleted paths, list and read the files at a
+  > commit, detect shallow clones and read remote URLs.
 
   📂
   [**`./packages/git-repository`**](https://github.com/simbo/packages/tree/main/packages/git-repository/)
 
   📦
   [`@simbo/git-repository`](https://www.npmjs.com/package/@simbo/git-repository)
-  @ `2.1.3`
+  @ `2.5.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/git-repository/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-repository/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_git-repository/)
+
+- ### **Git Temporary Worktree**
+
+  > Run code against a temporary detached Git worktree of a ref, without hooks
+  > or Git LFS, and remove the worktree afterwards.
+
+  📂
+  [**`./packages/git-temporary-worktree`**](https://github.com/simbo/packages/tree/main/packages/git-temporary-worktree/)
+
+  📦
+  [`@simbo/git-temporary-worktree`](https://www.npmjs.com/package/@simbo/git-temporary-worktree)
+  @ `1.0.3`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/git-temporary-worktree/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/git-temporary-worktree/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_git-temporary-worktree/)
 
 - ### **GitHub Actions Octokit**
 
@@ -256,14 +273,14 @@ There are currently _**59**_ packages managed in this repository:
 - ### **GitHub Actions Report**
 
   > Write job summaries and annotations of JavaScript GitHub Actions: escaping,
-  > status lines, table headers, short lists, and file annotations.
+  > status lines, table headers, short lists, file sizes, and file annotations.
 
   📂
   [**`./packages/github-actions-report`**](https://github.com/simbo/packages/tree/main/packages/github-actions-report/)
 
   📦
   [`@simbo/github-actions-report`](https://www.npmjs.com/package/@simbo/github-actions-report)
-  @ `1.1.0`
+  @ `1.2.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-report/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-report/CHANGELOG.md)  • 
@@ -279,7 +296,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/github-actions-tool-install`](https://www.npmjs.com/package/@simbo/github-actions-tool-install)
-  @ `1.0.1`
+  @ `1.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-tool-install/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-tool-install/CHANGELOG.md)  • 
@@ -287,15 +304,16 @@ There are currently _**59**_ packages managed in this repository:
 
 - ### **GitHub Actions Utils**
 
-  > Run a GitHub Action, parse its inputs strictly, and read the event payload
-  > and the range of commits of the workflow run.
+  > Run a GitHub Action, parse its inputs strictly, keep paths inside the runner
+  > directories, and read the event payload and the range of commits of the
+  > workflow run.
 
   📂
   [**`./packages/github-actions-utils`**](https://github.com/simbo/packages/tree/main/packages/github-actions-utils/)
 
   📦
   [`@simbo/github-actions-utils`](https://www.npmjs.com/package/@simbo/github-actions-utils)
-  @ `1.3.3`
+  @ `2.0.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-actions-utils/CHANGELOG.md)  • 
@@ -312,7 +330,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/github-event-commits`](https://www.npmjs.com/package/@simbo/github-event-commits)
-  @ `1.0.4`
+  @ `1.0.11`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-event-commits/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-event-commits/CHANGELOG.md)  • 
@@ -320,15 +338,15 @@ There are currently _**59**_ packages managed in this repository:
 
 - ### **GitHub Repository**
 
-  > Parses, reads and formats the identity of a GitHub repository: host, owner
-  > and name, from options, Git remotes and workflow environments.
+  > Reads the identity of a GitHub repository, host, owner and name, from Git
+  > remotes and workflow environments.
 
   📂
   [**`./packages/github-repository`**](https://github.com/simbo/packages/tree/main/packages/github-repository/)
 
   📦
   [`@simbo/github-repository`](https://www.npmjs.com/package/@simbo/github-repository)
-  @ `1.0.6`
+  @ `2.0.2`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-repository/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-repository/CHANGELOG.md)  • 
@@ -343,11 +361,26 @@ There are currently _**59**_ packages managed in this repository:
   [**`./packages/github-tags`**](https://github.com/simbo/packages/tree/main/packages/github-tags/)
 
   📦 [`@simbo/github-tags`](https://www.npmjs.com/package/@simbo/github-tags) @
-  `1.0.4`
+  `1.0.8`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/github-tags/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-tags/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_github-tags/)
+
+- ### **GitHub Utils**
+
+  > Pure helpers and types for GitHub data formats: commit SHAs, event payloads
+  > and event ranges.
+
+  📂
+  [**`./packages/github-utils`**](https://github.com/simbo/packages/tree/main/packages/github-utils/)
+
+  📦 [`@simbo/github-utils`](https://www.npmjs.com/package/@simbo/github-utils)
+  @ `1.1.0`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/github-utils/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/github-utils/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_github-utils/)
 
 - ### **Globby Has Matches**
 
@@ -465,7 +498,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/package-archive`](https://www.npmjs.com/package/@simbo/package-archive)
-  @ `1.0.6`
+  @ `1.1.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/package-archive/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/package-archive/CHANGELOG.md)  • 
@@ -481,7 +514,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/package-archive-cli`](https://www.npmjs.com/package/@simbo/package-archive-cli)
-  @ `1.0.11`
+  @ `1.0.18`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/package-archive-cli/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/package-archive-cli/CHANGELOG.md)  • 
@@ -631,7 +664,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/rollup-github-actions-config`](https://www.npmjs.com/package/@simbo/rollup-github-actions-config)
-  @ `3.0.3`
+  @ `3.0.4`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/rollup-github-actions-config/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/rollup-github-actions-config/CHANGELOG.md)  • 
@@ -650,6 +683,21 @@ There are currently _**59**_ packages managed in this repository:
   [README.md](https://github.com/simbo/packages/blob/main/packages/sarif/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/sarif/CHANGELOG.md)  • 
   [Documentation](https://simbo.de/packages/modules/_simbo_sarif/)
+
+- ### **SHA256SUMS**
+
+  > Read, write and check SHA256SUMS files in the format of sha256sum, and hash
+  > files as a stream.
+
+  📂
+  [**`./packages/sha256sums`**](https://github.com/simbo/packages/tree/main/packages/sha256sums/)
+
+  📦 [`@simbo/sha256sums`](https://www.npmjs.com/package/@simbo/sha256sums) @
+  `1.0.1`
+
+  [README.md](https://github.com/simbo/packages/blob/main/packages/sha256sums/README.md)  • 
+  [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/sha256sums/CHANGELOG.md)  • 
+  [Documentation](https://simbo.de/packages/modules/_simbo_sha256sums/)
 
 - ### **Simbo's Browserslist Configuration**
 
@@ -690,7 +738,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/cspell-config`](https://www.npmjs.com/package/@simbo/cspell-config) @
-  `3.1.4`
+  `3.1.6`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-config/CHANGELOG.md)  • 
@@ -705,7 +753,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📦
   [`@simbo/cspell-dictionaries`](https://www.npmjs.com/package/@simbo/cspell-dictionaries)
-  @ `1.3.0`
+  @ `1.5.0`
 
   [README.md](https://github.com/simbo/packages/blob/main/packages/cspell-dictionaries/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/packages/cspell-dictionaries/CHANGELOG.md)
@@ -732,7 +780,7 @@ There are currently _**59**_ packages managed in this repository:
 
   📂 [**`./changelog`**](https://github.com/simbo/packages/tree/main/changelog/)
 
-  📦 `packages-changelog` @ `1.8.47`
+  📦 `packages-changelog` @ `1.8.48`
 
   [README.md](https://github.com/simbo/packages/blob/main/changelog/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/changelog/CHANGELOG.md)
@@ -744,7 +792,7 @@ There are currently _**59**_ packages managed in this repository:
   📂
   [**`./sites/packages-typedocs`**](https://github.com/simbo/packages/tree/main/sites/packages-typedocs/)
 
-  📦 `packages-typedocs` @ `1.0.59`
+  📦 `packages-typedocs` @ `1.0.82`
 
   [README.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/README.md)  • 
   [CHANGELOG.md](https://github.com/simbo/packages/blob/main/sites/packages-typedocs/CHANGELOG.md)

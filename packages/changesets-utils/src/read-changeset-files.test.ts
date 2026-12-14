@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { changeset, containing, createRepository, monorepoFiles, singlePackageFiles } from '../tests/repository.js';
 
 import { MissingHistoryError } from './errors.js';
+import { getChangesetStatus } from './get-changeset-status.js';
 import { readChangesetFiles } from './read-changeset-files.js';
 
 afterEach(() => {
@@ -85,6 +86,50 @@ describe('readChangesetFiles()', () => {
     expect(files.map(({ file }) => file)).toEqual(['.changeset/added.md', '.changeset/changed.md']);
   });
 
+  it('parses only the changed files with since, with the rules of @changesets/read', async () => {
+    await using repo = await createRepository({ ...monorepoFiles(), '.changeset/broken-on-main.md': '' });
+    await repo.git(['switch', '--quiet', '--create', 'feature']);
+    await repo.commit('feature', {
+      '.changeset/README.md': '# Changesets\n',
+      '.changeset/added.md': changeset({ a: 'patch' }),
+      '.changeset/pre/added-pre.md': changeset({ b: 'patch' }),
+    });
+
+    const files = await readChangesetFiles({ cwd: repo.dir, since: 'main' });
+
+    expect(files.map(({ id, file }) => [id, file])).toEqual([
+      ['added', '.changeset/added.md'],
+      ['pre/added-pre', '.changeset/pre/added-pre.md'],
+    ]);
+  });
+
+  it('ignores changed .changeset directories outside the root with since', async () => {
+    await using repo = await createRepository({ ...monorepoFiles(), '.changeset/fix.md': changeset({ a: 'patch' }) });
+    await repo.git(['switch', '--quiet', '--create', 'feature']);
+    await repo.commit('feature', {
+      'packages/a/fixtures/.changeset/fix.md': changeset({ a: 'major' }),
+      'packages/a/fixtures/.changeset/nested.md': changeset({ a: 'major' }),
+    });
+
+    await expect(readChangesetFiles({ cwd: repo.dir, since: 'main' })).resolves.toEqual([]);
+    await expect(getChangesetStatus({ cwd: repo.dir, since: 'main' })).resolves.toMatchObject({ files: [], added: [] });
+  });
+
+  it('keeps the index of the caller with ref and since in a Git hook', async () => {
+    await using repo = await createRepository(monorepoFiles());
+    await repo.git(['switch', '--quiet', '--create', 'feature']);
+    await repo.commit('feature', { '.changeset/feature.md': changeset({ b: 'minor' }) });
+    // A staged removal: read through this index, the changeset would be untracked and left out.
+    await repo.git(['rm', '--quiet', '--cached', '.changeset/feature.md']);
+    vi.stubEnv('GIT_INDEX_FILE', repo.path('.git/index'));
+
+    const files = await readChangesetFiles({ cwd: repo.dir, ref: 'HEAD', since: 'main' });
+
+    vi.stubEnv('GIT_INDEX_FILE', undefined);
+    expect(files.map(file => file.file)).toEqual(['.changeset/feature.md']);
+    await expect(repo.git(['diff', '--cached', '--name-only'])).resolves.toBe('.changeset/feature.md');
+  });
+
   it('throws a MissingHistoryError in a shallow clone without the merge base', async () => {
     await using origin = await createRepository(monorepoFiles());
     await origin.git(['switch', '--quiet', '--create', 'feature']);
@@ -102,6 +147,22 @@ describe('readChangesetFiles()', () => {
     expect(rejection).toBeInstanceOf(MissingHistoryError);
     expect(rejection).toMatchObject({ ref: 'origin/main', message: containing('fetch-depth: 0') });
     expect(rejection).toHaveProperty('cause.reason', 'missing-history');
+  });
+
+  it('reads the changesets at a ref with ref', async () => {
+    await using repo = await createRepository({
+      ...monorepoFiles(),
+      '.changeset/on-main.md': changeset({ a: 'patch' }),
+    });
+    await repo.git(['switch', '--quiet', '--create', 'feature']);
+    await repo.commit('feature', { '.changeset/feature.md': changeset({ b: 'minor' }) });
+    await repo.git(['switch', '--quiet', 'main']);
+
+    const all = await readChangesetFiles({ cwd: repo.path('packages/a'), ref: 'feature' });
+    const added = await readChangesetFiles({ cwd: repo.dir, ref: 'feature', since: 'main' });
+
+    expect(all.map(file => file.file)).toEqual(['.changeset/feature.md', '.changeset/on-main.md']);
+    expect(added.map(file => file.file)).toEqual(['.changeset/feature.md']);
   });
 
   it('throws a MissingHistoryError in a shallow clone without the ref', async () => {

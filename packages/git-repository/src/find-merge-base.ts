@@ -27,13 +27,13 @@ const NO_MERGE_BASE_EXIT_CODE = 1;
  * @throws {GitError} if Git fails otherwise, cannot be started or is terminated.
  */
 export async function findMergeBase(ref: string, options: MergeBaseOptions = {}): Promise<string> {
-  const { cwd: directory = cwd(), head = 'HEAD' } = options;
+  const { cwd: directory = cwd(), env, head = 'HEAD' } = options;
   const [commit, headCommit] = await Promise.all([
-    resolveCommit(ref, { cwd: directory }),
-    resolveCommit(head, { cwd: directory }),
+    resolveCommit(ref, { cwd: directory, env }),
+    resolveCommit(head, { cwd: directory, env }),
   ]);
   try {
-    return await git(['merge-base', commit, headCommit], { cwd: directory });
+    return await git(['merge-base', commit, headCommit], { cwd: directory, env });
   } catch (error) {
     if (getExitCode(error) !== NO_MERGE_BASE_EXIT_CODE) throw error;
     throw await toMissingCommitError(
@@ -41,6 +41,7 @@ export async function findMergeBase(ref: string, options: MergeBaseOptions = {})
       'no-merge-base',
       error,
       directory,
+      env,
     );
   }
 }

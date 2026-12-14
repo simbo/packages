@@ -1,4 +1,4 @@
-import type { EventPathSegment } from './github-actions-utils.types.js';
+import type { EventPathSegment } from './github-utils.types.js';
 
 /**
  * Matches an index of an array.

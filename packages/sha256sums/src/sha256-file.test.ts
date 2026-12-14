@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -26,11 +25,11 @@ describe('sha256File', () => {
   });
 
   it('computes the checksum of a file larger than one read chunk', async () => {
-    const content = Buffer.alloc(1024 * 1024, 'tool');
+    const content = Buffer.alloc(1024 * 1024, 'sha256sums');
     const path = join(directory, 'large');
     await writeFile(path, content);
 
-    expect(await sha256File(path)).toBe(createHash('sha256').update(content).digest('hex'));
+    expect(await sha256File(path)).toBe('958a3cd435aac7580b1066637e76d444c77c8b772915470275be04a26db6db81');
   });
 
   it('rejects a missing file', async () => {

@@ -1,7 +1,21 @@
+import type { GitOptions } from '@simbo/git-exec';
+
+/**
+ * Options for the environment of the Git commands of a query.
+ */
+export interface GitEnvironmentOptions {
+  /**
+   * Environment variables for the Git commands, merged over `process.env`. A
+   * variable set to `undefined` is removed, such as `GIT_DIR` that Git sets
+   * for hooks.
+   */
+  env?: GitOptions['env'];
+}
+
 /**
  * Options for a query on a Git repository.
  */
-export interface GitRepositoryOptions {
+export interface GitRepositoryOptions extends GitEnvironmentOptions {
   /**
    * A directory inside the Git repository.
    *
@@ -99,6 +113,75 @@ export interface CommitSelection {
  * The options of `countCommits()`.
  */
 export type CountCommitsOptions = CommitSelection & GitRepositoryOptions;
+
+/**
+ * Limits a query to paths in the directory of the repository.
+ */
+export interface PathOptions {
+  /**
+   * The paths to limit the query to, relative to `cwd` and with `/` as
+   * separator, such as `src/index.ts` or `.changeset`. They are matched
+   * literally, without wildcards, also when `GIT_GLOB_PATHSPECS` or
+   * `GIT_ICASE_PATHSPECS` are set; a directory matches everything below it.
+   *
+   * @default the whole directory `cwd`
+   */
+  paths?: string[];
+}
+
+/**
+ * The options of `listDeletedPaths()` and `listDeletedFiles()`.
+ */
+export type DeletedPathsOptions = CommitSelection & PathOptions & GitRepositoryOptions;
+
+/**
+ * A version of a file that a commit deleted.
+ */
+export interface DeletedFile {
+  /**
+   * The path of the file, relative to `cwd` with `/` as separator.
+   */
+  path: string;
+
+  /**
+   * The object name of the blob that the file had before the deletion, as
+   * `hashFiles()` returns it for the same contents.
+   */
+  object: string;
+}
+
+/**
+ * The options of `listTreeFiles()`.
+ */
+export type TreeFilesOptions = PathOptions & GitRepositoryOptions;
+
+/**
+ * The options of `listChangedPaths()`.
+ */
+export interface ChangedPathsOptions extends PathOptions, GitRepositoryOptions {
+  /**
+   * Leaves out the paths that exist at the commit but not in the working
+   * tree, whether a later commit, the index or the working tree deleted them,
+   * so that only added and modified paths remain, like
+   * `git diff --diff-filter=d`. The old path of a rename counts as deleted.
+   *
+   * @default false
+   */
+  excludeDeleted?: boolean;
+}
+
+/**
+ * The options of `hashFiles()`.
+ */
+export interface HashFilesOptions extends GitRepositoryOptions {
+  /**
+   * A ref, such as a branch, a tag or a SHA, to read the files at instead of
+   * the working tree.
+   *
+   * @default the working tree
+   */
+  ref?: string;
+}
 
 /**
  * Why a query on a Git repository failed.

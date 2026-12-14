@@ -1,5 +1,5 @@
 import { isCommitSha, isZeroSha } from './commit-sha.js';
-import type { EventRange } from './github-actions-utils.types.js';
+import type { EventRange } from './github-utils.types.js';
 import { readEventString } from './read-event-value.js';
 
 /**

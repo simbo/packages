@@ -1,4 +1,4 @@
-import { copyFile, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -7,6 +7,7 @@ import type { NewChangeset } from '@changesets/types';
 import { stringifyError } from '@simbo/stringify-error';
 
 import type { ChangesetProblem } from './changesets-utils.types.js';
+import { copyChangesetEntries } from './copy-changeset-entries.js';
 import type { AllChangesets } from './internal.types.js';
 import { compareStrings } from './paths.js';
 
@@ -37,9 +38,7 @@ export async function readAllChangesets(rootDir: string): Promise<AllChangesets>
   try {
     for (const [index, entry] of entries.entries()) {
       const isolatedRoot = join(tempDir, String(index));
-      const target = join(isolatedRoot, '.changeset', entry);
-      await mkdir(join(target, '..'), { recursive: true });
-      await copyFile(join(rootDir, '.changeset', entry), target);
+      await copyChangesetEntries(rootDir, isolatedRoot, [entry]);
       try {
         changesets.push(...(await readChangesets(isolatedRoot)));
       } catch (error) {

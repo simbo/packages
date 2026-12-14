@@ -1,5 +1,209 @@
 # packages-typedocs
 
+## 1.0.82
+
+### Patch Changes
+
+- Updated dependencies [1b906f9]
+- Updated dependencies [1b906f9]
+- Updated dependencies [1b906f9]
+  - @simbo/changesets-utils@1.5.0
+
+## 1.0.81
+
+### Patch Changes
+
+- Updated dependencies [adfbbc1]
+  - @simbo/changesets-utils@1.4.0
+
+## 1.0.80
+
+### Patch Changes
+
+- Updated dependencies [941018c]
+  - @simbo/git-repository@2.5.0
+  - @simbo/changesets-utils@1.3.1
+  - @simbo/git-changes@4.1.16
+  - @simbo/git-temporary-worktree@1.0.3
+  - @simbo/github-event-commits@1.0.11
+  - @simbo/github-repository@2.0.2
+  - @simbo/package-archive-cli@1.0.18
+
+## 1.0.79
+
+### Patch Changes
+
+- Updated dependencies [05ea7b0]
+  - @simbo/rollup-github-actions-config@3.0.4
+  - @simbo/platform-check@2.0.4
+
+## 1.0.78
+
+### Patch Changes
+
+- Updated dependencies [beb92f0]
+- Updated dependencies [beb92f0]
+- Updated dependencies [beb92f0]
+- Updated dependencies [beb92f0]
+  - @simbo/changesets-utils@1.3.0
+  - @simbo/cspell-config@3.1.6
+
+## 1.0.77
+
+### Patch Changes
+
+- Updated dependencies [22f4efd]
+- Updated dependencies [22f4efd]
+- Updated dependencies [22f4efd]
+  - @simbo/git-repository@2.4.0
+  - @simbo/changesets-utils@1.2.7
+  - @simbo/git-changes@4.1.15
+  - @simbo/git-temporary-worktree@1.0.2
+  - @simbo/github-event-commits@1.0.10
+  - @simbo/github-repository@2.0.1
+  - @simbo/package-archive-cli@1.0.17
+
+## 1.0.76
+
+### Patch Changes
+
+- Updated dependencies [50cd9b0]
+  - @simbo/github-actions-tool-install@1.1.0
+
+## 1.0.75
+
+### Patch Changes
+
+- Updated dependencies [15ff145]
+  - @simbo/package-archive@1.1.0
+  - @simbo/package-archive-cli@1.0.16
+
+## 1.0.74
+
+### Patch Changes
+
+- Updated dependencies [ebee099]
+- Updated dependencies [ebee099]
+  - @simbo/git-temporary-worktree@1.0.1
+  - @simbo/sha256sums@1.0.1
+
+## 1.0.73
+
+### Patch Changes
+
+- Updated dependencies [afe29dc]
+  - @simbo/sha256sums@1.0.0
+
+## 1.0.72
+
+### Patch Changes
+
+- Updated dependencies [f5995b5]
+  - @simbo/git-temporary-worktree@1.0.0
+  - @simbo/cspell-config@3.1.5
+
+## 1.0.71
+
+### Patch Changes
+
+- Updated dependencies [f81f981]
+  - @simbo/github-repository@2.0.0
+  - @simbo/package-archive-cli@1.0.15
+
+## 1.0.70
+
+### Patch Changes
+
+- Updated dependencies [6e55e7d]
+  - @simbo/git-repository@2.3.0
+  - @simbo/changesets-utils@1.2.6
+  - @simbo/git-changes@4.1.14
+  - @simbo/github-event-commits@1.0.9
+  - @simbo/github-repository@1.0.8
+  - @simbo/package-archive-cli@1.0.14
+
+## 1.0.69
+
+### Patch Changes
+
+- Updated dependencies [42b9bc2]
+  - @simbo/package-archive-cli@1.0.13
+
+## 1.0.68
+
+### Patch Changes
+
+- Updated dependencies [80d9da4]
+  - @simbo/github-actions-utils@2.0.0
+
+## 1.0.67
+
+### Patch Changes
+
+- Updated dependencies [174cf15]
+  - @simbo/github-utils@1.1.0
+  - @simbo/github-event-commits@1.0.8
+  - @simbo/github-tags@1.0.8
+
+## 1.0.66
+
+### Patch Changes
+
+- Updated dependencies [bb2427f]
+  - @simbo/github-tags@1.0.7
+
+## 1.0.65
+
+### Patch Changes
+
+- Updated dependencies [428c478]
+  - @simbo/github-event-commits@1.0.7
+
+## 1.0.64
+
+### Patch Changes
+
+- Updated dependencies [6ef59dc]
+  - @simbo/github-utils@1.0.1
+
+## 1.0.63
+
+### Patch Changes
+
+- Updated dependencies [3f60c9b]
+  - @simbo/github-utils@1.0.0
+
+## 1.0.62
+
+### Patch Changes
+
+- Updated dependencies [1a9458d]
+  - @simbo/git-repository@2.2.0
+  - @simbo/changesets-utils@1.2.5
+  - @simbo/git-changes@4.1.13
+  - @simbo/github-event-commits@1.0.6
+  - @simbo/github-repository@1.0.7
+  - @simbo/github-actions-utils@1.4.1
+  - @simbo/package-archive-cli@1.0.12
+  - @simbo/github-tags@1.0.6
+
+## 1.0.61
+
+### Patch Changes
+
+- Updated dependencies [549af61]
+  - @simbo/github-actions-report@1.2.0
+
+## 1.0.60
+
+### Patch Changes
+
+- Updated dependencies [e730eb8]
+- Updated dependencies [e730eb8]
+  - @simbo/github-actions-utils@1.4.0
+  - @simbo/github-event-commits@1.0.5
+  - @simbo/github-tags@1.0.5
+
 ## 1.0.59
 
 ### Patch Changes

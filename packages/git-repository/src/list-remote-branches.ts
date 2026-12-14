@@ -32,18 +32,21 @@ const REMOTE_HEAD = 'HEAD';
  * @throws {GitError} if Git fails otherwise, cannot be started or is terminated.
  */
 export async function listRemoteBranches(options: RemoteBranchesOptions = {}): Promise<RemoteBranch[]> {
-  const { cwd: directory = cwd(), remote } = options;
+  const { cwd: directory = cwd(), env, remote } = options;
   let remotes: string[];
   let refs: string[];
   try {
     const [remoteOutput, refOutput] = await Promise.all([
-      git(['remote'], { cwd: directory }),
-      git(['for-each-ref', '--format=%(refname)', `${GIT_REFS_REMOTES_PREFIX}${remote ?? ''}`], { cwd: directory }),
+      git(['remote'], { cwd: directory, env }),
+      git(['for-each-ref', '--format=%(refname)', `${GIT_REFS_REMOTES_PREFIX}${remote ?? ''}`], {
+        cwd: directory,
+        env,
+      }),
     ]);
     remotes = toLines(remoteOutput).toSorted((a, b) => b.length - a.length);
     refs = toLines(refOutput);
   } catch (error) {
-    throw await toRepositoryError(error, directory);
+    throw await toRepositoryError(error, directory, env);
   }
   const branches = refs
     .map(ref => toRemoteBranch(ref, remotes))

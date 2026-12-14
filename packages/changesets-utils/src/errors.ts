@@ -1,26 +1,28 @@
-import type { ChangesetProblem } from './changesets-utils.types.js';
+import type { ChangesetProblem, MissingHistoryErrorOptions } from './changesets-utils.types.js';
 
 /**
  * An error thrown when the Git history does not contain the merge base of
- * `HEAD` and a ref, as in a shallow clone.
+ * `HEAD` and a ref, or the commit of a ref, as in a shallow clone.
  */
 export class MissingHistoryError extends Error {
   /**
-   * The ref whose merge base is missing.
+   * The ref whose merge base or commit is missing.
    */
   public readonly ref: string;
 
   /**
-   * Creates an error for a missing merge base.
+   * Creates an error for a missing merge base or commit.
    *
-   * @param ref - The ref whose merge base is missing.
-   * @param options - The options of the error, such as its `cause`.
+   * @param ref - The ref whose merge base or commit is missing.
+   * @param options - The options of the error, such as its `cause` and what is missing.
    */
-  public constructor(ref: string, options?: ErrorOptions) {
+  public constructor(ref: string, options: MissingHistoryErrorOptions = {}) {
+    const { missing = 'merge-base', ...errorOptions } = options;
+    const subject = missing === 'commit' ? `the commit of "${ref}"` : `the merge base of HEAD and "${ref}"`;
     super(
-      `Cannot find the merge base of HEAD and "${ref}" because the Git history is incomplete. ` +
+      `Cannot find ${subject} because the Git history is incomplete. ` +
         'Fetch the full history, for example with "fetch-depth: 0" for actions/checkout.',
-      options,
+      errorOptions,
     );
     this.name = 'MissingHistoryError';
     this.ref = ref;

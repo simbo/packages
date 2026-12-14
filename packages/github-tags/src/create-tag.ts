@@ -1,5 +1,5 @@
 import { hasStatus, HTTP_STATUS, type Octokit } from '@simbo/github-actions-octokit';
-import type { Repository } from '@simbo/github-actions-utils';
+import type { Repository } from '@simbo/github-utils';
 
 import { GitHubTagError } from './github-tag-error.js';
 import type { CreateTagOptions, CreateTagResult, TagInfo } from './github-tags.types.js';

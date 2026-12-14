@@ -1,5 +1,152 @@
 # @simbo/changesets-utils
 
+## 1.5.0
+
+### Minor Changes
+
+- 1b906f9: Return the pending changesets of all changesets from
+  `getChangesetStatus()` as `allPending`, also with `since`.
+
+  - With `since`, `pending` covers only the changesets added or changed since
+    the merge base, while `allPending` lists every changeset that
+    `changeset version` would consume, with the same rules as `pending`. Without
+    `since`, both are equal.
+  - The changesets are read once. With `since`, the release plan of all
+    changesets is assembled first, and a second plan of the valid changesets
+    since the merge base follows only if some valid changesets did not change.
+  - Changesets with a problem, such as invalid files, a changeset for an unknown
+    package, or a mixed changeset, are left out.
+
+### Patch Changes
+
+- 1b906f9: Read a `.changeset/pre.json` of Changesets 2 without changing files
+  in `getChangesetStatus()` and `getPackagesRequiringChangesets()`.
+
+  - `readPreState()` of `@changesets/pre` migrated such a state on every read:
+    it moved the changesets that `changesets` lists to `.changeset/pre/` and
+    rewrote `pre.json`, in the working tree of the caller.
+  - The state is now migrated in memory. The listed changesets keep their paths
+    in `files` and are left out of the plan in pre mode, as after the migration.
+    They are still checked, as Changesets checks the changesets of earlier pre
+    releases.
+  - `changesets` that are not a list of IDs are reported as a problem of
+    `pre.json`.
+  - `@changesets/pre` is no longer a dependency.
+
+  A `pre.json` whose `changesets` are not a list of IDs, and an invalid
+  changeset that such a state lists, now fail the status with a problem.
+
+- 1b906f9: Report the release plan problems of all changesets from
+  `getChangesetStatus()` with `since`, as documented.
+
+  - A changeset for an unknown package or a mixed changeset that did not change
+    since the merge base is now in `problems`. Before, only its parse errors
+    were.
+  - If the valid changesets fail to plan together, nothing is planned, also with
+    `since`, and the error is in `problems`.
+
+  A branch with such a changeset from its base now reports a problem that it did
+  not report before.
+
+## 1.4.0
+
+### Minor Changes
+
+- adfbbc1: Match consumed changesets in `findConsumedChangesets()` by their
+  contents, not only by their paths.
+
+  - A file counts as consumed only if a commit in the history of one of the refs
+    deleted a version of it with the same contents as the file in the working
+    tree. It uses `listDeletedFiles()` and `hashFiles()` of
+    `@simbo/git-repository`.
+  - A new changeset that reuses the name of a released one with other contents
+    no longer counts as consumed. A released changeset that was added again with
+    the same contents still does. A changeset whose text changed after its
+    release does not count, and a missing file only counts through pre mode.
+  - The new option `ref` compares the files at a commit instead of the working
+    tree, for files from `getChangesetStatus({ ref })`.
+  - The new option `match: 'path'` keeps the old matching by path alone, which
+    also catches a changed text but counts every reuse of a name; `contents` is
+    the default. The new type `ConsumedChangesetMatch` describes the option.
+  - Changesets that `.changeset/pre.json` at a ref lists still count as before.
+
+## 1.3.1
+
+### Patch Changes
+
+- Updated dependencies [941018c]
+  - @simbo/git-repository@2.5.0
+  - @simbo/git-temporary-worktree@1.0.3
+
+## 1.3.0
+
+### Minor Changes
+
+- beb92f0: Tell added changesets from modified ones in `getChangesetStatus()`.
+
+  - `added` lists the files of `files` that do not exist at the merge base with
+    `since`, `changed` those that exist there and were modified.
+  - Without `since`, `added` lists all of `files` and `changed` is empty.
+
+- beb92f0: Add `findConsumedChangesets()` to find changesets that were released
+  already.
+
+  - It returns the given files that a commit in the history of one of the refs
+    deleted, also behind a merge that brought them back, and those that a merge
+    dropped.
+  - In pre mode, it also returns those that `.changeset/pre.json` at one of the
+    refs lists.
+  - It needs the full Git history and throws for unknown refs, with a
+    `MissingHistoryError` in a shallow clone.
+
+- beb92f0: Add the option `ref` to read changesets at a commit instead of the
+  working tree.
+
+  - `getChangesetStatus()` and `readChangesetFiles()` read the changesets, the
+    configuration, the pre mode state, and the packages from a temporary
+    detached Git worktree of the commit and always remove it.
+  - Hooks of the repository, the Git LFS filter, and the file system monitor do
+    not run, so no network access is needed.
+  - It works in Git hooks: its Git commands run without the variables that tie
+    Git to one repository, such as `GIT_INDEX_FILE` and `GIT_DIR`, so that the
+    index of a commit in progress stays untouched.
+  - The worktree comes from `@simbo/git-temporary-worktree`, a new dependency.
+  - A ref missing from a shallow clone throws a `MissingHistoryError`, which now
+    takes the option `missing: 'commit'` for this case.
+  - `since` then compares against the merge base of `ref` and `since`.
+  - Paths and `rootDir` stay relative to the root of `cwd`.
+
+### Patch Changes
+
+- beb92f0: Count only changesets in `.changeset/` of the root with `since`.
+
+  - A changed file in a `.changeset/` directory elsewhere in the repository,
+    such as in test fixtures, no longer counts as a changed changeset of the
+    same name in `getChangesetStatus()` and `readChangesetFiles()`.
+
+## 1.2.7
+
+### Patch Changes
+
+- Updated dependencies [22f4efd]
+- Updated dependencies [22f4efd]
+- Updated dependencies [22f4efd]
+  - @simbo/git-repository@2.4.0
+
+## 1.2.6
+
+### Patch Changes
+
+- Updated dependencies [6e55e7d]
+  - @simbo/git-repository@2.3.0
+
+## 1.2.5
+
+### Patch Changes
+
+- Updated dependencies [1a9458d]
+  - @simbo/git-repository@2.2.0
+
 ## 1.2.4
 
 ### Patch Changes

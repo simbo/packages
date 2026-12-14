@@ -1,5 +1,65 @@
 # @simbo/github-event-commits
 
+## 1.0.11
+
+### Patch Changes
+
+- Updated dependencies [941018c]
+  - @simbo/git-repository@2.5.0
+
+## 1.0.10
+
+### Patch Changes
+
+- Updated dependencies [22f4efd]
+- Updated dependencies [22f4efd]
+- Updated dependencies [22f4efd]
+  - @simbo/git-repository@2.4.0
+
+## 1.0.9
+
+### Patch Changes
+
+- Updated dependencies [6e55e7d]
+  - @simbo/git-repository@2.3.0
+
+## 1.0.8
+
+### Patch Changes
+
+- Updated dependencies [174cf15]
+  - @simbo/github-utils@1.1.0
+
+## 1.0.7
+
+### Patch Changes
+
+- 428c478: Read the event range with `@simbo/github-utils` instead of
+  `@simbo/github-actions-utils`, so the package no longer depends on the GitHub
+  Actions runtime.
+
+  - `getEventRange()` and the type `EventRange` come from `@simbo/github-utils`;
+    `EventCommits.range` keeps the same shape.
+  - The dependencies `@actions/core`, `@simbo/stringify-error`,
+    `@simbo/github-repository` and `is-path-inside` are no longer installed
+    through `@simbo/github-actions-utils`.
+
+## 1.0.6
+
+### Patch Changes
+
+- Updated dependencies [1a9458d]
+  - @simbo/git-repository@2.2.0
+  - @simbo/github-actions-utils@1.4.1
+
+## 1.0.5
+
+### Patch Changes
+
+- Updated dependencies [e730eb8]
+- Updated dependencies [e730eb8]
+  - @simbo/github-actions-utils@1.4.0
+
 ## 1.0.4
 
 ### Patch Changes

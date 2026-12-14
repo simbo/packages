@@ -1,7 +1,7 @@
 {
   "name": "@simbo/changesets-utils",
   "description": "Read changesets, their release plan, and the packages that require changesets, with the rules of Changesets.",
-  "version": "1.2.4",
+  "version": "1.5.0",
   "keywords": [
     "changesets",
     "changeset",
@@ -57,13 +57,13 @@
     "@changesets/assemble-release-plan": "^7.1.0",
     "@changesets/config": "^4.1.0",
     "@changesets/git": "^4.0.2",
-    "@changesets/pre": "^3.0.1",
     "@changesets/read": "^1.1.0",
     "@changesets/should-skip-package": "^1.0.1",
     "@changesets/types": "^7.1.0",
     "@manypkg/get-packages": "^3.1.0",
     "@simbo/git-exec": "workspace:*",
     "@simbo/git-repository": "workspace:*",
+    "@simbo/git-temporary-worktree": "workspace:*",
     "@simbo/stringify-error": "workspace:*",
     "is-path-inside": "^4.0.0",
     "picomatch": "^4.0.7"

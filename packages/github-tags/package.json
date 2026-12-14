@@ -1,7 +1,7 @@
 {
   "name": "@simbo/github-tags",
   "description": "Read, list, create and move Git tags of a GitHub repository through the API, with annotated tags and idempotent creation.",
-  "version": "1.0.4",
+  "version": "1.0.8",
   "keywords": [
     "github-actions",
     "github",
@@ -54,7 +54,7 @@
   },
   "dependencies": {
     "@simbo/github-actions-octokit": "workspace:*",
-    "@simbo/github-actions-utils": "workspace:*"
+    "@simbo/github-utils": "workspace:*"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
