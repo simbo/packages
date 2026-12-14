@@ -1,6 +1,7 @@
-import { appendFile, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, rename, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { execFile } from '@simbo/exec-file';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createFixture, rejection, type Fixture } from '../tests/fixture.js';
@@ -70,11 +71,73 @@ describe('verifyArchive()', () => {
   });
 
   describe('SHA256SUMS', () => {
-    it('rejects a missing file', async () => {
+    it.each([
+      ['a missing directory', async (): Promise<void> => {}],
+      [
+        'a missing file',
+        async (): Promise<void> => {
+          await mkdir(dir);
+        },
+      ],
+    ])('rejects %s', async (_, prepare) => {
+      await prepare();
       const error: unknown = await rejection(verifyArchive(dir, { name: 'name', version: '1.0.0' }));
 
       expect(error).toBeInstanceOf(ChecksumsFormatError);
-      expect(error).toMatchObject({ path: join(dir, 'SHA256SUMS') });
+      expect(error).toMatchObject({
+        message: `Cannot read ${join(dir, 'SHA256SUMS')}.`,
+        path: join(dir, 'SHA256SUMS'),
+        cause: { code: 'ENOENT' },
+      });
+    });
+
+    it('rejects a directory that is a symbolic link to a valid release', async () => {
+      const file = await fixture.pack({ name: 'name', version: '1.0.0' }, 'outside');
+      await writeChecksums(join(fixture.root, 'outside'), file);
+      await symlink(join(fixture.root, 'outside'), dir);
+
+      const error: unknown = await rejection(verifyArchive(dir, { name: 'name', version: '1.0.0' }));
+
+      expect(error).toBeInstanceOf(ChecksumsFormatError);
+      expect(error).toMatchObject({
+        message: `${dir} is a symbolic link; expected a directory.`,
+        path: join(dir, 'SHA256SUMS'),
+      });
+    });
+
+    it.each([
+      ['a directory', async (path: string): Promise<void> => mkdir(path)],
+      [
+        'a FIFO',
+        async (path: string): Promise<void> => {
+          await execFile('mkfifo', [path]);
+        },
+      ],
+    ])('rejects %s', async (type, create) => {
+      await mkdir(dir);
+      await create(join(dir, 'SHA256SUMS'));
+
+      const error: unknown = await rejection(verifyArchive(dir, { name: 'name', version: '1.0.0' }));
+
+      expect(error).toBeInstanceOf(ChecksumsFormatError);
+      expect(error).toMatchObject({
+        message: `${join(dir, 'SHA256SUMS')} is ${type}; expected a regular file.`,
+      });
+    });
+
+    it('rejects a symbolic link to a valid file elsewhere', async () => {
+      const file = await fixture.pack({ name: 'name', version: '1.0.0' }, 'release');
+      await writeChecksums(dir, file);
+      await rename(join(dir, 'SHA256SUMS'), join(fixture.root, 'SHA256SUMS'));
+      await symlink(join(fixture.root, 'SHA256SUMS'), join(dir, 'SHA256SUMS'));
+
+      const error: unknown = await rejection(verifyArchive(dir, { name: 'name', version: '1.0.0' }));
+
+      expect(error).toBeInstanceOf(ChecksumsFormatError);
+      expect(error).toMatchObject({
+        message: `${join(dir, 'SHA256SUMS')} is a symbolic link; expected a regular file.`,
+        path: join(dir, 'SHA256SUMS'),
+      });
     });
 
     it.each([
@@ -184,7 +247,40 @@ describe('verifyArchive()', () => {
     const error: unknown = await rejection(verifyArchive(dir, { name: 'name', version: '1.0.0' }));
 
     expect(error).toBeInstanceOf(ArchiveReadError);
-    expect(error).toMatchObject({ archive: join(dir, 'name-1.0.0.tgz') });
+    expect(error).toMatchObject({
+      message: `Cannot read the archive ${join(dir, 'name-1.0.0.tgz')}.`,
+      archive: join(dir, 'name-1.0.0.tgz'),
+      cause: { code: 'ENOENT' },
+    });
+  });
+
+  it('rejects a symbolic link to a valid archive elsewhere', async () => {
+    const file = await fixture.pack({ name: 'name', version: '1.0.0' }, 'outside');
+    await mkdir(dir);
+    await writeChecksums(join(fixture.root, 'outside'), file);
+    await rename(join(fixture.root, 'outside', 'SHA256SUMS'), join(dir, 'SHA256SUMS'));
+    await symlink(join(fixture.root, 'outside', file), join(dir, file));
+
+    const error: unknown = await rejection(verifyArchive(dir, { name: 'name', version: '1.0.0' }));
+
+    expect(error).toBeInstanceOf(ArchiveReadError);
+    expect(error).toMatchObject({
+      message: `${join(dir, file)} is a symbolic link; expected a regular file.`,
+      archive: join(dir, file),
+    });
+  });
+
+  it('rejects an archive that is a directory', async () => {
+    await fixture.write({ 'release/SHA256SUMS': `${DIGEST}  name-1.0.0.tgz\n` });
+    await mkdir(join(dir, 'name-1.0.0.tgz'));
+
+    const error: unknown = await rejection(verifyArchive(dir, { name: 'name', version: '1.0.0' }));
+
+    expect(error).toBeInstanceOf(ArchiveReadError);
+    expect(error).toMatchObject({
+      message: `${join(dir, 'name-1.0.0.tgz')} is a directory; expected a regular file.`,
+      archive: join(dir, 'name-1.0.0.tgz'),
+    });
   });
 
   it.each([

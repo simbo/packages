@@ -30,14 +30,19 @@ const DEPENDENCY_FIELDS: readonly DependencyField[] = [
  * `package/package.json` is read from the archive, with the `tar` executable;
  * nothing is extracted to disk.
  *
+ * The directory must not be a symbolic link, and `SHA256SUMS` and the archive
+ * must be regular files in it; symbolic links are not followed, so that the
+ * returned path is the file that was verified. The archive is hashed from the
+ * file that was checked; `tar` opens it again by its path.
+ *
  * A checksum detects changed bytes, not an attacker who replaces both files.
  *
  * @param directory - The directory with the archive and `SHA256SUMS`.
  * @param expected - The expected name, version and, optionally, archive name.
  * @returns The archive path, its digest, its manifest and whether it is private.
- * @throws {ChecksumsFormatError} If `SHA256SUMS` cannot be read or is malformed.
+ * @throws {ChecksumsFormatError} If the directory or `SHA256SUMS` cannot be read, is a symbolic link or of another type, or `SHA256SUMS` is malformed.
  * @throws {IdentityMismatchError} If the archive name, the package name or the version differs.
- * @throws {ArchiveReadError} If the archive or its manifest cannot be read.
+ * @throws {ArchiveReadError} If the archive cannot be read, is a symbolic link or no regular file, or its manifest cannot be read.
  * @throws {ChecksumMismatchError} If the digest differs.
  * @throws {WorkspaceRangeError} If the manifest has a `workspace:` range.
  */
