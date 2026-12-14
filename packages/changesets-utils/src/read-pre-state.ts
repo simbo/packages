@@ -28,14 +28,11 @@ export async function readPreState(rootDir: string): Promise<PreModeState | unde
     throw error;
   }
 
-  const {
-    changesets: earlierIds = [],
-    initialVersions,
-    ...state
-  } = JSON.parse(contents) as PreState & {
-    changesets?: unknown;
-    initialVersions?: unknown;
-  };
+  // Changesets treats a falsy state as no pre mode and `changesets: null` as missing.
+  const parsed = JSON.parse(contents) as (PreState & { changesets?: unknown; initialVersions?: unknown }) | null;
+  if (!parsed) return undefined;
+  const { changesets, initialVersions, ...state } = parsed;
+  const earlierIds = changesets ?? [];
   if (!Array.isArray(earlierIds) || earlierIds.some(id => typeof id !== 'string')) {
     throw new Error('The "changesets" of .changeset/pre.json are not a list of IDs.');
   }

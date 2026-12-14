@@ -258,6 +258,38 @@ describe('getChangesetStatus()', () => {
       await expect(repo.git(['status', '--porcelain', '--untracked-files=all'])).resolves.toBe('');
     });
 
+    it('reports a problem of a changeset of an earlier pre release', async () => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        'packages/a/package.json': json({ name: 'a', version: '2.0.0-next.0' }),
+        '.changeset/pre.json': oldPreState('pre'),
+        '.changeset/earlier.md': changeset({ missing: 'major' }),
+        '.changeset/later.md': changeset({ a: 'patch' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
+        problems: [{ file: '.changeset/earlier.md', message: containing('which is not in the workspace') }],
+        releases: [{ name: 'a', newVersion: '2.0.0-next.1' }],
+        pending: ['.changeset/later.md'],
+      });
+    });
+
+    it.each([
+      ['a state of null', 'null'],
+      ['changesets of null', json({ mode: 'pre', tag: 'next', changesets: null })],
+    ])('accepts %s, as Changesets does', async (_name, preJson) => {
+      await using repo = await createRepository({
+        ...monorepoFiles(),
+        '.changeset/pre.json': preJson,
+        '.changeset/later.md': changeset({ a: 'patch' }),
+      });
+
+      await expect(getChangesetStatus({ cwd: repo.dir })).resolves.toMatchObject({
+        problems: [],
+        pending: ['.changeset/later.md'],
+      });
+    });
+
     it('reports changesets that are not a list of IDs', async () => {
       await using repo = await createRepository({
         ...monorepoFiles(),

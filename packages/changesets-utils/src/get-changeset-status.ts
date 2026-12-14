@@ -57,16 +57,19 @@ async function readChangesetStatus(cwd: string, since: string | undefined, env?:
   const all = await readAllChangesets(rootDir);
   problems.push(...all.problems);
 
-  const changedIds = mergeBase === undefined ? undefined : new Set(await changedChangesetIds(rootDir, mergeBase, env));
+  const changes =
+    mergeBase === undefined
+      ? undefined
+      : { mergeBase, ids: new Set(await changedChangesetIds(rootDir, mergeBase, env)) };
   let files = [
     ...all.changesets.map(changeset => changesetFile(changeset.id)),
     ...all.problems.flatMap(p => p.file ?? []),
   ];
   let existing = new Set<string>();
-  if (changedIds !== undefined && mergeBase !== undefined) {
-    files = files.filter(file => changedIds.has(file.slice('.changeset/'.length, -'.md'.length)));
+  if (changes !== undefined) {
+    files = files.filter(file => changes.ids.has(file.slice('.changeset/'.length, -'.md'.length)));
     if (files.length > 0) {
-      existing = new Set(await listTreeFiles(mergeBase, { cwd: rootDir, paths: ['.changeset'], env }));
+      existing = new Set(await listTreeFiles(changes.mergeBase, { cwd: rootDir, paths: ['.changeset'], env }));
     }
   }
   files.sort(compareStrings);
@@ -77,18 +80,27 @@ async function readChangesetStatus(cwd: string, since: string | undefined, env?:
     return { rootDir, files, added, changed, problems, releases: [], releasing: false, pending: [], allPending: [] };
   }
 
-  // In pre mode, Changesets would move the changesets of earlier pre releases of Changesets 2 out of the plan.
-  const earlier = new Set(preState?.mode === 'pre' ? earlierPreIds : []);
-  const plannedChangesets = all.changesets.filter(changeset => !earlier.has(changeset.id));
+  // In pre mode, Changesets would move the changesets of earlier pre releases of Changesets 2 out of the plan, but
+  // still check them.
+  const earlierIds = new Set(preState?.mode === 'pre' ? earlierPreIds : []);
+  const earlier = all.changesets.filter(changeset => earlierIds.has(changeset.id));
+  if (earlier.length > 0) {
+    problems.push(...buildReleasePlan(earlier, packages, config, preState).problems.filter(p => p.file !== undefined));
+  }
 
   // The plan of all changesets names every problem and gives allPending.
-  const allPlan = buildReleasePlan(plannedChangesets, packages, config, preState);
+  const allPlan = buildReleasePlan(
+    all.changesets.filter(changeset => !earlierIds.has(changeset.id)),
+    packages,
+    config,
+    preState,
+  );
   problems.push(...allPlan.problems);
 
   // The releases since the merge base need a plan of their own, but only of the plannable changesets.
   let plan = allPlan;
-  if (changedIds !== undefined) {
-    const plannable = allPlan.plannable.filter(changeset => changedIds.has(changeset.id));
+  if (changes !== undefined) {
+    const plannable = allPlan.plannable.filter(changeset => changes.ids.has(changeset.id));
     if (plannable.length < allPlan.plannable.length) {
       plan = buildReleasePlan(plannable, packages, config, preState);
       problems.push(...plan.problems);
